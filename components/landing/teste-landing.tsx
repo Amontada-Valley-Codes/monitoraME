@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, BarChart3, BriefcaseBusiness, ChevronDown, Database, Landmark, Layers3, MapPinned, Network, Search, SearchCheck, TrendingUp, UsersRound } from "lucide-react";
+import { ArrowUpRight, BarChart3, BriefcaseBusiness, Database, Landmark, Layers3, MapPinned, Network, Search, SearchCheck, TrendingUp, UsersRound } from "lucide-react";
 import { testeContent as c } from "./content";
 import { MunicipalitySearch } from "./municipality-search";
 import { LandingLeadCta } from "./landing-lead-cta";
+import { Header } from "@/components/header";
 
 const icons = {
   search: Search,
@@ -17,34 +18,7 @@ const socialIcons = [BriefcaseBusiness, Landmark, Database, SearchCheck, MapPinn
 export function Landing() {
   return (
     <div className="landing-page" id="inicio">
-      {/* Cabeçalho */}
-      <header className="landing-header">
-        <div className="landing-container landing-header-inner">
-          <a className="landing-brand" href="#inicio" aria-label="MonitoraME, início">
-            <Image
-              src="/brand/default-text-dark.svg"
-              alt="MonitoraME"
-              width={176}
-              height={22}
-              priority
-            />
-          </a>
-
-          <nav className="landing-nav" aria-label="Navegação da página de demonstração">
-            {c.nav.map((item) => (
-              <a href={item.href} key={item.label}>
-                {item.label}
-                {"dropdown" in item && item.dropdown && <ChevronDown size={12} aria-hidden="true" />}
-              </a>
-            ))}
-          </nav>
-
-          <a className="landing-button landing-header-cta" href="#criar-conta">
-            {c.headerCta}
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
-        </div>
-      </header>
+      <Header />
 
       {/* Conteúdo Principal */}
       <main>
@@ -55,7 +29,7 @@ export function Landing() {
               <h1 id="landing-hero-title">{c.hero.title}</h1>
               <p>{c.hero.description}</p>
               
-              <div className="landing-actions p-6">
+              {/* <div className="landing-actions p-6">
                 <Link className="landing-button" href="/oportunidades">
                   {c.hero.cta}
                   <ArrowUpRight size={17} aria-hidden="true" />
@@ -64,7 +38,7 @@ export function Landing() {
                   Explorar poder público
                   <ArrowUpRight size={17} aria-hidden="true" />
                 </Link>
-              </div>
+              </div> */}
             </div>
 
             <div className="landing-hero-art">
