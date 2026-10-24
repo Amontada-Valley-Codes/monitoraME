@@ -15,10 +15,10 @@ export function MobileNav() {
 				aria-controls="mobile-menu"
 				aria-expanded={open}
 				aria-label={open ? "Fechar menu" : "Abrir menu"}
-				className="md:hidden"
+				className="relative border-0 bg-transparent shadow-none hover:bg-transparent active:translate-y-0"
 				onClick={() => setOpen(!open)}
 				size="icon"
-				variant="outline"
+				variant="ghost"
 			>
 				<div
 					className={cn(
@@ -44,7 +44,7 @@ export function MobileNav() {
 					<PortalBackdrop />
 					<div
 						className={cn(
-							"size-full overflow-y-auto p-4",
+							"min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 [touch-action:pan-y]",
 							"data-[slot=open]:zoom-in-97 ease-out data-[slot=open]:animate-in"
 						)}
 						data-slot={open ? "open" : "closed"}

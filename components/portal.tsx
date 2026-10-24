@@ -2,25 +2,45 @@ import { cn } from "@/lib/utils";
 import React from "react";
 import { createPortal } from "react-dom";
 
+const subscribeToNothing = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 function Portal({ className, ...props }: React.ComponentProps<"div">) {
-	const [mounted, setMounted] = React.useState(false);
+	const mounted = React.useSyncExternalStore(
+		subscribeToNothing,
+		getClientSnapshot,
+		getServerSnapshot
+	);
 
 	React.useEffect(() => {
-		setMounted(true);
-
-		const originalStyle = window.getComputedStyle(document.body).overflow;
+		const scrollY = window.scrollY;
+		const originalHtmlOverflow = document.documentElement.style.overflow;
+		const originalBodyPosition = document.body.style.position;
+		const originalBodyTop = document.body.style.top;
+		const originalBodyWidth = document.body.style.width;
+		const originalBodyOverflow = document.body.style.overflow;
 		const scrollbarWidth =
 			window.innerWidth - document.documentElement.clientWidth;
 		const originalPaddingRight = document.body.style.paddingRight;
 
+		document.documentElement.style.overflow = "hidden";
+		document.body.style.position = "fixed";
+		document.body.style.top = `-${scrollY}px`;
+		document.body.style.width = "100%";
 		document.body.style.overflow = "hidden";
 		if (scrollbarWidth > 0) {
 			document.body.style.paddingRight = `${scrollbarWidth}px`;
 		}
 
 		return () => {
-			document.body.style.overflow = originalStyle;
+			document.documentElement.style.overflow = originalHtmlOverflow;
+			document.body.style.position = originalBodyPosition;
+			document.body.style.top = originalBodyTop;
+			document.body.style.width = originalBodyWidth;
+			document.body.style.overflow = originalBodyOverflow;
 			document.body.style.paddingRight = originalPaddingRight;
+			window.scrollTo(0, scrollY);
 		};
 	}, []);
 

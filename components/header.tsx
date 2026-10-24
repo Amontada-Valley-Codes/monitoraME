@@ -12,13 +12,22 @@ export function Header() {
 	const scrolled = useScroll(10);
 
 	return (
+		<>
 		<header
-			className={cn("sticky top-0 z-50 w-full border-transparent border-b", {
-				"border-border bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/50":
-					scrolled,
-			})}
+			className={cn(
+				"sticky top-0 z-50 w-full border-transparent border-b transition-[background-color,border-color,padding] duration-300 ease-out md:pb-0",
+				scrolled && "fixed inset-x-0 top-0 border-border bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/50 md:border-transparent md:bg-transparent md:pt-2 md:backdrop-blur-none"
+			)}
 		>
-			<nav aria-label="Navegação principal" className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6">
+			<nav
+				aria-label="Navegação principal"
+				className={cn(
+					"mx-auto flex h-16 w-full items-center justify-between px-4 transition-[max-width,height,border-radius,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:px-6",
+					scrolled
+							? "max-w-7xl md:h-14 md:max-w-272 md:rounded-full md:border md:border-border md:bg-[#f2f6fc]/85 md:shadow-sm md:backdrop-blur-sm"
+						: "max-w-7xl md:rounded-none md:border-transparent md:bg-transparent md:shadow-none"
+				)}
+			>
 				<div className="flex items-center gap-10">
 					<Link className="rounded-lg px-2 py-2" href="/#inicio" aria-label="MonitoraME, início">
 						<Image
@@ -39,5 +48,7 @@ export function Header() {
 				<MobileNav />
 			</nav>
 		</header>
+		{scrolled && <div aria-hidden="true" className="h-16" />}
+		</>
 	);
 }
