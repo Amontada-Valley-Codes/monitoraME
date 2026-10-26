@@ -2,29 +2,32 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CompanyDocument } from '../domain/entities';
-import { validateFileConstraints, validateRequiredDocuments } from '../domain/validation';
+import { CompanyDocument, CompanySize } from '../domain/entities';
+import { validateFileConstraints, validateFileSignature, validateRequiredDocuments } from '../domain/validation';
 import { companyAccessApiRepository } from '../infrastructure/company-access-api';
 
 interface DocumentsStepProps {
+  companySize?: CompanySize;
   documents: CompanyDocument[];
   onUpdateDocuments: (docs: CompanyDocument[]) => void;
   onPrev: () => void;
 }
 
-export function DocumentsStep({ documents, onUpdateDocuments, onPrev }: DocumentsStepProps) {
+export function DocumentsStep({ companySize, documents, onUpdateDocuments, onPrev }: DocumentsStepProps) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
-  const handleFileChange = (docId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (docId: string, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
     const validation = validateFileConstraints(file);
-    if (!validation.valid) {
-      setError(validation.error || 'Arquivo inválido.');
+    const signature = validation.valid ? await validateFileSignature(file) : validation;
+    if (!signature.valid) {
+      setError(signature.error || 'Arquivo inválido.');
       return;
     }
 
@@ -45,14 +48,18 @@ export function DocumentsStep({ documents, onUpdateDocuments, onPrev }: Document
     }
 
     if (!selectedFile) {
-      setError('Por favor, anexe o documento obrigatório.');
+      setError('Por favor, anexe o cartão CNPJ.');
+      return;
+    }
+
+    if (!companySize) {
+      setError('Informe o porte da empresa na etapa de identificação.');
       return;
     }
 
     setSubmitting(true);
     try {
-      // Passa explicitamente o porte ('me') e o arquivo selecionado
-      await companyAccessApiRepository.submitAccessRequest('me', selectedFile);
+      await companyAccessApiRepository.submitAccessRequest(companySize, selectedFile);
       router.push('/access-requests/protocolo-gerado');
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Erro inesperado ao submeter.');
@@ -64,9 +71,14 @@ export function DocumentsStep({ documents, onUpdateDocuments, onPrev }: Document
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold tracking-tight">Validação Documental Obrigatória</h2>
-        <p className="text-sm text-muted-foreground">Anexe os documentos necessários para validação do perfil da empresa.</p>
+        <h2 className="text-xl font-bold tracking-tight">Envio do Cartão CNPJ</h2>
+        <p className="text-sm text-muted-foreground">Anexe o cartão CNPJ da empresa (PDF, PNG ou JPEG, até 5 MB).</p>
       </div>
+
+      <p className="p-3 bg-muted/50 text-sm rounded border">
+        O envio não depende de aprovação prévia: o acesso é liberado assim que o pagamento for confirmado.
+        A equipe MonitoraME confere o documento depois e pode revogar o acesso em caso de divergência.
+      </p>
 
       {error && <div className="p-3 bg-destructive/10 text-destructive text-sm rounded border border-destructive/20">{error}</div>}
 
@@ -104,7 +116,7 @@ export function DocumentsStep({ documents, onUpdateDocuments, onPrev }: Document
           disabled={!isComplete || submitting}
           className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium disabled:opacity-50"
         >
-          {submitting ? 'A enviar...' : 'Finalizar Solicitação'}
+          {submitting ? 'A enviar...' : 'Enviar e seguir para o pagamento'}
         </button>
       </div>
     </div>

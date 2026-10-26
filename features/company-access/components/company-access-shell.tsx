@@ -25,7 +25,7 @@ export function CompanyAccessShell() {
           <div className="flex-1 h-0.5 mx-4 bg-border" />
           <div className={`flex items-center space-x-2 ${currentStep >= 3 ? 'text-primary font-semibold' : 'text-muted-foreground'}`}>
             <span className="w-8 h-8 rounded-full border flex items-center justify-center text-sm">3</span>
-            <span>Validação Documental</span>
+            <span>Cartão CNPJ</span>
           </div>
         </nav>
       </div>
@@ -47,7 +47,8 @@ export function CompanyAccessShell() {
           />
         )}
         {currentStep === 3 && (
-          <DocumentsStep 
+          <DocumentsStep
+            companySize={request.companySize}
             documents={request.documents || []}
             onUpdateDocuments={(docs) => setRequest(prev => ({ ...prev, documents: docs }))}
             onPrev={prevStep}
