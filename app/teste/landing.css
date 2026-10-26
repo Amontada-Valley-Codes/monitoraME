@@ -12,8 +12,12 @@
   --landing-section: clamp(5rem, 9vw, 9rem);
   font-family: 'Plus Jakarta Sans', sans-serif;
   color: var(--landing-ink);
-  background: var(--landing-bg);
-  overflow: hidden;
+  width: 100%;
+  max-width: 100%;
+  background:
+    radial-gradient(circle at 95% 5%, #ffe9cc 0, transparent 31%) top / 100% 760px no-repeat,
+    var(--landing-bg);
+  overflow-x: clip;
 }
 
 .landing-page * {
@@ -31,6 +35,8 @@
 
 .landing-container {
   width: min(1180px, calc(100% - clamp(2rem, 8vw, 7rem)));
+  max-width: 100%;
+  min-width: 0;
   margin-inline: auto;
 }
 
@@ -64,7 +70,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--landing-ink);
 }
@@ -85,15 +91,14 @@
   border-radius: 999px;
   background: var(--landing-blue);
   color: #f5f8ff !important;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.02em;
   box-shadow: 0 11px 24px #2058b72a;
-  transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+  transition: background 0.2s, box-shadow 0.2s;
 }
 
 .landing-button:hover {
-  transform: translateY(-3px);
   background: var(--landing-blue-2);
   box-shadow: 0 14px 30px #2058b744;
 }
@@ -118,8 +123,7 @@
 
 .landing-hero {
   position: relative;
-  background: radial-gradient(circle at 95% 5%, #ffe9cc 0, transparent 31%),
-    var(--landing-bg);
+  background: transparent;
 }
 
 .landing-hero-grid {
@@ -253,7 +257,7 @@
 }
 
 .landing-float small {
-  font-size: 0.55rem;
+  font-size: 0.68rem;
   color: var(--landing-muted);
 }
 
@@ -318,7 +322,8 @@
 
 .landing-social h2 {
   margin: 0 0 2rem;
-  font-size: 1.1rem;
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+  line-height: 1.4;
   letter-spacing: -0.03em;
 }
 
@@ -335,8 +340,8 @@
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  color: #6e7d91;
-  font-size: 0.68rem;
+  color: #536680;
+  font-size: 0.72rem;
   line-height: 1;
   letter-spacing: 0.02em;
   font-weight: 800;
@@ -419,7 +424,7 @@
 
 .landing-seal span {
   margin-top: 0.25rem;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -456,7 +461,7 @@
 .landing-about-item p {
   margin: 0;
   color: var(--landing-muted);
-  font-size: 0.76rem;
+  font-size: 0.88rem;
   line-height: 1.6;
 }
 
@@ -596,7 +601,7 @@
 .landing-analytics-highlights p {
   margin: 0;
   color: #b9cae5;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   line-height: 1.55;
 }
 
@@ -637,6 +642,175 @@
   transform-origin: center bottom;
 }
 
+.landing-faq {
+  --landing-faq-spacing: clamp(4.5rem, 8vw, 7.5rem);
+  min-height: 100svh;
+  padding-block: var(--landing-faq-spacing);
+  background: var(--landing-bg);
+}
+
+.landing-faq-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  min-height: calc(100svh - (2 * var(--landing-faq-spacing)));
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(3rem, 8vw, 8rem);
+  min-width: 0;
+}
+
+.landing-faq-intro {
+  position: static;
+  align-self: start;
+  padding-top: 0.5rem;
+}
+
+.landing-faq-intro h2 {
+  max-width: 440px;
+  margin: 0 0 2rem;
+  color: var(--landing-ink);
+  font-size: clamp(2.15rem, 3.5vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.landing-faq-categories {
+  display: grid;
+  justify-items: start;
+  gap: 0.45rem;
+}
+
+.landing-faq-category {
+  min-height: 2.65rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--landing-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.landing-faq-category:hover {
+  color: var(--landing-blue);
+}
+
+.landing-faq-category[aria-pressed="true"] {
+  min-width: 12.5rem;
+  border-color: #b9d7f4;
+  color: var(--landing-blue);
+  background: #e7f3ff;
+}
+
+.landing-faq-category:focus-visible {
+  outline: 3px solid var(--landing-orange);
+  outline-offset: 2px;
+}
+
+.landing-faq-list {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  align-content: start;
+  gap: 0.75rem;
+  overflow: visible;
+}
+
+.landing-faq-item {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--landing-line);
+  border-radius: 14px;
+  background: #fff;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.landing-faq-item:has([aria-expanded="true"]) {
+  border-color: #c7d9f4;
+  background: #f9fbff;
+}
+
+.landing-faq-item h3 {
+  margin: 0;
+  font-size: inherit;
+}
+
+.landing-faq-question {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 4.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.15rem 1.35rem;
+  border: 0;
+  color: var(--landing-ink);
+  background: transparent;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.landing-faq-question > span:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.landing-faq-question:hover {
+  color: var(--landing-blue);
+}
+
+.landing-faq-question:focus-visible {
+  outline: 3px solid var(--landing-orange);
+  outline-offset: -4px;
+  border-radius: 14px;
+}
+
+.landing-faq-icon {
+  display: grid;
+  flex: 0 0 1.8rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--landing-blue);
+  background: #eaf1fb;
+}
+
+.landing-faq-answer {
+  padding: 0 1.35rem 1.3rem;
+}
+
+.landing-faq-answer[hidden] {
+  display: none;
+}
+
+.landing-faq-answer p {
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--landing-line);
+  color: var(--landing-muted);
+  font-size: 0.9rem;
+  line-height: 1.75;
+}
+
 .landing-service-icon {
   display: grid;
   place-items: center;
@@ -661,7 +835,7 @@
 .landing-service-card p {
   margin: 0;
   color: var(--landing-muted);
-  font-size: 0.76rem;
+  font-size: 0.88rem;
   line-height: 1.65;
 }
 
@@ -838,6 +1012,83 @@
   .landing-register-copy h2 { max-width: 520px; }
 }
 
+@media (max-width: 850px) {
+  .landing-faq {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .landing-faq-layout {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 2.25rem;
+  }
+
+  .landing-faq-intro {
+    position: static;
+    max-width: 620px;
+  }
+
+  .landing-faq-list {
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 520px) {
+  .landing-faq {
+    padding-block: 4rem;
+  }
+
+  .landing-faq-intro h2 {
+    margin-bottom: 1.25rem;
+    font-size: clamp(1.75rem, 8vw, 2.25rem);
+    line-height: 1.1;
+  }
+
+  .landing-faq-categories {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    justify-items: stretch;
+    gap: 0.25rem;
+    padding: 0.1rem 0 0.25rem;
+  }
+
+  .landing-faq-category,
+  .landing-faq-category[aria-pressed="true"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.9rem;
+    border-radius: 0.75rem;
+    overflow-wrap: anywhere;
+    font-size: 0.95rem;
+  }
+
+  .landing-faq-list {
+    min-height: 0;
+  }
+
+  .landing-faq-question {
+    min-height: 4rem;
+    gap: 0.75rem;
+    padding: 1rem;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .landing-faq-answer {
+    padding: 0 1rem 1rem;
+  }
+
+  .landing-faq-answer p {
+    font-size: 0.9rem;
+  }
+}
+
 .landing-footer {
   background: #0b234f;
   color: #d9e6f8;
@@ -875,7 +1126,7 @@
 .landing-footer-group a {
   width: max-content;
   color: #b5c7e1;
-  font-size: 0.76rem;
+  font-size: 0.82rem;
 }
 
 .landing-footer-bottom {
@@ -889,24 +1140,8 @@
 }
 
 .landing-footer-bottom small {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: #a7bada;
-}
-
-.landing-footer-social {
-  display: flex;
-  gap: 0.6rem;
-}
-
-.landing-footer-social span {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #a9bde261;
-  border-radius: 50%;
-  font-size: 0.7rem;
-  font-weight: 800;
 }
 
 @media (max-width: 1000px) {
@@ -976,8 +1211,12 @@
     font-size: clamp(2.7rem, 10vw, 4.5rem);
   }
   .landing-actions {
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
     gap: 1rem;
+  }
+  .landing-actions .landing-button {
+    width: 100%;
   }
   .landing-hero-art {
     height: 400px;
@@ -1011,7 +1250,7 @@
     row-gap: 1.2rem;
   }
   .landing-logo-placeholder {
-    font-size: 0.58rem;
+    font-size: 0.68rem;
   }
   .landing-about-grid {
     grid-template-columns: 1fr;
@@ -1064,6 +1303,17 @@
 }
 
 @media (max-width: 480px) {
+  .landing-about-item p,
+  .landing-service-card p,
+  .landing-analytics-highlights p {
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  .landing-analytics-highlights h3 {
+    font-size: 0.95rem;
+  }
+
   .landing-hero-art {
     height: 330px;
   }
@@ -1109,7 +1359,7 @@
     gap: 1rem;
   }
   .landing-analytics-visual {
-    height: 440px;
+    height: clamp(300px, 90vw, 380px);
   }
   .landing-analytics-people {
     transform: scale(1.04);
@@ -1243,10 +1493,11 @@
   display: block;
   margin-bottom: .45rem;
   color: var(--landing-ink);
-  font-size: .72rem;
+  font-size: .875rem;
   font-weight: 700;
 }
 .landing-page .landing-municipality-trigger {
+  cursor: pointer;
   border-color: var(--landing-line);
   background: var(--landing-bg);
   color: var(--landing-ink);
@@ -1255,9 +1506,10 @@
 .landing-page .landing-municipality-trigger svg:first-child { color: var(--landing-blue); }
 .landing-page .landing-municipality-trigger:hover { background: #eaf1fb; }
 .landing-page .landing-municipality-submit {
+  cursor: pointer;
   background: var(--landing-blue);
   color: #f5f8ff;
-  font-size: .76rem;
+  font-size: .875rem;
   font-weight: 800;
 }
 .landing-page .landing-municipality-submit:hover { background: var(--landing-blue-2); }

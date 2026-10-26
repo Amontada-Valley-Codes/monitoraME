@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, BarChart3, BriefcaseBusiness, ChevronDown, Database, Landmark, Layers3, MapPinned, Network, Search, SearchCheck, TrendingUp, UsersRound } from "lucide-react";
+import { ArrowUpRight, BarChart3, BriefcaseBusiness, Database, Landmark, Layers3, MapPinned, Network, Search, SearchCheck, TrendingUp, UsersRound } from "lucide-react";
 import { testeContent as c } from "./content";
 import { MunicipalitySearch } from "./municipality-search";
 import { LandingLeadCta } from "./landing-lead-cta";
+import { Header } from "@/components/header";
+import { LandingFaq } from "@/components/landing/landing-faq";
 
 const icons = {
   search: Search,
@@ -17,34 +19,7 @@ const socialIcons = [BriefcaseBusiness, Landmark, Database, SearchCheck, MapPinn
 export function Landing() {
   return (
     <div className="landing-page" id="inicio">
-      {/* Cabeçalho */}
-      <header className="landing-header">
-        <div className="landing-container landing-header-inner">
-          <a className="landing-brand" href="#inicio" aria-label="MonitoraME, início">
-            <Image
-              src="/brand/default-text-dark.svg"
-              alt="MonitoraME"
-              width={176}
-              height={22}
-              priority
-            />
-          </a>
-
-          <nav className="landing-nav" aria-label="Navegação da página de demonstração">
-            {c.nav.map((item) => (
-              <a href={item.href} key={item.label}>
-                {item.label}
-                {"dropdown" in item && item.dropdown && <ChevronDown size={12} aria-hidden="true" />}
-              </a>
-            ))}
-          </nav>
-
-          <a className="landing-button landing-header-cta" href="#criar-conta">
-            {c.headerCta}
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
-        </div>
-      </header>
+      <Header />
 
       {/* Conteúdo Principal */}
       <main>
@@ -54,14 +29,9 @@ export function Landing() {
             <div className="landing-hero-copy">
               <h1 id="landing-hero-title">{c.hero.title}</h1>
               <p>{c.hero.description}</p>
-              
-              <div className="landing-actions p-6">
-                <Link className="landing-button" href="/oportunidades">
+              <div className="landing-actions">
+                <Link className="landing-button landing-button-secondary" href="/oportunidades">
                   {c.hero.cta}
-                  <ArrowUpRight size={17} aria-hidden="true" />
-                </Link>
-                <Link className="landing-button landing-button-secondary" href="/analitico">
-                  Explorar poder público
                   <ArrowUpRight size={17} aria-hidden="true" />
                 </Link>
               </div>
@@ -92,7 +62,6 @@ export function Landing() {
 
           <div className="landing-container pt-8 landing-social-wrap">
             <div className="landing-social">
-              {/* <h2>{c.social.title}</h2> */}
               <div className="landing-logo-row">
                 {c.social.logos.map((logo, i) => {
                   const SocialIcon = socialIcons[i];
@@ -120,10 +89,6 @@ export function Landing() {
                   fill
                   sizes="(max-width: 700px) 90vw, 40vw"
                 />
-              </div>
-              <div className="landing-seal">
-                <strong>{c.about.sealValue}</strong>
-                <span>{c.about.sealLabel}</span>
               </div>
             </div>
 
@@ -216,6 +181,8 @@ export function Landing() {
           </div>
         </section>
 
+        <LandingFaq />
+
         {/* CTA de cadastro */}
         <section className="landing-register" id="criar-conta" aria-labelledby="landing-register-title">
           <div className="landing-container landing-register-grid">
@@ -256,13 +223,6 @@ export function Landing() {
 
           <div className="landing-footer-bottom">
             <small>{c.footer.copyright}</small>
-            <div className="landing-footer-social" aria-label="Redes sociais (ilustração)">
-              {c.footer.social.map((item) => (
-                <span title={`${item.label} — ilustrativo`} key={item.label}>
-                  {item.glyph}
-                </span>
-              ))}
-            </div>
           </div>
         </div>
       </footer>
