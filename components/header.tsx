@@ -36,7 +36,7 @@ export function Header() {
 							width={160}
 							height={36}
 							priority
-							className="h-4 w-auto sm:h-6"
+							className="h-5 w-auto sm:h-6"
 						/>
 					</Link>
 					<DesktopNav />

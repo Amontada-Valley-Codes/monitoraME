@@ -14,11 +14,10 @@ export const testeContent = {
     description: "Descubra oportunidades de compras públicas e entenda o mercado da sua região em um só lugar.",
     cta: "Explorar oportunidades",
     play: "Conhecer a plataforma",
-    chartLabel: "Visão de mercado*",
+    chartLabel: "Ilustração",
   },
   social: {
-    // title: "Conectando quem faz o Ceará acontecer",
-    logos: ["NEGÓCIOS", "PREFEITURAS", "DADOS", "OPORTUNIDADES", "TERRITÓRIOS", "CONEXÕES"],
+    logos: ["EMPRESAS", "PREFEITURAS", "DADOS PÚBLICOS", "OPORTUNIDADES", "MUNICÍPIOS", "TRANSPARÊNCIA"],
     municipality: {
       label: "Município do Ceará",
       placeholder: "Selecione um município",
@@ -33,8 +32,6 @@ export const testeContent = {
     eyebrow: "QUEM SOMOS",
     title: "Dados claros. Decisões melhores.",
     description: "O MonitoraME aproxima pequenos negócios das informações que ajudam a encontrar caminhos no mercado público.",
-    sealValue: "25+",
-    sealLabel: "indicadores*",
     items: [
       { title: "Compras públicas", description: "Explore editais e acompanhe oportunidades com mais contexto." },
       { title: "Inteligência territorial", description: "Observe tendências e conheça melhor sua região." },
@@ -61,23 +58,12 @@ export const testeContent = {
       { title: "Comparações objetivas", description: "Cenários lado a lado e despesas empenhadas em detalhe." },
     ],
   },
-  results: {
-    title: "Vamos construir pontes entre dados e oportunidades.",
-    description: "Informação acessível para quem quer entender o mercado público e fazer escolhas mais bem informadas.",
-    metrics: [
-      { value: "18K+", label: "REGISTROS*" },
-      { value: "7K+", label: "OPORTUNIDADES*" },
-      { value: "4,7", label: "INDICADOR*" },
-    ],
-  },
   footer: {
-    // tagline: "Dados públicos para novas possibilidades.",
     groups: [
       { title: "Plataforma", links: [{ label: "Início", href: "#inicio" }, { label: "Soluções", href: "#solucoes" }] },
       { title: "Conheça", links: [{ label: "Sobre", href: "#sobre" }, { label: "Criar conta", href: "#criar-conta" }] },
-      { title: "Contato", links: [{ label: "Fale conosco", href: "#contato" }, { label: "Voltar ao topo", href: "#inicio" }] },
+      { title: "Acessar", links: [{ label: "Entrar", href: "/login" }, { label: "Criar conta", href: "#criar-conta" }] },
     ],
     copyright: "© MonitoraME. Página conceitual de demonstração.",
-    social: [{ label: "LinkedIn", glyph: "in" }, { label: "Instagram", glyph: "◎" }, { label: "YouTube", glyph: "▷" }],
   },
 } as const;

@@ -5,6 +5,7 @@ import { testeContent as c } from "./content";
 import { MunicipalitySearch } from "./municipality-search";
 import { LandingLeadCta } from "./landing-lead-cta";
 import { Header } from "@/components/header";
+import { LandingFaq } from "@/components/landing/landing-faq";
 
 const icons = {
   search: Search,
@@ -28,17 +29,12 @@ export function Landing() {
             <div className="landing-hero-copy">
               <h1 id="landing-hero-title">{c.hero.title}</h1>
               <p>{c.hero.description}</p>
-              
-              {/* <div className="landing-actions p-6">
-                <Link className="landing-button" href="/oportunidades">
+              <div className="landing-actions">
+                <Link className="landing-button landing-button-secondary" href="/oportunidades">
                   {c.hero.cta}
                   <ArrowUpRight size={17} aria-hidden="true" />
                 </Link>
-                <Link className="landing-button landing-button-secondary" href="/analitico">
-                  Explorar poder público
-                  <ArrowUpRight size={17} aria-hidden="true" />
-                </Link>
-              </div> */}
+              </div>
             </div>
 
             <div className="landing-hero-art">
@@ -66,7 +62,6 @@ export function Landing() {
 
           <div className="landing-container pt-8 landing-social-wrap">
             <div className="landing-social">
-              {/* <h2>{c.social.title}</h2> */}
               <div className="landing-logo-row">
                 {c.social.logos.map((logo, i) => {
                   const SocialIcon = socialIcons[i];
@@ -94,10 +89,6 @@ export function Landing() {
                   fill
                   sizes="(max-width: 700px) 90vw, 40vw"
                 />
-              </div>
-              <div className="landing-seal">
-                <strong>{c.about.sealValue}</strong>
-                <span>{c.about.sealLabel}</span>
               </div>
             </div>
 
@@ -190,6 +181,8 @@ export function Landing() {
           </div>
         </section>
 
+        <LandingFaq />
+
         {/* CTA de cadastro */}
         <section className="landing-register" id="criar-conta" aria-labelledby="landing-register-title">
           <div className="landing-container landing-register-grid">
@@ -230,13 +223,6 @@ export function Landing() {
 
           <div className="landing-footer-bottom">
             <small>{c.footer.copyright}</small>
-            <div className="landing-footer-social" aria-label="Redes sociais (ilustração)">
-              {c.footer.social.map((item) => (
-                <span title={`${item.label} — ilustrativo`} key={item.label}>
-                  {item.glyph}
-                </span>
-              ))}
-            </div>
           </div>
         </div>
       </footer>

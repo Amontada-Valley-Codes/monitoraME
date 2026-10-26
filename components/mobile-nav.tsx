@@ -15,7 +15,10 @@ export function MobileNav() {
 				aria-controls="mobile-menu"
 				aria-expanded={open}
 				aria-label={open ? "Fechar menu" : "Abrir menu"}
-				className="relative border-0 bg-transparent shadow-none hover:bg-transparent active:translate-y-0"
+				className={cn(
+					"relative border-0 bg-transparent shadow-none hover:bg-transparent active:translate-y-0",
+					open && "invisible"
+				)}
 				onClick={() => setOpen(!open)}
 				size="icon"
 				variant="ghost"
@@ -40,9 +43,19 @@ export function MobileNav() {
 				</div>
 			</Button>
 			{open && (
-				<Portal className="top-14">
+				<Portal className="top-14 z-[60]">
 					<PortalBackdrop />
+					<Button
+						aria-label="Fechar menu"
+						className="absolute -top-11 right-4 z-50 border-0 bg-transparent shadow-none hover:bg-transparent active:translate-y-0"
+						onClick={() => setOpen(false)}
+						size="icon"
+						variant="ghost"
+					>
+						<XIcon aria-hidden="true" />
+					</Button>
 					<div
+						id="mobile-menu"
 						className={cn(
 							"min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 [touch-action:pan-y]",
 							"data-[slot=open]:zoom-in-97 ease-out data-[slot=open]:animate-in"
