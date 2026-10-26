@@ -333,20 +333,20 @@
   }
 
   .dark .analytics-shell-scale {
-    --background: #071a3b;
-    --card: #0b234f;
-    --card-foreground: #f4f7fd;
-    --muted: #102b62;
-    --muted-foreground: #b9cae5;
-    --accent: #164b9c;
-    --accent-foreground: #f4f7fd;
-    --border: #294c7e;
-    --input: #52719d;
-    --sidebar: #0b234f;
-    --sidebar-foreground: #b9cae5;
-    --sidebar-accent: #164b9c;
-    --sidebar-accent-foreground: #f4f7fd;
-    --sidebar-border: #294c7e;
+    --background: oklch(0.145 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
   }
 
   .analytics-shell-scale .dashboard-overview {
