@@ -4,6 +4,10 @@ import { AdminSidebar } from '@/features/admin/components/admin-sidebar';
 import { AdminPageSkeleton } from '@/features/admin/components/admin-states';
 import { AdminGate } from '@/features/admin/server/admin-gate';
 
+// The admin gate reads the session per request and may replace its children (restricted access),
+// so descendant segments cannot always be rendered during instant-navigation validation.
+export const instant = false;
+
 export const metadata: Metadata = {
   title: 'Painel administrativo · MonitoraME',
   robots: { index: false, follow: false },
