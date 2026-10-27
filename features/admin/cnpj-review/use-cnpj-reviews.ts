@@ -2,17 +2,20 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { getAccessRequestErrorMessage } from '../access-requests/access-requests.service';
-import { apiCnpjReviewRepository, createDemoCnpjReviewRepository, type CnpjReviewRepository } from './cnpj-review.service';
+import { apiCnpjReviewRepository, CnpjReviewApiError, createDemoCnpjReviewRepository, type CnpjReviewRepository } from './cnpj-review.service';
 import { CnpjReviewRuleError } from './rules';
-import type { CnpjCardReview, RevokeAccessPayload, VerificationPayload } from './types';
+import type { CnpjCardReview, RevertRevocationPayload, RevokeAccessPayload, ValidatePayload } from './types';
 
 type State =
   | { status: 'loading' }
-  | { status: 'error' }
+  | { status: 'error'; message: string }
   | { status: 'ready'; reviews: CnpjCardReview[]; source: 'api' | 'demo' };
 
-export function useCnpjReviews(reviewerName: string) {
+/**
+ * Na sessão demonstrativa (desenvolvimento, sem login real) as rotas protegidas respondem 401:
+ * nesse caso a fila usa os dados demonstrativos. Com sessão real, 401/403 bloqueiam a tela.
+ */
+export function useCnpjReviews(reviewerName: string, demoSession: boolean) {
   const demo = useMemo(() => createDemoCnpjReviewRepository(reviewerName), [reviewerName]);
   const repository = useRef<CnpjReviewRepository>(apiCnpjReviewRepository);
   const [state, setState] = useState<State>({ status: 'loading' });
@@ -25,17 +28,16 @@ export function useCnpjReviews(reviewerName: string) {
       repository.current = apiCnpjReviewRepository;
       setState({ status: 'ready', reviews, source: 'api' });
       if (notify) toast.success('Fila sincronizada com a API.');
-    } catch {
-      try {
-        const reviews = await demo.listReviews();
-        repository.current = demo;
-        setState({ status: 'ready', reviews, source: 'demo' });
-        if (notify) toast.info('API indisponível. Exibindo dados demonstrativos.');
-      } catch {
-        setState({ status: 'error' });
+    } catch (error) {
+      if (!demoSession && error instanceof CnpjReviewApiError && (error.status === 401 || error.status === 403)) {
+        setState({ status: 'error', message: error.message });
+        return;
       }
+      repository.current = demo;
+      setState({ status: 'ready', reviews: await demo.listReviews(), source: 'demo' });
+      if (notify) toast.info('API indisponível. Exibindo dados demonstrativos.');
     }
-  }, [demo]);
+  }, [demo, demoSession]);
 
   useEffect(() => {
     // Sincronização inicial com a API externa.
@@ -54,32 +56,30 @@ export function useCnpjReviews(reviewerName: string) {
       toast.success(success);
       return true;
     } catch (error) {
-      toast.error(error instanceof CnpjReviewRuleError ? error.message : getAccessRequestErrorMessage(error, 'Não foi possível concluir a operação. Nada foi alterado.'));
+      const known = error instanceof CnpjReviewRuleError || error instanceof CnpjReviewApiError;
+      toast.error(known ? error.message : 'Não foi possível concluir a operação. Nada foi alterado.');
       return false;
     } finally {
       setPendingId(null);
     }
   };
 
-  const verify = (review: CnpjCardReview, payload: VerificationPayload) =>
-    run(review, () => repository.current.recordVerification(review, payload), payload.result === 'validated' ? 'Cartão CNPJ validado.' : 'Divergência registrada no histórico.');
-
-  const revoke = (review: CnpjCardReview, payload: RevokeAccessPayload) =>
-    run(review, () => repository.current.revokeAccess(review, payload), `Acesso de ${review.company_name} revogado. As sessões serão encerradas na próxima sincronização.`);
-
-  /** Abre o documento por link temporário, sem armazená-lo na interface. */
-  const openDocument = async (review: CnpjCardReview) => {
-    try {
-      const link = await repository.current.getDocumentLink(review);
-      if (!link) {
+  return {
+    state,
+    pendingId,
+    reload: () => load(true),
+    validate: (review: CnpjCardReview, payload: ValidatePayload) => run(review, () => repository.current.validate(review, payload), 'Cartão CNPJ validado.'),
+    revoke: (review: CnpjCardReview, payload: RevokeAccessPayload) =>
+      run(review, () => repository.current.revoke(review, payload), `Acesso de ${review.company_name} revogado. As permissões são atualizadas na próxima sincronização da sessão.`),
+    revert: (review: CnpjCardReview, payload: RevertRevocationPayload) => run(review, () => repository.current.revert(review, payload), 'Revogação revertida.'),
+    /** Abre o documento pelo link fornecido pela API, sem armazená-lo na interface. */
+    openDocument(review: CnpjCardReview) {
+      const url = review.documents[0]?.url;
+      if (!url) {
         toast.info('No ambiente demonstrativo não há arquivo real para exibir.');
         return;
       }
-      window.open(link.url, '_blank', 'noopener,noreferrer');
-    } catch (error) {
-      toast.error(getAccessRequestErrorMessage(error, 'Não foi possível abrir o cartão CNPJ.'));
-    }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    },
   };
-
-  return { state, pendingId, reload: () => load(true), verify, revoke, openDocument };
 }

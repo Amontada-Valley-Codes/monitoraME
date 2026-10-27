@@ -34,6 +34,10 @@ export function getAccessRequestErrorMessage(
   return fallbackMessage;
 }
 
+/**
+ * @deprecated O backend responde { data, meta } e exige Bearer token (cookie httpOnly).
+ * Use a rota interna /api/admin/access-requests via `cnpj-review`.
+ */
 export async function fetchAdminAccessRequests(
   status: 'pending' | 'completed' = 'pending',
 ): Promise<AdminAccessRequest[]> {
