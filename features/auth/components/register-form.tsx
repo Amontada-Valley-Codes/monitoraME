@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Check, Eye, EyeOff, IdCard, LoaderCircle, LockKeyhole, Mail, Phone, UserRound } from "lucide-react";
@@ -12,9 +12,19 @@ import { Input } from "@/components/ui/input";
 import { authSchema, type AuthFormData, completeAuthSchema, type CompleteAuthFormData } from "../schemas/auth.schema";
 
 type SubmitResult = { error?: string } | void;
+
 type RegisterFormProps =
-  | { mode?: "register"; onSubmitAction: (data: AuthFormData) => Promise<SubmitResult>; variant?: "default" | "landing" }
-  | { mode: "complete"; onSubmitAction: (data: CompleteAuthFormData) => Promise<SubmitResult> };
+  | { 
+      mode?: "register"; 
+      onSubmitAction: (data: AuthFormData) => Promise<SubmitResult>; 
+      variant?: "default" | "landing";
+      defaultValues?: Partial<AuthFormData>;
+    }
+  | { 
+      mode: "complete"; 
+      onSubmitAction: (data: CompleteAuthFormData) => Promise<SubmitResult>;
+      defaultValues?: Partial<CompleteAuthFormData>;
+    };
 
 const fieldClass = "h-11 rounded-lg bg-background pl-10";
 
@@ -24,9 +34,17 @@ export function RegisterForm(props: RegisterFormProps) {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const { register, handleSubmit, control, formState: { errors } } = useForm<CompleteAuthFormData>({
+
+  const { register, handleSubmit, control, reset, formState: { errors } } = useForm<CompleteAuthFormData>({
     resolver: zodResolver(isCompletion ? completeAuthSchema : authSchema) as Resolver<CompleteAuthFormData>,
+    defaultValues: props.defaultValues as CompleteAuthFormData,
   });
+
+  useEffect(() => {
+    if (props.defaultValues) {
+      reset(props.defaultValues);
+    }
+  }, [props.defaultValues, reset]);
 
   const password = useWatch({ control, name: "senha" }) || "";
   const requirements = [
@@ -52,10 +70,16 @@ export function RegisterForm(props: RegisterFormProps) {
   return (
     <div className={`mx-auto w-full ${isLanding ? "max-w-none" : "max-w-md"}`}>
       <div className="mb-7">
-        <span className={`eyebrow ${isLanding ? "text-white/70" : "text-primary"}`}>{isCompletion ? "Última etapa" : "Comece agora"}</span>
-        <h2 className={`mt-3 text-3xl font-bold tracking-[-0.04em] sm:text-4xl ${isLanding ? "text-white" : "text-foreground"}`}>{isCompletion ? "Complete seu cadastro." : "Crie sua conta."}</h2>
+        <span className={`eyebrow ${isLanding ? "text-white/70" : "text-primary"}`}>
+          {isCompletion ? "Última etapa" : "Comece agora"}
+        </span>
+        <h2 className={`mt-3 text-3xl font-bold tracking-[-0.04em] sm:text-4xl ${isLanding ? "text-white" : "text-foreground"}`}>
+          {isCompletion ? "Complete seu cadastro." : "Crie sua conta."}
+        </h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          {isCompletion ? "Revise seus dados e defina a senha que usará nos próximos acessos." : "Preencha seus dados para acessar as análises e oportunidades do MonitoraME."}
+          {isCompletion 
+            ? "Revise seus dados e defina a senha que usará nos próximos acessos." 
+            : "Preencha seus dados para acessar as análises e oportunidades do MonitoraME."}
         </p>
       </div>
 
@@ -91,7 +115,9 @@ export function RegisterForm(props: RegisterFormProps) {
         <div className="grid grid-cols-2 gap-x-3 gap-y-1 border border-border/70 bg-muted/35 p-3">
           {requirements.map(([met, label]) => (
             <span key={label} className={`flex items-center gap-1.5 text-[10px] ${met ? "font-semibold text-success" : "text-muted-foreground"}`}>
-              <span className={`flex size-3.5 items-center justify-center rounded-full border ${met ? "border-success bg-success text-white" : "border-input"}`}>{met && <Check className="size-2.5" />}</span>
+              <span className={`flex size-3.5 items-center justify-center rounded-full border ${met ? "border-success bg-success text-white" : "border-input"}`}>
+                {met && <Check className="size-2.5" />}
+              </span>
               {label}
             </span>
           ))}
@@ -106,19 +132,46 @@ export function RegisterForm(props: RegisterFormProps) {
         </div>
 
         <Button type="submit" className="h-12 w-full rounded-lg text-sm font-semibold" disabled={loading}>
-          {loading ? <><LoaderCircle className="size-4 animate-spin" />Salvando...</> : <>{isCompletion ? "Concluir e acessar" : "Criar conta"}<ArrowRight className="size-4" /></>}
+          {loading ? (
+            <><LoaderCircle className="size-4 animate-spin" />Salvando...</>
+          ) : (
+            <>{isCompletion ? "Concluir e acessar" : "Criar conta"}<ArrowRight className="size-4" /></>
+          )}
         </Button>
       </form>
 
-      <p className={`mt-5 text-center text-xs ${isLanding ? "text-white/75" : "text-muted-foreground"}`}>Já possui uma conta? <Link href="/login" className={`font-semibold hover:underline ${isLanding ? "text-white" : "text-primary"}`}>Faça login</Link></p>
+      <p className={`mt-5 text-center text-xs ${isLanding ? "text-white/75" : "text-muted-foreground"}`}>
+        Já possui uma conta? <Link href="/login" className={`font-semibold hover:underline ${isLanding ? "text-white" : "text-primary"}`}>Faça login</Link>
+      </p>
     </div>
   );
 }
 
 function Field({ id, label, error, icon, children }: { id: string; label: string; error?: string; icon: React.ReactElement; children: React.ReactNode }) {
-  return <div><label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-foreground">{label}</label><div className="relative"><span className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-muted-foreground [&>svg]:size-4">{icon}</span>{children}</div>{error && <p role="alert" className="mt-1 text-xs text-destructive">{error}</p>}</div>;
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-foreground">{label}</label>
+      <div className="relative">
+        <span className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-muted-foreground [&>svg]:size-4">{icon}</span>
+        {children}
+      </div>
+      {error && <p role="alert" className="mt-1 text-xs text-destructive">{error}</p>}
+    </div>
+  );
 }
 
 function PasswordField({ id, label, visible, onToggle, error, children }: { id: string; label: string; visible: boolean; onToggle: () => void; error?: string; children: React.ReactNode }) {
-  return <div><label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-foreground">{label}</label><div className="relative"><LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />{children}<button type="button" onClick={onToggle} aria-label={visible ? "Ocultar senha" : "Mostrar senha"} className="absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">{visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button></div>{error && <p role="alert" className="mt-1 text-xs text-destructive">{error}</p>}</div>;
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-foreground">{label}</label>
+      <div className="relative">
+        <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
+        {children}
+        <button type="button" onClick={onToggle} aria-label={visible ? "Ocultar senha" : "Mostrar senha"} className="absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+          {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+        </button>
+      </div>
+      {error && <p role="alert" className="mt-1 text-xs text-destructive">{error}</p>}
+    </div>
+  );
 }
