@@ -29,13 +29,13 @@ function Restricted({ message }: { message: string }) {
 }
 
 export default function BillingPage() {
-  const { role } = useAdminSession();
+  const { role, demo } = useAdminSession();
   if (!canManageCompanies(role)) return <Restricted message="A gestão de produtos e preços de billing é exclusiva do perfil Administrador." />;
-  return <BillingCatalog />;
+  return <BillingCatalog demoSession={demo} />;
 }
 
-function BillingCatalog() {
-  const billing = useBilling();
+function BillingCatalog({ demoSession }: { demoSession: boolean }) {
+  const billing = useBilling(demoSession);
   const [tab, setTab] = useState<'active' | 'archived'>('active');
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<BillingProduct | null>(null);
@@ -97,7 +97,7 @@ function BillingCatalog() {
             <Card className="p-6 shadow-none">
               <EmptyState
                 title={tab === 'active' ? 'Nenhum produto ativo' : 'Nenhum produto arquivado'}
-                description={tab === 'active' ? 'Crie um produto com o primeiro preço para oferecê-lo na contratação.' : 'Produtos arquivados aparecem aqui com o histórico de preços.'}
+                description={tab === 'active' ? 'Crie um produto com o primeiro preço para oferecê-lo na contratação.' : 'A API lista apenas produtos ativos: os arquivados aparecem aqui até a próxima sincronização.'}
               />
             </Card>
           )}

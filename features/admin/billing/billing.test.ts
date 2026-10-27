@@ -28,6 +28,14 @@ const product: BillingProduct = {
 };
 
 describe('as cinco operações de billing', () => {
+  it('lista o catálogo por GET /subscriptions/plans, já que não há listagem administrativa', async () => {
+    mock.onGet(`${BACKEND}/subscriptions/plans`).reply(200, [{ ...product, userLimit: null }]);
+    const response = await billingHandlers.list(request('GET'));
+    expect(response.status).toBe(200);
+    expect(mock.history.get[0].url).toBe(`${BACKEND}/subscriptions/plans`);
+    expect(mock.history.get[0].headers?.Authorization).toBe(`Bearer ${token('ADMIN')}`);
+  });
+
   it('POST /admin/billing/products cria produto e primeiro preço', async () => {
     mock.onPost(`${BACKEND}/admin/billing/products`).reply(201, product);
     const body = { code: 'ANALYTICS', name: 'Analytics', description: 'Acesso aos indicadores e análises do TCE-CE', amountInCents: 4990, currency: 'BRL', interval: 'month' };

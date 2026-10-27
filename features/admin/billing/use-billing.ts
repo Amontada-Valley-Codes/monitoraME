@@ -28,7 +28,11 @@ export const applyReplacedPrice = (products: BillingProduct[], previousId: strin
 export const archiveLocally = (products: BillingProduct[], productId: string, returned: BillingProduct | null) =>
   products.map((item) => (item.id !== productId ? item : returned && returned.id === productId ? returned : { ...item, active: false }));
 
-export function useBilling() {
+/**
+ * Na sessão demonstrativa (desenvolvimento, sem login real) as rotas protegidas respondem 401:
+ * nesse caso a tela usa o catálogo demonstrativo. Com sessão real, 401/403 bloqueiam a tela.
+ */
+export function useBilling(demoSession: boolean) {
   const demo = useMemo(() => createDemoBillingRepository(), []);
   const repository = useRef<BillingRepository>(apiBillingRepository);
   const [state, setState] = useState<State>({ status: 'loading' });
@@ -41,7 +45,7 @@ export function useBilling() {
       setState({ status: 'ready', products, source: 'api' });
       if (notify) toast.success('Catálogo sincronizado com a API.');
     } catch (error) {
-      if (error instanceof BillingApiError && (error.status === 401 || error.status === 403)) {
+      if (!demoSession && error instanceof BillingApiError && (error.status === 401 || error.status === 403)) {
         setState({ status: 'error', message: error.message });
         return;
       }
@@ -49,7 +53,7 @@ export function useBilling() {
       setState({ status: 'ready', products: await demo.listProducts(), source: 'demo' });
       if (notify) toast.info('API de billing indisponível. Exibindo catálogo demonstrativo.');
     }
-  }, [demo]);
+  }, [demo, demoSession]);
 
   useEffect(() => {
     // Sincronização inicial com a API externa.
