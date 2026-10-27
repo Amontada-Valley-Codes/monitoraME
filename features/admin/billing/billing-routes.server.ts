@@ -61,7 +61,8 @@ async function forward(request: NextRequest, method: Method, path: string, body?
 const id = (value: string) => encodeURIComponent(value);
 
 export const billingHandlers = {
-  list: (request: NextRequest) => forward(request, 'GET', '/admin/billing/products'),
+  /** Não há listagem administrativa: o catálogo vem de GET /subscriptions/plans (somente produtos ativos). */
+  list: (request: NextRequest) => forward(request, 'GET', '/subscriptions/plans'),
 
   async createProduct(request: NextRequest) {
     const auth = requireAdmin(request);
