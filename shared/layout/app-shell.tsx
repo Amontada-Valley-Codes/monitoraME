@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode, type CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
   MapPinned,
@@ -15,8 +15,25 @@ import {
   Share2,
   MessageCircle,
   House,
+  User,
+  Settings,
+  LogOut,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from '@/components/ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   Sidebar,
   SidebarProvider,
@@ -142,13 +159,50 @@ function Navigation() {
   );
 }
 
-function ShellContent({ children }: { children: ReactNode }) {
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'SM';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+export interface ShellUserProps {
+  userName?: string;
+  userEmail?: string;
+  userAvatarUrl?: string;
+  profileHref?: string;
+  settingsHref?: string;
+}
+
+function ShellContent({
+  children,
+  userName = 'Sara Magalhães',
+  userEmail = 'sara.magalhaes@monitorame.com.br',
+  userAvatarUrl,
+  profileHref = '/perfil',
+  settingsHref = '/perfil',
+}: { children: ReactNode } & ShellUserProps) {
   const path = usePathname();
+  const router = useRouter();
   const { navigate, state, filters } = useAnalytics();
   const protectedNavigate = useProtectedNavigate();
   const [search, setSearch] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { state: sidebarState, isMobile, openMobile } = useSidebar();
   const isOverview = path === '/analitico';
+  const userInitials = getInitials(userName);
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await fetch('/api/session', { method: 'DELETE' });
+    } catch {
+      // Ignora falha de rede ao encerrar sessão local
+    } finally {
+      router.replace('/login');
+      router.refresh();
+    }
+  };
 
   const current = path.startsWith('/analytics/empenhos/')
     ? NAV.find((item) => item.path === '/analitico/empenhos')!
@@ -245,6 +299,84 @@ function ShellContent({ children }: { children: ReactNode }) {
             >
               <Search className="size-4" />
             </Button>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Abrir menu do perfil do usuário"
+                  className="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:outline-none data-[state=open]:bg-slate-100"
+                >
+                  <Avatar className="size-9 border border-slate-200">
+                    {userAvatarUrl && <AvatarImage src={userAvatarUrl} alt={userName} />}
+                    <AvatarFallback className="bg-blue-50 text-xs font-semibold text-blue-700">
+                      {userInitials}
+                    </AvatarFallback>
+                  </Avatar>
+
+                  <div className="hidden flex-col leading-tight md:flex">
+                    <span className="max-w-[160px] truncate text-sm font-semibold text-slate-800">
+                      {userName}
+                    </span>
+                    <span className="max-w-[160px] truncate text-xs text-slate-500">
+                      {userEmail}
+                    </span>
+                  </div>
+                </button>
+              </DropdownMenuTrigger>
+
+              <DropdownMenuContent
+                align="end"
+                sideOffset={8}
+                className="w-60 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-md"
+              >
+                <DropdownMenuLabel className="px-3 py-2 font-normal">
+                  <div className="flex flex-col space-y-0.5">
+                    <p className="truncate text-sm font-bold text-slate-900">
+                      {userName}
+                    </p>
+                    <p className="truncate text-xs text-slate-500">
+                      {userEmail}
+                    </p>
+                  </div>
+                </DropdownMenuLabel>
+
+                <DropdownMenuSeparator className="my-1 bg-slate-200/80" />
+
+                <DropdownMenuGroup>
+                  <DropdownMenuItem
+                    asChild
+                    className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 focus:bg-slate-100 focus:text-slate-900"
+                  >
+                    <Link href={profileHref}>
+                      <User className="h-4 w-4 text-slate-500" aria-hidden="true" />
+                      <span>Meu Perfil</span>
+                    </Link>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem
+                    asChild
+                    className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 focus:bg-slate-100 focus:text-slate-900"
+                  >
+                    <Link href={settingsHref}>
+                      <Settings className="h-4 w-4 text-slate-500" aria-hidden="true" />
+                      <span>Configurações</span>
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+
+                <DropdownMenuSeparator className="my-1 bg-slate-200/80" />
+
+                <DropdownMenuItem
+                  disabled={isLoggingOut}
+                  onSelect={handleLogout}
+                  className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:text-red-700 focus:bg-red-50 focus:text-red-700 [&_svg]:text-red-600!"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>{isLoggingOut ? 'Saindo...' : 'Sair'}</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </header>
 
@@ -323,7 +455,7 @@ function ShellContent({ children }: { children: ReactNode }) {
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, ...userProps }: { children: ReactNode } & ShellUserProps) {
   return (
     <>
       <a className="skip-link" href="#main-content">
@@ -339,7 +471,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           } as CSSProperties
         }
       >
-        <ShellContent>{children}</ShellContent>
+        <ShellContent {...userProps}>{children}</ShellContent>
       </SidebarProvider></div>
     </>
   );
