@@ -12,6 +12,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: '/admin', label: 'Visão geral', icon: LayoutDashboard },
   { href: '/admin/empresas', label: 'Empresas', icon: Building2 },
   { href: '/admin/precos', label: 'Preços', icon: BadgeDollarSign },
+  { href: '/admin/access-requests', label: 'Cartões CNPJ', icon: FileSearch },
 ];
 
 const PLATFORM_NAV: NavItem[] = [
