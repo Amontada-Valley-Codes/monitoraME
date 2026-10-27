@@ -1,69 +1,71 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { CompanyDocument, CompanySize } from '../domain/entities';
-import { validateFileConstraints, validateFileSignature, validateRequiredDocuments } from '../domain/validation';
-import { companyAccessApiRepository } from '../infrastructure/company-access-api';
+import { FileUp, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { maskCnpj } from '../domain/cnpj';
+import { accessRequestPath } from '../domain/company-registration';
+import { validateFileConstraints, validateFileSignature } from '../domain/validation';
+import type { CreatedRegistration } from '../hooks/use-company-access';
+import { CompanyAccessApiError, companyAccessApiRepository } from '../infrastructure/company-access-api';
+
+const PLANS_PATH = '/analitico/planos';
 
 interface DocumentsStepProps {
-  companySize?: CompanySize;
-  documents: CompanyDocument[];
-  onUpdateDocuments: (docs: CompanyDocument[]) => void;
-  onPrev: () => void;
+  created: CreatedRegistration | null;
+  onFinish: () => void;
 }
 
-export function DocumentsStep({ companySize, documents, onUpdateDocuments, onPrev }: DocumentsStepProps) {
+export function DocumentsStep({ created, onFinish }: DocumentsStepProps) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const sending = useRef(false);
 
-  const handleFileChange = async (docId: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const goToPlans = () => {
+    onFinish();
+    router.push(PLANS_PATH);
+  };
+
+  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const selected = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
-
-    const validation = validateFileConstraints(file);
-    const signature = validation.valid ? await validateFileSignature(file) : validation;
+    if (!selected) return;
+    const constraints = validateFileConstraints(selected);
+    const signature = constraints.valid ? await validateFileSignature(selected) : constraints;
     if (!signature.valid) {
       setError(signature.error || 'Arquivo inválido.');
       return;
     }
-
     setError(null);
-    setSelectedFile(file);
-    const updated = documents.map(doc => 
-      doc.id === docId ? { ...doc, status: 'ENVIADO' as const, fileUrl: file.name } : doc
-    );
-    onUpdateDocuments(updated);
+    setFile(selected);
   };
 
-  const isComplete = validateRequiredDocuments(documents);
-
-  const handleFinalSubmit = async () => {
-    if (!isComplete) {
-      setError('Existem documentos obrigatórios pendentes de envio.');
+  const handleSubmit = async () => {
+    if (!created) {
+      setError('Cadastre a empresa antes de enviar o cartão CNPJ.');
       return;
     }
-
-    if (!selectedFile) {
-      setError('Por favor, anexe o cartão CNPJ.');
+    if (!file) {
+      setError('Anexe o cartão CNPJ ou escolha enviar depois.');
       return;
     }
-
-    if (!companySize) {
-      setError('Informe o porte da empresa na etapa de identificação.');
-      return;
-    }
-
+    if (sending.current) return;
+    sending.current = true;
     setSubmitting(true);
     try {
-      await companyAccessApiRepository.submitAccessRequest(companySize, selectedFile);
-      router.push('/access-requests/protocolo-gerado');
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Erro inesperado ao submeter.');
+      await companyAccessApiRepository.submitAccessRequest(accessRequestPath(created.companySize), file);
+      goToPlans();
+    } catch (err) {
+      if (err instanceof CompanyAccessApiError && err.status === 409) {
+        goToPlans();
+        return;
+      }
+      setError(`${err instanceof Error ? err.message : 'Erro inesperado ao enviar.'} A empresa já está cadastrada; tente novamente ou envie depois.`);
     } finally {
+      sending.current = false;
       setSubmitting(false);
     }
   };
@@ -72,7 +74,10 @@ export function DocumentsStep({ companySize, documents, onUpdateDocuments, onPre
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-bold tracking-tight">Envio do Cartão CNPJ</h2>
-        <p className="text-sm text-muted-foreground">Anexe o cartão CNPJ da empresa (PDF, PNG ou JPEG, até 5 MB).</p>
+        <p className="text-sm text-muted-foreground">
+          {created ? <>Empresa cadastrada: CNPJ <b>{maskCnpj(created.cnpj)}</b>. </> : null}
+          Anexe o cartão CNPJ (PDF, PNG ou JPEG, até 5 MB).
+        </p>
       </div>
 
       <p className="p-3 bg-muted/50 text-sm rounded border">
@@ -80,45 +85,33 @@ export function DocumentsStep({ companySize, documents, onUpdateDocuments, onPre
         A equipe MonitoraME confere o documento depois e pode revogar o acesso em caso de divergência.
       </p>
 
-      {error && <div className="p-3 bg-destructive/10 text-destructive text-sm rounded border border-destructive/20">{error}</div>}
+      {error && <div role="alert" className="p-3 bg-destructive/10 text-destructive text-sm rounded border border-destructive/20">{error}</div>}
 
-      <div className="space-y-4">
-        {documents.map((doc) => (
-          <div key={doc.id} className="border p-4 rounded-md flex items-center justify-between">
-            <div>
-              <div className="font-medium text-sm flex items-center gap-2">
-                {doc.name}
-                {doc.required ? (
-                  <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded">Obrigatório</span>
-                ) : (
-                  <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded">Opcional</span>
-                )}
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">Status: <span className="font-semibold">{doc.status}</span> {doc.fileUrl && `(${doc.fileUrl})`}</p>
-            </div>
-            <div>
-              <label className="cursor-pointer inline-flex items-center px-3 py-1.5 border rounded-md text-xs font-medium hover:bg-muted">
-                {doc.status === 'ENVIADO' ? 'Substituir' : 'Enviar Arquivo'}
-                <input type="file" className="hidden" onChange={(e) => handleFileChange(doc.id, e)} accept=".pdf,.png,.jpg,.jpeg" />
-              </label>
-            </div>
+      <div className="border p-4 rounded-md flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="font-medium text-sm flex items-center gap-2">
+            Cartão CNPJ
+            <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded">Necessário para a conferência</span>
           </div>
-        ))}
+          <p className="text-xs text-muted-foreground mt-1">{file ? `${file.name} · ${Math.round(file.size / 1024)} KB` : 'Nenhum arquivo selecionado'}</p>
+        </div>
+        <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-2 border rounded-md text-xs font-medium hover:bg-muted">
+          <FileUp className="size-4" />
+          {file ? 'Substituir' : 'Selecionar arquivo'}
+          <input type="file" className="sr-only" onChange={handleFileChange} accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" />
+        </label>
       </div>
 
-      <div className="flex justify-between pt-4">
-        <button type="button" onClick={onPrev} className="px-4 py-2 border rounded-md text-sm font-medium">
-          Voltar
-        </button>
-        <button 
-          type="button" 
-          onClick={handleFinalSubmit} 
-          disabled={!isComplete || submitting}
-          className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium disabled:opacity-50"
-        >
-          {submitting ? 'A enviar...' : 'Enviar e seguir para o pagamento'}
-        </button>
+      <div className="flex flex-wrap justify-end gap-2 pt-4">
+        <Button type="button" variant="ghost" disabled={submitting || !created} onClick={goToPlans}>
+          Enviar depois
+        </Button>
+        <Button type="button" onClick={handleSubmit} disabled={!file || submitting || !created}>
+          {submitting && <Loader2 className="animate-spin" />}
+          {submitting ? 'Enviando...' : 'Enviar e escolher o plano'}
+        </Button>
       </div>
+      <p className="text-right text-xs text-muted-foreground">Ao enviar depois, o cartão continua necessário para a conferência administrativa.</p>
     </div>
   );
 }
