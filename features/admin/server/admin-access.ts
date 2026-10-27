@@ -7,7 +7,7 @@ export type AdminAccess =
   | { status: 'forbidden'; demo: boolean }
   | { status: 'unauthenticated' };
 
-function readRoleClaim(token: string | undefined): string | null {
+export function readRoleClaim(token: string | undefined): string | null {
   if (!token) return null;
   try {
     const payload = token.split('.')[1];
