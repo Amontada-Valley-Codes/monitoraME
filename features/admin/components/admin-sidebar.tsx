@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BadgeDollarSign, BarChart3, Building2, LayoutDashboard, Radar, type LucideIcon } from 'lucide-react';
+import { BadgeDollarSign, BarChart3, Building2, FileSearch, LayoutDashboard, Radar, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/shared/components/logo';
 
