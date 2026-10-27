@@ -20,7 +20,7 @@ export async function fetchSupplierCommitments(
     return response.data;
   } catch (error) {
     if (error instanceof AnalyticsApiError) throw error;
-    if (!axios.isAxiosError(error)) throw new AnalyticsApiError(500, 'Não foi possível carregar os empenhos.');
+    if (!axios.isAxiosError(error)) throw new AnalyticsApiError(500, 'Não foi possível carregar as despesas.');
     const body = error.response?.data as { error?: { code?: string; message?: string; request_id?: string }; message?: string } | undefined;
     throw new AnalyticsApiError(
       error.response?.status ?? 0,

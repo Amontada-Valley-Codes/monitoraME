@@ -89,7 +89,7 @@ export default function Territory() {
           <ExportButton
             filters={filters}
             dataset={{
-              title: 'Destino dos recursos',
+              title: 'Participação por região',
               columns: ['Município do estabelecimento', 'Código IBGE', 'UF', 'Valor (R$)'],
               rows: destinations.map((d) => [d.name, d.id, d.uf, d.total / 100]),
             }}
@@ -145,14 +145,14 @@ export default function Territory() {
                   belowTitleAction={<ChartSwitchButton nextView={nextChartTitle} onClick={() => setShowingUf((value) => !value)} />}
                   description="Porte: seleção global"
                   key={showingUf ? 'supplier-uf' : 'supplier-origin'}
-                  legend={showingUf ? [{ label: 'Empenhado líquido', color: 'var(--chart-1)' }] : undefined}
+                  legend={showingUf ? [{ label: 'Valor líquido das despesas', color: 'var(--chart-1)' }] : undefined}
                   rows={showingUf
                     ? ufData.map((item) => ({ label: item.name, values: [money(item.value)] }))
                     : summary.byOrigin.map((origin) => ({ label: origin.name, values: [money(origin.value)] }))}
                   title={showingUf ? 'Compras por UF do fornecedor' : 'Origem em relação ao comprador'}
                 >
                   {showingUf
-                    ? <BarsChart data={ufData} series={[{ key: 'value', label: 'Empenhado líquido', color: 'var(--chart-1)' }]} />
+                    ? <BarsChart data={ufData} series={[{ key: 'value', label: 'Valor líquido das despesas', color: 'var(--chart-1)' }]} />
                     : <DonutChart data={summary.byOrigin} total={summary.total} onSelect={(origin) => setFilters({ origin })} />}
                 </ChartPanel>
               </div>

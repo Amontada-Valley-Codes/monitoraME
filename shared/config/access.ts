@@ -9,8 +9,8 @@ export type RestrictedFeature = {
 
 const RESTRICTED_ROUTES: Record<string, RestrictedFeature> = {
   '/analitico/despesas': {
-    name: 'Despesas empenhadas',
-    description: 'Consulte empenhos, fornecedores e o detalhamento das rubricas do recorte selecionado.',
+    name: 'Despesas',
+    description: 'Consulte despesas, fornecedores e o detalhamento das rubricas do recorte selecionado.',
   },
   '/analitico/territorio': {
     name: 'Análise territorial',

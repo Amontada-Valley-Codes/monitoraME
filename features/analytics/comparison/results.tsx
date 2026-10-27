@@ -150,7 +150,7 @@ export function ComparisonResults({ data }: { data: ComparisonResponse }) {
           percentage: item.percentual,
         }))}
         alternate={{
-          title: 'Destino dos recursos',
+          title: 'Participação por região',
           description: 'Distribuição percentual de cada recorte conforme a origem do fornecedor',
           items: data.sections.destino_recursos.map((item) => ({
             label: supplierOriginLabel(item.destino),
@@ -163,7 +163,7 @@ export function ComparisonResults({ data }: { data: ComparisonResponse }) {
       <ChartPanel
         className="analytics-fixed-chart"
         title="Elementos de despesa"
-        description="Valores líquidos empenhados por classificação da despesa"
+        description="Valores líquidos por classificação da despesa"
         legend={series}
         rows={data.sections.elementos_despesa.map((item) => ({
           label: `${item.codigo} · ${item.nome}`,
@@ -361,7 +361,7 @@ function SideSummary({
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-4">
         <div>
-          <dt className="text-xs text-muted-foreground">Empenhos filtrados</dt>
+          <dt className="text-xs text-muted-foreground">Despesas filtradas</dt>
           <dd className="data-value mt-1 text-lg">
             {number(summary.commitments)}
           </dd>
@@ -471,7 +471,7 @@ function EvolutionComparisonChart({
     <ChartPanel
       className="analytics-fixed-chart"
       title="Evolução mensal"
-      description="Valores mensais de compras consideradas, sem acumulação"
+      description="Valores mensais do total de compras, sem acumulação"
       legend={series}
       rows={rows.map((row) => ({
         label: row.label,

@@ -142,12 +142,12 @@ function DetailError({ error, listHref, onRetry }: { error: AnalyticsApiError; l
         ...content,
         title: 'Cadastro necessário',
         description: 'Conclua seu cadastro para acessar os dados analíticos.',
-        action: 'Completar cadastro',
+        action: 'Concluir cadastro',
       }
     : content;
   const returnTo = typeof window === 'undefined' ? '' : `${window.location.pathname}${window.location.search}`;
   const href = error.status === 401 ? `/login?returnTo=${encodeURIComponent(returnTo)}` : error.status === 403 ? `/onboarding/complete?returnTo=${encodeURIComponent(returnTo)}` : errorContent.href;
-  return <Alert role="alert" variant="destructive" className="panel p-6"><CircleAlert /><AlertTitle>{errorContent.title}</AlertTitle><AlertDescription><p>{errorContent.description}</p>{href ? <Button asChild variant="outline" className="mt-3"><Link href={href}>{errorContent.action}</Link></Button> : <Button variant="outline" className="mt-3" onClick={onRetry}>{errorContent.action}</Button>}{error.requestId && <SupportCode value={error.requestId} />}</AlertDescription></Alert>;
+  return <Alert role="alert" variant="destructive" className="panel p-6"><CircleAlert /><AlertTitle>{errorContent.title}</AlertTitle><AlertDescription><p>{errorContent.description}</p>{href ? <Button asChild variant={error.status === 403 ? 'default' : 'outline'} className="mt-3"><Link href={href}>{errorContent.action}</Link></Button> : <Button variant="outline" className="mt-3" onClick={onRetry}>{errorContent.action}</Button>}{error.requestId && <SupportCode value={error.requestId} />}</AlertDescription></Alert>;
 }
 
 function SupportCode({ value }: { value: string }) {
@@ -168,7 +168,7 @@ function DetailContent({ detail, filters }: { detail: SupplierDetail; filters: S
       <div className="border-b bg-linear-to-r from-primary/10 via-card to-card p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="min-w-0"><p className="eyebrow text-primary">Detalhe do fornecedor</p><h1 className="mt-2 text-2xl font-semibold sm:text-3xl">{fornecedor.nome}</h1><p className="mt-2 font-mono text-sm text-muted-foreground">{formatSupplierDocument(fornecedor)}</p></div>
-          <Button asChild><Link href={commitmentsHref}>Ver {number(detail.empenhos.total_items)} empenhos <ArrowUpRight /></Link></Button>
+          <Button asChild><Link href={commitmentsHref}>Ver {number(detail.empenhos.total_items)} despesas <ArrowUpRight /></Link></Button>
         </div>
         <div className="mt-5 flex flex-wrap gap-2"><Badge variant="secondary">{companySizeLabel(fornecedor.porte)}</Badge>{fornecedor.origens_no_recorte.map((origin) => <Badge key={origin} variant="outline">{supplierOriginLabel(origin)}</Badge>)}</div>
       </div>
@@ -176,17 +176,16 @@ function DetailContent({ detail, filters }: { detail: SupplierDetail; filters: S
     </header>
 
     <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Indicadores do recorte">
-      <Kpi label="Valor empenhado" value={money(recorte.valor_empenhado_centavos)} />
+      <Kpi label="Valor das despesas" value={money(recorte.valor_empenhado_centavos)} />
       <Kpi label="Valor anulado" value={money(recorte.valor_anulado_centavos)} />
       <Kpi label="Valor considerado" value={money(recorte.valor_considerado_centavos)} prominent />
-      <Kpi label="Valor médio por empenho" value={money(recorte.valor_medio_por_empenho_centavos)} />
-      <Kpi label="Empenhos" value={number(recorte.quantidade_empenhos)} detail={`${number(recorte.quantidade_anulacoes)} anulações`} />
+      <Kpi label="Despesas" value={number(recorte.quantidade_empenhos)} detail={`${number(recorte.quantidade_anulacoes)} anulações`} />
       <Kpi label="Percentual anulado" value={percent(recorte.percentual_anulado)} />
       <Kpi label="Contratos" value={number(recorte.quantidade_contratos)} />
       <Kpi label="Licitações" value={number(recorte.quantidade_licitacoes)} />
       <Kpi label="Municípios" value={number(recorte.quantidade_municipios)} />
-      <Kpi label="Primeiro empenho" value={recorte.primeiro_empenho ? formatCivilDate(recorte.primeiro_empenho) : '—'} />
-      <Kpi label="Último empenho" value={recorte.ultimo_empenho ? formatCivilDate(recorte.ultimo_empenho) : '—'} />
+      <Kpi label="Primeira despesa" value={recorte.primeiro_empenho ? formatCivilDate(recorte.primeiro_empenho) : '—'} />
+      <Kpi label="Última despesa" value={recorte.ultimo_empenho ? formatCivilDate(recorte.ultimo_empenho) : '—'} />
       <Kpi label="Meses com movimento" value={number(recorte.meses_com_movimento)} />
     </section>
 

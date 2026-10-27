@@ -67,6 +67,6 @@ export function cancellationSummary(items: unknown[]): {
     label: count === 0 ? 'Sem anulações' : `${count} ${count === 1 ? 'anulação' : 'anulações'}`,
     description: count === 0
       ? ''
-      : 'Há informações de anulação associadas a este empenho. O formato detalhado ainda não está disponível para exibição.',
+      : 'Há informações de anulação associadas a esta despesa. O formato detalhado ainda não está disponível para exibição.',
   };
 }
