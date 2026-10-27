@@ -42,8 +42,8 @@ export function Header() {
 					<DesktopNav />
 				</div>
 				<div className="hidden items-center gap-2 md:flex">
-					<Button size="lg" className="rounded-full bg-[#f7931e] px-5 font-extrabold text-white hover:bg-[#df7908]" asChild><Link href="/login">Entrar</Link></Button>
-					<Button size="lg" className="rounded-full bg-landing-blue px-5 font-extrabold text-white hover:bg-(--landing-blue-2)" asChild><Link href="#criar-conta">Criar conta</Link></Button>
+					<Button size="lg" variant="secondary" className={cn(scrolled && "min-h-10")} asChild><Link href="/login">Entrar</Link></Button>
+					<Button size="lg" variant="default" className={cn(scrolled && "min-h-10")} asChild><Link href="#criar-conta">Criar conta</Link></Button>
 				</div>
 				<MobileNav />
 			</nav>

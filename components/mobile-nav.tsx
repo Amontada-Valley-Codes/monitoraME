@@ -43,7 +43,7 @@ export function MobileNav() {
 				</div>
 			</Button>
 			{open && (
-				<Portal className="top-14 z-[60]">
+				<Portal className="top-14 z-[60] landing-action-theme">
 					<PortalBackdrop />
 					<Button
 						aria-label="Fechar menu"
@@ -88,10 +88,10 @@ export function MobileNav() {
 							))}
 						</div>
 						<div className="mt-5 flex flex-col gap-2">
-							<Button nativeButton={false} size="lg" className="w-full rounded-full bg-[#f7931e] font-extrabold text-white hover:bg-[#df7908]" render={<a href="/login" />}>
+							<Button nativeButton={false} size="lg" variant="secondary" className="w-full" render={<a href="/login" />}>
 								Entrar
 							</Button>
-							<Button nativeButton={false} size="lg" className="w-full rounded-full bg-[var(--landing-blue)] font-extrabold text-white hover:bg-[var(--landing-blue-2)]" render={<a href="#criar-conta" />}>
+							<Button nativeButton={false} size="lg" variant="default" className="w-full" render={<a href="#criar-conta" />}>
 								Criar conta gratuita
 							</Button>
 						</div>

@@ -6,6 +6,7 @@ import { MunicipalitySearch } from "./municipality-search";
 import { LandingLeadCta } from "./landing-lead-cta";
 import { Header } from "@/components/header";
 import { LandingFaq } from "@/components/landing/landing-faq";
+import { Button } from "@/components/ui/button";
 
 const icons = {
   search: Search,
@@ -30,10 +31,12 @@ export function Landing() {
               <h1 id="landing-hero-title">{c.hero.title}</h1>
               <p>{c.hero.description}</p>
               <div className="landing-actions">
-                <Link className="landing-button landing-button-secondary" href="/oportunidades">
-                  {c.hero.cta}
-                  <ArrowUpRight size={17} aria-hidden="true" />
-                </Link>
+                <Button asChild size="lg" variant="secondary" className="w-full sm:w-auto">
+                  <Link href="/oportunidades">
+                    {c.hero.cta}
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </Link>
+                </Button>
               </div>
             </div>
 
@@ -162,10 +165,12 @@ export function Landing() {
                 ))}
               </div>
 
-              <Link className="landing-button landing-analytics-cta" href="/analitico">
-                {c.analytics.cta}
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
+              <Button asChild size="lg" variant="secondary">
+                <Link href="/analitico">
+                  {c.analytics.cta}
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </Link>
+              </Button>
             </div>
 
             <div className="landing-analytics-visual">
