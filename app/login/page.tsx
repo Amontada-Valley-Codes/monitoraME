@@ -22,7 +22,7 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
       <section className="flex min-h-0 flex-col px-2 py-3 sm:px-6 sm:py-5 lg:px-8 xl:px-12" aria-label="Entrar no MonitoraME">
         <Link href="/" aria-label="MonitoraME — página inicial" className="mx-auto inline-flex w-fit items-center lg:mx-0">
           <Image
-            src="/brand/dark-horizontal-logo.svg"
+            src="/brand/default-text-dark.svg"
             alt=""
             width={193}
             height={24}

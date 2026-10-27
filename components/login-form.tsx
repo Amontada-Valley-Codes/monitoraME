@@ -77,8 +77,13 @@ export function LoginForm({ onSubmitAction, returnTo = "/analitico" }: LoginForm
           </div>
         </div>
 
-        <Button type="submit" className="h-11 w-full rounded-lg text-sm font-semibold" disabled={isSubmitting}>
-          {isSubmitting ? <><LoaderCircle className="size-4 animate-spin" />Entrando...</> : "Entrar"}
+        <Button
+          type="submit"
+          className="h-11 w-full rounded-lg text-sm font-semibold"
+          variant="secondary"
+          disabled={
+            isSubmitting}>{isSubmitting ? <><LoaderCircle
+              className="size-4 animate-spin" />Entrando...</> : "Entrar"}
         </Button>
       </form>
 

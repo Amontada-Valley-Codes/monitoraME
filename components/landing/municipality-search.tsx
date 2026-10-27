@@ -46,7 +46,7 @@ export function MunicipalitySearch() {
       <label htmlFor="landing-municipality">{labels.label}</label>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button id="landing-municipality" type="button" variant="outline" role="combobox" aria-expanded={open} aria-invalid={Boolean(error)} aria-describedby={error ? "landing-municipality-error" : undefined} className="landing-municipality-trigger h-12 w-full justify-between rounded-full px-4 font-normal">
+          <Button id="landing-municipality" type="button" variant="outline" role="combobox" aria-expanded={open} aria-invalid={Boolean(error)} aria-describedby={error ? "landing-municipality-error" : undefined} className="landing-municipality-trigger h-12 w-full justify-between px-4 font-normal">
             <span className="flex min-w-0 items-center gap-3"><MapPin className="size-4 shrink-0" /><span className="truncate">{selected?.label ?? labels.placeholder}</span></span>
             <ChevronsUpDown className="size-4 shrink-0" />
           </Button>
@@ -61,6 +61,6 @@ export function MunicipalitySearch() {
       </Popover>
       {error && <p id="landing-municipality-error" role="alert" className="landing-municipality-error">{error}</p>}
     </div>
-    <Button type="submit" className="landing-municipality-submit h-12 rounded-full px-6">{labels.submit}<ArrowUpRight className="size-4" /></Button>
+    <Button type="submit" size="lg" variant="default">{labels.submit}<ArrowUpRight className="size-4" /></Button>
   </form>;
 }

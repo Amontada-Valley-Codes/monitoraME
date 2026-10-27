@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { gsap } from '@/lib/gsap-scroll-trigger';
+import { Button } from '@/components/ui/button';
 
 const faqGroups = [
   {
@@ -232,9 +233,10 @@ export function LandingFaq() {
               const isActive = activeGroupIndex === index;
 
               return (
-                <button
-                  className="landing-faq-category"
+                <Button
+                  className="landing-faq-category justify-start"
                   type="button"
+                  variant={isActive ? "default" : "ghost"}
                   aria-pressed={isActive}
                   aria-controls={`${id}-panel`}
                   key={group.id}
@@ -244,7 +246,7 @@ export function LandingFaq() {
                   }}
                 >
                   {group.label}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -263,9 +265,10 @@ export function LandingFaq() {
             return (
               <article className="landing-faq-item" data-faq-item key={question}>
                 <h3>
-                  <button
-                    className="landing-faq-question"
+                  <Button
+                    className="landing-faq-question h-auto w-full justify-between whitespace-normal text-left"
                     type="button"
+                    variant="ghost"
                     aria-expanded={isOpen}
                     aria-controls={answerId}
                     onClick={() => setOpenIndex(isOpen ? null : index)}
@@ -274,7 +277,7 @@ export function LandingFaq() {
                     <span className="landing-faq-icon" aria-hidden="true">
                       {isOpen ? <Minus size={18} /> : <Plus size={18} />}
                     </span>
-                  </button>
+                  </Button>
                 </h3>
                 <div
                   className="landing-faq-answer"

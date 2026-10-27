@@ -20,7 +20,7 @@ export function LandingLeadCta() {
         <li className="flex items-center gap-2"><Mail className="size-4 text-[var(--landing-orange)]" /> E-mail profissional</li>
         <li className="flex items-center gap-2"><Phone className="size-4 text-[var(--landing-orange)]" /> Telefone com DDD</li>
       </ul>
-      <Button type="button" onClick={openLeadCta} className="h-12 w-full rounded-full bg-[var(--landing-orange)] font-semibold text-white hover:bg-[var(--landing-orange)]/90">
+      <Button type="button" size="lg" variant="secondary" onClick={openLeadCta} className="w-full">
         Solicitar acesso gratuito <ArrowRight className="size-4" />
       </Button>
       <p className="flex items-start gap-2 text-xs leading-5 text-white/65">
