@@ -28,7 +28,7 @@ export default function SupplierDetail({ id }: { id: string }) {
   const series = [
     {
       key: 'total',
-      label: 'Empenhado para o estabelecimento',
+      label: 'Despesas com o estabelecimento',
       color: 'var(--chart-1)',
     },
   ];
@@ -90,7 +90,7 @@ export default function SupplierDetail({ id }: { id: string }) {
           </p>
         </div>
         <div className="panel p-6">
-          <p className="text-sm text-muted-foreground">Empenhos no recorte</p>
+          <p className="text-sm text-muted-foreground">Despesas no recorte</p>
           <p className="metric mt-5 text-2xl">{number(rows.length)}</p>
           <p className="mt-3 text-xs text-muted-foreground">
             {new Set(rows.map((r) => r.municipality)).size} município(s)
@@ -102,7 +102,7 @@ export default function SupplierDetail({ id }: { id: string }) {
         <>
           <ChartPanel
             className="analytics-fixed-chart"
-            title="Evolução dos valores empenhados"
+            title="Evolução dos valores das despesas"
             description="Porte: declarado do fornecedor"
             legend={series.map((s) => ({ label: s.label, color: s.color }))}
             rows={summary.monthly.map((m) => ({

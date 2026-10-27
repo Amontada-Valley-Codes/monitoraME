@@ -126,7 +126,7 @@ const faqGroups = [
       {
         question: 'Quais análises posso consultar?',
         answer:
-          'O módulo analítico reúne visões sobre municípios, território, comparação de resultados e despesas empenhadas. Os indicadores disponíveis dependem dos dados, do período e dos filtros aplicados.',
+          'O módulo analítico reúne visões sobre municípios, território, comparação de resultados e despesas públicas. Os indicadores disponíveis dependem dos dados, do período e dos filtros aplicados.',
       },
       {
         question: 'Posso filtrar os dados por município?',
@@ -134,9 +134,9 @@ const faqGroups = [
           'Sim. As consultas territoriais permitem explorar dados por município. A identificação considera o código IBGE junto à UF, o que ajuda a diferenciar localidades com nomes iguais.',
       },
       {
-        question: 'O que significa “despesas empenhadas”?',
+        question: 'O que são as despesas exibidas?',
         answer:
-          'Despesas empenhadas são valores que o poder público reservou para cumprir uma obrigação de pagamento, conforme os registros da fonte de dados. O empenho não significa necessariamente que o pagamento já foi realizado.',
+          'São valores que o poder público reservou para cumprir uma obrigação, conforme os registros da fonte de dados. A despesa registrada não significa necessariamente que o pagamento já foi realizado.',
       },
       {
         question: 'Os indicadores representam todas as compras públicas do Brasil?',

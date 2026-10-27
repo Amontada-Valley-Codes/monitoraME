@@ -3,7 +3,13 @@ import type { Opportunity } from './types'
 export const SAVED_OPPORTUNITIES_KEY = 'monitorame:saved-opportunities'
 export const SAVED_PIPELINE_KEY = 'monitorame:saved-opportunities-pipeline'
 
-export type OpportunityStage = 'saved' | 'preparing' | 'submitted'
+export const OPPORTUNITY_STAGES = [
+  { id: 'saved', label: 'Editais salvos' },
+  { id: 'preparing', label: 'Em preparação' },
+  { id: 'submitted', label: 'Proposta enviada (registro manual)' },
+] as const
+
+export type OpportunityStage = (typeof OPPORTUNITY_STAGES)[number]['id']
 export type OpportunityPipeline = Record<OpportunityStage, Opportunity[]>
 
 export const emptyOpportunityPipeline = (): OpportunityPipeline => ({
@@ -11,6 +17,21 @@ export const emptyOpportunityPipeline = (): OpportunityPipeline => ({
   preparing: [],
   submitted: [],
 })
+
+export function moveOpportunityInPipeline(
+  pipeline: OpportunityPipeline,
+  opportunityId: string,
+  nextStage: OpportunityStage,
+): OpportunityPipeline {
+  const opportunity = Object.values(pipeline).flat().find((item) => item.id === opportunityId)
+  if (!opportunity) return pipeline
+
+  const next = Object.fromEntries(
+    Object.entries(pipeline).map(([stage, items]) => [stage, items.filter((item) => item.id !== opportunityId)]),
+  ) as OpportunityPipeline
+  next[nextStage] = [opportunity, ...next[nextStage]]
+  return next
+}
 
 export function readSavedOpportunities(): Opportunity[] {
   try {

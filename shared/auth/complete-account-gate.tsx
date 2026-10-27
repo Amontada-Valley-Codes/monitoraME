@@ -12,9 +12,9 @@ import { saveReturnTo } from './return-to';
 import { useSession } from './session-context';
 
 const FEATURES = {
-  empenhos: { title: 'Entenda cada real empenhado', description: 'Acompanhe despesas, favorecidos, categorias e evolução dos gastos públicos com filtros avançados.', icon: BarChart3 },
-  despesas: { title: 'Entenda cada real empenhado', description: 'Acompanhe despesas, favorecidos, categorias e evolução dos gastos públicos com filtros avançados.', icon: BarChart3 },
-  fornecedores: { title: 'Conheça quem fornece ao poder público', description: 'Consulte fornecedores, participação nas compras, valores recebidos e histórico de empenhos.', icon: Building2 },
+  empenhos: { title: 'Entenda cada despesa pública', description: 'Acompanhe despesas, favorecidos, categorias e evolução dos gastos públicos com filtros avançados.', icon: BarChart3 },
+  despesas: { title: 'Entenda cada despesa pública', description: 'Acompanhe despesas, favorecidos, categorias e evolução dos gastos públicos com filtros avançados.', icon: BarChart3 },
+  fornecedores: { title: 'Conheça quem fornece ao poder público', description: 'Consulte fornecedores, participação nas compras, valores recebidos e histórico de despesas.', icon: Building2 },
   territorio: { title: 'Transforme dados em visão territorial', description: 'Compare regiões, encontre concentrações e identifique oportunidades no território.', icon: Target },
   comparar: { title: 'Compare resultados lado a lado', description: 'Cruze municípios e períodos para encontrar diferenças, tendências e referências de desempenho.', icon: BarChart3 },
   comparacao: { title: 'Compare resultados lado a lado', description: 'Cruze municípios e períodos para encontrar diferenças, tendências e referências de desempenho.', icon: BarChart3 },
@@ -56,7 +56,7 @@ export function CompleteAccountGate({ children }: { children: ReactNode }) {
           <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">{feature.description}</p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             {status === 'authenticated' ? (
-              <Button asChild size="lg" className="min-w-52" onClick={rememberDestination}><Link href={completeHref}>Continuar cadastro <ArrowRight /></Link></Button>
+              <Button asChild size="lg" className="min-w-52" onClick={rememberDestination}><Link href={completeHref}>Concluir cadastro <ArrowRight /></Link></Button>
             ) : (
               <Button size="lg" className="min-w-52" onClick={() => { rememberDestination(); openLeadCta(); }}>Criar conta gratuita <ArrowRight /></Button>
             )}

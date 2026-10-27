@@ -42,7 +42,7 @@ export default function Quality() {
     { key: 'name', label: 'Município', get: (r) => r.name },
     {
       key: 'count',
-      label: 'Empenhos no recorte',
+      label: 'Despesas no recorte',
       get: (r) => r.count,
       align: 'right',
     },
@@ -94,7 +94,7 @@ export default function Quality() {
             <KpiCard
               label="Registros no recorte"
               value={number(a.count)}
-              detail="Notas de empenho consideradas"
+              detail="Despesas consideradas"
               change={null}
               icon={Database}
             />

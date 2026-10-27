@@ -38,7 +38,7 @@ const SUPPLIER_ORIGINS = [
 type RequestError = { status: number; message: string };
 
 function normalizeRequestError(error: unknown): RequestError {
-  if (!axios.isAxiosError(error)) return { status: 500, message: 'Não foi possível carregar os empenhos.' };
+  if (!axios.isAxiosError(error)) return { status: 500, message: 'Não foi possível carregar as despesas.' };
   const data = error.response?.data as { message?: string; detail?: string } | undefined;
   return { status: error.response?.status ?? 503, message: data?.message ?? data?.detail ?? 'Serviço temporariamente indisponível.' };
 }
@@ -125,8 +125,8 @@ export default function Expenses() {
   const viewState = getCommitmentViewState(loading, Boolean(error), data?.items.length ?? 0);
 
   return <>
-    <PageHeader eyebrow="Exploração dos dados" title="Despesas empenhadas" description="Consulte empenhos públicos por exercício, município, fornecedor e elemento de despesa." />
-    <section className="panel no-print mb-6 p-4" aria-label="Filtros de empenhos">
+    <PageHeader eyebrow="Exploração dos dados" title="Despesas" description="Consulte despesas públicas por exercício, município, fornecedor e elemento de despesa." />
+    <section className="panel no-print mb-6 p-4" aria-label="Filtros de despesas">
       <div className="grid gap-3 lg:grid-cols-[0.7fr_1.3fr_auto]">
         <div><Label className="filter-label">Exercício</Label><SelectField label="Selecionar exercício" value={filters.start_date.slice(0, 4)} onChange={(exercise) => updateFilters(commitmentExerciseFilters(exercise))} options={COMMITMENT_EXERCISES.map((exercise) => ({ value: exercise, label: `Exercício ${exercise}` }))} className="h-11" /></div>
         <div><Label className="filter-label">Município comprador</Label><TceMunicipalitySelect value={filters.municipality_tce_code} onValueChange={(municipality_tce_code) => updateFilters({ municipality_tce_code })} className="h-11" /></div>
@@ -134,14 +134,14 @@ export default function Expenses() {
       </div>
       <div className="mt-3 flex flex-col gap-3 sm:flex-row">
         <form onSubmit={submitSearch} className="flex min-w-0 flex-1 gap-2">
-          <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input key={filters.search ?? ''} name="search" aria-label="Buscar empenho ou fornecedor" className="pl-9" maxLength={200} placeholder="Número do empenho, fornecedor ou identificador" defaultValue={filters.search ?? ''} /></div>
+          <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input key={filters.search ?? ''} name="search" aria-label="Buscar despesa ou fornecedor" className="pl-9" maxLength={200} placeholder="Identificação da despesa ou fornecedor" defaultValue={filters.search ?? ''} /></div>
           <Button type="submit">Buscar</Button>
         </form>
-        <p className="self-center text-xs text-muted-foreground sm:pl-2">Até 20 empenhos por página</p>
+        <p className="self-center text-xs text-muted-foreground sm:pl-2">Até 20 despesas por página</p>
       </div>
     </section>
 
-    <Sheet open={filterPanelOpen} onOpenChange={setFilterPanelOpen}><SheetContent className="overflow-y-auto"><SheetHeader><SheetTitle>Refinar empenhos</SheetTitle><SheetDescription>Selecione uma ou mais opções em cada grupo.</SheetDescription></SheetHeader>
+    <Sheet open={filterPanelOpen} onOpenChange={setFilterPanelOpen}><SheetContent className="overflow-y-auto"><SheetHeader><SheetTitle>Refinar despesas</SheetTitle><SheetDescription>Selecione uma ou mais opções em cada grupo.</SheetDescription></SheetHeader>
       <div className="space-y-7 p-6">
         <FilterChecks title="Porte empresarial" options={COMPANY_SIZES} selected={draft.company_sizes} onChange={(company_sizes) => setDraft({ ...draft, company_sizes })} />
         <FilterChecks title="Origem do fornecedor" options={SUPPLIER_ORIGINS} selected={draft.supplier_origins} onChange={(supplier_origins) => setDraft({ ...draft, supplier_origins })} />
@@ -151,17 +151,17 @@ export default function Expenses() {
     </SheetContent></Sheet>
 
     {viewState === 'loading' ? <LoadingState /> : viewState === 'error' && error ? <CommitmentError error={error} onRetry={() => setVersion((value) => value + 1)} /> : viewState === 'empty' ?
-      <EmptyState title="Nenhum empenho encontrado" description="Ajuste o período ou os filtros para consultar outros registros." onReset={() => replaceFilters(DEFAULT_COMMITMENT_FILTERS)} /> :
-      data && <section className="panel overflow-hidden" aria-label="Lista de empenhos" aria-busy={loading}>
+      <EmptyState title="Nenhuma despesa encontrada" description="Ajuste o período ou os filtros para consultar outros registros." onReset={() => replaceFilters(DEFAULT_COMMITMENT_FILTERS)} /> :
+      data && <section className="panel overflow-hidden" aria-label="Lista de despesas" aria-busy={loading}>
         <div className="flex flex-wrap items-end justify-between gap-3 border-b bg-card px-5 py-4">
           <div>
-            <h2 className="font-semibold text-foreground">Empenhos encontrados</h2>
+            <h2 className="font-semibold text-foreground">Despesas encontradas</h2>
             <p className="mt-1 text-sm text-muted-foreground">{number(data.pagination.total_items)} registros no recorte selecionado</p>
           </div>
-          <p className="text-xs text-muted-foreground">Até 20 empenhos por página · selecione uma linha para ver os detalhes</p>
+          <p className="text-xs text-muted-foreground">Até 20 despesas por página · selecione uma linha para ver os detalhes</p>
         </div>
         <CommitmentTable items={visibleItems} sortBy={filters.sort_by} sortOrder={filters.sort_order} onSort={changeSort} onOpen={openDetail} />
-        <nav className="flex flex-col items-center justify-between gap-3 border-t bg-muted/20 px-4 py-3 sm:flex-row sm:px-5" aria-label="Paginação dos empenhos">
+        <nav className="flex flex-col items-center justify-between gap-3 border-t bg-muted/20 px-4 py-3 sm:flex-row sm:px-5" aria-label="Paginação das despesas">
           <p className="text-sm text-muted-foreground" aria-live="polite">
             Exibindo <span className="font-medium tabular-nums text-foreground">{number(firstItem)}–{number(lastItem)}</span> de {number(data.pagination.total_items)}
           </p>

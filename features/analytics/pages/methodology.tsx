@@ -31,7 +31,7 @@ export default function Methodology() {
         {[
           {
             title: 'Compras públicas municipais',
-            text: 'Notas de empenho e elemento de despesa remetidos pelos municípios.',
+            text: 'Registros e elementos de despesas remetidos pelos municípios.',
             icon: Database,
             href: 'https://api-dados-abertos.tce.ce.gov.br/sim/',
           },
@@ -69,9 +69,9 @@ export default function Methodology() {
           <AccordionItem value="base">
             <AccordionTrigger>Qual é a base dos indicadores?</AccordionTrigger>
             <AccordionContent>
-              O total das compras consideradas corresponde ao valor empenhado
+              O total de compras corresponde ao valor registrado da despesa
               líquido nos sete elementos de despesas abaixo. Na demonstração: valor bruto
-              menos anulações. Empenho não é pagamento, liquidação ou
+              menos anulações. O registro da despesa não é pagamento, liquidação ou
               comprovação de entrega. Registros sem classificação permanecem no
               denominador.
             </AccordionContent>
@@ -116,7 +116,7 @@ export default function Methodology() {
             <AccordionTrigger>O porte é o da época da compra?</AccordionTrigger>
             <AccordionContent>
               Quando existe histórico, usa-se a classificação vigente na data do
-              empenho. Sem histórico, usa-se o retrato cadastral atual e isso é
+              despesa. Sem histórico, usa-se o retrato cadastral atual e isso é
               sinalizado no registro. Nesta amostra, 2024 usa retrato atual e
               2025–2026 usam histórico simulado. Situação cadastral é a da
               referência mais recente.

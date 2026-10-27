@@ -235,7 +235,7 @@ export default function Reports() {
                 onChange={(v) => setGroup(v as typeof group)}
                 options={[
                   { value: 'municipios', label: 'Municípios' },
-                  { value: 'despesas', label: 'Notas de empenho' },
+                  { value: 'despesas', label: 'Despesas' },
                   { value: 'fornecedores', label: 'Fornecedores' },
                 ]}
               />

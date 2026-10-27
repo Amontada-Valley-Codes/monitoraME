@@ -52,7 +52,7 @@ const normalizeMunicipality = (value: string) => value.normalize('NFD').replace(
 export const NAV = [
   { path: '/analitico', label: 'Visão geral', icon: LayoutDashboard },
   { path: '/analitico/municipios', label: 'Municípios', icon: MapPinned },
-  { path: '/analitico/empenhos', label: 'Empenhos', icon: ReceiptText },
+  { path: '/analitico/empenhos', label: 'Despesas', icon: ReceiptText },
   { path: '/analitico/fornecedores', label: 'Fornecedores', icon: Building2 },
   // { path: '/analitico/territorio', label: 'Análise territorial', icon: Globe },
   { path: '/analitico/comparar', label: 'Comparação', icon: ArrowLeftRight },
@@ -253,7 +253,7 @@ function ShellContent({ children }: { children: ReactNode }) {
           <footer className="analytics-footer mt-auto pt-10 text-sm text-muted-foreground">
             <div className="flex flex-col gap-4 border-t py-5 lg:flex-row lg:items-center lg:justify-between">
               <nav aria-label="Navegação do rodapé" className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                {[['Visão geral', '/analitico'], ['Empenhos', '/analitico/empenhos'], ['Fornecedores', '/analitico/fornecedores'], ['Metodologia', '/analitico/metodologia']].map(([label, href]) => <Button key={href} variant="link" disabled={state === 'loading'} className="min-h-11 p-0 text-sm font-normal text-muted-foreground hover:text-primary" onClick={() => navigate(href)}>{label}</Button>)}
+                {[['Visão geral', '/analitico'], ['Despesas', '/analitico/empenhos'], ['Fornecedores', '/analitico/fornecedores'], ['Metodologia', '/analitico/metodologia']].map(([label, href]) => <Button key={href} variant="link" disabled={state === 'loading'} className="min-h-11 p-0 text-sm font-normal text-muted-foreground hover:text-primary" onClick={() => navigate(href)}>{label}</Button>)}
               </nav>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <span className="font-medium text-foreground">Fontes:</span>

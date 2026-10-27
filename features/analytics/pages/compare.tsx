@@ -455,7 +455,7 @@ function ComparisonError({ error, onRetry }: { error: AnalyticsApiError; onRetry
     error.status === 401
       ? 'Entrar novamente'
       : error.status === 403
-        ? 'Completar cadastro'
+        ? 'Concluir cadastro'
         : error.status === 422 || error.status === 404
           ? 'Revisar comparação'
           : 'Tentar novamente';

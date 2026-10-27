@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -16,9 +16,12 @@ import {
   LayoutDashboard,
   List,
   LogOut,
+  Mic,
+  MicOff,
   Search,
   Sparkles,
   UserRound,
+  X,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -50,6 +53,7 @@ import {
 import { NotificationBell } from './notification-bell';
 import { useNotifications } from '../notification-context';
 import { companyDemoFixture } from '../demo-fixture';
+import { useSpeechTranscription } from '../use-speech-transcription';
 import {
   CommandDialog,
   CommandEmpty,
@@ -448,6 +452,16 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState('');
+  const applyTranscript = useCallback((value: string) => setSearchValue(value), []);
+  const {
+    supported: speechSupported,
+    listening,
+    error: speechError,
+    start: toggleListening,
+    stop: stopListening,
+    clearError: clearSpeechError,
+  } = useSpeechTranscription(applyTranscript);
 
   const current = [...navigation, ...intelligence].find((item) =>
     item.href === '/oportunidades'
@@ -464,18 +478,30 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
     const handleShortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        setSearchOpen((open) => !open);
+        setSearchOpen((open) => {
+          if (open) stopListening();
+          return !open;
+        });
       }
     };
 
     window.addEventListener('keydown', handleShortcut);
 
     return () => window.removeEventListener('keydown', handleShortcut);
-  }, []);
+  }, [stopListening]);
 
   const goTo = (href: string) => {
+    stopListening();
     setSearchOpen(false);
     router.push(href);
+  };
+
+  const handleSearchOpenChange = (open: boolean) => {
+    if (!open) {
+      stopListening();
+      clearSpeechError();
+    }
+    setSearchOpen(open);
   };
 
   return (
@@ -516,11 +542,54 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
 
       <CommandDialog
         open={searchOpen}
-        onOpenChange={setSearchOpen}
+        onOpenChange={handleSearchOpenChange}
         title="Navegar no MonitoraME"
         description="Busque páginas e funcionalidades da plataforma."
+        showCloseButton={false}
       >
-        <CommandInput placeholder="Buscar calendário, editais, indicadores..." />
+        <div className="relative">
+          <CommandInput
+            className="pr-20"
+            value={searchValue}
+            onValueChange={setSearchValue}
+            placeholder={listening ? 'Ouvindo… fale agora' : 'Buscar calendário, editais, indicadores...'}
+            aria-describedby={speechError ? 'voice-search-status' : undefined}
+          />
+          <Button
+            type="button"
+            variant={listening ? 'default' : 'ghost'}
+            size="icon-sm"
+            className="absolute right-11 top-1/2 -translate-y-1/2"
+            onClick={toggleListening}
+            disabled={speechSupported === false}
+            aria-label={listening ? 'Parar busca por voz' : 'Iniciar busca por voz'}
+            aria-pressed={listening}
+            title={speechSupported === false ? 'Busca por voz indisponível neste navegador' : undefined}
+          >
+            {listening ? <MicOff /> : <Mic />}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="absolute right-2 top-1/2 -translate-y-1/2"
+            onClick={() => handleSearchOpenChange(false)}
+            aria-label="Fechar pesquisa"
+          >
+            <X />
+          </Button>
+        </div>
+
+        {(speechError || listening) && (
+          <p
+            id="voice-search-status"
+            role={speechError ? 'alert' : 'status'}
+            aria-live="polite"
+            className={`border-b px-4 py-2 text-xs ${speechError ? 'text-destructive' : 'text-primary'}`}
+          >
+            {speechError ?? 'Microfone ativo. A fala será transcrita no campo de busca.'}
+          </p>
+        )}
 
         <CommandList>
           <CommandEmpty>Nenhuma funcionalidade encontrada.</CommandEmpty>
