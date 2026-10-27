@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CompanyAccessRequest } from '../domain/entities';
+import { CompanyAccessRequest, CompanySize } from '../domain/entities';
 
 interface IdentificationStepProps {
   data: Partial<CompanyAccessRequest>;
@@ -38,8 +38,8 @@ export function IdentificationStep({ data, onUpdate, onNext }: IdentificationSte
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!data.cnpj || !data.legalName) {
-      setError('Por favor, informe o CNPJ e a Razão Social.');
+    if (!data.cnpj || !data.legalName || !data.companySize) {
+      setError('Por favor, informe o CNPJ, a Razão Social e o porte da empresa.');
       return;
     }
     onNext();
@@ -85,6 +85,23 @@ export function IdentificationStep({ data, onUpdate, onNext }: IdentificationSte
           onChange={(e) => onUpdate({ tradeName: e.target.value })}
           className="w-full px-3 py-2 border rounded-md"
         />
+      </div>
+
+      <div>
+        <label htmlFor="company-size" className="block text-sm font-medium mb-1">Porte da empresa</label>
+        <select
+          id="company-size"
+          value={data.companySize || ''}
+          onChange={(e) => onUpdate({ companySize: (e.target.value || undefined) as CompanySize | undefined })}
+          className="w-full px-3 py-2 border rounded-md bg-background"
+          required
+        >
+          <option value="">Selecione o porte</option>
+          <option value="mei">Microempreendedor individual — MEI</option>
+          <option value="me">Microempresa — ME</option>
+          <option value="eep">Empresa de pequeno porte — EPP</option>
+          <option value="gov">Órgão público</option>
+        </select>
       </div>
 
       <div className="flex justify-end pt-4">

@@ -11,10 +11,20 @@ export interface CompanyDocument {
   rejectionReason?: string;
 }
 
+export type CompanySize = 'mei' | 'me' | 'eep' | 'gov';
+
+/** Situações independentes: o pagamento libera o acesso; a verificação do cartão CNPJ é posterior. */
+export type PaymentStatus = 'PENDENTE' | 'CONFIRMADO' | 'RECUSADO';
+export type CnpjVerificationStatus = 'AGUARDANDO_REVISAO' | 'VALIDADO' | 'DIVERGENTE' | 'ACESSO_REVOGADO';
+
 export interface CompanyAccessRequest {
   cnpj: string;
   legalName: string;
   tradeName?: string;
+  companySize?: CompanySize;
+  paymentStatus?: PaymentStatus;
+  verificationStatus?: CnpjVerificationStatus;
+  verificationNote?: string;
   status: CompanyStatus;
   documents: CompanyDocument[];
   protocol: string;

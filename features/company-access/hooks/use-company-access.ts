@@ -7,8 +7,7 @@ export function useCompanyAccess(initialData?: CompanyAccessRequest) {
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [request, setRequest] = useState<Partial<CompanyAccessRequest>>(initialData || {
     documents: [
-      { id: 'doc-contrato', name: 'Contrato Social / Estatuto', required: true, status: 'PENDENTE' },
-      { id: 'doc-procuracao', name: 'Procuração (se aplicável)', required: false, status: 'PENDENTE' }
+      { id: 'doc-cartao-cnpj', name: 'Cartão CNPJ', required: true, status: 'PENDENTE' }
     ]
   });
 

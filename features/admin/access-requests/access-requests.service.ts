@@ -44,6 +44,7 @@ export async function fetchAdminAccessRequests(
   return response.data;
 }
 
+/** @deprecated A aprovação não libera mais o acesso; use a verificação posterior em `cnpj-review`. */
 export async function approveAccessRequest(
   accessRequestId: string,
   payload?: ApproveAccessRequestPayload,
@@ -55,6 +56,7 @@ export async function approveAccessRequest(
   return response.data;
 }
 
+/** @deprecated Divergências passam a ser registradas na verificação posterior, com revogação de acesso. */
 export async function rejectAccessRequest(
   accessRequestId: string,
   payload: RejectAccessRequestPayload,
