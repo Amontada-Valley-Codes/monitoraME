@@ -16,6 +16,27 @@ export default async function CompleteRegisterPage({ searchParams }: { searchPar
   const requestedReturnTo = (await searchParams).returnTo;
   const destination = isValidReturnTo(requestedReturnTo) ? requestedReturnTo : "/analitico/municipios";
   
+  let accessToken = cookieStore.get("access_token")?.value;
+  if (!accessToken) {
+    const refreshToken = cookieStore.get("refresh_token")?.value;
+    if (!refreshToken) redirect("/?cta=lead");
+    try {
+      const refreshed = await apiService.refreshSession(refreshToken);
+      accessToken = refreshed.accessToken;
+      cookieStore.set("access_token", refreshed.accessToken, cookieOptions(60 * 15));
+      cookieStore.set("refresh_token", refreshed.refreshToken, cookieOptions(60 * 60 * 24 * 7));
+    } catch {
+      redirect("/?cta=lead");
+    }
+  }
+
+  let initialData: { name: string; email: string; phone: string | null } | undefined;
+  try {
+    initialData = await apiService.getOnboardingAccount(accessToken);
+  } catch {
+    redirect("/?cta=lead");
+  }
+
   async function handleCompleteRegister(data: CompleteAuthFormData) {
     "use server";
     try {
@@ -53,7 +74,16 @@ export default async function CompleteRegisterPage({ searchParams }: { searchPar
     redirect(destination);
   }
 
-  return <CompleteRegisterWrapper onSubmitAction={handleCompleteRegister} />;
+  return (
+    <CompleteRegisterWrapper 
+      initialData={{
+        name: initialData?.name ?? "",
+        email: initialData?.email ?? "",
+        phone: initialData?.phone ?? "",
+      }} 
+      onSubmitAction={handleCompleteRegister} 
+    />
+  );
 }
 
 function cookieOptions(maxAge: number) {

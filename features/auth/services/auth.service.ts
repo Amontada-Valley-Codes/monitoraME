@@ -81,6 +81,13 @@ export const apiService = {
       { method: "GET", token }
     ),
 
+  /** GET /accounts/onboarding - Consulta os dados do lead autenticado durante o onboarding */
+  getOnboardingAccount: (token: string) =>
+    fetcher<{ name: string; email: string; phone: string | null }>("/accounts/onboarding", {
+      method: "GET",
+      token,
+    }),
+
   /** POST /accounts/complete - Finaliza onboarding ou cria conta direta */
   completeOnboarding: (
     data: { name: string; cpf: string; email: string; phone: string; password: string },
