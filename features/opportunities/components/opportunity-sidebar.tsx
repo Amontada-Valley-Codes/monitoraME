@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
+  ArrowLeft,
   BarChart3,
   Bell,
   Bookmark,
@@ -54,6 +55,7 @@ import { NotificationBell } from './notification-bell';
 import { useNotifications } from '../notification-context';
 import { companyDemoFixture } from '../demo-fixture';
 import { useSpeechTranscription } from '../use-speech-transcription';
+import { findVoiceCommandSuggestion } from '../voice-command-suggestions';
 import {
   CommandDialog,
   CommandEmpty,
@@ -79,6 +81,16 @@ const navigation = [
     label: 'Encontrar editais',
     icon: LayoutDashboard,
     exact: true,
+  },
+  {
+    href: '/oportunidades/compativeis',
+    label: 'Editais compatíveis',
+    icon: Sparkles,
+  },
+  {
+    href: '/oportunidades/carteira',
+    label: 'Minhas oportunidades',
+    icon: FolderKanban,
   },
 ];
 
@@ -111,7 +123,7 @@ const intelligence = [
   },
 ];
 
-const opportunitySections = new Set(['salvos', 'notificacoes', 'perfil']);
+const opportunitySections = new Set(['salvos', 'notificacoes', 'perfil', 'compativeis', 'carteira']);
 
 const isOpportunityDetail = (pathname: string) => {
   const match = pathname.match(/^\/oportunidades\/([^/]+)$/);
@@ -125,10 +137,8 @@ const isCurrent = (pathname: string, href: string, exact?: boolean) =>
 
 function OpportunityNavigation({
   onOpenSearch,
-  active = 'open',
 }: {
   onOpenSearch?: () => void;
-  active?: 'open' | 'saved' | 'portfolio' | 'notifications';
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -158,18 +168,18 @@ function OpportunityNavigation({
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border bg-sidebar">
-      <SidebarHeader className="flex h-(--header-height) items-center justify-center border-b border-sidebar-border px-3 group-data-[collapsible=icon]:px-0">
-        <div className="flex w-full items-center justify-center gap-2 group-data-[collapsible=icon]:px-0">
+      <SidebarHeader className="flex h-(--header-height) items-center border-b border-sidebar-border py-4 px-4 group-data-[collapsible=icon]:px-0">
+        <div className="flex w-full items-center gap-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
           <Link
             href="/"
             onClick={closeMobile}
-            className="flex min-w-0 flex-1 items-center group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:justify-center"
+            className="flex min-w-0 flex-1 translate-y-1.5 items-center justify-start group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:justify-center"
             aria-label="MonitoraME — início"
           >
             {isMobile || state === 'expanded' ? (
               <>
                 <Image
-                  src="/brand/horizontal-dark.svg"
+                  src="/brand/default-text-dark.svg"
                   alt="MonitoraME"
                   width={613}
                   height={100}
@@ -177,7 +187,7 @@ function OpportunityNavigation({
                   className="h-6 w-auto max-w-full dark:hidden"
                 />
                 <Image
-                  src="/brand/horizontal-light.svg"
+                  src="/brand/light-horizontal-logo.svg"
                   alt="MonitoraME"
                   width={613}
                   height={100}
@@ -187,7 +197,7 @@ function OpportunityNavigation({
               </>
             ) : (
               <Image
-                src="/brand/app-icon.svg"
+                src="/brand/default-vertical-icon.svg"
                 alt="MonitoraME"
                 width={100}
                 height={100}
@@ -206,7 +216,7 @@ function OpportunityNavigation({
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="gap-1 overflow-x-hidden overflow-y-auto px-2 py-2">
+      <SidebarContent data-native-scroll data-lenis-prevent className="gap-1 overflow-x-hidden overflow-y-auto px-2 py-2">
         <SidebarGroup className="pb-1 pt-0 group-data-[collapsible=icon]:px-0">
           <Button
             type="button"
@@ -231,16 +241,6 @@ function OpportunityNavigation({
         </SidebarGroup>
 
         <SidebarSeparator className="my-0" />
-        <nav aria-label="Atalhos da carteira">
-          <Button asChild variant={active === 'portfolio' ? 'default' : 'ghost'} className="h-11 w-full justify-start gap-3 px-3">
-            <Link href="/oportunidades/carteira" aria-current={active === 'portfolio' ? 'page' : undefined}>
-              <FolderKanban className="size-4" />
-              <span>Minhas oportunidades</span>
-            </Link>
-          </Button>
-        </nav>
-
-        <SidebarSeparator />
 
         <SidebarGroup className="py-1.5">
           <SidebarGroupLabel className="h-7">Visão geral</SidebarGroupLabel>
@@ -444,8 +444,8 @@ function OpportunityNavigation({
   );
 }
 
-export function OpportunitySidebar({ active = 'open' }: { active?: 'open' | 'saved' | 'portfolio' | 'notifications' }) {
-  return <OpportunityNavigation active={active} />;
+export function OpportunitySidebar() {
+  return <OpportunityNavigation />;
 }
 
 function OpportunityShellContent({ children }: { children: ReactNode }) {
@@ -453,10 +453,15 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
-  const applyTranscript = useCallback((value: string) => setSearchValue(value), []);
+  const [speechTranscript, setSpeechTranscript] = useState('');
+  const applyTranscript = useCallback((value: string) => {
+    setSpeechTranscript(value);
+    setSearchValue(value);
+  }, []);
   const {
     supported: speechSupported,
     listening,
+    speaking,
     error: speechError,
     start: toggleListening,
     stop: stopListening,
@@ -504,11 +509,17 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
     setSearchOpen(open);
   };
 
+  const handleVoiceSearch = () => {
+    if (!listening) setSpeechTranscript('');
+    toggleListening();
+  };
+  const voiceSuggestion = findVoiceCommandSuggestion(speechTranscript);
+
   return (
     <>
       <OpportunityNavigation onOpenSearch={() => setSearchOpen(true)} />
 
-      <SidebarInset className="h-svh min-h-0 min-w-0 overflow-hidden bg-background">
+      <SidebarInset className="h-dvh min-h-0 min-w-0 overflow-hidden bg-background">
         <header className="z-30 flex h-(--header-height) shrink-0 items-center gap-2 border-b border-border/70 bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/85 sm:px-5">
           <SidebarTrigger
             className="size-9 text-muted-foreground"
@@ -534,6 +545,8 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
         <div
           id="main-content"
           tabIndex={-1}
+          data-native-scroll
+          data-lenis-prevent
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"
         >
           {children}
@@ -546,27 +559,42 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
         title="Navegar no MonitoraME"
         description="Busque páginas e funcionalidades da plataforma."
         showCloseButton={false}
+        className={listening ? 'h-[min(36rem,calc(100dvh-2rem))] border-border bg-background shadow-2xl sm:max-w-lg' : undefined}
+        commandClassName={listening ? 'rounded-lg bg-background text-foreground' : undefined}
+        overlayClassName={listening ? 'bg-black/70' : undefined}
       >
+        {listening ? (
+          <VoiceListeningPanel
+            transcript={speechTranscript}
+            speaking={speaking}
+            suggestion={voiceSuggestion}
+            onSelectSuggestion={(href) => goTo(href)}
+            onStop={stopListening}
+            onClose={() => handleSearchOpenChange(false)}
+          />
+        ) : (
+          <>
         <div className="relative">
           <CommandInput
             className="pr-20"
             value={searchValue}
             onValueChange={setSearchValue}
-            placeholder={listening ? 'Ouvindo… fale agora' : 'Buscar calendário, editais, indicadores...'}
+            placeholder="Buscar calendário, editais, indicadores..."
             aria-describedby={speechError ? 'voice-search-status' : undefined}
           />
           <Button
             type="button"
-            variant={listening ? 'default' : 'ghost'}
+            variant="ghost"
             size="icon-sm"
-            className="absolute right-11 top-1/2 -translate-y-1/2"
-            onClick={toggleListening}
+            className="absolute right-11 top-1/2 -translate-y-1/2 transition-[background-color,color] duration-150 active:bg-primary/10 active:text-primary"
+            onClick={handleVoiceSearch}
             disabled={speechSupported === false}
-            aria-label={listening ? 'Parar busca por voz' : 'Iniciar busca por voz'}
-            aria-pressed={listening}
+            aria-label="Iniciar busca por voz"
+            aria-pressed={false}
+            aria-haspopup="dialog"
             title={speechSupported === false ? 'Busca por voz indisponível neste navegador' : undefined}
           >
-            {listening ? <MicOff /> : <Mic />}
+            <Mic />
           </Button>
           <Button
             type="button"
@@ -580,14 +608,14 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
           </Button>
         </div>
 
-        {(speechError || listening) && (
+        {speechError && (
           <p
             id="voice-search-status"
-            role={speechError ? 'alert' : 'status'}
+            role="alert"
             aria-live="polite"
-            className={`border-b px-4 py-2 text-xs ${speechError ? 'text-destructive' : 'text-primary'}`}
+            className="border-b px-4 py-2 text-xs text-destructive"
           >
-            {speechError ?? 'Microfone ativo. A fala será transcrita no campo de busca.'}
+            {speechError}
           </p>
         )}
 
@@ -595,18 +623,25 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
           <CommandEmpty>Nenhuma funcionalidade encontrada.</CommandEmpty>
 
           <CommandGroup heading="Oportunidades">
-            <CommandItem onSelect={() => goTo('/oportunidades')}>
+            <CommandItem keywords={['buscar editais', 'procurar editais', 'licitações', 'oportunidades abertas']} onSelect={() => goTo('/oportunidades')}>
               <LayoutDashboard />
               <span>Encontrar editais</span>
               <CommandShortcut>Oportunidades</CommandShortcut>
             </CommandItem>
 
-            <CommandItem onSelect={() => goTo('/oportunidades/salvos')}>
+            <CommandItem keywords={['compatíveis', 'matching', 'compatibilidade', 'perfil da empresa']} onSelect={() => goTo('/oportunidades/compativeis')}>
+              <Sparkles />
+              <span>Editais compatíveis</span>
+              <CommandShortcut>Match</CommandShortcut>
+            </CommandItem>
+
+            <CommandItem keywords={['salvos', 'favoritos', 'oportunidades salvas']} onSelect={() => goTo('/oportunidades/salvos')}>
               <Bookmark />
               <span>Editais salvos</span>
             </CommandItem>
 
             <CommandItem
+              keywords={['notificações', 'alertas', 'minhas notificações']}
               onSelect={() => goTo('/oportunidades/notificacoes')}
             >
               <Bell />
@@ -618,6 +653,7 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
 
           <CommandGroup heading="Organização">
             <CommandItem
+              keywords={['calendário', 'prazos', 'datas']}
               onSelect={() =>
                 goTo('/oportunidades/salvos?visualizacao=calendar')
               }
@@ -628,6 +664,7 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
             </CommandItem>
 
             <CommandItem
+              keywords={['agenda', 'compromissos']}
               onSelect={() =>
                 goTo('/oportunidades/salvos?visualizacao=agenda')
               }
@@ -638,6 +675,7 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
             </CommandItem>
 
             <CommandItem
+              keywords={['kanban', 'pipeline', 'quadro']}
               onSelect={() =>
                 goTo('/oportunidades/salvos?visualizacao=kanban')
               }
@@ -651,19 +689,79 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
           <CommandSeparator />
 
           <CommandGroup heading="Inteligência e conta">
-            <CommandItem onSelect={() => goTo('/analitico')}>
+            <CommandItem keywords={['indicadores', 'mercado', 'análises']} onSelect={() => goTo('/analitico')}>
               <BarChart3 />
               <span>Inteligência de mercado</span>
             </CommandItem>
 
-            <CommandItem onSelect={() => goTo('/oportunidades/perfil')}>
+            <CommandItem keywords={['meu perfil', 'empresa', 'cadastro']} onSelect={() => goTo('/oportunidades/perfil')}>
               <UserRound />
               <span>Perfil da empresa</span>
             </CommandItem>
           </CommandGroup>
         </CommandList>
+          </>
+        )}
       </CommandDialog>
     </>
+  );
+}
+
+function VoiceListeningPanel({ transcript, speaking, suggestion, onSelectSuggestion, onStop, onClose }: { transcript: string; speaking: boolean; suggestion: ReturnType<typeof findVoiceCommandSuggestion>; onSelectSuggestion: (href: string) => void; onStop: () => void; onClose: () => void }) {
+  const barHeights = [8, 12, 16, 10, 20, 14, 24, 12, 18, 26, 16, 22, 30, 18, 24, 14, 28, 16, 22, 12, 20, 10, 16, 12, 8];
+
+  return (
+    <section className="relative flex h-full min-h-0 flex-col overflow-hidden bg-background px-6 py-5 text-foreground" aria-labelledby="voice-listening-title">
+      <header className="flex items-center justify-between">
+        <Button variant="ghost" size="icon" className="text-muted-foreground" onClick={onClose} aria-label="Fechar transcrição"><ArrowLeft /></Button>
+        <div className="flex items-center gap-2 text-sm font-semibold"><span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><Search className="size-4" /></span><span>MonitoraME</span></div>
+        <span className="size-9" aria-hidden />
+      </header>
+
+      <div className="flex flex-1 flex-col items-center justify-center text-center">
+        <div className="mb-7 grid size-16 place-items-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
+          <Mic className="size-7" aria-hidden />
+        </div>
+        <h2 id="voice-listening-title" className="text-2xl font-semibold tracking-tight">Ouvindo…</h2>
+        <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">Fale o título de um edital, município, órgão ou funcionalidade.</p>
+
+        <div className="mt-8 flex h-10 w-full max-w-sm items-center justify-center gap-1" aria-label={speaking ? 'Fala detectada' : 'Aguardando fala'}>
+          {barHeights.map((height, index) => (
+            <span
+              key={`${height}-${index}`}
+              className={speaking ? 'voice-level-bar w-0.5 rounded-full bg-primary' : 'w-0.5 rounded-full bg-primary/35'}
+              style={{ height, '--voice-bar-delay': `${(index % 7) * -55}ms` } as CSSProperties}
+              aria-hidden
+            />
+          ))}
+        </div>
+
+        <div className="mt-7 min-h-18 w-full max-w-md rounded-lg border bg-muted/40 px-4 py-3 text-left" aria-live="polite">
+          <p className="text-xs font-medium text-muted-foreground">Transcrição</p>
+          <p className="mt-1 min-h-6 text-base text-foreground">{transcript || 'Sua fala aparecerá aqui…'}</p>
+        </div>
+
+        {suggestion && (
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-3 h-auto w-full max-w-md justify-start rounded-lg px-4 py-3 text-left"
+            onClick={() => onSelectSuggestion(suggestion.href)}
+          >
+            <Search className="size-4 shrink-0 text-primary" />
+            <span className="min-w-0">
+              <span className="block text-xs font-normal text-muted-foreground">Sugestão</span>
+              <span className="block truncate text-sm font-medium">{suggestion.label}</span>
+            </span>
+          </Button>
+        )}
+      </div>
+
+      <footer className="flex flex-col items-center gap-3 pb-2">
+        <Button size="lg" className="min-w-56 rounded-lg" onClick={onStop}><MicOff />Parar e pesquisar</Button>
+        <p className="text-xs text-muted-foreground">O áudio é processado pelo recurso de voz do navegador.</p>
+      </footer>
+    </section>
   );
 }
 
@@ -675,12 +773,12 @@ export function OpportunityShell({ children }: { children: ReactNode }) {
       </a>
 
       <SidebarProvider
-        className="h-svh min-h-0 overflow-hidden"
+        className="h-dvh min-h-0 overflow-hidden"
         style={
           {
             '--sidebar-width': '16rem',
             '--sidebar-width-icon': '4rem',
-            '--sidebar-height': '100svh',
+            '--sidebar-height': '100dvh',
           } as CSSProperties
         }
       >

@@ -1,4 +1,5 @@
 import { Logo } from '@/shared/components/logo';
+import { Button } from '@/components/ui/button';
 import { NotificationBell } from './notification-bell';
 
 export function OpportunityFeedHeader() {
@@ -8,18 +9,18 @@ export function OpportunityFeedHeader() {
         <Logo className="ml-2 h-6 w-auto shrink-0 text-brand-ink sm:hidden" />
 
         <nav className="flex min-w-0 flex-1 self-stretch text-sm font-medium" aria-label="Filtros do feed">
-          <button className="relative flex-1 px-2 py-3 text-foreground transition-colors hover:bg-muted/60">
+          <Button variant="ghost" className="relative h-auto flex-1 rounded-none px-2 py-3 text-foreground">
             Para Você
             <span className="absolute bottom-0 left-1/2 h-0.5 w-12 -translate-x-1/2 rounded-full bg-primary" />
-          </button>
+          </Button>
 
-          <button className="flex-1 px-2 py-3 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground">
+          <Button variant="ghost" className="h-auto flex-1 rounded-none px-2 py-3 text-muted-foreground">
             Recentes PNCP
-          </button>
+          </Button>
 
-          <button className="flex-1 px-2 py-3 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground">
+          <Button variant="ghost" className="h-auto flex-1 rounded-none px-2 py-3 text-muted-foreground">
             Dispensas
-          </button>
+          </Button>
         </nav>
 
         <NotificationBell />
