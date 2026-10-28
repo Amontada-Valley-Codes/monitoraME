@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import SavedOpportunitiesWorkspace from '@/features/opportunities/saved-opportunities-workspace';
+import { OpportunityPage, OpportunityPageContent } from '@/features/opportunities/components/opportunity-ui';
 
 type SavedOpportunitiesPageProps = {
   searchParams: Promise<{ visualizacao?: string | string[] }>;
@@ -21,19 +22,19 @@ async function SavedOpportunitiesContent({ searchParams }: SavedOpportunitiesPag
 
   if (initialView === 'calendar') {
     return (
-      <main className="h-full min-h-0 overflow-hidden bg-muted/20">
+      <OpportunityPage className="h-full min-h-0 overflow-hidden">
         <SavedOpportunitiesWorkspace initialView={initialView} />
-      </main>
+      </OpportunityPage>
     );
   }
 
-  return <main className="min-h-[calc(100svh-var(--header-height))] bg-muted/20"><div className="p-4 sm:p-6"><SavedOpportunitiesWorkspace initialView={initialView} /></div></main>;
+  return <OpportunityPage><OpportunityPageContent className={initialView === 'agenda' || initialView === 'kanban' ? 'p-0 sm:p-6' : 'p-4 sm:p-6'}><SavedOpportunitiesWorkspace initialView={initialView} /></OpportunityPageContent></OpportunityPage>;
 }
 
 function SavedOpportunitiesLoading() {
   return (
-    <main className="h-full min-h-0 overflow-hidden bg-muted/20">
+    <OpportunityPage className="h-full min-h-0 overflow-hidden">
       <div className="h-full animate-pulse bg-muted" />
-    </main>
+    </OpportunityPage>
   );
 }

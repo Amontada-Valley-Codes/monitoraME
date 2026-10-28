@@ -38,13 +38,13 @@ function OpportunityCard({ opportunity, overlay = false, onOpen }: { opportunity
   const date = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(opportunity.openingDate))
 
   const content = (
-    <article className={cn('relative rounded-xl border bg-card p-4 shadow-xs transition-[border-color,box-shadow] focus-within:border-primary/30', !overlay && 'hover:shadow-sm')}>
-      <div className="flex items-start justify-between gap-3">
-        <Badge variant="outline" className="max-w-[80%] truncate">{opportunity.modality}</Badge>
+    <article className={cn('relative rounded-lg border bg-card p-2 shadow-xs transition-[border-color,box-shadow] focus-within:border-primary/30 sm:rounded-xl sm:p-4', !overlay && 'hover:shadow-sm')}>
+      <div className="flex items-start justify-between gap-2 sm:gap-3">
+        <Badge variant="outline" className="h-5 max-w-[80%] truncate px-1.5 text-[9px] sm:h-auto sm:px-2 sm:text-xs">{opportunity.modality}</Badge>
         {!overlay && (
           <KanbanItemHandle>
-            <button type="button" className="grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Arrastar ${opportunity.title}`}>
-              <GripVertical className="size-4" aria-hidden="true" />
+            <button type="button" className="grid size-6 place-items-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-7" aria-label={`Arrastar ${opportunity.title}`}>
+              <GripVertical className="size-3.5 sm:size-4" aria-hidden="true" />
             </button>
           </KanbanItemHandle>
         )}
@@ -54,17 +54,17 @@ function OpportunityCard({ opportunity, overlay = false, onOpen }: { opportunity
         disabled={overlay}
         onClick={() => onOpen?.(opportunity)}
         data-opportunity-id={opportunity.id}
-        className="mt-2 block w-full rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none"
+        className="mt-1.5 block w-full rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none sm:mt-2"
         aria-label={`Abrir prévia de ${opportunity.title}`}
       >
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug">{opportunity.title}</h3>
-        <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">{opportunity.organization}</p>
-        <span className="mt-4 block space-y-2 border-t pt-3 text-xs text-muted-foreground">
-          <span className="flex items-center gap-2"><CircleDollarSign className="size-3.5" />{value}</span>
-          <span className="flex items-center gap-2"><CalendarClock className="size-3.5" />{date}</span>
-          <span className="flex items-center gap-2"><MapPin className="size-3.5" />{opportunity.city} / {opportunity.state}</span>
+        <h3 className="line-clamp-2 text-xs font-semibold leading-snug sm:text-sm">{opportunity.title}</h3>
+        <p className="mt-0.5 line-clamp-1 text-[10px] text-muted-foreground sm:mt-1 sm:text-xs">{opportunity.organization}</p>
+        <span className="mt-2 grid grid-cols-2 gap-1 border-t pt-2 text-[9px] text-muted-foreground sm:mt-4 sm:block sm:space-y-2 sm:pt-3 sm:text-xs">
+          <span className="flex min-w-0 items-center gap-1 sm:gap-2"><CircleDollarSign className="size-3 shrink-0 sm:size-3.5" /><span className="truncate">{value}</span></span>
+          <span className="flex min-w-0 items-center gap-1 sm:gap-2"><CalendarClock className="size-3 shrink-0 sm:size-3.5" /><span className="truncate">{date}</span></span>
+          <span className="hidden items-center gap-2 sm:flex"><MapPin className="size-3.5" />{opportunity.city} / {opportunity.state}</span>
         </span>
-        <span className="mt-4 block rounded-md bg-secondary px-3 py-2 text-center text-xs font-medium text-secondary-foreground">Visualizar edital</span>
+        <span className="mt-2 block rounded-md bg-secondary px-2 py-1.5 text-center text-[10px] font-medium text-secondary-foreground sm:mt-4 sm:px-3 sm:py-2 sm:text-xs">Visualizar edital</span>
       </button>
     </article>
   )
@@ -75,9 +75,9 @@ function OpportunityCard({ opportunity, overlay = false, onOpen }: { opportunity
 function StageColumn({ stage, opportunities, overlay = false, onOpen }: { stage: OpportunityStage; opportunities: Opportunity[]; overlay?: boolean; onOpen?: (opportunity: Opportunity) => void }) {
   const meta = stageMeta[stage]
   return (
-    <KanbanColumn value={stage}>
-      <section className="flex min-h-120 flex-col rounded-2xl border bg-muted/35 p-2">
-        <header className="rounded-xl bg-card p-3 shadow-xs">
+    <KanbanColumn value={stage} className="min-w-0 snap-start">
+      <section className="flex min-h-96 flex-col rounded-xl border bg-muted/35 p-1.5 sm:min-h-120 sm:rounded-2xl sm:p-2">
+        <header className="rounded-lg bg-card p-2.5 shadow-xs sm:rounded-xl sm:p-3">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span className={cn('size-2 rounded-full', meta.dot)} />
             {meta.description}
@@ -87,10 +87,10 @@ function StageColumn({ stage, opportunities, overlay = false, onOpen }: { stage:
             <Badge variant="secondary">{opportunities.length}</Badge>
           </div>
         </header>
-        <KanbanColumnContent value={stage} className="mt-2 flex flex-1 flex-col gap-2.5">
+        <KanbanColumnContent value={stage} className="mt-1.5 flex flex-1 flex-col gap-1.5 sm:mt-2 sm:gap-2.5">
           {opportunities.map((opportunity) => <OpportunityCard key={opportunity.id} opportunity={opportunity} overlay={overlay} onOpen={onOpen} />)}
           {!opportunities.length && !overlay && (
-            <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed p-6 text-center text-xs text-muted-foreground">
+            <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed p-3 text-center text-[10px] text-muted-foreground sm:rounded-xl sm:p-6 sm:text-xs">
               Arraste um edital para esta etapa
             </div>
           )}
@@ -154,8 +154,8 @@ export default function SavedOpportunitiesKanban() {
 
   return (
     <>
-      <Kanban value={pipeline} onValueChange={updatePipeline} getItemValue={(item) => item.id} className="overflow-x-auto pb-4">
-        <KanbanBoard className="grid min-w-216 grid-cols-3 gap-3">
+      <Kanban value={pipeline} onValueChange={updatePipeline} getItemValue={(item) => item.id} className="saved-kanban snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-4">
+        <KanbanBoard className="saved-kanban-board grid w-max grid-flow-col gap-2 sm:min-w-216 sm:w-auto sm:grid-flow-row sm:grid-cols-3 sm:gap-3">
           {(Object.entries(pipeline) as [OpportunityStage, Opportunity[]][]).map(([stage, opportunities]) => (
             <StageColumn key={stage} stage={stage} opportunities={opportunities} onOpen={(opportunity) => setSelectedId(opportunity.id)} />
           ))}
