@@ -53,6 +53,8 @@ function Button({
   return (
     <Comp
       data-slot="button"
+      suppressHydrationWarning
+      {...(!asChild ? { autoComplete: "off" } : {})}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
