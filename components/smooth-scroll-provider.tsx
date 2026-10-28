@@ -11,6 +11,7 @@ export function SmoothScrollProvider() {
       duration: 1.2,
       smoothWheel: true,
       anchors: { offset: -80 },
+      prevent: (node) => node.hasAttribute('data-native-scroll'),
     });
     const onScroll = () => ScrollTrigger.update();
     const tick = (time: number) => lenis.raf(time * 1000);

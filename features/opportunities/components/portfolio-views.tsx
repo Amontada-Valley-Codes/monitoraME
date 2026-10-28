@@ -1,6 +1,7 @@
 'use client';
 
 import { CalendarClock, Loader2, StickyNote } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
   PORTFOLIO_STAGES,
@@ -55,9 +56,10 @@ export function PortfolioList({ entries, members, canEdit, pendingIds, today, on
               onClick={() => onOpen(entry)}
             >
               <td className="max-w-[320px] px-4 py-3">
-                <button
+                <Button
                   type="button"
-                  className="block w-full text-left"
+                  variant="ghost"
+                  className="h-auto w-full justify-start whitespace-normal rounded-none p-0 text-left hover:bg-transparent"
                   onClick={(event) => {
                     event.stopPropagation();
                     onOpen(entry);
@@ -70,7 +72,7 @@ export function PortfolioList({ entries, members, canEdit, pendingIds, today, on
                   <span className="block truncate text-xs text-muted-foreground">
                     {entry.opportunity.organization} · {entry.opportunity.city}/{entry.opportunity.state}
                   </span>
-                </button>
+                </Button>
               </td>
               <td className="px-3 py-3"><OfficialStatusBadge status={entry.opportunity.status} /></td>
               <td className="px-3 py-3">
@@ -111,12 +113,13 @@ export function PortfolioBoard({ entries, members, pendingIds, today, onOpen }: 
             </header>
             <div className="flex min-h-24 flex-col gap-2">
               {items.map((entry) => (
-                <button
+                <Button
                   key={entry.id}
                   type="button"
                   onClick={() => onOpen(entry)}
+                  variant="outline"
                   className={cn(
-                    'rounded-lg border bg-card p-3 text-left shadow-xs transition hover:border-primary/40',
+                    'h-auto w-full flex-col items-stretch whitespace-normal rounded-lg bg-card p-3 text-left shadow-xs hover:border-primary/40 hover:bg-card',
                     isOfficiallyInterrupted(entry.opportunity.status) && 'border-warning/40',
                     pendingIds.has(entry.id) && 'opacity-60',
                   )}
@@ -133,7 +136,7 @@ export function PortfolioBoard({ entries, members, pendingIds, today, onOpen }: 
                       <MemberAvatar member={member(members, entry.assigneeId)} />
                     </span>
                   </span>
-                </button>
+                </Button>
               ))}
               {!items.length && <p className="px-1 py-4 text-center text-[11px] text-muted-foreground">Nenhuma oportunidade</p>}
             </div>

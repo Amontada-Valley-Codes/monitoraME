@@ -23,6 +23,8 @@ type SpeechRecognitionLike = {
   onend: (() => void) | null;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
   onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+  onspeechstart: (() => void) | null;
+  onspeechend: (() => void) | null;
   start: () => void;
   stop: () => void;
   abort: () => void;
@@ -45,10 +47,18 @@ const errorMessage = (error: string) => {
   return 'Não foi possível transcrever sua fala. Tente novamente.';
 };
 
+export const normalizeSpeechTranscript = (value: string) =>
+  value
+    .normalize('NFC')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
 export function useSpeechTranscription(onTranscript: (value: string) => void) {
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const [supported, setSupported] = useState<boolean | null>(null);
   const [listening, setListening] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -91,19 +101,23 @@ export function useSpeechTranscription(onTranscript: (value: string) => void) {
       setError(null);
       setListening(true);
     };
+    recognition.onspeechstart = () => setSpeaking(true);
+    recognition.onspeechend = () => setSpeaking(false);
     recognition.onresult = (event) => {
       let transcript = '';
       for (let index = 0; index < event.results.length; index += 1) {
         transcript += event.results[index]?.[0]?.transcript ?? '';
       }
-      onTranscript(transcript.trim());
+      onTranscript(normalizeSpeechTranscript(transcript));
     };
     recognition.onerror = (event) => {
       setError(errorMessage(event.error));
       setListening(false);
+      setSpeaking(false);
     };
     recognition.onend = () => {
       setListening(false);
+      setSpeaking(false);
       recognitionRef.current = null;
     };
 
@@ -113,11 +127,12 @@ export function useSpeechTranscription(onTranscript: (value: string) => void) {
     } catch {
       recognitionRef.current = null;
       setListening(false);
+      setSpeaking(false);
       setError('Não foi possível iniciar o microfone. Tente novamente.');
     }
   }, [listening, onTranscript, stop]);
 
   const clearError = useCallback(() => setError(null), []);
 
-  return { supported, listening, error, start, stop, clearError };
+  return { supported, listening, speaking, error, start, stop, clearError };
 }

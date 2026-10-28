@@ -6,6 +6,7 @@ import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import ptBrLocale from '@fullcalendar/core/locales/pt-br';
 import type { DayCellContentArg, EventClickArg, EventContentArg } from '@fullcalendar/core';
+import { gsap } from 'gsap';
 import {
   CalendarClock,
   CalendarDays,
@@ -86,6 +87,11 @@ const isSameDay = (left: Date, right: Date | undefined) =>
 
 export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }: { initialView?: View }) {
   const calendarRef = useRef<InstanceType<typeof FullCalendar> | null>(null);
+  const calendarContainerRef = useRef<HTMLDivElement | null>(null);
+  const calendarTitleRef = useRef<HTMLHeadingElement | null>(null);
+  const calendarTweenRef = useRef<gsap.core.Tween | null>(null);
+  const titleTweenRef = useRef<gsap.core.Tween | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
   const [view, setView] = useState<View>(initialView);
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [selected, setSelected] = useState<Opportunity | null>(null);
@@ -95,6 +101,7 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [pickedDate, setPickedDate] = useState<Date>();
   const [pickerMonth, setPickerMonth] = useState<Date>();
+  const [calendarPeriod, setCalendarPeriod] = useState<'month' | 'week'>('month');
 
   useEffect(() => {
     const items = readAllSavedOpportunities();
@@ -110,6 +117,27 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
   useEffect(() => {
     setView(initialView);
   }, [initialView]);
+
+  useEffect(() => {
+    if (!loaded || view !== 'calendar') return;
+    const mobileQuery = window.matchMedia('(max-width: 639px)');
+    const syncCalendarPeriod = () => {
+      const nextPeriod = mobileQuery.matches ? 'week' : 'month';
+      setCalendarPeriod(nextPeriod);
+      const nextView = nextPeriod === 'week' ? 'dayGridWeek' : 'dayGridMonth';
+      const calendarApi = calendarRef.current?.getApi();
+      if (calendarApi && calendarApi.view.type !== nextView) calendarApi.changeView(nextView);
+    };
+    syncCalendarPeriod();
+    mobileQuery.addEventListener('change', syncCalendarPeriod);
+    return () => mobileQuery.removeEventListener('change', syncCalendarPeriod);
+  }, [loaded, view]);
+
+  useEffect(() => () => {
+    if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current);
+    calendarTweenRef.current?.kill();
+    titleTweenRef.current?.kill();
+  }, []);
 
   const events = useMemo<CalendarOpportunityEvent[]>(
     () =>
@@ -157,6 +185,36 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
 
   const api = () => calendarRef.current?.getApi();
 
+  const animateMonthChange = (direction: 'previous' | 'next') => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current);
+    animationFrameRef.current = requestAnimationFrame(() => {
+      animationFrameRef.current = requestAnimationFrame(() => {
+        const view = calendarContainerRef.current?.querySelector<HTMLElement>('.fc-view-harness');
+        if (!view) return;
+        calendarTweenRef.current?.kill();
+        titleTweenRef.current?.kill();
+        calendarTweenRef.current = gsap.fromTo(
+          view,
+          { x: direction === 'next' ? 8 : -8, autoAlpha: 0.72 },
+          { x: 0, autoAlpha: 1, duration: 0.22, ease: 'power2.out', overwrite: true, clearProps: 'transform,opacity,visibility' },
+        );
+        if (calendarTitleRef.current) {
+          titleTweenRef.current = gsap.fromTo(
+            calendarTitleRef.current,
+            { autoAlpha: 0.7 },
+            { autoAlpha: 1, duration: 0.16, ease: 'power1.out', overwrite: true, clearProps: 'opacity,visibility' },
+          );
+        }
+      });
+    });
+  };
+
+  const changeMonth = (direction: 'previous' | 'next') => {
+    if (direction === 'previous') api()?.prev();
+    else api()?.next();
+    animateMonthChange(direction);
+  };
   const goToDate = (date: Date | undefined) => {
     if (!date) return;
     setPickedDate(date);
@@ -190,9 +248,9 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
 
   return (
     <div className={view === 'calendar' ? 'h-full min-h-0 p-4' : 'space-y-4'}>
-      <Card className={view === 'calendar' ? 'h-full min-h-0 gap-0 overflow-hidden rounded-2xl py-0 shadow-none' : 'gap-0 overflow-hidden py-0 shadow-none'}>
+      <Card className={view === 'calendar' ? 'h-full min-h-0 gap-0 overflow-hidden rounded-2xl py-0 shadow-none' : view === 'agenda' || view === 'kanban' ? 'gap-0 overflow-hidden rounded-none border-x-0 py-0 shadow-none sm:rounded-xl sm:border' : 'gap-0 overflow-hidden py-0 shadow-none'}>
         {view === 'kanban' ? (
-          <div className="p-4">
+          <div className="p-1 sm:p-4">
             <SavedOpportunitiesKanban />
           </div>
         ) : view === 'agenda' ? (
@@ -202,9 +260,9 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
             <div className="flex h-full min-h-0 min-w-0 flex-col gap-3 p-3 sm:p-4">
               <>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="ghost" size="icon-sm" onClick={() => api()?.prev()} aria-label="Mês anterior"><ChevronLeft /></Button>
-                    <Button variant="ghost" size="icon-sm" onClick={() => api()?.next()} aria-label="Próximo mês"><ChevronRight /></Button>
-                    <h2 className="font-heading text-base font-semibold capitalize leading-none tracking-[-0.02em] sm:text-lg">{title}</h2>
+                    <Button variant="ghost" size="icon-sm" onClick={() => changeMonth('previous')} aria-label={calendarPeriod === 'week' ? 'Semana anterior' : 'Mês anterior'}><ChevronLeft /></Button>
+                    <Button variant="ghost" size="icon-sm" onClick={() => changeMonth('next')} aria-label={calendarPeriod === 'week' ? 'Próxima semana' : 'Próximo mês'}><ChevronRight /></Button>
+                    <h2 ref={calendarTitleRef} className="font-heading text-base font-semibold capitalize leading-none tracking-[-0.02em] sm:text-lg">{title}</h2>
                     <div className="ml-auto flex items-center gap-2">
                       <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
                         <PopoverTrigger asChild>
@@ -216,20 +274,22 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
                       </Popover>
                     </div>
                   </div>
-                  <div className="saved-calendar saved-calendar--fullscreen min-h-0 flex-1 rounded-xl">
+                  <div
+                    ref={calendarContainerRef}
+                    className={`saved-calendar saved-calendar--fullscreen min-h-0 flex-1 rounded-xl ${calendarPeriod === 'week' ? 'saved-calendar--week' : ''}`}
+                  >
                     <FullCalendar
                       ref={calendarRef}
                       plugins={[dayGridPlugin]}
                       initialView="dayGridMonth"
                       locale={ptBrLocale}
-                      firstDay={1}
+                      firstDay={0}
                       headerToolbar={false}
                       height="100%"
                       expandRows
                       fixedWeekCount
                       showNonCurrentDates
-                      dayMaxEvents={3}
-                      moreLinkContent={(args) => `+${args.num} eventos`}
+                      dayMaxEvents={1}
                       events={events}
                       dayCellClassNames={(info) => isSameDay(info.date, pickedDate) ? ['picked-date'] : []}
                       dayCellContent={(info: DayCellContentArg) => (
@@ -279,7 +339,7 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
 function CalendarEventContent({ event, timeText }: EventContentArg) {
   const opportunity = event.extendedProps.opportunity as Opportunity;
   return (
-    <div className="min-w-0 px-1.5 py-1">
+    <div className="calendar-event-content min-w-0 px-1.5 py-1">
       <span className="flex min-w-0 items-center gap-1 text-[10px] font-semibold">
         {timeText && <time className="shrink-0 tabular-nums">{timeText}</time>}
         <span className="truncate">{opportunity.title}</span>
@@ -360,47 +420,63 @@ function PersonalAgenda() {
     setDraftTitle('');
   };
 
+  const changeAgendaWeek = (amount: number) => {
+    const nextStart = addDays(startDate, amount);
+    setStartDate(nextStart);
+  };
+
+  const goToCurrentWeek = () => {
+    const today = new Date();
+    setStartDate(startOfWeek(today));
+  };
+
   return (
     <section className="min-w-0" aria-labelledby="agenda-title">
-      <div className="flex flex-col gap-3 border-b px-4 py-4 sm:flex-row sm:items-center">
-        <div className="min-w-0 flex-1">
+      <div className="flex items-center border-b px-2 py-2 sm:gap-3 sm:px-4 sm:py-4">
+        <div className="hidden min-w-0 flex-1 sm:block">
           <h2 id="agenda-title" className="font-semibold">Agenda da {companyName}</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Clique em um horário vazio para incluir uma tarefa. Dados demonstrativos salvos neste navegador.
+            {formatAgendaWeekRange(startDate)} · clique em um horário vazio para incluir uma tarefa.
           </p>
         </div>
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon-sm" onClick={() => setStartDate(addDays(startDate, -7))} aria-label="Ver semana anterior">
+        <div className="flex w-full items-center justify-between gap-1 sm:w-auto sm:justify-start">
+          <Button variant="ghost" size="icon-sm" onClick={() => changeAgendaWeek(-7)} aria-label="Ver semana anterior">
             <ChevronLeft />
           </Button>
-          <Button variant="outline" size="sm" onClick={() => setStartDate(startOfWeek(new Date()))}>Hoje</Button>
-          <Button variant="ghost" size="icon-sm" onClick={() => setStartDate(addDays(startDate, 7))} aria-label="Ver próxima semana">
+          <Button variant="outline" size="sm" className="border-transparent bg-transparent shadow-none dark:bg-transparent sm:border-border sm:bg-background sm:dark:bg-input/30" onClick={goToCurrentWeek}>
+            <span className="uppercase sm:hidden">{new Intl.DateTimeFormat('pt-BR', { month: 'short' }).format(startDate).replace('.', '')}</span>
+            <span className="hidden sm:inline">Hoje</span>
+          </Button>
+          <Button variant="ghost" size="icon-sm" onClick={() => changeAgendaWeek(7)} aria-label="Ver próxima semana">
             <ChevronRight />
           </Button>
         </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <div className="min-w-[1180px]">
-          <div className="sticky top-0 z-10 grid grid-cols-[5rem_repeat(7,minmax(0,1fr))] border-b bg-card">
+      <div className="overflow-x-hidden sm:overflow-x-auto">
+        <div className="min-w-0 sm:min-w-[1180px]">
+          <div className="sticky top-0 z-10 grid grid-cols-[2.25rem_repeat(7,minmax(0,1fr))] border-b bg-card sm:grid-cols-[5rem_repeat(7,minmax(0,1fr))]">
             <div className="border-r p-3" />
             {days.map((day) => (
-              <div key={localDateValue(day)} className="border-r px-3 py-3 text-center last:border-r-0">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{formatWeekday(day)}</p>
-                <p className="mt-1 text-sm font-semibold">{formatDayHeader(day)}</p>
+              <div key={localDateValue(day)} className="min-w-0 border-r px-0.5 py-2 text-center last:border-r-0 sm:px-3 sm:py-3">
+                <p className="truncate text-[8px] font-medium uppercase tracking-wide text-muted-foreground sm:text-[10px]">{formatWeekday(day)}</p>
+                <p className="mt-1 truncate text-[10px] font-semibold sm:text-sm">
+                  <span className="sm:hidden">{day.getDate()}</span>
+                  <span className="hidden sm:inline">{formatDayHeader(day)}</span>
+                </p>
               </div>
             ))}
           </div>
 
           {hours.map((hour) => (
-            <div key={hour} className="grid grid-cols-[5rem_repeat(7,minmax(0,1fr))] border-b last:border-b-0">
-              <div className="border-r px-2 py-3 text-right text-[10px] text-muted-foreground">{formatHour(hour)}</div>
+            <div key={hour} className="grid grid-cols-[2.25rem_repeat(7,minmax(0,1fr))] border-b last:border-b-0 sm:grid-cols-[5rem_repeat(7,minmax(0,1fr))]">
+              <div className="border-r px-0.5 py-2 text-right text-[7px] text-muted-foreground sm:px-2 sm:py-3 sm:text-[10px]">{formatHour(hour)}</div>
               {days.map((day) => {
                 const dateValue = localDateValue(day);
                 const slotTasks = tasks.filter((task) => task.date === dateValue && Number(task.time.slice(0, 2)) === hour);
 
                 return (
-                  <div key={`${dateValue}-${hour}`} className="min-h-20 border-r p-1.5 last:border-r-0">
+                  <div key={`${dateValue}-${hour}`} className="min-h-12 min-w-0 border-r p-0.5 last:border-r-0 sm:min-h-20 sm:p-1.5">
                     {slotTasks.map((task) => (
                       <Popover
                         key={task.id}
@@ -410,11 +486,11 @@ function PersonalAgenda() {
                         <PopoverTrigger asChild>
                           <button
                             type="button"
-                            className="mb-1 block w-full cursor-pointer rounded-lg border border-primary/15 bg-secondary p-2.5 text-left text-secondary-foreground shadow-sm transition-colors hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="mb-1 block w-full cursor-pointer overflow-hidden rounded border border-primary/15 bg-secondary p-1 text-left text-secondary-foreground shadow-sm transition-colors hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:rounded-lg sm:p-2.5"
                             aria-label={`Ver detalhes da tarefa: ${task.description}`}
                           >
-                            <p className="truncate text-xs font-semibold" title={task.description}>{task.description}</p>
-                            <p className="mt-1 flex items-center gap-1 text-[10px] opacity-75"><Clock3 className="size-3" />{task.time} · {companyName}</p>
+                            <p className="truncate text-[8px] font-semibold sm:text-xs" title={task.description}>{task.description}</p>
+                            <p className="mt-1 hidden items-center gap-1 text-[10px] opacity-75 sm:flex"><Clock3 className="size-3" />{task.time} · {companyName}</p>
                           </button>
                         </PopoverTrigger>
 
@@ -453,8 +529,8 @@ function PersonalAgenda() {
                     ))}
 
                     {slotTasks.length === 0 && (
-                      <button type="button" className="min-h-14 w-full rounded-md text-left text-xs text-transparent transition-colors hover:bg-muted/60 hover:text-muted-foreground focus-visible:bg-muted/60 focus-visible:text-muted-foreground" onClick={() => openSlot(day, hour)} aria-label={`Adicionar tarefa em ${formatDayHeader(day)} às ${formatHour(hour)}`}>
-                        <span className="inline-flex items-center gap-1 px-2"><Plus className="size-3" /> Adicionar tarefa</span>
+                      <button type="button" className="min-h-10 w-full rounded-md text-left text-xs text-transparent transition-colors hover:bg-muted/60 hover:text-muted-foreground focus-visible:bg-muted/60 focus-visible:text-muted-foreground sm:min-h-14" onClick={() => openSlot(day, hour)} aria-label={`Adicionar tarefa em ${formatDayHeader(day)} às ${formatHour(hour)}`}>
+                        <span className="hidden items-center gap-1 px-2 sm:inline-flex"><Plus className="size-3" /> Adicionar tarefa</span>
                       </button>
                     )}
                   </div>
@@ -546,6 +622,13 @@ function formatWeekday(date: Date) {
 
 function formatDayHeader(date: Date) {
   return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(date).replace('.', '');
+}
+
+function formatAgendaWeekRange(startDate: Date) {
+  const endDate = addDays(startDate, 6);
+  const start = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(startDate).replace('.', '');
+  const end = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(endDate).replace('.', '');
+  return `Semana de ${start} a ${end}`;
 }
 
 function formatHour(hour: number) {
