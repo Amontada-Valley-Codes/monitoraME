@@ -43,7 +43,7 @@ export function Header() {
 				</div>
 				<div className="hidden items-center gap-2 md:flex">
 					<Button size="lg" variant="secondary" className={cn(scrolled && "min-h-10")} asChild><Link href="/login">Entrar</Link></Button>
-					<Button size="lg" variant="default" className={cn(scrolled && "min-h-10")} asChild><Link href="#criar-conta">Criar conta</Link></Button>
+					<Button size="lg" variant="default" className={cn(scrolled && "min-h-10")} asChild><Link href="/register">Criar conta</Link></Button>
 				</div>
 				<MobileNav />
 			</nav>
