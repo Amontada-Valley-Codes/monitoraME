@@ -3,9 +3,7 @@ export const COMMITMENT_SORT_FIELDS = [
   'municipality',
   'supplier',
   'expense_element',
-  'gross_value',
-  'cancelled_value',
-  'net_value',
+  'final_value',
 ] as const;
 
 export type CommitmentSortField = (typeof COMMITMENT_SORT_FIELDS)[number];
@@ -27,10 +25,10 @@ export interface CommitmentListFilters {
 }
 
 export interface CommitmentListItem {
-  chave_empenho: string;
+  chave_despesa: string;
   display_id: string;
-  numero_empenho: string;
-  data_empenho: string;
+  numero_despesa: string;
+  data_despesa: string;
   municipio_comprador: {
     codigo_ibge: string;
     codigo_tce: string;
@@ -51,12 +49,8 @@ export interface CommitmentListItem {
     nome: string;
   };
   valores: {
-    valor_empenhado_centavos: number;
-    valor_anulado_centavos: number;
-    valor_liquido_centavos: number;
+    valor_final_centavos: number;
   };
-  possui_anulacao: boolean;
-  quantidade_anulacoes: number;
 }
 
 export interface CommitmentListResponse {
@@ -89,10 +83,10 @@ export interface CommitmentDetail {
   source: string;
   data_source: string;
   external_requests: boolean;
-  chave_empenho: string;
+  chave_despesa: string;
   display_id: string;
-  numero_empenho: string;
-  data_empenho: string;
+  numero_despesa: string;
+  data_despesa: string;
   municipio_comprador: CommitmentListItem['municipio_comprador'];
   fornecedor: CommitmentListItem['fornecedor'] & {
     cpf: string | null;
@@ -105,8 +99,6 @@ export interface CommitmentDetail {
   };
   elemento_despesa: CommitmentListItem['elemento_despesa'];
   valores: CommitmentListItem['valores'];
-  possui_anulacao: boolean;
-  quantidade_anulacoes: number;
   competencia: string;
   classificacao_orcamentaria: {
     exercicio: number;
@@ -119,22 +111,11 @@ export interface CommitmentDetail {
     nome: string;
   };
   referencias: {
-    estado_empenho: string | null;
+    estado_despesa: string | null;
     numero_contrato: string | null;
     numero_licitacao: string | null;
-    numero_empenho_substituto: string | null;
-    numero_nota_anulacao_informado: string | null;
+    numero_despesa_substituta: string | null;
   };
-  anulacoes: CommitmentCancellation[];
-  publicacao: { run_id: number; status: string; publicado_em: string };
-}
-
-export interface CommitmentCancellation {
-  chave_anulacao: string;
-  numero_anulacao: string;
-  data_anulacao: string;
-  modalidade_anulacao: string;
-  descricao_anulacao: string;
-  valor_anulacao_centavos: number;
+  publicacao: { run_id: string; status: string };
 }
 

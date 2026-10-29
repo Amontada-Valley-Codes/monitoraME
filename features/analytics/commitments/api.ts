@@ -46,7 +46,7 @@ export async function fetchCommitments(
   signal?: AbortSignal,
 ): Promise<CommitmentListResponse> {
   const response = await commitmentsHttp.get<CommitmentListResponse>(
-    '/analytics/tce/empenhos',
+    '/analytics/tce/despesas',
     { params: serializeCommitmentFilters(filters), signal },
   );
   return response.data;

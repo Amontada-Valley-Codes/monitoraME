@@ -1,11 +1,9 @@
 export const SUPPLIER_SORT_FIELDS = [
   'supplier',
-  'gross_value',
-  'cancelled_value',
-  'net_value',
-  'commitments_count',
-  'first_commitment',
-  'last_commitment',
+  'final_value',
+  'expenses_count',
+  'first_expense',
+  'last_expense',
 ] as const;
 
 export type SupplierSortField = (typeof SUPPLIER_SORT_FIELDS)[number];
@@ -35,15 +33,12 @@ export interface SupplierListItem {
   cadastro_status: string;
   origens_no_recorte: string[];
   valores: {
-    valor_empenhado_centavos: number;
-    valor_anulado_centavos: number;
-    valor_considerado_centavos: number;
+    valor_final_centavos: number;
   };
-  quantidade_empenhos: number;
-  quantidade_anulacoes: number;
+  quantidade_despesas: number;
   quantidade_municipios: number;
-  primeiro_empenho: string | null;
-  ultimo_empenho: string | null;
+  primeira_despesa: string | null;
+  ultima_despesa: string | null;
 }
 
 export interface SupplierListResponse {
@@ -130,18 +125,13 @@ export interface SupplierDetail {
     start_date: string;
     end_date: string;
     municipality_tce_code: string | null;
-    valor_empenhado_centavos: number;
-    valor_anulado_centavos: number;
-    valor_considerado_centavos: number;
-    quantidade_empenhos: number;
-    quantidade_anulacoes: number;
+    valor_final_centavos: number;
+    quantidade_despesas: number;
     quantidade_contratos: number;
     quantidade_licitacoes: number;
     quantidade_municipios: number;
-    valor_medio_por_empenho_centavos: number;
-    percentual_anulado: number;
-    primeiro_empenho: string | null;
-    ultimo_empenho: string | null;
+    primeira_despesa: string | null;
+    ultima_despesa: string | null;
     meses_com_movimento: number;
   };
   evolucao_mensal: SupplierMonthlyEvolution[];
@@ -151,23 +141,19 @@ export interface SupplierDetail {
     valor_fornecedor_centavos: number;
     percentual: number;
   };
-  empenhos: { total_items: number; path: string };
+  despesas: { total_items: number; path: string };
 }
 
 export interface SupplierMonthlyEvolution {
   competencia: string;
-  valor_empenhado_centavos: number;
-  valor_anulado_centavos: number;
-  valor_considerado_centavos: number;
-  quantidade_empenhos: number;
+  valor_final_centavos: number;
+  quantidade_despesas: number;
 }
 
 export interface SupplierExpenseElement {
   codigo: string;
   nome: string;
-  valor_empenhado_centavos: number;
-  valor_anulado_centavos: number;
-  valor_considerado_centavos: number;
-  quantidade_empenhos: number;
+  valor_final_centavos: number;
+  quantidade_despesas: number;
   percentual: number;
 }

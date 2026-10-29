@@ -45,12 +45,12 @@ describe('lista de fornecedores', () => {
   it('reseta a página ao mudar filtros e usa o enum de ordenação da lista', () => {
     const current = { ...DEFAULT_SUPPLIER_FILTERS, page: 7 };
     expect(patchSupplierFilters(current, { search: 'Fornecedor' }).page).toBe(1);
-    expect(nextSupplierSort('net_value', 'desc', 'commitments_count')).toEqual({
-      sort_by: 'commitments_count',
+    expect(nextSupplierSort('final_value', 'desc', 'expenses_count')).toEqual({
+      sort_by: 'expenses_count',
       sort_order: 'desc',
     });
-    expect(nextSupplierSort('commitments_count', 'desc', 'commitments_count')).toEqual({
-      sort_by: 'commitments_count',
+    expect(nextSupplierSort('expenses_count', 'desc', 'expenses_count')).toEqual({
+      sort_by: 'expenses_count',
       sort_order: 'asc',
     });
   });

@@ -1,5 +1,5 @@
 export function buildCommitmentDetailHref(key: string, from: string): string {
-  return `/analytics/empenhos/${encodeURIComponent(key)}?from=${encodeURIComponent(from)}`;
+  return `/analytics/despesas/${encodeURIComponent(key)}?from=${encodeURIComponent(from)}`;
 }
 
 export function safeDecodeCommitmentKey(value: string): string {
@@ -12,7 +12,7 @@ export function safeDecodeCommitmentKey(value: string): string {
 }
 
 export function buildCommitmentApiPath(routeKey: string): string {
-  return `/analytics/tce/empenhos/${encodeURIComponent(safeDecodeCommitmentKey(routeKey))}`;
+  return `/analytics/tce/despesas/${encodeURIComponent(safeDecodeCommitmentKey(routeKey))}`;
 }
 
 export function supplierHref(supplier: {
@@ -65,13 +65,13 @@ export function safeCommitmentListPath(value?: string): string {
   if (!value) return '/analitico/empenhos';
   try {
     const url = new URL(value, 'https://monitorame.local');
-    const isGeneralList = url.pathname === '/analitico/empenhos';
-    const isSupplierList = /^\/analytics\/fornecedores\/(CNPJ\/\d{14}|CPF\/\d{11})\/empenhos$/.test(url.pathname);
+    const isGeneralList = url.pathname === '/analitico/despesas' || url.pathname === '/analitico/empenhos';
+    const isSupplierList = /^\/analytics\/fornecedores\/(CNPJ\/\d{14}|CPF\/\d{11})\/(despesas|empenhos)$/.test(url.pathname);
     return url.origin === 'https://monitorame.local' && (isGeneralList || isSupplierList)
-      ? `${url.pathname}${url.search}`
-      : '/analitico/empenhos';
+      ? `${url.pathname.replace('/empenhos', '/despesas')}${url.search}`
+      : '/analitico/despesas';
   } catch {
-    return '/analitico/empenhos';
+    return '/analitico/despesas';
   }
 }
 

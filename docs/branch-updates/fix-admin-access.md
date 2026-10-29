@@ -147,3 +147,48 @@ Execute o deploy pelo workflow, verifique as duas variáveis no ambiente do serv
 O primeiro build do job reutilizável de CI não recebia as URLs de backend e pipeline. Como as rotas validam as variáveis ao serem carregadas durante a coleta de configuração do Next.js, `/api/accounts/me` fazia o build falhar com `BACKEND_API_URL precisa estar configurada em produção`. As URLs agora são definidas somente na etapa `Gerar build de produção` de `.github/workflows/ci.yml`, para não trocar os endereços locais esperados pelos mocks durante `npm test`.
 
 Validação: o build local de produção com as duas URLs definidas e a suíte Vitest (28 arquivos, 200 testes) passaram localmente; o CI do GitHub ainda precisa ser executado para confirmar esta alteração no workflow. Nenhuma chamada foi feita às APIs durante a coleta das rotas.
+
+## 2026-10-29 - Adaptação aos contratos TCE atualizados
+
+### Contexto e problema
+
+O pipeline passou a expor despesas em `/pipeline/tce/despesas`, substituindo `/empenhos`, e os contratos de despesas e fornecedores deixaram de retornar valores brutos, anulações e valores líquidos. Os endpoints de overview também passaram a colocar indicadores dentro de `overview`. O frontend ainda tinha rotas, tipos e componentes que esperavam os campos antigos, o que causaria erros nas consultas e leituras incorretas nos dashboards.
+
+### Solução e decisões
+
+As consultas internas de despesas agora usam `/despesas`, com novas páginas e proxies de compatibilidade para URLs legadas. Fornecedores, detalhe da despesa, listas e gráficos consomem somente `valor_final_centavos`, `quantidade_despesas` e os nomes atuais dos campos. Overview estadual e municipal normalizam o envelope aninhado `overview`; a tela usa os nomes de KPI do contrato atualizado. O fator 3,3 da visão geral foi removido para manter os centavos recebidos sem multiplicação.
+
+### Arquivos afetados
+
+- `app/api/analytics/tce/**` e `app/analytics/despesas/**` - proxies e páginas para as rotas de despesas e fornecedores;
+- `features/analytics/commitments/**` - contratos, apresentação, navegação e consultas atualizados;
+- `features/analytics/suppliers/**` e `features/analytics/pages/suppliers.tsx` - contratos e apresentação de fornecedor revisados;
+- `features/analytics/pipeline/**`, `features/analytics/municipal-overview/**` e `features/analytics/pages/municipality-detail.tsx` - leitura do novo envelope e campos de overview;
+- testes das features analíticas alteradas;
+- `docs/branch-updates/fix-admin-access.md` - registro cumulativo da branch.
+
+### Comportamento esperado
+
+A listagem principal e a lista de despesas do fornecedor consultam as rotas novas; detalhes e retorno da navegação permanecem utilizáveis. Links antigos para empenhos continuam aceitos e são normalizados para despesas. Valores monetários são exibidos a partir dos inteiros em centavos sem aplicação de fator local. Overview exibe os campos contidos no objeto `overview` e preserva os campos de cobertura informados pela API.
+
+### Validações e limitações
+
+- `npx.cmd next typegen` concluiu com sucesso;
+- testes direcionados de despesas e fornecedores: 51 passaram e 1 falhou por expectativa antiga de URL; a expectativa foi atualizada, mas a execução ainda precisa ser repetida;
+- `npx.cmd tsc --noEmit` está em execução; resultado pendente;
+- build e deploy remoto não executados;
+- o backend NestJS deste workspace compartilhado ainda continha mapeamentos upstream `/empenhos` na inspeção anterior. Para funcionamento integrado, a versão correspondente do backend deve expor e encaminhar os novos endpoints `/pipeline/tce/despesas` e `/pipeline/tce/.../despesas`; não foi alterado neste trabalho.
+
+### Como demonstrar
+
+Com o backend atualizado e configurado, abra `/analitico/despesas`, aplique filtros e abra um detalhe; em seguida abra o perfil de um fornecedor e use "Ver despesas". Compare as respostas de overview municipal/estadual com seus objetos `overview` e confirme que os valores apresentados correspondem aos centavos retornados, sem multiplicação.
+
+### Validação final da atualização de contrato
+
+- `npx.cmd next typegen`: concluído;
+- `npx.cmd tsc --noEmit`: concluído sem erros;
+- `npm.cmd test -- --run`: 28 arquivos e 199 testes aprovados;
+- `npm.cmd run lint`: concluído sem erros;
+- `npm.cmd run build` com `BACKEND_API_URL=https://api.monitorame.tech` e `PIPELINE_API_URL=https://pipeline.monitorame.tech`: em execução no momento deste registro; resultado será confirmado após a conclusão.
+
+Build de produção concluído com sucesso usando as URLs de backend e pipeline fornecidas. O Next.js compilou, finalizou TypeScript, gerou as 51 páginas e incluiu as rotas novas `/analytics/despesas/[chave]`, `/analytics/fornecedores/[tipo]/[documento]/despesas`, `/api/analytics/tce/despesas` e `/api/analytics/tce/fornecedores/[tipo]/[documento]/despesas`. Portanto, o resultado do build substitui o status pendente registrado acima.
