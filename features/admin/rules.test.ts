@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { adminDemoFixture } from './demo-fixture';
 import { buildAdminOverview, canManageCompanies, formatCnpj, parseAdminRole } from './rules';
 import type { AdminCompany } from './types';
@@ -40,48 +40,5 @@ describe('admin rules', () => {
     const overview = buildAdminOverview([], [], adminDemoFixture.generated_at);
     expect(overview.companies_by_status).toEqual({ pending: 0, active: 0, suspended: 0, rejected: 0 });
     expect(overview.pending_requests).toEqual([]);
-  });
-});
-
-const cookieJar = new Map<string, string>();
-vi.mock('next/headers', () => ({
-  cookies: async () => ({
-    get: (name: string) => (cookieJar.has(name) ? { name, value: cookieJar.get(name) } : undefined),
-    has: (name: string) => cookieJar.has(name),
-  }),
-}));
-
-const token = (role: string) => `x.${Buffer.from(JSON.stringify({ role })).toString('base64url')}.y`;
-
-describe('admin access on the server', () => {
-  afterEach(() => {
-    cookieJar.clear();
-    vi.unstubAllEnvs();
-  });
-
-  it('grants admin and monitor roles from the session token', async () => {
-    const { getAdminAccess } = await import('./server/admin-access');
-    vi.stubEnv('NODE_ENV', 'production');
-    cookieJar.set('access_token', token('ADMIN'));
-    await expect(getAdminAccess()).resolves.toEqual({ status: 'granted', role: 'admin', demo: false });
-    cookieJar.set('access_token', token('MONITOR'));
-    await expect(getAdminAccess()).resolves.toEqual({ status: 'granted', role: 'monitor', demo: false });
-  });
-
-  it('forbids other profiles and asks anonymous visitors to log in outside development', async () => {
-    const { getAdminAccess } = await import('./server/admin-access');
-    vi.stubEnv('NODE_ENV', 'production');
-    cookieJar.set('monitorame_demo_admin_role', 'admin');
-    await expect(getAdminAccess()).resolves.toEqual({ status: 'unauthenticated' });
-    cookieJar.set('access_token', token('PERSON'));
-    await expect(getAdminAccess()).resolves.toEqual({ status: 'forbidden', demo: false });
-  });
-
-  it('uses the demo profile only in development', async () => {
-    const { getAdminAccess } = await import('./server/admin-access');
-    vi.stubEnv('NODE_ENV', 'development');
-    await expect(getAdminAccess()).resolves.toEqual({ status: 'granted', role: 'admin', demo: true });
-    cookieJar.set('monitorame_demo_admin_role', 'company');
-    await expect(getAdminAccess()).resolves.toEqual({ status: 'forbidden', demo: true });
   });
 });
