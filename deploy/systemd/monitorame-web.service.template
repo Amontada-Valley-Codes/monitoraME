@@ -9,6 +9,8 @@ Type=simple
 User=__APP_USER__
 WorkingDirectory=__APP_DIR__/web
 Environment=NODE_ENV=production
+Environment=BACKEND_API_URL=https://api.monitorame.tech
+Environment=PIPELINE_API_URL=https://pipeline.monitorame.tech
 Environment=PORT=3002
 Environment=HOSTNAME=127.0.0.1
 ExecStart=/usr/local/bin/node server.js

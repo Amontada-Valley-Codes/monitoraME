@@ -41,3 +41,33 @@ Admin e monitor com papel válido recebem acesso real. Perfil autenticado sem pa
 1. Executar `npm test -- features/admin/server/admin-access.test.ts features/admin/server/admin-access-policy.test.ts features/admin/rules.test.ts`.
 2. Executar a suíte completa com `npm test`.
 3. Conferir o gate `/admin` com sessão real administrativa, sessão sem papel permitido, visitante anônimo e perfil demonstrativo em desenvolvimento.
+
+## 29 de outubro de 2026 — URLs dos serviços no deploy de produção
+
+### Contexto e problema
+
+O frontend é publicado e executado em um serviço separado das APIs. Sem configurar os endereços no deploy do Next.js, os adaptadores server-side usavam endereços locais de fallback e não alcançavam o backend nem o pipeline publicados.
+
+### Solução e decisões técnicas
+
+O workflow de produção agora disponibiliza `BACKEND_API_URL=https://api.monitorame.tech` e `PIPELINE_API_URL=https://pipeline.monitorame.tech` durante o build. O template systemd também declara os mesmos valores no ambiente de execução do servidor standalone. As URLs ficam apenas no servidor: não recebem prefixo `NEXT_PUBLIC_` e não são expostas ao navegador. O serviço será atualizado quando o workflow de deploy for executado.
+
+### Arquivos afetados
+
+- `.github/workflows/deploy.yml` — injeta os endereços de produção no job que constrói o frontend;
+- `deploy/systemd/monitorame-web.service.template` — fornece os endereços durante a execução do Next.js;
+- `docs/branch-updates/fix-admin-access.md` — registra esta atualização da branch.
+
+### Comportamento esperado
+
+Após um deploy bem-sucedido, as chamadas server-side do frontend ao backend e ao pipeline usam os domínios de produção informados. O template é aplicado pelo script remoto durante o deploy, seguido do restart do serviço systemd.
+
+### Validações
+
+- Inspeção do workflow, do template systemd e dos pontos de leitura de `BACKEND_API_URL` e `PIPELINE_API_URL` concluída;
+- Validação de sintaxe do workflow e teste de deploy não executados nesta alteração;
+- Deploy remoto não executado; a branch atual (`fix-admin-access`) não é um gatilho de push do workflow, que publica em `main` ou `develop` (ou via `workflow_dispatch`).
+
+### Como demonstrar
+
+Após publicar a branch em `main`/`develop` ou iniciar `workflow_dispatch`, conferir no serviço `monitorame-web` os valores de ambiente dessas duas variáveis e acessar fluxos de análise e de backend pela aplicação. Não registrar valores de outras variáveis ou segredos nos logs.
