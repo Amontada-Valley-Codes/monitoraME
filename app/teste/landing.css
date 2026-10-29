@@ -152,7 +152,15 @@
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  margin-top: 2rem;
+  margin-top: 2.75rem;
+}
+
+.landing-actions .landing-municipality-form {
+  flex: 1;
+  max-width: 710px;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .landing-play-link {
@@ -1304,7 +1312,7 @@
     margin-block: 0.7rem 1rem;
   }
   .landing-actions {
-    margin-top: 1.3rem;
+    margin-top: 1.8rem;
   }
   .landing-hero-art {
     height: clamp(360px, calc(100svh - 220px), 485px);
@@ -1335,7 +1343,7 @@
     line-height: 1.55;
   }
   .landing-actions {
-    margin-top: 1rem;
+    margin-top: 1.5rem;
   }
   .landing-hero-art {
     height: clamp(210px, 34svh, 315px);
@@ -1415,7 +1423,7 @@
 .landing-municipality-popover { border-color: #dce5f2; background: #f2f6fc; color: #13294f; }
 .landing-municipality-popover [cmdk-root] { background: #f2f6fc; color: #13294f; }
 @media (max-width: 600px) {
-  .landing-municipality-form { flex-direction: column; align-items: stretch; margin-top: 1rem; padding-top: 1rem; }
+  .landing-actions .landing-municipality-form { flex-direction: column; align-items: stretch; }
   .landing-municipality-field { width: 100%; }
 }
 

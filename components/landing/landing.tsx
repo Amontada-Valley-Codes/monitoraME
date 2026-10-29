@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, BarChart3, BriefcaseBusiness, Database, Landmark, Layers3, MapPinned, Network, Search, SearchCheck, TrendingUp, UsersRound } from "lucide-react";
+import { ArrowUpRight, BarChart3, Layers3, Search, TrendingUp, UsersRound } from "lucide-react";
 import { testeContent as c } from "./content";
 import { MunicipalitySearch } from "./municipality-search";
 import { LandingLeadCta } from "./landing-lead-cta";
@@ -14,8 +14,6 @@ const icons = {
   layers: Layers3,
   users: UsersRound,
 };
-
-const socialIcons = [BriefcaseBusiness, Landmark, Database, SearchCheck, MapPinned, Network];
 
 export function Landing() {
   return (
@@ -31,12 +29,7 @@ export function Landing() {
               <h1 id="landing-hero-title">{c.hero.title}</h1>
               <p>{c.hero.description}</p>
               <div className="landing-actions">
-                <Button asChild size="lg" variant="secondary" className="w-full sm:w-auto">
-                  <Link href="/oportunidades">
-                    {c.hero.cta}
-                    <ArrowUpRight size={17} aria-hidden="true" />
-                  </Link>
-                </Button>
+                <MunicipalitySearch />
               </div>
             </div>
 
@@ -63,22 +56,6 @@ export function Landing() {
             </div>
           </div>
 
-          <div className="landing-container pt-8 landing-social-wrap">
-            <div className="landing-social">
-              <div className="landing-logo-row">
-                {c.social.logos.map((logo, i) => {
-                  const SocialIcon = socialIcons[i];
-                  return (
-                    <span className="landing-logo-placeholder" key={logo}>
-                      <span className="landing-logo-mark" aria-hidden="true"><SocialIcon /></span>
-                      <span className="landing-logo-label">{logo}</span>
-                    </span>
-                  );
-                })}
-              </div>
-              <MunicipalitySearch />
-            </div>
-          </div>
         </section>
 
         {/* Seção Sobre */}

@@ -43,7 +43,6 @@ export function MunicipalitySearch() {
 
   return <form className="landing-municipality-form" onSubmit={submit} noValidate>
     <div className="landing-municipality-field">
-      <label htmlFor="landing-municipality">{labels.label}</label>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button id="landing-municipality" type="button" variant="outline" role="combobox" aria-expanded={open} aria-invalid={Boolean(error)} aria-describedby={error ? "landing-municipality-error" : undefined} className="landing-municipality-trigger h-12 w-full justify-between px-4 font-normal">

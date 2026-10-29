@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Providers } from "@/app/providers";
 import { LeadCtaProvider } from "@/shared/auth/lead-cta-context";
 import { SessionProvider } from "@/shared/auth/session-context";
-import { Landing } from "@/components/landing/teste-landing";
+import { Landing } from "@/components/landing/landing";
 import "./landing.css";
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function TestePage() {
+export default function Page() {
   return (
     <Providers>
       <SessionProvider>

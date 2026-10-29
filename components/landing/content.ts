@@ -17,9 +17,7 @@ export const testeContent = {
     chartLabel: "Ilustração",
   },
   social: {
-    logos: ["EMPRESAS", "PREFEITURAS", "DADOS PÚBLICOS", "OPORTUNIDADES", "MUNICÍPIOS", "TRANSPARÊNCIA"],
     municipality: {
-      label: "Município do Ceará",
       placeholder: "Selecione um município",
       searchPlaceholder: "Pesquisar por nome ou código...",
       empty: "Município não encontrado.",
