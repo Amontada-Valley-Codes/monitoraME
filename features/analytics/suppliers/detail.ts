@@ -29,10 +29,8 @@ export function fillMissingMonths(
       ? { ...original, semMovimento: false }
       : {
           competencia,
-          valor_empenhado_centavos: 0,
-          valor_anulado_centavos: 0,
-          valor_considerado_centavos: 0,
-          quantidade_empenhos: 0,
+          valor_final_centavos: 0,
+          quantidade_despesas: 0,
           semMovimento: true,
         });
     month += 1;

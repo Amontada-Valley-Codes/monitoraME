@@ -14,7 +14,7 @@ export const DEFAULT_COMMITMENT_FILTERS: CommitmentListFilters = {
   expense_element_codes: [],
   page: 1,
   page_size: 20,
-  sort_by: 'net_value',
+  sort_by: 'final_value',
   sort_order: 'desc',
 };
 
@@ -68,7 +68,7 @@ export function parseCommitmentFilters(params: URLSearchParams): CommitmentListF
     page_size: 20,
     sort_by: COMMITMENT_SORT_FIELDS.includes(sortBy as CommitmentSortField)
       ? (sortBy as CommitmentSortField)
-      : 'net_value',
+      : 'final_value',
     sort_order: sortOrder === 'asc' ? 'asc' : 'desc',
   };
 }

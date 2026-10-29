@@ -54,7 +54,7 @@ const expenseElementSchema = z.object({
   descricao: z.string().optional(),
   descricao_elemento_despesa: z.string().optional(),
   elemento_despesa: z.string().optional(),
-  valor_liquido_centavos: z.number().finite().optional(),
+  valor_final_centavos: z.number().finite().optional(),
 }).passthrough();
 
 const monthlyEvolutionSchema = z.object({
@@ -83,6 +83,8 @@ const overviewKpisSchema = z.object({
   percentual_participacao_me: z.number().finite().optional(),
   total_compras_ME_centavos: z.number().finite().optional(),
   percentual_compras_fornecedores_locais: z.number().finite().optional(),
+  percentual_compras_local: z.number().finite().optional(),
+  percentual_compras_fora: z.number().finite().optional(),
   percentual_recursos_fora_municipio: z.number().finite().optional(),
   percentual_compras_fornecedores_no_ceara: z.number().finite().optional(),
   percentual_fornecedores_fora_do_ceara: z.number().finite().optional(),
@@ -109,12 +111,14 @@ export const pipelineOverviewSchema = z.object({
     codigo_municipio: z.string().nullish(),
   }).passthrough(),
   competencias_solicitadas: z.array(z.string()).default([]),
+  competencias_processadas: z.array(z.string()).default([]),
   competencias_encontradas: z.array(z.string()).default([]),
   competencias_publicadas: z.array(z.string()).default([]),
   competencias_atualizadas: z.array(z.string()).default([]),
   competencias_reutilizadas: z.array(z.string()).default([]),
   competencias_desatualizadas: z.array(z.string()).default([]),
   competencias_ausentes: z.array(z.string()).default([]),
+  cobertura: z.record(z.string(), z.unknown()).default({}),
   falhas_competencias: z.array(failureSchema).default([]),
   totais_brutos: z.record(z.string(), z.unknown()).default({}),
   base_analitica: z.object({
@@ -135,6 +139,13 @@ export const pipelineOverviewSchema = z.object({
   evolucao_compras_consideradas: z.array(monthlyEvolutionSchema),
   destino_recursos: z.array(resourceDestinationSchema),
   ranking_municipios_me: z.array(municipalityRankingSchema).default([]),
+  overview: z.object({
+    kpis: overviewKpisSchema.default({}),
+    participacao_por_porte_empresarial: z.array(businessSizeSchema).default([]),
+    elementos_despesa: z.array(expenseElementSchema).default([]),
+    evolucao_compras_consideradas: z.array(monthlyEvolutionSchema).default([]),
+    destino_recursos: z.array(resourceDestinationSchema).default([]),
+  }).passthrough().optional(),
 }).passthrough();
 
 export type PipelineOverviewFailure = z.infer<typeof failureSchema>;

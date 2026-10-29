@@ -20,7 +20,14 @@ export async function fetchPipelineOverview(
     const response = await pipelineApi.get<unknown>('/pipeline/tce/overview', {
       params,
     });
-    const parsed = pipelineOverviewSchema.safeParse(response.data);
+    const payload = response.data !== null && typeof response.data === 'object'
+      ? response.data as Record<string, unknown>
+      : null;
+    const nestedOverview = payload?.overview;
+    const normalized = payload && nestedOverview !== null && typeof nestedOverview === 'object'
+      ? { ...payload, ...(nestedOverview as Record<string, unknown>) }
+      : response.data;
+    const parsed = pipelineOverviewSchema.safeParse(normalized);
     if (!parsed.success) {
       const details = parsed.error.issues
         .map((issue) => `${issue.path.join('.') || 'response'}: ${issue.message}`)

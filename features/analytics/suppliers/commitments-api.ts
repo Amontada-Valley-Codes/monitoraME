@@ -12,7 +12,7 @@ export async function fetchSupplierCommitments(
   signal?: AbortSignal,
 ): Promise<SupplierCommitmentsResponse> {
   try {
-    const path = `/analytics/tce/fornecedores/${encodeURIComponent(type)}/${encodeURIComponent(document)}/empenhos`;
+    const path = `/analytics/tce/fornecedores/${encodeURIComponent(type)}/${encodeURIComponent(document)}/despesas`;
     const response = await commitmentsHttp.get<SupplierCommitmentsResponse>(path, {
       params: serializeSupplierCommitmentFilters(filters),
       signal,

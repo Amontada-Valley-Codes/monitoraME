@@ -8,6 +8,10 @@ import type {
 
 type UnknownRecord = Record<string, unknown>;
 
+function overviewDisplayMoney(value: number): number {
+  return value;
+}
+
 export interface OverviewMetric {
   key: string;
   name: string;
@@ -184,7 +188,7 @@ export function toOverviewViewModel(data: PipelineTceOverview): OverviewViewMode
     return {
       key: code,
       name,
-      value: numeric(itemRecord, ['valor_liquido_centavos']) ?? 0,
+      value: overviewDisplayMoney(numeric(itemRecord, ['valor_final_centavos']) ?? 0),
       color: 'var(--chart-1)',
     };
   });
@@ -277,6 +281,7 @@ export function toOverviewViewModel(data: PipelineTceOverview): OverviewViewMode
         : rawMePurchasesCents,
       localPercentage: numeric(kpis, [
         'percentual_compras_fornecedores_locais',
+        'percentual_compras_local',
         'percentual_local',
         'percentual_compras_locais',
         'compras_locais_percentual',
@@ -285,6 +290,7 @@ export function toOverviewViewModel(data: PipelineTceOverview): OverviewViewMode
       ]),
       outsidePercentage: numeric(kpis, [
         'percentual_fora_municipio',
+        'percentual_compras_fora',
         'percentual_recursos_fora_municipio',
         'recursos_fora_municipio_percentual',
         'participacao_fora_municipio_percentual',

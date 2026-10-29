@@ -82,7 +82,7 @@ export function SupplierCommitmentsView({ type, document }: { type: 'CNPJ' | 'CP
     end_date: filters.end_date,
     ...(filters.uf ? { uf: filters.uf } : {}),
     company_sizes: [], supplier_origins: [], expense_element_codes: [],
-    page: 1, page_size: 50, sort_by: 'net_value', sort_order: 'desc',
+    page: 1, page_size: 50, sort_by: 'final_value', sort_order: 'desc',
   });
   const viewState = getCommitmentViewState(loading && !data, Boolean(error), data?.items.length ?? 0);
   const firstItem = data?.pagination.total_items ? (data.pagination.page - 1) * data.pagination.page_size + 1 : 0;

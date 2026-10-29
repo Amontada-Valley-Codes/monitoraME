@@ -60,17 +60,15 @@ describe('detalhe de fornecedor', () => {
   it('preenche meses ausentes apenas na cópia de exibição', () => {
     const source: SupplierMonthlyEvolution[] = [{
       competencia: '2025-02',
-      valor_empenhado_centavos: 1200,
-      valor_anulado_centavos: 200,
-      valor_considerado_centavos: 1000,
-      quantidade_empenhos: 1,
+      valor_final_centavos: 1000,
+      quantidade_despesas: 1,
     }];
     const snapshot = structuredClone(source);
     const display = fillMissingMonths('2025-01-01', '2025-04-30', source);
     expect(display.map((item) => [item.competencia, item.semMovimento])).toEqual([
       ['2025-01', true], ['2025-02', false], ['2025-03', true], ['2025-04', true],
     ]);
-    expect(display[0].valor_considerado_centavos).toBe(0);
+    expect(display[0].valor_final_centavos).toBe(0);
     expect(source).toEqual(snapshot);
   });
 

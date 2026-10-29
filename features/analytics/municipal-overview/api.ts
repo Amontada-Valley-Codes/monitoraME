@@ -6,7 +6,7 @@ declare module 'axios' {
   interface AxiosRequestConfig { meta?: { allowOnboarding?: boolean } }
 }
 
-export const MUNICIPAL_OVERVIEW_PATH = '/analytics/tce/overview/munipal'; // sic: grafia oficial do backend
+export const MUNICIPAL_OVERVIEW_PATH = '/pipeline/tce/overview/municipal';
 export const MUNICIPAL_OVERVIEW_BFF_PATH = '/api/analytics/tce/overview/municipal';
 
 export function toMunicipalOverviewApiParams(input: MunicipalOverviewInput): MunicipalOverviewApiParams {
@@ -32,7 +32,8 @@ export async function getMunicipalOverview(input: MunicipalOverviewInput, option
       }
       response = await axios.get<MunicipalOverview>(MUNICIPAL_OVERVIEW_BFF_PATH, config);
     }
-    return response.data;
+    const payload = response.data;
+    return payload.overview ? { ...payload, ...payload.overview } : payload;
   } catch (error) {
     if (!axios.isAxiosError(error)) throw error;
     const body = error.response?.data as { error?: { message?: string; request_id?: string }; message?: string } | undefined;

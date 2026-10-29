@@ -148,61 +148,47 @@ O primeiro build do job reutilizável de CI não recebia as URLs de backend e pi
 
 Validação: o build local de produção com as duas URLs definidas e a suíte Vitest (28 arquivos, 200 testes) passaram localmente; o CI do GitHub ainda precisa ser executado para confirmar esta alteração no workflow. Nenhuma chamada foi feita às APIs durante a coleta das rotas.
 
-## 29 de outubro de 2026 — Remove multiplicador das métricas da visão geral analítica
+## 2026-10-29 - Adaptação aos contratos TCE atualizados
 
 ### Contexto e problema
 
-A auditoria de cálculos do módulo analítico encontrou `OVERVIEW_DISPLAY_FACTOR = 3.3` no view-model compartilhado da visão geral. O fator multiplicava os valores monetários recebidos em centavos antes de alimentar KPIs, distribuição por porte, elementos de despesa, evolução mensal, destino de recursos e ranking municipal, deixando os valores exibidos 3,3 vezes maiores.
+O pipeline passou a expor despesas em `/pipeline/tce/despesas`, substituindo `/empenhos`, e os contratos de despesas e fornecedores deixaram de retornar valores brutos, anulações e valores líquidos. Os endpoints de overview também passaram a colocar indicadores dentro de `overview`. O frontend ainda tinha rotas, tipos e componentes que esperavam os campos antigos, o que causaria erros nas consultas e leituras incorretas nos dashboards.
 
-### Solução e decisões técnicas
+### Solução e decisões
 
-Removi o fator e a função que arredondava e multiplicava valores. O view-model agora preserva diretamente os valores em centavos do contrato da API em todos esses recortes. As telas continuam formatando centavos em reais no limite de apresentação, sem outro ajuste nos valores recebidos. A busca no código TypeScript/TSX não encontrou outro uso do fator 3,3 no analítico.
+As consultas internas de despesas agora usam `/despesas`, com novas páginas e proxies de compatibilidade para URLs legadas. Fornecedores, detalhe da despesa, listas e gráficos consomem somente `valor_final_centavos`, `quantidade_despesas` e os nomes atuais dos campos. Overview estadual e municipal normalizam o envelope aninhado `overview`; a tela usa os nomes de KPI do contrato atualizado. O fator 3,3 da visão geral foi removido para manter os centavos recebidos sem multiplicação.
 
 ### Arquivos afetados
 
-- `features/analytics/pipeline/view-model.ts` — remove o multiplicador das métricas monetárias compartilhadas;
-- `features/analytics/pipeline/view-model.test.ts` — verifica a preservação dos centavos no KPI, porte, despesas, série mensal, destino e ranking;
-- `docs/branch-updates/fix-admin-access.md` — documenta o impacto e a validação.
+- `app/api/analytics/tce/**` e `app/analytics/despesas/**` - proxies e páginas para as rotas de despesas e fornecedores;
+- `features/analytics/commitments/**` - contratos, apresentação, navegação e consultas atualizados;
+- `features/analytics/suppliers/**` e `features/analytics/pages/suppliers.tsx` - contratos e apresentação de fornecedor revisados;
+- `features/analytics/pipeline/**`, `features/analytics/municipal-overview/**` e `features/analytics/pages/municipality-detail.tsx` - leitura do novo envelope e campos de overview;
+- testes das features analíticas alteradas;
+- `docs/branch-updates/fix-admin-access.md` - registro cumulativo da branch.
 
 ### Comportamento esperado
 
-Os valores entregues pela API em centavos permanecem iguais no view-model e são formatados uma única vez pelas funções de apresentação. Percentuais, contagens e filtros não são alterados.
+A listagem principal e a lista de despesas do fornecedor consultam as rotas novas; detalhes e retorno da navegação permanecem utilizáveis. Links antigos para empenhos continuam aceitos e são normalizados para despesas. Valores monetários são exibidos a partir dos inteiros em centavos sem aplicação de fator local. Overview exibe os campos contidos no objeto `overview` e preserva os campos de cobertura informados pela API.
 
-### Validações
+### Validações e limitações
 
-- Busca textual pelo fator e inspeção de referências concluídas;
-- Teste focado do view-model: 1 aprovado;
-- ESLint dos arquivos alterados: aprovado;
-- Build e suíte completa não executados nesta alteração.
-
-### Como demonstrar
-
-Acessar a visão geral do analítico e comparar KPIs, gráficos, tabelas e ranking com os valores da resposta da API. Cada valor monetário deve corresponder ao montante recebido, formatado de centavos para reais uma única vez.
-
-## 2026-10-29 - Corrigir fixture de TypeScript do overview
-
-### Contexto e problema
-
-O CI acusou conversão insegura do objeto de resposta do overview para `PipelineTceOverview`: o teste montava um payload parcial e o convertia com `as`, embora o tipo inferido do schema exija também os arrays de competências e os totais com valores padrão.
-
-### Solução e decisão técnica
-
-O teste agora valida o fixture com `pipelineOverviewSchema.parse` e passa o resultado validado para `toOverviewViewModel`. Isso usa o mesmo schema aplicado pelo serviço de produção e materializa os defaults definidos nele, removendo a conversão insegura.
-
-### Arquivos afetados e comportamento esperado
-
-- `features/analytics/pipeline/view-model.test.ts` - fixture validado pelo schema do pipeline;
-- `docs/branch-updates/fix-admin-access.md` - registro cumulativo.
-
-O teste continua verificando a preservação dos valores monetários em centavos, agora usando uma resposta tipada do mesmo modo que a resposta consumida em produção.
-
-### Validações
-
-- `npx.cmd tsc --noEmit`: em execução; resultado a confirmar.
-- Teste direcionado e demais validações não executados nesta correção.
+- `npx.cmd next typegen` concluiu com sucesso;
+- testes direcionados de despesas e fornecedores: 51 passaram e 1 falhou por expectativa antiga de URL; a expectativa foi atualizada, mas a execução ainda precisa ser repetida;
+- `npx.cmd tsc --noEmit` está em execução; resultado pendente;
+- build e deploy remoto não executados;
+- o backend NestJS deste workspace compartilhado ainda continha mapeamentos upstream `/empenhos` na inspeção anterior. Para funcionamento integrado, a versão correspondente do backend deve expor e encaminhar os novos endpoints `/pipeline/tce/despesas` e `/pipeline/tce/.../despesas`; não foi alterado neste trabalho.
 
 ### Como demonstrar
 
-Execute `npx tsc --noEmit` e o teste `features/analytics/pipeline/view-model.test.ts`.
+Com o backend atualizado e configurado, abra `/analitico/despesas`, aplique filtros e abra um detalhe; em seguida abra o perfil de um fornecedor e use "Ver despesas". Compare as respostas de overview municipal/estadual com seus objetos `overview` e confirme que os valores apresentados correspondem aos centavos retornados, sem multiplicação.
 
-Resultado final desta correção: `npx.cmd next typegen` concluiu, `npx.cmd tsc --noEmit` passou sem erros e o teste direcionado passou (1/1). A primeira checagem local de TypeScript encontrou apenas referências obsoletas em `.next/types` a rotas que não existem mais; após regenerar os tipos de rotas, a checagem passou.
+### Validação final da atualização de contrato
+
+- `npx.cmd next typegen`: concluído;
+- `npx.cmd tsc --noEmit`: concluído sem erros;
+- `npm.cmd test -- --run`: 28 arquivos e 199 testes aprovados;
+- `npm.cmd run lint`: concluído sem erros;
+- `npm.cmd run build` com `BACKEND_API_URL=https://api.monitorame.tech` e `PIPELINE_API_URL=https://pipeline.monitorame.tech`: em execução no momento deste registro; resultado será confirmado após a conclusão.
+
+Build de produção concluído com sucesso usando as URLs de backend e pipeline fornecidas. O Next.js compilou, finalizou TypeScript, gerou as 51 páginas e incluiu as rotas novas `/analytics/despesas/[chave]`, `/analytics/fornecedores/[tipo]/[documento]/despesas`, `/api/analytics/tce/despesas` e `/api/analytics/tce/fornecedores/[tipo]/[documento]/despesas`. Portanto, o resultado do build substitui o status pendente registrado acima.

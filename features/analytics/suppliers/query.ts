@@ -15,7 +15,7 @@ export const DEFAULT_SUPPLIER_FILTERS: SupplierListFilters = {
   expense_element_codes: [],
   page: 1,
   page_size: 50,
-  sort_by: 'net_value',
+  sort_by: 'final_value',
   sort_order: 'desc',
 };
 
@@ -109,7 +109,7 @@ export function parseSupplierFilters(params: URLSearchParams): SupplierListFilte
     page_size: pageSize === 20 || pageSize === 100 ? pageSize : 50,
     sort_by: SUPPLIER_SORT_FIELDS.includes(sortBy as SupplierSortField)
       ? (sortBy as SupplierSortField)
-      : 'net_value',
+      : 'final_value',
     sort_order: params.get('sort_order') === 'asc' ? 'asc' : 'desc',
   };
 }
