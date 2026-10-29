@@ -1,0 +1,99 @@
+'use client';
+
+import Link from 'next/link';
+import { ArrowRight, BarChart3, Building2, CheckCircle2, Landmark, Radar } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { formatCents } from '@/features/admin/billing/schemas';
+import { chargedPrice, planForProfile, SUBSCRIPTION_PROFILES, type SubscriptionProfile } from '../profiles';
+import { usePlans, useSubscription } from '../use-subscription';
+
+const COMPANY_REGISTRATION_PATH = '/request-access/company';
+
+const PROFILE_ICONS = { gestor: Landmark, empresa: Building2 } as const;
+const MODULE_ICONS = { gestor: BarChart3, empresa: Radar } as const;
+
+const nextStep: Record<SubscriptionProfile, { href: string; label: string; hint: string }> = {
+  gestor: { href: '/assinatura/pagamento?perfil=gestor', label: 'Continuar para o pagamento', hint: 'Você segue direto para o pagamento.' },
+  empresa: { href: COMPANY_REGISTRATION_PATH, label: 'Cadastrar empresa', hint: 'Primeiro você cadastra a empresa e depois segue para o pagamento.' },
+};
+
+/** Escolha de perfil antes do pagamento: cada perfil libera um módulo da plataforma. */
+export function ProfileChoice() {
+  const plans = usePlans();
+  const { subscription, isLoading, can } = useSubscription();
+
+  return (
+    <section className="mx-auto max-w-4xl" aria-labelledby="profile-choice-title">
+      <div className="mx-auto max-w-2xl space-y-3 text-center">
+        <div className="flex justify-center">
+          <div className="eyebrow rounded-md border bg-card px-4 py-1 text-primary">Assinatura MonitoraME</div>
+        </div>
+        <h1 id="profile-choice-title" className="text-3xl font-bold tracking-tight md:text-4xl">Como você vai usar o MonitoraME?</h1>
+        <p className="text-sm leading-6 text-muted-foreground md:text-base">Escolha o perfil da sua conta. Ele define o módulo liberado após a confirmação do pagamento.</p>
+      </div>
+
+      {subscription && (
+        <p className="mx-auto mt-6 flex w-fit items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm" role="status">
+          <CheckCircle2 className="size-4 text-success" aria-hidden />
+          Plano atual: <strong>{subscription.planCode}</strong>
+        </p>
+      )}
+
+      <div className="mt-8 grid gap-5 md:grid-cols-2">
+        {(Object.keys(SUBSCRIPTION_PROFILES) as SubscriptionProfile[]).map((profile) => {
+          const config = SUBSCRIPTION_PROFILES[profile];
+          const Icon = PROFILE_ICONS[profile];
+          const ModuleIcon = MODULE_ICONS[profile];
+          const plan = plans.data ? planForProfile(plans.data.plans, profile) : null;
+          const price = plan ? chargedPrice(plan) : null;
+          const active = can(config.entitlement);
+          const step = nextStep[profile];
+
+          return (
+            <Card key={profile} className="flex flex-col gap-5 p-6">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex size-12 items-center justify-center rounded-xl border bg-secondary text-primary">
+                  <Icon className="size-6" aria-hidden />
+                </div>
+                {active && <Badge>Ativo</Badge>}
+              </div>
+              <div className="space-y-2">
+                <h2 className="text-xl font-semibold tracking-tight">{config.label}</h2>
+                <p className="text-sm leading-6 text-muted-foreground">{config.description}</p>
+              </div>
+              <p className="flex items-center gap-2 text-sm font-medium">
+                <ModuleIcon className="size-4 text-primary" aria-hidden />
+                Libera o {config.module}
+              </p>
+              <div className="mt-auto space-y-3 border-t pt-5">
+                {plans.isLoading ? (
+                  <Skeleton className="h-7 w-32" />
+                ) : price ? (
+                  <p className="text-sm text-muted-foreground">
+                    <strong className="metric text-2xl text-foreground">{formatCents(price.amountInCents)}</strong> /mês
+                    {plans.data?.source === 'demo' && <Badge variant="outline" className="ml-2 align-middle">Dados demonstrativos</Badge>}
+                  </p>
+                ) : (
+                  <p className="text-sm text-muted-foreground">Valor informado na etapa de pagamento.</p>
+                )}
+                {active ? (
+                  <Button asChild className="w-full" variant="outline">
+                    <Link href={config.modulePath}>Acessar o {config.module} <ArrowRight data-icon="inline-end" /></Link>
+                  </Button>
+                ) : (
+                  <Button asChild className="w-full" disabled={isLoading}>
+                    <Link href={step.href}>{step.label} <ArrowRight data-icon="inline-end" /></Link>
+                  </Button>
+                )}
+                {!active && <p className="text-xs text-muted-foreground">{step.hint}</p>}
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

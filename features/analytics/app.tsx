@@ -21,7 +21,7 @@ import Goals from './pages/goals';
 import Reports from './pages/reports';
 import Methodology from './pages/methodology';
 import Quality from './pages/quality';
-import { PricingSection } from '@/components/pricing-section';
+import { ProfileChoice } from '@/features/subscriptions/components/profile-choice';
 import { AccessGateProvider } from '@/shared/components/access-gate';
 import { AuthGate } from '@/shared/auth/auth-gate';
 import { CompleteAccountGate } from '@/shared/auth/complete-account-gate';
@@ -31,16 +31,14 @@ import { Providers } from '@/app/providers';
 
 function Routes({ isAdmin = false }: { isAdmin?: boolean }) {
   const path = usePathname();
-  const { state, reload, navigate } = useAnalytics();
+  const { state, reload } = useAnalytics();
   const parts = path.split('/').filter(Boolean);
   const section = parts[1];
   const id = parts[2];
   let page;
 
   if (path === '/analitico') page = <Dashboard />;
-  else if (section === 'planos') page = (
-    <PricingSection onAccessPlatform={() => navigate('/')} />
-  );
+  else if (section === 'planos') page = <ProfileChoice />;
   else if (section === 'municipios')
     page = <AuthGate><MunicipalityDetail id={id} /></AuthGate>;
   else if (section === 'empenhos' || section === 'despesas')
