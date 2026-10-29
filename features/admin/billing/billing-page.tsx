@@ -106,8 +106,8 @@ function BillingCatalog({ demoSession }: { demoSession: boolean }) {
 
       <CreateProductDialog open={creating} onOpenChange={setCreating} onSubmit={billing.createProduct} />
       <EditProductDialog product={editing} onOpenChange={(open) => !open && setEditing(null)} onSubmit={(dto) => billing.updateProduct(editing!.id, dto)} />
-      <AddPriceDialog key={addingPrice?.id ?? 'none'} product={addingPrice} onOpenChange={(open) => !open && setAddingPrice(null)} onSubmit={(dto) => billing.createPrice(addingPrice!.id, dto)} />
-      <ReplacePriceDialog key={replacing?.price.id ?? 'none'} target={replacing} onCancel={() => setReplacing(null)} onConfirm={(priceId, amountInCents) => billing.replacePrice(priceId, { amountInCents })} />
+      <AddPriceDialog key={addingPrice?.id ?? 'add-none'} product={addingPrice} onOpenChange={(open) => !open && setAddingPrice(null)} onSubmit={(dto) => billing.createPrice(addingPrice!.id, dto)} />
+      <ReplacePriceDialog key={replacing?.price.id ?? 'replace-none'} target={replacing} onCancel={() => setReplacing(null)} onConfirm={(priceId, amountInCents) => billing.replacePrice(priceId, { amountInCents })} />
       <ArchiveProductDialog product={archiving} onCancel={() => setArchiving(null)} onConfirm={billing.archiveProduct} />
     </div>
   );

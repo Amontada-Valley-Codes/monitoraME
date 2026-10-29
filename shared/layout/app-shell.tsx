@@ -18,6 +18,7 @@ import {
   User,
   Settings,
   LogOut,
+  Shield,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -181,6 +182,7 @@ export interface ShellUserProps {
   userAvatarUrl?: string;
   profileHref?: string;
   settingsHref?: string;
+  isAdmin?: boolean;
 }
 
 type AccountProfileState =
@@ -196,6 +198,7 @@ function ShellContent({
   userAvatarUrl,
   profileHref = '/perfil',
   settingsHref = '/perfil',
+  isAdmin = false,
 }: { children: ReactNode } & ShellUserProps) {
   const path = usePathname();
   const router = useRouter();
@@ -207,6 +210,7 @@ function ShellContent({
   const [accountProfile, setAccountProfile] = useState<AccountProfileState>({ status: 'loading' });
   const { state: sidebarState, isMobile, openMobile } = useSidebar();
   const isOverview = path === '/analitico';
+
   useEffect(() => {
     let active = true;
     fetch('/api/accounts/me', { cache: 'no-store' })
@@ -219,6 +223,7 @@ function ShellContent({
       })
       .then((profile) => { if (active) setAccountProfile(profile); })
       .catch(() => { if (active) setAccountProfile({ status: 'error' }); });
+    
     return () => { active = false; };
   }, []);
 
@@ -397,6 +402,18 @@ function ShellContent({
                       <span>Meu Perfil</span>
                     </Link>
                   </DropdownMenuItem>
+
+                  {isAdmin && (
+                    <DropdownMenuItem
+                      asChild
+                      className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-blue-600 focus:bg-blue-50 focus:text-blue-700"
+                    >
+                      <Link href="/admin">
+                        <Shield className="h-4 w-4 text-blue-600" aria-hidden="true" />
+                        <span>Painel Administrativo</span>
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
 
                   <DropdownMenuItem
                     asChild
