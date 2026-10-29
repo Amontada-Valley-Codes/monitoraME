@@ -1,0 +1,127 @@
+import axios from 'axios';
+import MockAdapter from 'axios-mock-adapter';
+import { NextRequest } from 'next/server';
+import { afterEach, describe, expect, it } from 'vitest';
+import { BACKEND_URL } from '../company-access/infrastructure/backend.server';
+import { chargedPrice, hasEntitlement, planForProfile, profileForPlanCode } from './profiles';
+import { checkoutHandler, currentSubscriptionHandler, listPlansHandler, refreshSubscriptionSessionHandler } from './subscription-routes.server';
+import type { SubscriptionPlan, SubscriptionPrice } from './types';
+
+const mock = new MockAdapter(axios);
+afterEach(() => mock.reset());
+
+const session = 'access_token=token-1; refresh_token=refresh-1';
+const get = (path: string, cookie = session) => new NextRequest(`http://localhost${path}`, { headers: { cookie } });
+const checkout = (body: unknown, cookie = session) =>
+  new NextRequest('http://localhost/api/subscriptions/checkout', {
+    method: 'POST',
+    body: JSON.stringify(body),
+    headers: { cookie, 'content-type': 'application/json', 'idempotency-key': 'chave-1' },
+  });
+
+const price = (id: string, amountInCents: number, interval: SubscriptionPrice['interval'] = 'month', active = true): SubscriptionPrice => ({
+  id, productId: 'product', stripePriceId: `price_${id}`, amountInCents, currency: 'BRL', interval, active,
+});
+const plan = (code: string, prices: SubscriptionPrice[], active = true): SubscriptionPlan => ({
+  id: code, code, stripeProductId: `prod_${code}`, name: code, description: '', active, userLimit: 5, prices,
+});
+
+describe('planos por perfil', () => {
+  const plans = [plan('ANALYTICS', [price('a1', 9900, 'year'), price('a2', 4990)]), plan('OPPORTUNITIES', [price('o1', 7990, 'month', false)])];
+
+  it('associa gestor ao plano analítico e cobra o preço mensal ativo', () => {
+    const gestor = planForProfile(plans, 'gestor');
+    expect(gestor?.code).toBe('ANALYTICS');
+    expect(chargedPrice(gestor!)?.amountInCents).toBe(4990);
+  });
+
+  it('não oferece plano sem preço ativo nem plano arquivado', () => {
+    expect(planForProfile(plans, 'empresa')).toBeNull();
+    expect(planForProfile([plan('OPPORTUNITIES', [price('o2', 7990)], false)], 'empresa')).toBeNull();
+  });
+
+  it('identifica o perfil pelo código e as permissões pela assinatura', () => {
+    expect(profileForPlanCode('OPPORTUNITIES')).toBe('empresa');
+    expect(profileForPlanCode('OUTRO')).toBeNull();
+    expect(hasEntitlement({ planCode: 'BUNDLE', entitlements: ['ANALYTICS', 'OPPORTUNITIES'], userLimit: 10 }, 'OPPORTUNITIES')).toBe(true);
+    expect(hasEntitlement(null, 'ANALYTICS')).toBe(false);
+  });
+});
+
+describe('rotas internas de assinatura', () => {
+  it('exigem sessão autenticada', async () => {
+    expect((await listPlansHandler(get('/api/subscriptions/plans', ''))).status).toBe(401);
+    expect((await currentSubscriptionHandler(get('/api/subscriptions/me', ''))).status).toBe(401);
+    expect((await checkoutHandler(checkout({ planCode: 'ANALYTICS' }, ''))).status).toBe(401);
+    expect(mock.history.get).toHaveLength(0);
+  });
+
+  it('lista os planos com o token da sessão e sem cache compartilhado', async () => {
+    mock.onGet(`${BACKEND_URL}/subscriptions/plans`).reply(200, [plan('ANALYTICS', [price('a1', 4990)])]);
+    const response = await listPlansHandler(get('/api/subscriptions/plans'));
+    expect(response.status).toBe(200);
+    expect((await response.json()).plans[0].code).toBe('ANALYTICS');
+    expect(mock.history.get[0].headers?.Authorization).toBe('Bearer token-1');
+    expect(response.headers.get('cache-control')).toBe('private, no-store');
+  });
+
+  it('retorna a assinatura atual e trata ausência como nula', async () => {
+    mock.onGet(`${BACKEND_URL}/subscriptions/me`).replyOnce(200, { planCode: 'BUNDLE', entitlements: ['ANALYTICS'], userLimit: 10 });
+    expect(await (await currentSubscriptionHandler(get('/api/subscriptions/me'))).json()).toEqual({ subscription: { planCode: 'BUNDLE', entitlements: ['ANALYTICS'], userLimit: 10 } });
+    mock.onGet(`${BACKEND_URL}/subscriptions/me`).replyOnce(200, { planCode: null, entitlements: [], userLimit: null });
+    expect(await (await currentSubscriptionHandler(get('/api/subscriptions/me'))).json()).toEqual({ subscription: null });
+    mock.onGet(`${BACKEND_URL}/subscriptions/me`).replyOnce(404, {});
+    expect(await (await currentSubscriptionHandler(get('/api/subscriptions/me'))).json()).toEqual({ subscription: null });
+  });
+
+  it('trata conta que ainda não é responsável por empresa como sem assinatura', async () => {
+    mock.onGet(`${BACKEND_URL}/subscriptions/me`).replyOnce(403, { message: 'Forbidden' });
+    const response = await currentSubscriptionHandler(get('/api/subscriptions/me'));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ subscription: null });
+  });
+
+  it('orienta o cadastro da empresa quando a conta não tem empresa vinculada', async () => {
+    mock.onPost(`${BACKEND_URL}/subscriptions/checkout`).replyOnce(400, { statusCode: 400, message: 'Account is not linked to a company' });
+    const response = await checkoutHandler(checkout({ planCode: 'ANALYTICS' }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ code: 'COMPANY_REQUIRED', message: expect.stringMatching(/Cadastre a empresa/) });
+  });
+
+  it('não conclui o checkout sem clientSecret', async () => {
+    mock.onPost(`${BACKEND_URL}/subscriptions/checkout`).replyOnce(200, { paymentAttemptId: 'attempt-1', status: 'PENDING', clientSecret: null });
+    expect((await checkoutHandler(checkout({ planCode: 'ANALYTICS' }))).status).toBe(502);
+  });
+
+  it('renova a sessão para trazer as permissões da assinatura', async () => {
+    mock.onPost(`${BACKEND_URL}/sessions/refresh`).replyOnce(200, { accessToken: 'token-2', refreshToken: 'refresh-2' });
+    const response = await refreshSubscriptionSessionHandler(get('/api/subscriptions/session'));
+    expect(response.status).toBe(200);
+    expect(response.cookies.get('access_token')?.value).toBe('token-2');
+    expect((await refreshSubscriptionSessionHandler(get('/api/subscriptions/session', ''))).status).toBe(401);
+  });
+
+  it('inicia o checkout com o código do plano e a chave de idempotência', async () => {
+    mock.onPost(`${BACKEND_URL}/subscriptions/checkout`).reply(200, { paymentAttemptId: 'attempt-1', status: 'PENDING', clientSecret: 'pi_1_secret_2' });
+    const response = await checkoutHandler(checkout({ planCode: 'ANALYTICS' }));
+    expect(response.status).toBe(200);
+    expect((await response.json()).clientSecret).toBe('pi_1_secret_2');
+    const sent = mock.history.post[0];
+    expect(JSON.parse(sent.data)).toEqual({ planCode: 'ANALYTICS' });
+    expect(sent.headers?.['Idempotency-Key']).toBe('chave-1');
+  });
+
+  it('valida o plano antes de chamar o backend', async () => {
+    expect((await checkoutHandler(checkout({ planCode: '../admin' }))).status).toBe(422);
+    expect(mock.history.post).toHaveLength(0);
+  });
+
+  it('explica a recusa para quem não é responsável e a indisponibilidade', async () => {
+    mock.onPost(`${BACKEND_URL}/subscriptions/checkout`).replyOnce(403, { message: 'Forbidden' });
+    const forbidden = await checkoutHandler(checkout({ planCode: 'OPPORTUNITIES' }));
+    expect(forbidden.status).toBe(403);
+    expect((await forbidden.json()).message).toMatch(/responsável/);
+    mock.onPost(`${BACKEND_URL}/subscriptions/checkout`).networkErrorOnce();
+    expect((await checkoutHandler(checkout({ planCode: 'OPPORTUNITIES' }))).status).toBe(503);
+  });
+});
