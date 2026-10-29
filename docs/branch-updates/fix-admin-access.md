@@ -144,6 +144,6 @@ Execute o deploy pelo workflow, verifique as duas variáveis no ambiente do serv
 
 ### Ajuste posterior do build no CI
 
-O primeiro build do job reutilizável de CI não recebia as URLs de backend e pipeline. Como as rotas validam as variáveis ao serem carregadas durante a coleta de configuração do Next.js, `/api/accounts/me` fazia o build falhar com `BACKEND_API_URL precisa estar configurada em produção`. O job `web` de `.github/workflows/ci.yml` agora recebe as mesmas URLs públicas configuradas no workflow de deploy.
+O primeiro build do job reutilizável de CI não recebia as URLs de backend e pipeline. Como as rotas validam as variáveis ao serem carregadas durante a coleta de configuração do Next.js, `/api/accounts/me` fazia o build falhar com `BACKEND_API_URL precisa estar configurada em produção`. As URLs agora são definidas somente na etapa `Gerar build de produção` de `.github/workflows/ci.yml`, para não trocar os endereços locais esperados pelos mocks durante `npm test`.
 
-Validação: o build local de produção com as duas URLs definidas já foi concluído com sucesso; o CI do GitHub ainda precisa ser executado para confirmar esta alteração no workflow. Nenhuma chamada foi feita às APIs durante a coleta das rotas.
+Validação: o build local de produção com as duas URLs definidas e a suíte Vitest (28 arquivos, 200 testes) passaram localmente; o CI do GitHub ainda precisa ser executado para confirmar esta alteração no workflow. Nenhuma chamada foi feita às APIs durante a coleta das rotas.
