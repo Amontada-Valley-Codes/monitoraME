@@ -1,6 +1,6 @@
 // services/api.service.ts
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3333";
+const API_BASE_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:3333";
 
 type ApiResponse = Record<string, unknown> | string;
 type RequestBody = Record<string, unknown> | FormData;

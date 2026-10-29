@@ -71,3 +71,32 @@ Após um deploy bem-sucedido, as chamadas server-side do frontend ao backend e a
 ### Como demonstrar
 
 Após publicar a branch em `main`/`develop` ou iniciar `workflow_dispatch`, conferir no serviço `monitorame-web` os valores de ambiente dessas duas variáveis e acessar fluxos de análise e de backend pela aplicação. Não registrar valores de outras variáveis ou segredos nos logs.
+
+## 29 de outubro de 2026 — Corrige URL de API usada pelo cadastro
+
+### Contexto e problema
+
+O POST de Server Action para `/register` retornava HTTP 500 em produção, acompanhado pelo React #441. A página de cadastro chama `apiService.registerPerson` dentro de uma Server Action. O serviço de autenticação usava apenas `NEXT_PUBLIC_API_URL` e, sem essa variável, tentava acessar `http://localhost:3333`. O deploy já fornecia o endereço de produção como `BACKEND_API_URL`, nome que esse serviço ainda não consultava.
+
+### Solução e decisões técnicas
+
+O serviço de autenticação agora prioriza `BACKEND_API_URL`, preserva `NEXT_PUBLIC_API_URL` como compatibilidade e mantém o fallback local para desenvolvimento. O arquivo é usado apenas por actions e páginas server-side; a URL continua fora do bundle público. Isso alinha o cadastro à variável de produção configurada no workflow e no serviço systemd.
+
+### Arquivos afetados
+
+- `features/auth/services/auth.service.ts` — prioriza a URL server-side do backend;
+- `docs/branch-updates/fix-admin-access.md` — registra diagnóstico e correção.
+
+### Comportamento esperado
+
+Depois de um novo deploy, a Server Action de `/register` envia o cadastro para `https://api.monitorame.tech/accounts`. Erros HTTP do backend continuam sendo convertidos em `ApiError` e exibidos pelo fluxo existente.
+
+### Validações
+
+- Inspeção dos imports confirmou que o serviço é usado por páginas e actions server-side, sem import por componentes client-side;
+- `git diff --check` executado;
+- Testes, TypeScript, build e deploy não executados nesta correção; não há confirmação de que o erro foi eliminado em produção.
+
+### Como demonstrar
+
+Após publicar a correção, enviar um cadastro de teste em `/register` e conferir no Network que o POST de Server Action retorna sucesso. Se ainda houver erro, consultar os logs do serviço `monitorame-web` no mesmo horário e correlacionar o stack trace com o Ray ID da Cloudflare.
