@@ -165,12 +165,12 @@ export function toOverviewViewModel(data: PipelineTceOverview): OverviewViewMode
     return {
       key,
       name: text(itemRecord, ['nome']) ?? sizeNames[key],
-      value: overviewDisplayMoney(numeric(itemRecord, [
+      value: numeric(itemRecord, [
         'valor_centavos',
         'valor_compras_centavos',
         'total_centavos',
         'valor',
-      ]) ?? 0),
+      ]) ?? 0,
       percentage: numeric(itemRecord, ['percentual', 'participacao_percentual']) ?? undefined,
       color: sizeColors[key],
     };
@@ -199,17 +199,17 @@ export function toOverviewViewModel(data: PipelineTceOverview): OverviewViewMode
     return {
       date: new Date(`${competence}-15T12:00:00`),
       label: monthLabel(competence),
-      total: overviewDisplayMoney(numeric(itemRecord, [
+      total: numeric(itemRecord, [
         'compras_consideradas_centavos',
         'valor_compras_consideradas_centavos',
         'total_centavos',
-      ]) ?? 0),
-      mpe: overviewDisplayMoney(numeric(itemRecord, [
+      ]) ?? 0,
+      mpe: numeric(itemRecord, [
         'microempresas_centavos',
         'valor_microempresas_centavos',
         'me_mei_centavos',
         'valor_me_mei_centavos',
-      ]) ?? 0),
+      ]) ?? 0,
     };
   });
 
@@ -223,12 +223,12 @@ export function toOverviewViewModel(data: PipelineTceOverview): OverviewViewMode
     return {
       key,
       name: destinationNames[key] ?? humanize(key),
-      value: overviewDisplayMoney(numeric(itemRecord, [
+      value: numeric(itemRecord, [
         'valor_centavos',
         'valor_compras_centavos',
         'total_centavos',
         'valor',
-      ]) ?? 0),
+      ]) ?? 0,
       percentage: numeric(itemRecord, ['percentual', 'participacao_percentual']) ?? undefined,
       color: destinationColors[key],
     };
@@ -240,7 +240,7 @@ export function toOverviewViewModel(data: PipelineTceOverview): OverviewViewMode
       position: item.posicao,
       municipality: item.municipio,
       tceCode: item.codigo_municipio_tce,
-      purchasesCents: overviewDisplayMoney(item.compras_me_centavos),
+      purchasesCents: item.compras_me_centavos,
       commitmentCount: item.quantidade_empenhos,
       totalMePercentage: item.percentual_total_me,
     }));
@@ -252,7 +252,7 @@ export function toOverviewViewModel(data: PipelineTceOverview): OverviewViewMode
   ]);
   const totalCents = rawTotalCents === null
     ? businessSizes.reduce((sum, item) => sum + item.value, 0)
-    : overviewDisplayMoney(rawTotalCents);
+    : rawTotalCents;
   const rawMePurchasesCents = numeric(kpis, [
     'total_compras_ME_centavos',
     'total_compras_me_centavos',
@@ -278,7 +278,7 @@ export function toOverviewViewModel(data: PipelineTceOverview): OverviewViewMode
       ]),
       mePurchasesCents: rawMePurchasesCents === null
         ? null
-        : overviewDisplayMoney(rawMePurchasesCents),
+        : rawMePurchasesCents,
       localPercentage: numeric(kpis, [
         'percentual_compras_fornecedores_locais',
         'percentual_compras_local',
