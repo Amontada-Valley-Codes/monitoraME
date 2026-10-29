@@ -137,7 +137,7 @@ function CnpjReviewQueue({ reviewerName, demoSession }: { reviewerName: string; 
         }}
       />
       <RevertRevocationDialog
-        key={revertingId ?? 'closed'}
+        key={revertingId ?? 'revert-closed'}
         review={revertingReview}
         pending={revertingReview !== null && pendingId === revertingReview.id}
         onCancel={() => setRevertingId(null)}
