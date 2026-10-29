@@ -178,3 +178,31 @@ Os valores entregues pela API em centavos permanecem iguais no view-model e são
 ### Como demonstrar
 
 Acessar a visão geral do analítico e comparar KPIs, gráficos, tabelas e ranking com os valores da resposta da API. Cada valor monetário deve corresponder ao montante recebido, formatado de centavos para reais uma única vez.
+
+## 2026-10-29 - Corrigir fixture de TypeScript do overview
+
+### Contexto e problema
+
+O CI acusou conversão insegura do objeto de resposta do overview para `PipelineTceOverview`: o teste montava um payload parcial e o convertia com `as`, embora o tipo inferido do schema exija também os arrays de competências e os totais com valores padrão.
+
+### Solução e decisão técnica
+
+O teste agora valida o fixture com `pipelineOverviewSchema.parse` e passa o resultado validado para `toOverviewViewModel`. Isso usa o mesmo schema aplicado pelo serviço de produção e materializa os defaults definidos nele, removendo a conversão insegura.
+
+### Arquivos afetados e comportamento esperado
+
+- `features/analytics/pipeline/view-model.test.ts` - fixture validado pelo schema do pipeline;
+- `docs/branch-updates/fix-admin-access.md` - registro cumulativo.
+
+O teste continua verificando a preservação dos valores monetários em centavos, agora usando uma resposta tipada do mesmo modo que a resposta consumida em produção.
+
+### Validações
+
+- `npx.cmd tsc --noEmit`: em execução; resultado a confirmar.
+- Teste direcionado e demais validações não executados nesta correção.
+
+### Como demonstrar
+
+Execute `npx tsc --noEmit` e o teste `features/analytics/pipeline/view-model.test.ts`.
+
+Resultado final desta correção: `npx.cmd next typegen` concluiu, `npx.cmd tsc --noEmit` passou sem erros e o teste direcionado passou (1/1). A primeira checagem local de TypeScript encontrou apenas referências obsoletas em `.next/types` a rotas que não existem mais; após regenerar os tipos de rotas, a checagem passou.

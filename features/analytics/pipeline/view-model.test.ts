@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PipelineTceOverview } from './types';
+import { pipelineOverviewSchema } from './types';
 import { toOverviewViewModel } from './view-model';
 
 describe('toOverviewViewModel', () => {
@@ -43,9 +43,10 @@ describe('toOverviewViewModel', () => {
       ],
       competencias_ausentes: [],
       falhas_competencias: [],
-    } as PipelineTceOverview;
+    };
+    const parsedResponse = pipelineOverviewSchema.parse(response);
 
-    const view = toOverviewViewModel(response);
+    const view = toOverviewViewModel(parsedResponse);
 
     expect(view.totalCents).toBe(2_000);
     expect(view.kpis.mePurchasesCents).toBe(1_000);
