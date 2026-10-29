@@ -1,9 +1,10 @@
 import axios from 'axios';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { getBackendApiUrl } from '../../../../lib/http/service-urls.server';
 import { createSingleFlight } from '@/features/analytics/commitments/single-flight';
 
-const API_BASE_URL = process.env.BACKEND_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3333';
+const API_BASE_URL = getBackendApiUrl();
 type Tokens = { accessToken: string; refreshToken: string };
 const runRefreshSingleFlight = createSingleFlight<string, Tokens>();
 

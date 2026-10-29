@@ -1,9 +1,10 @@
 import 'server-only';
 
 import axios from 'axios';
+import { getBackendApiUrl } from '../../lib/http/service-urls.server';
 import { NextRequest, NextResponse } from 'next/server';
 
-const BACKEND_URL = process.env.BACKEND_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3333';
+const BACKEND_URL = getBackendApiUrl();
 const PRIVATE_HEADERS = { 'cache-control': 'private, no-store' };
 
 type SessionTokens = { accessToken: string; refreshToken: string };
