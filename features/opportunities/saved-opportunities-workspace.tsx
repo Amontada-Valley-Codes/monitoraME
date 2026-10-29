@@ -7,6 +7,7 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import ptBrLocale from '@fullcalendar/core/locales/pt-br';
 import type { DayCellContentArg, EventClickArg, EventContentArg } from '@fullcalendar/core';
 import { gsap } from 'gsap';
+import { toast } from 'sonner';
 import {
   CalendarClock,
   CalendarDays,
@@ -41,10 +42,8 @@ import {
 
 import SavedOpportunitiesKanban from '@/components/shadcn-studio/kanban/kanban-04';
 
-import {
-  readAllSavedOpportunities,
-  removeSavedOpportunity,
-} from './saved-opportunities';
+import { removeSavedOpportunity } from './saved-opportunities';
+import { useSavedOpportunitiesStore } from './use-saved-opportunities-store';
 import { companyDemoFixture } from './demo-fixture';
 import { CalendarDaySidebar } from './components/calendar-day-sidebar';
 
@@ -93,26 +92,27 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
   const titleTweenRef = useRef<gsap.core.Tween | null>(null);
   const animationFrameRef = useRef<number | null>(null);
   const [view, setView] = useState<View>(initialView);
-  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const { opportunities, hydrated: loaded } = useSavedOpportunitiesStore();
   const [selected, setSelected] = useState<Opportunity | null>(null);
   const [daySidebarOpen, setDaySidebarOpen] = useState(false);
   const [title, setTitle] = useState('');
-  const [loaded, setLoaded] = useState(false);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [pickedDate, setPickedDate] = useState<Date>();
   const [pickerMonth, setPickerMonth] = useState<Date>();
   const [calendarPeriod, setCalendarPeriod] = useState<'month' | 'week'>('month');
 
   useEffect(() => {
-    const items = readAllSavedOpportunities();
     const today = new Date();
-
-    setOpportunities(items);
-    setSelected(items[0] ?? null);
     setPickedDate(today);
     setPickerMonth(today);
-    setLoaded(true);
   }, []);
+
+  useEffect(() => {
+    if (selected && !opportunities.some((item) => item.id === selected.id)) {
+      setSelected(null);
+      setDaySidebarOpen(false);
+    }
+  }, [opportunities, selected]);
 
   useEffect(() => {
     setView(initialView);
@@ -173,14 +173,12 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
   const removeSelected = () => {
     if (!selected) return;
 
-    removeSavedOpportunity(selected.id);
-
-    const next = opportunities.filter(
-      (item) => item.id !== selected.id,
-    );
-
-    setOpportunities(next);
-    setSelected(null);
+    const result = removeSavedOpportunity(selected.id);
+    if (result === 'error') {
+      toast.error('Não foi possível remover o edital. Tente novamente.');
+      return;
+    }
+    if (result === 'removed') toast.success('Edital removido do calendário e do Kanban.');
   };
 
   const api = () => calendarRef.current?.getApi();
