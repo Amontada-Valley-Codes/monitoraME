@@ -27,6 +27,8 @@ jobs:
       SSH_USER: ${{ vars.SSH_USER }}
       DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
       SITE_URL: ${{ vars.SITE_URL }}
+      BACKEND_API_URL: https://api.monitorame.tech
+      PIPELINE_API_URL: https://pipeline.monitorame.tech
     steps:
       - name: Baixar o código
         uses: actions/checkout@v4
