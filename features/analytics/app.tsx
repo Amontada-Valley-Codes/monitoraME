@@ -29,7 +29,7 @@ import { LeadCtaProvider } from '@/shared/auth/lead-cta-context';
 import { SessionProvider } from '@/shared/auth/session-context';
 import { Providers } from '@/app/providers';
 
-function Routes() {
+function Routes({ isAdmin = false }: { isAdmin?: boolean }) {
   const path = usePathname();
   const { state, reload, navigate } = useAnalytics();
   const parts = path.split('/').filter(Boolean);
@@ -64,7 +64,7 @@ function Routes() {
   ) : page;
 
   return (
-    <AppShell>
+    <AppShell isAdmin={isAdmin}>
       {requiresCompleteAccount ? <CompleteAccountGate>{content}</CompleteAccountGate> : content}
     </AppShell>
   );
@@ -73,9 +73,11 @@ function Routes() {
 export default function AnalyticsApp({
   hasAccount = false,
   hasPlan = false,
+  isAdmin = false
 }: {
   hasAccount?: boolean;
   hasPlan?: boolean;
+  isAdmin?: boolean;
 }) {
   return (
     <Providers><SessionProvider><LeadCtaProvider><Suspense
@@ -87,7 +89,7 @@ export default function AnalyticsApp({
     >
       <AccessGateProvider hasAccount={hasAccount} hasPlan={hasPlan}>
         <AnalyticsProvider>
-          <Routes />
+          <Routes isAdmin={isAdmin} />
         </AnalyticsProvider>
       </AccessGateProvider>
     </Suspense></LeadCtaProvider></SessionProvider></Providers>
