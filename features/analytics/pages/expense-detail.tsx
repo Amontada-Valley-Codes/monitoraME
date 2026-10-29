@@ -22,13 +22,13 @@ export default function ExpenseDetail({ id }: { id: string }) {
   const { navigate, filters } = useAnalytics();
   const row = EXPENSES.find((e) => e.id === id);
 
-  if (!row) return <EmptyState title="Empenho não encontrado" />;
+  if (!row) return <EmptyState title="Despesa não encontrada" />;
 
   const municipality = MUNICIPALITIES.find((m) => m.id === row.municipality)!;
   const supplier = SUPPLIERS.find((s) => s.id === row.supplier)!;
 
   const facts = [
-    ['Data do empenho', dateLabel(row.date)],
+    ['Data da despesa', dateLabel(row.date)],
     [
       'Elemento de despesa',
       `${row.category} · ${CATEGORIES.find((c) => c.id === row.category)?.name}`,
@@ -81,10 +81,10 @@ export default function ExpenseDetail({ id }: { id: string }) {
               categories: [row.category],
             }}
             dataset={{
-              title: 'Detalhe do empenho',
+              title: 'Detalhe da despesa',
               columns: ['Campo', 'Valor'],
               rows: [
-                ['Empenho', row.id],
+                ['Despesa', row.id],
                 ...facts,
                 ['Valor bruto (R$)', row.gross / 100],
                 ['Anulações (R$)', row.cancelled / 100],
@@ -98,7 +98,7 @@ export default function ExpenseDetail({ id }: { id: string }) {
         {[
           ['Valor bruto', row.gross],
           ['Anulações', row.cancelled],
-          ['Empenhado líquido', row.net],
+          ['Valor líquido da despesa', row.net],
         ].map(([label, v]) => (
           <div className="panel p-6" key={label}>
             <p className="text-sm text-muted-foreground">{label}</p>
@@ -108,7 +108,7 @@ export default function ExpenseDetail({ id }: { id: string }) {
       </div>
       <div className="grid gap-6 xl:grid-cols-3">
         <section className="panel p-6 xl:col-span-2">
-          <h2 className="mb-5 font-semibold">Informações do empenho</h2>
+          <h2 className="mb-5 font-semibold">Informações da despesa</h2>
           <dl className="grid gap-6 sm:grid-cols-2">
             {facts.map(([label, value]) => (
               <div key={label}>
@@ -147,7 +147,7 @@ export default function ExpenseDetail({ id }: { id: string }) {
       <Alert className="mt-6">
         <Info className="size-4" />
         <AlertDescription>
-          Registro fictício para demonstração. O empenho representa compromisso
+          Registro fictício para demonstração. A despesa representa compromisso
           orçamentário, sem comprovar entrega, liquidação ou pagamento.
         </AlertDescription>
       </Alert>

@@ -24,7 +24,7 @@ export function MunicipalTable({ rows, compact = false }: { rows: Row[]; compact
   };
   const columns: Column<Row>[] = [
     { key: 'name', label: 'Município', get: (row) => row.name, render: (row) => <div><Button variant="link" className="h-auto min-h-0 p-0 font-semibold text-foreground" onClick={() => openMunicipality(row)}>{row.name}<ArrowUpRight className="size-3.5 text-muted-foreground" /></Button><p className="mt-1 text-xs text-muted-foreground">{row.region} · CE</p></div> },
-    { key: 'total', label: 'Compras consideradas', get: (row) => row.total, render: (row) => <span className="data-value text-sm">{compactMoney(row.total)}</span>, align: 'right' },
+    { key: 'total', label: 'Total de compras', get: (row) => row.total, render: (row) => <span className="data-value text-sm">{compactMoney(row.total)}</span>, align: 'right' },
     { key: 'mpe', label: 'Participação de ME', get: (row) => ratio(row.mpe, row.total), render: (row) => <span className="data-value text-sm text-success">{row.count ? percent(ratio(row.mpe, row.total)) : '—'}</span>, align: 'right' },
     ...(filters.origin === 'all' ? [
       { key: 'local', label: 'Fornecedores locais', get: (row: Row) => ratio(row.local, row.total), render: (row: Row) => <span className="data-value text-sm text-primary">{row.count ? percent(ratio(row.local, row.total)) : '—'}</span>, align: 'right' as const },

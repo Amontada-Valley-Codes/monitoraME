@@ -1,96 +1,80 @@
 'use client';
 
-import React, { useState } from 'react';
-import { CompanyAccessRequest } from '../domain/entities';
+import { useState, type SyntheticEvent } from 'react';
+import { Loader2, Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { isValidCnpj, maskCnpj, normalizeCnpj } from '../domain/cnpj';
+import type { CnpjLookupResult } from '../domain/company-registration';
+import { CompanyAccessApiError, companyAccessApiRepository } from '../infrastructure/company-access-api';
 
 interface IdentificationStepProps {
-  data: Partial<CompanyAccessRequest>;
-  onUpdate: (fields: Partial<CompanyAccessRequest>) => void;
-  onNext: () => void;
+  initialCnpj: string;
+  onContinue: (cnpj: string, lookup: CnpjLookupResult | null) => void;
 }
 
-export function IdentificationStep({ data, onUpdate, onNext }: IdentificationStepProps) {
+export function IdentificationStep({ initialCnpj, onContinue }: IdentificationStepProps) {
+  const [cnpj, setCnpj] = useState(maskCnpj(initialCnpj));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lookupFailed, setLookupFailed] = useState(false);
+  const valid = isValidCnpj(cnpj);
 
-  const handleCnpjBlur = async () => {
-    if (!data.cnpj || data.cnpj.length < 14) return;
+  const handleSubmit = async (e: SyntheticEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!valid) {
+      setError('CNPJ inválido. Confira os dígitos verificadores.');
+      return;
+    }
     setLoading(true);
     setError(null);
-
     try {
-      const res = await fetch(`/api/pipeline/tce/overview?cnpj=${data.cnpj}`);
-      if (res.ok) {
-        const json = await res.json();
-        onUpdate({
-          legalName: json.legalName || 'Empresa Exemplo S.A.',
-          tradeName: json.tradeName || 'Exemplo',
-        });
-      } else {
-        setError('CNPJ não localizado automaticamente. Preencha os dados manualmente para prosseguir.');
-      }
-    } catch {
-      setError('Erro ao consultar CNPJ. O cadastro poderá prosseguir preenchendo os campos.');
+      onContinue(normalizeCnpj(cnpj), await companyAccessApiRepository.lookupCnpj(normalizeCnpj(cnpj)));
+    } catch (err) {
+      setLookupFailed(true);
+      setError(err instanceof CompanyAccessApiError ? err.message : 'Consulta automática indisponível. Preencha os dados manualmente.');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!data.cnpj || !data.legalName) {
-      setError('Por favor, informe o CNPJ e a Razão Social.');
-      return;
-    }
-    onNext();
-  };
-
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <h2 className="text-xl font-bold tracking-tight">Identificação da Empresa</h2>
-      <p className="text-sm text-muted-foreground">Insira o CNPJ para buscar os dados cadastrais automaticamente.</p>
+      <p className="text-sm text-muted-foreground">
+        Informe o CNPJ. Buscamos os dados públicos na OpenCNPJ para preencher o cadastro, e você revisa tudo na próxima etapa.
+      </p>
 
-      {error && <div className="p-3 bg-amber-50 text-amber-800 text-sm rounded border border-amber-200">{error}</div>}
+      {error && <div role="alert" className="p-3 bg-warning-soft text-warning text-sm rounded border border-warning/30">{error}</div>}
 
       <div>
-        <label className="block text-sm font-medium mb-1">CNPJ</label>
-        <input 
-          type="text" 
-          value={data.cnpj || ''} 
-          onChange={(e) => onUpdate({ cnpj: e.target.value })}
-          onBlur={handleCnpjBlur}
+        <label htmlFor="cnpj" className="block text-sm font-medium mb-1">CNPJ</label>
+        <Input
+          id="cnpj"
+          value={cnpj}
+          onChange={(e) => {
+            setCnpj(maskCnpj(e.target.value));
+            setLookupFailed(false);
+          }}
           placeholder="00.000.000/0001-00"
-          className="w-full px-3 py-2 border rounded-md"
+          inputMode="text"
+          autoComplete="off"
+          aria-invalid={cnpj.length >= 18 && !valid}
           required
         />
-        {loading && <span className="text-xs text-muted-foreground mt-1 block">A consultar dados na Receita...</span>}
+        <p className="mt-1 text-xs text-muted-foreground">Aceita CNPJ numérico e alfanumérico.</p>
       </div>
 
-      <div>
-        <label className="block text-sm font-medium mb-1">Razão Social</label>
-        <input 
-          type="text" 
-          value={data.legalName || ''} 
-          onChange={(e) => onUpdate({ legalName: e.target.value })}
-          className="w-full px-3 py-2 border rounded-md"
-          required
-        />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium mb-1">Nome Fantasia (Opcional)</label>
-        <input 
-          type="text" 
-          value={data.tradeName || ''} 
-          onChange={(e) => onUpdate({ tradeName: e.target.value })}
-          className="w-full px-3 py-2 border rounded-md"
-        />
-      </div>
-
-      <div className="flex justify-end pt-4">
-        <button type="submit" className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium">
-          Avançar para Revisão
-        </button>
+      <div className="flex flex-wrap justify-end gap-2 pt-4">
+        {lookupFailed && valid && (
+          <Button type="button" variant="outline" onClick={() => onContinue(normalizeCnpj(cnpj), null)}>
+            Preencher manualmente
+          </Button>
+        )}
+        <Button type="submit" disabled={loading || !valid}>
+          {loading ? <Loader2 className="animate-spin" /> : <Search />}
+          {loading ? 'Consultando...' : 'Consultar e continuar'}
+        </Button>
       </div>
     </form>
   );

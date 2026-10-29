@@ -16,7 +16,7 @@ const items = [
   { href: '/analitico/municipios', label: 'Municípios', icon: MapPinned },
   { href: '/analitico/territorio', label: 'Análise territorial', icon: ArrowUpRight },
   { href: '/analitico/comparar', label: 'Comparar', icon: ArrowLeftRight },
-  { href: '/analitico/empenhos', label: 'Empenhos', icon: ReceiptText },
+  { href: '/analitico/empenhos', label: 'Despesas', icon: ReceiptText },
   { href: '/analitico/fornecedores', label: 'Fornecedores', icon: Building2 },
 ];
 

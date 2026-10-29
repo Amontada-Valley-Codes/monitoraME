@@ -11,6 +11,7 @@ import {
   CircleSlash,
   Clock3,
   FileClock,
+  FileSearch,
   MapPin,
   Radar,
   RefreshCw,
@@ -111,6 +112,7 @@ export default function AdminDashboardPage() {
             <Panel title="Atalhos" icon={Radar} description={role === 'monitor' ? 'Perfil Monitor: acesso somente leitura.' : 'Acesso rápido às rotinas administrativas.'}>
               <nav aria-label="Atalhos administrativos" className="grid gap-2">
                 {[
+                  { href: '/admin/access-requests', label: 'Verificar cartões CNPJ', description: 'Revisão posterior e revogação de acesso', icon: FileSearch },
                   { href: '/admin/empresas', label: 'Gerenciar empresas', description: 'Consultar, suspender e reativar acessos', icon: Building2 },
                   ...(overview.pending_requests[0]
                     ? [{ href: `/access-requests/${overview.pending_requests[0].protocol}`, label: 'Revisar solicitação mais antiga', description: overview.pending_requests[0].legal_name, icon: FileClock }]

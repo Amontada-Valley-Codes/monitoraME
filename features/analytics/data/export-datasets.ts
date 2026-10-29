@@ -9,9 +9,9 @@ export function exportDataset(
 ): ExportDataset {
   if (group === 'despesas')
     return {
-      title: 'Despesas empenhadas',
+      title: 'Despesas',
       columns: [
-        'Empenho',
+        'Despesa',
         'Data',
         'Município comprador',
         'Código IBGE',
@@ -46,8 +46,8 @@ export function exportDataset(
         'Município do estabelecimento',
         'UF',
         'Situação',
-        'Valor empenhado (R$)',
-        'Empenhos',
+        'Valor da despesa (R$)',
+        'Despesas',
       ],
       rows: data.suppliers.map((s) => [
         s.name,
@@ -68,7 +68,7 @@ export function exportDataset(
       'Código IBGE',
       'UF',
       'Região',
-      'Compras consideradas (R$)',
+      'Total de compras (R$)',
       'ME (%)',
       'Fornecedores locais (%)',
       'Evasão (%)',

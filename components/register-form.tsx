@@ -1,0 +1,103 @@
+"use client"
+
+import { useState } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Eye, EyeOff, LoaderCircle } from "lucide-react"
+import { useForm } from "react-hook-form"
+import { toast } from "sonner"
+
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { authSchema, type AuthFormData } from "@/features/auth/schemas/auth.schema"
+
+interface RegisterFormProps {
+  onSubmitAction: (data: AuthFormData) => Promise<void>
+}
+
+export function RegisterForm({ onSubmitAction }: RegisterFormProps) {
+  const router = useRouter()
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmation, setShowConfirmation] = useState(false)
+  const { register, handleSubmit, formState: { errors } } = useForm<AuthFormData>({ resolver: zodResolver(authSchema) })
+
+  async function submit(data: AuthFormData) {
+    setIsSubmitting(true)
+    try {
+      await onSubmitAction(data)
+      toast.success("Conta criada com sucesso. Entre para continuar.")
+      router.push("/login")
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível criar sua conta. Tente novamente.")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-100">
+      <div className="mb-5 text-center sm:mb-6">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[1.75rem]">Crie sua conta</h1>
+        <p className="mt-2 text-sm leading-5 text-muted-foreground">Cadastre-se para acompanhar oportunidades e dados públicos.</p>
+      </div>
+
+      <form onSubmit={handleSubmit(submit)} noValidate className="space-y-3">
+        <Field id="register-name" label="Nome completo" error={errors.name?.message}>
+          <Input id="register-name" autoComplete="name" placeholder="Seu nome completo" aria-invalid={Boolean(errors.name)} className="h-10 rounded-lg bg-background" {...register("name")} />
+        </Field>
+        <Field id="register-cpf" label="CPF" error={errors.cpf?.message}>
+          <Input id="register-cpf" inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" aria-invalid={Boolean(errors.cpf)} className="h-10 rounded-lg bg-background" {...register("cpf")} />
+        </Field>
+        <Field id="register-email" label="E-mail" error={errors.email?.message}>
+          <Input id="register-email" type="email" autoComplete="email" placeholder="email@exemplo.com" aria-invalid={Boolean(errors.email)} className="h-10 rounded-lg bg-background" {...register("email")} />
+        </Field>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <PasswordField id="register-password" label="Senha" visible={showPassword} onToggle={() => setShowPassword(value => !value)} error={errors.senha?.message}>
+            <Input id="register-password" type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="Crie uma senha" aria-invalid={Boolean(errors.senha)} className="h-10 rounded-lg bg-background pr-10" {...register("senha")} />
+          </PasswordField>
+          <PasswordField id="register-confirm-password" label="Confirmar senha" visible={showConfirmation} onToggle={() => setShowConfirmation(value => !value)} error={errors.confirmarSenha?.message}>
+            <Input id="register-confirm-password" type={showConfirmation ? "text" : "password"} autoComplete="new-password" placeholder="Repita a senha" aria-invalid={Boolean(errors.confirmarSenha)} className="h-10 rounded-lg bg-background pr-10" {...register("confirmarSenha")} />
+          </PasswordField>
+        </div>
+        <p className="-mt-1 text-xs text-muted-foreground">Use ao menos 8 caracteres, uma letra maiúscula, um número e um símbolo.</p>
+
+        <div>
+          <label htmlFor="register-terms" className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-muted-foreground">
+            <input id="register-terms" type="checkbox" {...register("termos")} className="mt-0.5 size-4 rounded border-input accent-primary" />
+            <span>Li e concordo com os Termos de Uso e a Política de Privacidade.</span>
+          </label>
+          {errors.termos && <p role="alert" className="mt-1 text-xs text-destructive">{errors.termos.message}</p>}
+        </div>
+
+        <Button type="submit" variant="secondary" className="h-11 w-full rounded-lg text-sm font-semibold" disabled={isSubmitting}>
+          {isSubmitting ? <><LoaderCircle className="size-4 animate-spin" />Criando conta...</> : "Criar conta"}
+        </Button>
+      </form>
+
+      <p className="mt-5 text-center text-sm text-muted-foreground">
+        Já tem uma conta? <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">Entrar</Link>
+      </p>
+    </div>
+  )
+}
+
+function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
+  return <div className="space-y-1.5"><label htmlFor={id} className="text-sm font-medium text-foreground">{label}</label>{children}{error && <p role="alert" className="text-xs text-destructive">{error}</p>}</div>
+}
+
+function PasswordField({ id, label, visible, onToggle, error, children }: { id: string; label: string; visible: boolean; onToggle: () => void; error?: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0 space-y-1.5">
+      <label htmlFor={id} className="text-sm font-medium text-foreground">{label}</label>
+      <div className="relative">
+        {children}
+        <button type="button" onClick={onToggle} aria-label={visible ? "Ocultar senha" : "Mostrar senha"} className="absolute right-1.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+        </button>
+      </div>
+      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+    </div>
+  )
+}

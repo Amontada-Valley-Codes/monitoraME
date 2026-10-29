@@ -4,7 +4,6 @@ import {
   Building2,
   CircleCheck,
   Download,
-  ExternalLink,
   FileSpreadsheet,
   FileText,
   Gavel,
@@ -25,6 +24,8 @@ import {
 import { Input } from '@/components/ui/input';
 import type { Opportunity } from '../types';
 import { SaveOpportunityButton } from './save-opportunity-button';
+import { OpportunityPage } from './opportunity-ui';
+import { OfficialLinkQr } from './official-link-qr';
 
 type OpportunityDetailsProps = {
   opportunity: Opportunity;
@@ -110,8 +111,8 @@ export function OpportunityDetails({
   }).format(new Date(opportunity.openingDate));
 
   return (
-    <div className="flex min-h-[calc(100svh-var(--header-height))] w-full bg-background">
-        <main className="min-w-0 flex-1 border-r bg-card">
+    <OpportunityPage className="flex w-full bg-background">
+        <div className="min-w-0 flex-1 border-r bg-card">
           <header className="flex min-h-16 items-center gap-3 border-b bg-card px-4 py-3 sm:px-6">
             <Button asChild variant="ghost" size="icon" aria-label="Voltar para oportunidades">
               <Link href="/oportunidades">
@@ -190,12 +191,7 @@ export function OpportunityDetails({
 
                 <div className="flex flex-col gap-3 sm:flex-row">
                   {opportunity.officialUrl && (
-                    <Button asChild className="sm:flex-1">
-                      <a href={opportunity.officialUrl} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="size-4" />
-                        Acessar edital no PNCP
-                      </a>
-                    </Button>
+                    <OfficialLinkQr url={opportunity.officialUrl} title={opportunity.title} />
                   )}
                   <SaveOpportunityButton opportunity={opportunity} />
                 </div>
@@ -222,10 +218,11 @@ export function OpportunityDetails({
 
                 <div className="grid gap-3 xl:grid-cols-2">
                   {documents.map(({ name, description, label, icon: Icon }) => (
-                    <button
+                    <Button
                       key={name}
                       type="button"
-                      className="flex min-w-0 items-center gap-3 rounded-xl border bg-card p-3 text-left transition-colors hover:bg-muted/50"
+                      variant="outline"
+                      className="h-auto min-w-0 justify-start gap-3 whitespace-normal rounded-xl bg-card p-3 text-left hover:bg-muted/50"
                     >
                       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
                         <Icon className="size-4" aria-hidden="true" />
@@ -237,7 +234,7 @@ export function OpportunityDetails({
                         </span>
                       </span>
                       <Download className="size-4 shrink-0 text-muted-foreground" />
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </CardContent>
@@ -265,7 +262,7 @@ export function OpportunityDetails({
               </CardContent>
             </Card>
           </div>
-        </main>
+        </div>
 
         <aside className="hidden w-80 shrink-0 bg-background px-5 py-6 lg:block 2xl:w-96 2xl:px-6">
           <div className="sticky top-6 space-y-4">
@@ -331,7 +328,7 @@ export function OpportunityDetails({
             </div>
           </div>
         </aside>
-    </div>
+    </OpportunityPage>
   );
 }
 

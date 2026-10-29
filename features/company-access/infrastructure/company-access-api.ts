@@ -1,31 +1,34 @@
 import { CompanyAccessRequest } from '../domain/entities';
+import type { AccessRequestPath, CnpjLookupResult, CreateCompanyDto } from '../domain/company-registration';
 
-export interface CreateCompanyPayload {
-  cnpj: string;
-  legalName: string;
-  tradeName?: string | null;
-  companySize: 'MEI' | 'ME' | 'EEP' | 'GOV';
-  primaryCnae: string;
-  phone: string;
-  email: string;
-  stateRegistration?: string | null;
-  municipalRegistration?: string | null;
-  address: {
-    street: string;
-    number: string;
-    complement?: string | null;
-    neighborhood: string;
-    city: string;
-    state: string;
-    zipCode: string;
-    municipalityCode: string;
-  };
+export type CreatedCompany = { id: string; status: string };
+
+/** Erro de API com o status HTTP, para a interface tratar duplicidade, validação e indisponibilidade. */
+export class CompanyAccessApiError extends Error {
+  constructor(public status: number, message: string, public fields: { path: string; message: string }[] = []) {
+    super(message);
+  }
 }
 
 export interface ICompanyAccessRepository {
   getRequestStatus(cnpj: string): Promise<CompanyAccessRequest>;
-  createCompany(data: CreateCompanyPayload): Promise<{ id: string; status: string }>;
-  submitAccessRequest(companySize: 'mei' | 'me' | 'eep' | 'gov', file: File): Promise<unknown>;
+  lookupCnpj(cnpj: string): Promise<CnpjLookupResult>;
+  createCompany(data: CreateCompanyDto, idempotencyKey: string): Promise<CreatedCompany>;
+  submitAccessRequest(companySize: AccessRequestPath, file: File): Promise<unknown>;
+}
+
+/** Chama as rotas internas; em sessão expirada, renova uma vez e repete a chamada. */
+async function request<T>(input: string, init: RequestInit, fallback: string): Promise<T> {
+  const send = () => fetch(input, { ...init, credentials: 'same-origin', cache: 'no-store' });
+  let response = await send().catch(() => null);
+  if (response?.status === 401) {
+    const refreshed = await fetch('/api/session/refresh', { method: 'POST', cache: 'no-store' }).catch(() => null);
+    if (refreshed?.ok) response = await send().catch(() => null);
+  }
+  if (!response) throw new CompanyAccessApiError(0, 'Sem conexão. Verifique a internet e tente novamente.');
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new CompanyAccessApiError(response.status, typeof body.message === 'string' ? body.message : fallback, Array.isArray(body.fields) ? body.fields : []);
+  return body as T;
 }
 
 export const companyAccessApiRepository: ICompanyAccessRepository = {
@@ -35,45 +38,22 @@ export const companyAccessApiRepository: ICompanyAccessRepository = {
     return res.json();
   },
 
-  async createCompany(data: CreateCompanyPayload): Promise<{ id: string; status: string }> {
-    const res = await fetch('/api/companies', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
-
-    if (!res.ok) {
-      const errorBody = await res.json().catch(() => ({}));
-      throw new Error(errorBody.message || 'Erro ao registrar os dados básicos da empresa.');
-    }
-
-    return res.json();
+  lookupCnpj(cnpj) {
+    return request<CnpjLookupResult>(`/api/cnpj/${encodeURIComponent(cnpj)}`, { method: 'GET' }, 'Consulta automática indisponível. Preencha os dados manualmente.');
   },
 
-  async submitAccessRequest(companySize: 'mei' | 'me' | 'eep' | 'gov', file: File): Promise<unknown> {
+  async createCompany(data, idempotencyKey) {
+    const body = await request<{ company: CreatedCompany }>(
+      '/api/companies',
+      { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey }, body: JSON.stringify(data) },
+      'Erro ao registrar os dados da empresa.',
+    );
+    return body.company;
+  },
+
+  submitAccessRequest(companySize, file) {
     const formData = new FormData();
-    
-    const fieldMap = {
-      mei: 'ccmei',
-      me: 'simplifiedBoardCertificate',
-      eep: 'legalEntityCivilRegistryCertificate',
-      gov: 'cnpjRegistrationCertificate'
-    };
-
-    formData.append(fieldMap[companySize], file);
-
-    const res = await fetch(`/api/companies/me/access-requests/${companySize}`, {
-      method: 'POST',
-      body: formData,
-    });
-    
-    if (!res.ok) {
-      const errorBody = await res.json().catch(() => ({}));
-      throw new Error(errorBody.message || 'Erro ao enviar solicitação de acesso e documento.');
-    }
-
-    return res.json();
+    formData.append('file', file);
+    return request(`/api/companies/me/access-requests/${companySize}`, { method: 'POST', body: formData }, 'Erro ao enviar o cartão CNPJ.');
   },
 };

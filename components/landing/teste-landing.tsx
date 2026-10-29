@@ -1,0 +1,236 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight, BarChart3, BriefcaseBusiness, Database, Landmark, Layers3, MapPinned, Network, Search, SearchCheck, TrendingUp, UsersRound } from "lucide-react";
+import { testeContent as c } from "./content";
+import { MunicipalitySearch } from "./municipality-search";
+import { LandingLeadCta } from "./landing-lead-cta";
+import { Header } from "@/components/header";
+import { LandingFaq } from "@/components/landing/landing-faq";
+import { Button } from "@/components/ui/button";
+
+const icons = {
+  search: Search,
+  chart: BarChart3,
+  layers: Layers3,
+  users: UsersRound,
+};
+
+const socialIcons = [BriefcaseBusiness, Landmark, Database, SearchCheck, MapPinned, Network];
+
+export function Landing() {
+  return (
+    <div className="landing-page" id="inicio">
+      <Header />
+
+      {/* Conteúdo Principal */}
+      <main>
+        {/* Seção Hero */}
+        <section className="landing-hero" aria-labelledby="landing-hero-title">
+          <div className="landing-container landing-hero-grid">
+            <div className="landing-hero-copy">
+              <h1 id="landing-hero-title">{c.hero.title}</h1>
+              <p>{c.hero.description}</p>
+              <div className="landing-actions">
+                <Button asChild size="lg" variant="secondary" className="w-full sm:w-auto">
+                  <Link href="/oportunidades">
+                    {c.hero.cta}
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </Link>
+                </Button>
+              </div>
+            </div>
+
+            <div className="landing-hero-art">
+              <div className="landing-orange-disc" aria-hidden="true" />
+              <Image
+                className="landing-hero-person"
+                src="/persons/xdavid.png"
+                alt="Profissional com computador"
+                fill
+                sizes="(max-width: 700px) 85vw, 47vw"
+                priority
+              />
+            
+
+              <div className="landing-float landing-float-chart">
+                <small>{c.hero.chartLabel}</small>
+                <div className="landing-bars" aria-hidden="true">
+                  {[37, 61, 43, 76, 55, 91].map((height, i) => (
+                    <i key={i} style={{ height: `${height}%` }} />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="landing-container pt-8 landing-social-wrap">
+            <div className="landing-social">
+              <div className="landing-logo-row">
+                {c.social.logos.map((logo, i) => {
+                  const SocialIcon = socialIcons[i];
+                  return (
+                    <span className="landing-logo-placeholder" key={logo}>
+                      <span className="landing-logo-mark" aria-hidden="true"><SocialIcon /></span>
+                      <span className="landing-logo-label">{logo}</span>
+                    </span>
+                  );
+                })}
+              </div>
+              <MunicipalitySearch />
+            </div>
+          </div>
+        </section>
+
+        {/* Seção Sobre */}
+        <section className="landing-section landing-about" id="sobre" aria-labelledby="landing-about-title">
+          <div className="landing-container landing-about-grid">
+            <div className="landing-about-art">
+              <div className="landing-about-blob">
+                <Image
+                  src="/persons/valley-team.png"
+                  alt="Pessoas colaborando em equipe"
+                  fill
+                  sizes="(max-width: 700px) 90vw, 40vw"
+                />
+              </div>
+            </div>
+
+            <div className="landing-about-copy">
+              <span className="landing-eyebrow">{c.about.eyebrow}</span>
+              <h2 id="landing-about-title">{c.about.title}</h2>
+              <p>{c.about.description}</p>
+              
+              <div className="landing-about-items">
+                {c.about.items.map((item, i) => (
+                  <div className="landing-about-item" key={item.title}>
+                    <span className="landing-item-icon">
+                      {i === 0 ? <BarChart3 size={22} /> : <Layers3 size={22} />}
+                    </span>
+                    <div>
+                      <h3>{item.title}</h3>
+                      <p>{item.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Seção Soluções / Serviços */}
+        <section className="landing-section landing-services" id="solucoes" aria-labelledby="landing-services-title">
+          <div className="landing-container">
+            <div className="landing-section-heading">
+              <span className="landing-eyebrow">{c.services.eyebrow}</span>
+              <h2 id="landing-services-title">{c.services.title}</h2>
+            </div>
+
+            <div className="landing-service-grid">
+              {c.services.items.map((item, i) => {
+                const Icon = icons[item.icon];
+                return (
+                  <article
+                    className={`landing-service-card ${i === 0 ? "landing-service-featured" : ""}`}
+                    key={item.title}
+                  >
+                    <span className="landing-service-icon">
+                      <Icon size={23} strokeWidth={1.8} />
+                    </span>
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Seção Módulo Analítico */}
+        <section className="landing-analytics" id="analitico" aria-labelledby="landing-analytics-title">
+          <div className="landing-container landing-analytics-grid">
+            <div className="landing-analytics-copy">
+              <span className="landing-eyebrow">{c.analytics.eyebrow}</span>
+              <h2 id="landing-analytics-title">{c.analytics.title}</h2>
+              <p>{c.analytics.description}</p>
+
+              <div className="landing-analytics-highlights">
+                {c.analytics.highlights.map((highlight) => (
+                  <article key={highlight.title}>
+                    <span aria-hidden="true"><TrendingUp size={18} /></span>
+                    <div>
+                      <h3>{highlight.title}</h3>
+                      <p>{highlight.description}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <Button asChild size="lg" variant="secondary">
+                <Link href="/analitico">
+                  {c.analytics.cta}
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+
+            <div className="landing-analytics-visual">
+              <div className="landing-analytics-halo" aria-hidden="true" />
+              <Image
+                className="landing-analytics-people"
+                src="/persons/mario-adriano.png"
+                alt="Profissionais que representam a análise de dados para decisões públicas"
+                fill
+                sizes="(max-width: 700px) 92vw, 48vw"
+              />
+            </div>
+          </div>
+        </section>
+
+        <LandingFaq />
+
+        {/* CTA de cadastro */}
+        <section className="landing-register" id="criar-conta" aria-labelledby="landing-register-title">
+          <div className="landing-container landing-register-grid">
+            <div className="landing-register-copy">
+              <span className="landing-eyebrow">COMECE GRATUITAMENTE</span>
+              <h2 id="landing-register-title">Crie sua conta e acompanhe novas oportunidades.</h2>
+              <p>Tenha acesso às análises e descubra compras públicas relevantes para o seu negócio.</p>
+              <div className="landing-register-note"><span aria-hidden="true">✓</span> Seus dados são usados para criar seu acesso ao MonitoraME.</div>
+            </div>
+            <div className="landing-register-card">
+              <LandingLeadCta />
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Rodapé */}
+      <footer className="landing-footer" id="contato">
+        <div className="landing-container">
+          <div className="landing-footer-grid">
+            <div className="landing-footer-brand">
+              <a href="#inicio" aria-label="MonitoraME, voltar ao início">
+                <Image src="/brand/light-horizontal-logo.svg" alt="MonitoraME" width={185} height={23} />
+              </a>
+            </div>
+
+            {c.footer.groups.map((group) => (
+              <div className="landing-footer-group" key={group.title}>
+                <h2>{group.title}</h2>
+                {group.links.map((link) => (
+                  <a key={link.label} href={link.href}>
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            ))}
+          </div>
+
+          <div className="landing-footer-bottom">
+            <small>{c.footer.copyright}</small>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode, type CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
   MapPinned,
@@ -15,8 +15,25 @@ import {
   Share2,
   MessageCircle,
   House,
+  User,
+  Settings,
+  LogOut,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from '@/components/ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   Sidebar,
   SidebarProvider,
@@ -32,6 +49,15 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Separator } from '@/components/ui/separator';
 import {
   CommandDialog,
@@ -52,7 +78,7 @@ const normalizeMunicipality = (value: string) => value.normalize('NFD').replace(
 export const NAV = [
   { path: '/analitico', label: 'Visão geral', icon: LayoutDashboard },
   { path: '/analitico/municipios', label: 'Municípios', icon: MapPinned },
-  { path: '/analitico/empenhos', label: 'Empenhos', icon: ReceiptText },
+  { path: '/analitico/empenhos', label: 'Despesas', icon: ReceiptText },
   { path: '/analitico/fornecedores', label: 'Fornecedores', icon: Building2 },
   // { path: '/analitico/territorio', label: 'Análise territorial', icon: Globe },
   { path: '/analitico/comparar', label: 'Comparação', icon: ArrowLeftRight },
@@ -142,13 +168,85 @@ function Navigation() {
   );
 }
 
-function ShellContent({ children }: { children: ReactNode }) {
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'SM';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+export interface ShellUserProps {
+  userName?: string;
+  userEmail?: string;
+  userAvatarUrl?: string;
+  profileHref?: string;
+  settingsHref?: string;
+}
+
+type AccountProfileState =
+  | { status: 'loading' }
+  | { status: 'authenticated'; name: string; email: string }
+  | { status: 'visitor' }
+  | { status: 'error' };
+
+function ShellContent({
+  children,
+  userName,
+  userEmail,
+  userAvatarUrl,
+  profileHref = '/perfil',
+  settingsHref = '/perfil',
+}: { children: ReactNode } & ShellUserProps) {
   const path = usePathname();
+  const router = useRouter();
   const { navigate, state, filters } = useAnalytics();
   const protectedNavigate = useProtectedNavigate();
   const [search, setSearch] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [revokeAllDialogOpen, setRevokeAllDialogOpen] = useState(false);
+  const [accountProfile, setAccountProfile] = useState<AccountProfileState>({ status: 'loading' });
   const { state: sidebarState, isMobile, openMobile } = useSidebar();
   const isOverview = path === '/analitico';
+  useEffect(() => {
+    let active = true;
+    fetch('/api/accounts/me', { cache: 'no-store' })
+      .then(async (response) => {
+        if (response.status === 401) return { status: 'visitor' } as const;
+        if (!response.ok) throw new Error('Perfil indisponível');
+        const data = await response.json() as { name?: unknown; email?: unknown };
+        if (typeof data.name !== 'string' || typeof data.email !== 'string') throw new Error('Resposta de perfil inválida');
+        return { status: 'authenticated', name: data.name, email: data.email } as const;
+      })
+      .then((profile) => { if (active) setAccountProfile(profile); })
+      .catch(() => { if (active) setAccountProfile({ status: 'error' }); });
+    return () => { active = false; };
+  }, []);
+
+  const resolvedName = userName ?? (accountProfile.status === 'authenticated'
+    ? accountProfile.name
+    : accountProfile.status === 'loading' ? 'Carregando perfil...' : accountProfile.status === 'visitor' ? 'Visitante' : 'Perfil indisponível');
+  const resolvedEmail = userEmail ?? (accountProfile.status === 'authenticated'
+    ? accountProfile.email
+    : accountProfile.status === 'loading' ? 'Carregando...' : accountProfile.status === 'visitor' ? 'Acesso público' : 'Não foi possível carregar');
+  const userInitials = getInitials(resolvedName);
+
+  const handleLogout = async (scope: 'current' | 'all') => {
+    setIsLoggingOut(true);
+    try {
+      const response = await fetch(`/api/session/${scope}`, { method: 'DELETE', cache: 'no-store' });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null) as { message?: unknown } | null;
+        throw new Error(typeof body?.message === 'string' ? body.message : 'Não foi possível encerrar a sessão. Tente novamente.');
+      }
+      setRevokeAllDialogOpen(false);
+      router.replace('/login');
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível encerrar a sessão. Tente novamente.');
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   const current = path.startsWith('/analytics/empenhos/')
     ? NAV.find((item) => item.path === '/analitico/empenhos')!
@@ -245,6 +343,92 @@ function ShellContent({ children }: { children: ReactNode }) {
             >
               <Search className="size-4" />
             </Button>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Abrir menu do perfil do usuário"
+                  className="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:outline-none data-[state=open]:bg-slate-100"
+                >
+                  <Avatar className="size-9 border border-slate-200">
+                    {userAvatarUrl && <AvatarImage src={userAvatarUrl} alt={resolvedName} />}
+                    <AvatarFallback className="bg-blue-50 text-xs font-semibold text-blue-700">
+                      {userInitials}
+                    </AvatarFallback>
+                  </Avatar>
+
+                  <div className="hidden flex-col leading-tight md:flex">
+                    <span className="max-w-[160px] truncate text-sm font-semibold text-slate-800">
+                      {resolvedName}
+                    </span>
+                    <span className="max-w-[160px] truncate text-xs text-slate-500">
+                      {resolvedEmail}
+                    </span>
+                  </div>
+                </button>
+              </DropdownMenuTrigger>
+
+              <DropdownMenuContent
+                align="end"
+                sideOffset={8}
+                className="w-60 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-md"
+              >
+                <DropdownMenuLabel className="px-3 py-2 font-normal">
+                  <div className="flex flex-col space-y-0.5">
+                    <p className="truncate text-sm font-bold text-slate-900">
+                      {resolvedName}
+                    </p>
+                    <p className="truncate text-xs text-slate-500">
+                      {resolvedEmail}
+                    </p>
+                  </div>
+                </DropdownMenuLabel>
+
+                <DropdownMenuSeparator className="my-1 bg-slate-200/80" />
+
+                <DropdownMenuGroup>
+                  <DropdownMenuItem
+                    asChild
+                    className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 focus:bg-slate-100 focus:text-slate-900"
+                  >
+                    <Link href={profileHref}>
+                      <User className="h-4 w-4 text-slate-500" aria-hidden="true" />
+                      <span>Meu Perfil</span>
+                    </Link>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem
+                    asChild
+                    className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 focus:bg-slate-100 focus:text-slate-900"
+                  >
+                    <Link href={settingsHref}>
+                      <Settings className="h-4 w-4 text-slate-500" aria-hidden="true" />
+                      <span>Configurações</span>
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+
+                <DropdownMenuSeparator className="my-1 bg-slate-200/80" />
+
+                <DropdownMenuItem
+                  disabled={isLoggingOut}
+                  onSelect={() => void handleLogout('current')}
+                  className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:text-red-700 focus:bg-red-50 focus:text-red-700 [&_svg]:text-red-600!"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>{isLoggingOut ? 'Encerrando...' : 'Encerrar sessão atual'}</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={isLoggingOut}
+                  onSelect={() => setRevokeAllDialogOpen(true)}
+                  className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:text-red-700 focus:bg-red-50 focus:text-red-700 [&_svg]:text-red-600!"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>Encerrar todas as sessões</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </header>
 
@@ -253,7 +437,7 @@ function ShellContent({ children }: { children: ReactNode }) {
           <footer className="analytics-footer mt-auto pt-10 text-sm text-muted-foreground">
             <div className="flex flex-col gap-4 border-t py-5 lg:flex-row lg:items-center lg:justify-between">
               <nav aria-label="Navegação do rodapé" className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                {[['Visão geral', '/analitico'], ['Empenhos', '/analitico/empenhos'], ['Fornecedores', '/analitico/fornecedores'], ['Metodologia', '/analitico/metodologia']].map(([label, href]) => <Button key={href} variant="link" disabled={state === 'loading'} className="min-h-11 p-0 text-sm font-normal text-muted-foreground hover:text-primary" onClick={() => navigate(href)}>{label}</Button>)}
+                {[['Visão geral', '/analitico'], ['Despesas', '/analitico/empenhos'], ['Fornecedores', '/analitico/fornecedores'], ['Metodologia', '/analitico/metodologia']].map(([label, href]) => <Button key={href} variant="link" disabled={state === 'loading'} className="min-h-11 p-0 text-sm font-normal text-muted-foreground hover:text-primary" onClick={() => navigate(href)}>{label}</Button>)}
               </nav>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <span className="font-medium text-foreground">Fontes:</span>
@@ -319,11 +503,28 @@ function ShellContent({ children }: { children: ReactNode }) {
         </CommandList>
       </CommandDialog>
 
+      <AlertDialog open={revokeAllDialogOpen} onOpenChange={(open) => { if (!isLoggingOut) setRevokeAllDialogOpen(open); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Encerrar todas as sessões?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Sua conta será desconectada deste dispositivo e de todos os outros dispositivos com sessões ativas.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isLoggingOut}>Cancelar</AlertDialogCancel>
+            <Button variant="destructive" disabled={isLoggingOut} onClick={() => void handleLogout('all')}>
+              {isLoggingOut ? 'Encerrando...' : 'Encerrar todas'}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
     </>
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, ...userProps }: { children: ReactNode } & ShellUserProps) {
   return (
     <>
       <a className="skip-link" href="#main-content">
@@ -339,7 +540,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           } as CSSProperties
         }
       >
-        <ShellContent>{children}</ShellContent>
+        <ShellContent {...userProps}>{children}</ShellContent>
       </SidebarProvider></div>
     </>
   );

@@ -8,12 +8,13 @@ const mockRequest = {
   cnpj: '12.345.678/0001-99',
   legalName: 'Comércio e Serviços LTDA',
   tradeName: 'Exemplo Corp',
-  status: 'PENDENTE' as const,
+  status: 'LIBERADO' as const,
+  paymentStatus: 'CONFIRMADO' as const,
+  verificationStatus: 'AGUARDANDO_REVISAO' as const,
   protocol: 'PROT-2026-9841',
   estimatedAnalysisDays: 3,
   documents: [
-    { id: 'doc-contrato', name: 'Contrato Social / Estatuto', required: true, status: 'ENVIADO' as const, fileUrl: 'contrato_social.pdf' },
-    { id: 'doc-procuracao', name: 'Procuração (se aplicável)', required: false, status: 'PENDENTE' as const }
+    { id: 'doc-cartao-cnpj', name: 'Cartão CNPJ', required: true, status: 'ENVIADO' as const, fileUrl: 'cartao_cnpj.pdf' }
   ]
 };
 

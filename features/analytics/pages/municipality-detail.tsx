@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowUpRight, Building2, ChartPie, Info, MapPin, RefreshCw, RotateCcw, Share2, TriangleAlert, Wallet, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Building2, ChartPie, Info, MapPin, RefreshCw, RotateCcw, Share2, TriangleAlert, Wallet, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -124,13 +124,25 @@ function OverviewPanels({ data, input }: { data: MunicipalOverview; input: Munic
   const totalDestinations = destinations.reduce((sum, item) => sum + item.value, 0);
   const showingSizes = activeDistribution === 'sizes';
   const distribution = showingSizes ? sizes : destinations;
-  const distributionTitle = showingSizes ? 'Participa\u00e7\u00e3o por porte empresarial' : 'Destino dos recursos';
-  const nextDistributionTitle = showingSizes ? 'Destino dos recursos' : 'Participa\u00e7\u00e3o por porte';
+  const distributionTitle = showingSizes ? 'Participa\u00e7\u00e3o por porte empresarial' : 'Participação por região';
+  const nextDistributionTitle = showingSizes ? 'Participação por região' : 'Participa\u00e7\u00e3o por porte';
   const distributionTotal = showingSizes ? totalSizes : totalDestinations;
-  const series = [{ key: 'total', label: 'Compras consideradas', color: 'var(--chart-1)' }, { key: 'mpe', label: 'Microempresas', color: 'var(--size-me)' }];
+  const series = [{ key: 'total', label: 'Total de compras', color: 'var(--chart-1)' }, { key: 'mpe', label: 'Microempresas', color: 'var(--size-me)' }];
 
   return <div className="dashboard-overview municipal-overview">
-    {accountStatus === 'ONBOARDING' && showRegistrationNotice && <Alert className="relative mb-6 pr-12"><Building2 /><AlertTitle>Seu acesso inicial está ativo</AlertTitle><AlertDescription><p>Conclua seu cadastro para acessar empenhos, fornecedores e comparações.</p><Button asChild size="sm" className="mt-2"><Link href={COMPLETE_REGISTRATION_PATH}>Concluir cadastro</Link></Button></AlertDescription><Button type="button" variant="ghost" size="icon" className="absolute right-2 top-2 size-8 text-muted-foreground hover:text-foreground" aria-label="Fechar aviso de conclusão de cadastro" onClick={dismissRegistrationNotice}><X className="size-4" /></Button></Alert>}
+    {accountStatus === 'ONBOARDING' && showRegistrationNotice && (
+      <Alert className="relative mb-6 border-primary/25 bg-primary/[0.06] px-4 py-4 pr-12 shadow-sm sm:px-5 sm:py-5 sm:pr-14">
+        <Building2 className="text-primary" />
+        <AlertTitle className="text-base font-semibold">Seu acesso inicial está ativo</AlertTitle>
+        <AlertDescription className="mt-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <p>Conclua seu cadastro para acessar despesas, fornecedores e comparações.</p>
+          <Button asChild className="mt-1 w-full shadow-sm sm:mt-0 sm:w-auto sm:min-w-44">
+            <Link href={COMPLETE_REGISTRATION_PATH}>Concluir cadastro <ArrowRight /></Link>
+          </Button>
+        </AlertDescription>
+        <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-2 size-8 text-muted-foreground hover:text-foreground" aria-label="Fechar aviso de conclusão de cadastro" onClick={dismissRegistrationNotice}><X className="size-4" /></Button>
+      </Alert>
+    )}
     {(data.competencias_ausentes?.length ?? 0) > 0 && <Alert className="mb-3"><Info /><AlertTitle>Dados incompletos neste recorte</AlertTitle><AlertDescription>Competências {data.competencias_ausentes!.join(', ')} não publicadas.</AlertDescription></Alert>}
     {(data.falhas_competencias?.length ?? 0) > 0 && <Alert variant="destructive" className="mb-6"><TriangleAlert /><AlertTitle>Falhas no processamento</AlertTitle><AlertDescription>Algumas competências não puderam ser processadas; os demais dados continuam disponíveis.</AlertDescription></Alert>}
 
@@ -142,7 +154,7 @@ function OverviewPanels({ data, input }: { data: MunicipalOverview; input: Munic
     </div>
 
     <div className="mb-3">
-      <ChartPanel className="analytics-fixed-chart dashboard-primary-chart" title="Evolução das compras consideradas" description="Lacunas representam competências não publicadas; períodos publicados sem movimento aparecem como zero." legend={series.map((item) => ({ label: item.label, color: item.color }))} rows={evolution.map((item) => ({ label: item.label, values: item.unavailable ? ['Dados não publicados', 'Dados não publicados'] : [item.total == null ? '—' : money(item.total), item.mpe == null ? '—' : money(item.mpe)] }))} empty={!evolution.length}><TrendChart data={evolution} series={series} /></ChartPanel>
+      <ChartPanel className="analytics-fixed-chart dashboard-primary-chart" title="Evolução do total de compras" description="Lacunas representam competências não publicadas; períodos publicados sem movimento aparecem como zero." legend={series.map((item) => ({ label: item.label, color: item.color }))} rows={evolution.map((item) => ({ label: item.label, values: item.unavailable ? ['Dados não publicados', 'Dados não publicados'] : [item.total == null ? '—' : money(item.total), item.mpe == null ? '—' : money(item.mpe)] }))} empty={!evolution.length}><TrendChart data={evolution} series={series} /></ChartPanel>
     </div>
 
     <div className="mb-3">

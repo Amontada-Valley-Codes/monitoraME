@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, Columns3, List, LockKeyhole, RotateCcw } from 'lucide-react';
+import { AlertTriangle, Ban, BriefcaseBusiness, ClockAlert, Columns3, Gauge, List, LockKeyhole, RotateCcw, type LucideIcon } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
@@ -12,8 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/shared/components/states';
 import { cn } from '@/lib/utils';
 import { AddToPortfolioDialog } from './components/add-to-portfolio-dialog';
-import { NotificationBell } from './components/notification-bell';
-import { OpportunitySidebar } from './components/opportunity-sidebar';
+import { OpportunityDemoControl, OpportunityDemoNotice, OpportunityPage, OpportunityPageContent, OpportunityPageHeader, OpportunityToolbar } from './components/opportunity-ui';
 import { StageChangeDialog } from './components/portfolio-controls';
 import { PortfolioItemSheet } from './components/portfolio-item-sheet';
 import { PortfolioBoard, PortfolioList } from './components/portfolio-views';
@@ -99,40 +99,29 @@ export default function PortfolioPage() {
   const failed = scenario === 'error' || state.status === 'error';
 
   return (
-    <div className="min-h-screen bg-muted/20">
-      <div className="flex min-h-screen">
-        <OpportunitySidebar active="portfolio" />
-        <main className="min-w-0 flex-1 px-4 py-5 sm:px-7 lg:px-8">
-          <header className="mx-auto mb-6 flex max-w-[1480px] items-center gap-4">
-            <div className="min-w-0 flex-1">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Minhas oportunidades</h1>
-              <p className="mt-1 text-sm text-muted-foreground sm:text-base">
-                Carteira privada da Nordeste Conecta: etapa interna, responsável, prazo e arquivamento.
-              </p>
-            </div>
-            <NotificationBell />
-          </header>
+    <OpportunityPage className="px-4 py-5 sm:px-7 lg:px-8">
+          <OpportunityPageHeader title="Minhas oportunidades" description="Carteira privada da Nordeste Conecta: etapa interna, responsável, prazo e arquivamento." />
 
-          <div className="mx-auto max-w-[1480px] space-y-4">
-            <div className="flex flex-wrap items-end gap-3 rounded-xl border border-dashed bg-card px-4 py-3">
+          <OpportunityPageContent className="space-y-4">
+            <OpportunityToolbar className="rounded-xl border border-dashed">
               <span className="mr-auto text-xs font-medium text-muted-foreground">Controles da demonstração</span>
-              <DemoSelect label="Visualizando como" value={actorId} onChange={setActorId} options={members.map((item) => [item.id, `${item.name} — ${item.role}`])} />
-              <DemoSelect
+              <OpportunityDemoControl label="Visualizando como" value={actorId} onValueChange={setActorId} options={members.map((item) => [item.id, `${item.name} — ${item.role}`] as const)} />
+              <OpportunityDemoControl
                 label="Cenário"
                 value={scenario}
-                onChange={(value) => changeScenario(value as DemoScenario)}
+                onValueChange={(value) => changeScenario(value as DemoScenario)}
                 options={[['success', 'Com dados'], ['loading', 'Carregando'], ['empty', 'Vazio'], ['error', 'Erro'], ['blocked', 'Limite do plano']]}
               />
-              <DemoSelect
+              <OpportunityDemoControl
                 label="Próxima alteração"
                 value={nextOutcome}
-                onChange={(value) => {
+                onValueChange={(value) => {
                   mockPortfolio.demo.failNextMutation(value as PortfolioMutationOutcome);
                   setNextOutcome(value as PortfolioMutationOutcome);
                 }}
                 options={[['success', 'Salvar normalmente'], ['error', 'Falhar (desfazer)'], ['conflict', 'Conflito de versão']]}
               />
-            </div>
+            </OpportunityToolbar>
 
             {loading ? (
               <PortfolioSkeleton />
@@ -141,19 +130,45 @@ export default function PortfolioPage() {
             ) : ready && (
               <>
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                  <Stat label="Ativas na carteira" value={scenario === 'empty' ? 0 : active.length} />
-                  <Stat label="Prazos internos vencidos" value={scenario === 'empty' ? 0 : overdue.length} tone={overdue.length ? 'warning' : undefined} />
-                  <Stat label="Situação oficial interrompida" value={scenario === 'empty' ? 0 : interrupted.length} tone={interrupted.length ? 'warning' : undefined} />
-                  <Card className="gap-2 p-4 shadow-none">
-                    <span className="flex items-center justify-between text-xs text-muted-foreground">
-                      Oportunidades ativas do plano
-                      <span className="font-medium text-foreground">Equipe</span>
-                    </span>
-                    <strong className="text-2xl text-foreground">
-                      {ready.usage.used} <span className="text-sm font-normal text-muted-foreground">de {ready.usage.limit}</span>
-                    </strong>
-                    <Progress value={(ready.usage.used / ready.usage.limit) * 100} aria-label="Consumo da carteira do plano" />
-                  </Card>
+                  <PortfolioKpi
+                    icon={BriefcaseBusiness}
+                    label="Ativas na carteira"
+                    status="Operando"
+                    value={scenario === 'empty' ? 0 : active.length}
+                    progress={entries.length ? (active.length / entries.length) * 100 : 0}
+                    leftLabel={`${active.length} em andamento`}
+                    rightLabel={`${entries.length} no total`}
+                  />
+                  <PortfolioKpi
+                    icon={ClockAlert}
+                    label="Prazos vencidos"
+                    status={overdue.length ? 'Atenção' : 'Em dia'}
+                    value={scenario === 'empty' ? 0 : overdue.length}
+                    progress={active.length ? (overdue.length / active.length) * 100 : 0}
+                    leftLabel={`${overdue.length} vencido${overdue.length === 1 ? '' : 's'}`}
+                    rightLabel={`${active.length} ativas`}
+                    tone={overdue.length ? 'warning' : undefined}
+                  />
+                  <PortfolioKpi
+                    icon={Ban}
+                    label="Situação interrompida"
+                    status={interrupted.length ? 'Revisar' : 'Regular'}
+                    value={scenario === 'empty' ? 0 : interrupted.length}
+                    progress={active.length ? (interrupted.length / active.length) * 100 : 0}
+                    leftLabel={`${interrupted.length} afetada${interrupted.length === 1 ? '' : 's'}`}
+                    rightLabel={`${active.length} ativas`}
+                    tone={interrupted.length ? 'warning' : undefined}
+                  />
+                  <PortfolioKpi
+                    icon={Gauge}
+                    label="Uso do plano"
+                    status="Equipe"
+                    value={ready.usage.used}
+                    unit={`de ${ready.usage.limit}`}
+                    progress={(ready.usage.used / ready.usage.limit) * 100}
+                    leftLabel={`${Math.round((ready.usage.used / ready.usage.limit) * 100)}% utilizado`}
+                    rightLabel={`${ready.usage.limit - ready.usage.used} disponíveis`}
+                  />
                 </div>
 
                 {limitReached && (
@@ -257,10 +272,10 @@ export default function PortfolioPage() {
               </>
             )}
 
-            <p className="text-center text-xs text-muted-foreground">
+            <OpportunityDemoNotice>
               Ambiente demonstrativo · fixture company-demo-nordeste · alterações mantidas nesta sessão, sem integração real
-            </p>
-          </div>
+            </OpportunityDemoNotice>
+          </OpportunityPageContent>
 
           <PortfolioItemSheet
             entry={scenario === 'success' || scenario === 'blocked' ? selected : null}
@@ -281,22 +296,7 @@ export default function PortfolioPage() {
               setStageRequest(null);
             }}
           />
-        </main>
-      </div>
-    </div>
-  );
-}
-
-function DemoSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: string[][] }) {
-  return (
-    <label className="text-xs text-muted-foreground">
-      {label}
-      <NativeSelect className="mt-1 h-9 w-48" value={value} onChange={(event) => onChange(event.target.value)}>
-        {options.map(([key, text]) => (
-          <NativeSelectOption key={key} value={key}>{text}</NativeSelectOption>
-        ))}
-      </NativeSelect>
-    </label>
+    </OpportunityPage>
   );
 }
 
@@ -315,11 +315,29 @@ function ViewToggle({ view, onChange }: { view: View; onChange: (view: View) => 
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: number; tone?: 'warning' }) {
+function PortfolioKpi({ icon: Icon, label, status, value, unit, progress, leftLabel, rightLabel, tone }: { icon: LucideIcon; label: string; status: string; value: number; unit?: string; progress: number; leftLabel: string; rightLabel: string; tone?: 'warning' }) {
   return (
-    <Card className="gap-1 p-4 shadow-none">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <strong className={cn('text-2xl text-foreground', tone === 'warning' && 'text-warning')}>{value}</strong>
+    <Card className="gap-0 rounded-xl p-4 shadow-none">
+      <div className="flex items-center gap-3">
+        <span className={cn('grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-foreground', tone === 'warning' && 'bg-warning-soft text-warning')}>
+          <Icon className="size-4" aria-hidden />
+        </span>
+        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{label}</h2>
+        <Badge variant="outline" className={cn('shrink-0 font-normal', tone === 'warning' && 'border-warning/30 bg-warning-soft text-warning')}>
+          {status}
+        </Badge>
+      </div>
+      <div className="mt-4">
+        <p className="text-sm text-muted-foreground">Quantidade</p>
+        <strong className={cn('mt-0.5 block text-4xl font-bold tracking-tight text-foreground', tone === 'warning' && 'text-warning')}>
+          {value} {unit && <span className="text-sm font-normal tracking-normal text-muted-foreground">{unit}</span>}
+        </strong>
+      </div>
+      <Progress value={progress} aria-label={`${label}: ${Math.round(progress)}%`} className={cn('mt-3 h-1.5 rounded-sm bg-muted', tone === 'warning' && '[&_[data-slot=progress-indicator]]:bg-warning')} />
+      <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+        <span>{leftLabel}</span>
+        <span className="text-right">{rightLabel}</span>
+      </div>
     </Card>
   );
 }
@@ -328,7 +346,7 @@ function PortfolioSkeleton() {
   return (
     <div role="status" aria-busy="true" aria-label="Carregando carteira" className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {[1, 2, 3, 4].map((item) => <Skeleton key={item} className="h-24 rounded-xl" />)}
+        {[1, 2, 3, 4].map((item) => <Skeleton key={item} className="h-44 rounded-xl" />)}
       </div>
       <Skeleton className="h-96 rounded-xl" />
     </div>

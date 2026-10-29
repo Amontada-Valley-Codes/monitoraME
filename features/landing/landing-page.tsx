@@ -114,7 +114,7 @@ const modules = [
   {
     title: 'Raio-X de credores e contratos',
     description:
-      'Mapeie fornecedores, vínculos, empenhos e atividades contratadas com dados públicos harmonizados.',
+      'Mapeie fornecedores, vínculos, despesas e atividades contratadas com dados públicos harmonizados.',
     icon: FileSearch,
     tone: 'blue',
   },
@@ -145,7 +145,7 @@ const processSteps = [
   [
     '01',
     'Coletamos',
-    'Integramos bases públicas de compras, empenhos e fornecedores.',
+    'Integramos bases públicas de compras, despesas e fornecedores.',
   ],
   [
     '02',

@@ -20,7 +20,7 @@ export default function Municipalities() {
       <PageHeader
         eyebrow="Análise municipal"
         title="Municípios"
-        description="Compare a participação de ME e o destino dos recursos de cada município."
+        description="Compare a participação de ME e a participação por região de cada município."
         actions={
           data && (
             <ExportButton

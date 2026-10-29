@@ -13,5 +13,5 @@ export default function OpportunitiesLayout({ children }: { children: ReactNode 
 }
 
 function OpportunitiesLayoutLoading() {
-  return <div className="h-svh animate-pulse bg-muted" />;
+  return <div className="h-dvh animate-pulse bg-muted" />;
 }

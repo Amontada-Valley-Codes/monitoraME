@@ -34,6 +34,10 @@ export function getAccessRequestErrorMessage(
   return fallbackMessage;
 }
 
+/**
+ * @deprecated O backend responde { data, meta } e exige Bearer token (cookie httpOnly).
+ * Use a rota interna /api/admin/access-requests via `cnpj-review`.
+ */
 export async function fetchAdminAccessRequests(
   status: 'pending' | 'completed' = 'pending',
 ): Promise<AdminAccessRequest[]> {
@@ -44,6 +48,7 @@ export async function fetchAdminAccessRequests(
   return response.data;
 }
 
+/** @deprecated A aprovação não libera mais o acesso; use a verificação posterior em `cnpj-review`. */
 export async function approveAccessRequest(
   accessRequestId: string,
   payload?: ApproveAccessRequestPayload,
@@ -55,6 +60,7 @@ export async function approveAccessRequest(
   return response.data;
 }
 
+/** @deprecated Divergências passam a ser registradas na verificação posterior, com revogação de acesso. */
 export async function rejectAccessRequest(
   accessRequestId: string,
   payload: RejectAccessRequestPayload,

@@ -20,7 +20,6 @@ import { XAxis } from '@/components/charts/x-axis';
 import { YAxis } from '@/components/charts/y-axis';
 import { Button } from '@/components/ui/button';
 import { compactMoney, money, percent, ratio } from '@/shared/lib/format';
-import { ReferenceArea } from 'recharts';
 
 export type Series = { key: string; label: string; color: string };
 const monthOnlyDateFormat = new Intl.DateTimeFormat('pt-BR', { month: 'long' });
@@ -80,7 +79,6 @@ export function TrendChart({
         animationEasing='ease-in-out'
       >
         <Grid horizontal numTicksRows={4} />
-        <ReferenceArea y1={200} y2={220} strokeDasharray="4 4" />
         {series.map((seriesItem) => (
           <Area
             key={seriesItem.key}

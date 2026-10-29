@@ -15,7 +15,7 @@ export function ExpenseTable({ rows }: { rows: Expense[] }) {
   const columns: Column<Expense>[] = [
     {
       key: 'id',
-      label: 'Empenho',
+      label: 'Despesa',
       get: (r) => r.id,
       render: (r) => (
         <Button
@@ -70,7 +70,7 @@ export function ExpenseTable({ rows }: { rows: Expense[] }) {
     },
     {
       key: 'net',
-      label: 'Empenhado líquido',
+      label: 'Valor líquido',
       get: (r) => r.net,
       render: (r) => (
         <span className="data-value text-sm">{money(r.net)}</span>
@@ -83,8 +83,8 @@ export function ExpenseTable({ rows }: { rows: Expense[] }) {
     <DataTable
       rows={rows}
       columns={columns}
-      title="Notas de empenho"
-      searchPlaceholder="Buscar empenho ou fornecedor..."
+      title="Despesas"
+      searchPlaceholder="Buscar despesa ou fornecedor..."
       initialSort="net"
     />
   );

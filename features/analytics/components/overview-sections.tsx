@@ -48,7 +48,7 @@ export function OverviewKpis({ params }: { params: PipelineOverviewParams }) {
 
   return (
     <div className="dashboard-metrics analytics-overview-metrics" role="group" aria-label="Indicadores principais">
-      <OverviewMetricCard label="Participação de ME" value={valueOrDash(data.meMeiPercentage, percent)} detail="Sobre o total de compras consideradas" icon={ChartPie} />
+      <OverviewMetricCard label="Participação de ME" value={valueOrDash(data.meMeiPercentage, percent)} detail="Sobre o total de compras" icon={ChartPie} />
       <OverviewMetricCard label="Compras de ME" value={valueOrDash(data.mePurchasesCents, compactMoney)} detail="Valor líquido · reais" icon={Wallet} />
       <OverviewMetricCard label="Percentual de compras com fornecedores no Ceará" value={valueOrDash(data.localPercentage, percent)} detail="Do total no recorte consultado" icon={MapPin} />
       <OverviewMetricCard label="Percentual de compras com fornecedores fora do Ceará" value={valueOrDash(data.outsidePercentage, percent)} detail="Do total no recorte consultado" icon={ArrowUpRight} />
@@ -132,13 +132,13 @@ export function OverviewEvolution({ params }: { params: PipelineOverviewParams }
   const { data, status, retry } = useOverviewMonthlyEvolution(params);
   const rows = data ?? [];
   const series = [
-    { key: 'total', label: 'Compras consideradas', color: 'var(--chart-1)' },
+    { key: 'total', label: 'Total de compras', color: 'var(--chart-1)' },
     { key: 'mpe', label: 'Microempresas', color: 'var(--chart-2)' },
   ];
   return (
     <ChartPanel
       className="analytics-fixed-chart dashboard-primary-chart analytics-overview-panel analytics-overview-evolution"
-      title="Evolução das compras consideradas"
+      title="Evolução do total de compras"
       description="Valores mensais, sem acumulação"
       legend={series.map((item) => ({ label: item.label, color: item.color }))}
       rows={rows.map((item) => ({
@@ -167,9 +167,9 @@ export function OverviewDistribution({ params }: { params: PipelineOverviewParam
   const retry = showingBusinessSizes ? businessSizes.retry : destinations.retry;
   const title = showingBusinessSizes
     ? 'Participa\u00e7\u00e3o por porte empresarial'
-    : 'Destino dos recursos';
+    : 'Participação por região';
   const nextTitle = showingBusinessSizes
-    ? 'Destino dos recursos'
+    ? 'Participação por região'
     : 'Porte empresarial';
   const total = showingBusinessSizes
     ? businessSizes.view?.totalCents ?? 0
@@ -243,7 +243,7 @@ export function OverviewDistribution({ params }: { params: PipelineOverviewParam
 //         <p className="mt-4 text-sm leading-6 text-foreground">
 //           {spendingPerHundred === null
 //             ? 'Ainda não há dados suficientes para medir a participação dos pequenos negócios neste período.'
-//             : <>De cada <strong>R$ 100,00</strong> em compras consideradas, <strong className="text-primary">{spendingPerHundred}</strong> foram destinados a ME e MEI.</>}
+//             : <>De cada <strong>R$ 100,00</strong> no total de compras, <strong className="text-primary">{spendingPerHundred}</strong> foram destinados a ME e MEI.</>}
 //         </p>
 //       </div>
 

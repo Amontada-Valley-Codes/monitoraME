@@ -1,8 +1,7 @@
 'use client'
-/* eslint-disable react-hooks/set-state-in-effect -- localStorage is hydrated after mount to keep the server render deterministic. */
-
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { toast } from 'sonner'
 import { Bookmark, CalendarClock, CircleDollarSign, GripVertical, MapPin } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -17,13 +16,15 @@ import {
 } from '@/components/ui/kanban'
 import { cn } from '@/lib/utils'
 import {
-  emptyOpportunityPipeline,
-  readSavedOpportunities,
-  SAVED_PIPELINE_KEY,
+  moveOpportunityInPipeline,
+  readAllSavedOpportunities,
+  writeOpportunityPipeline,
   type OpportunityPipeline,
   type OpportunityStage,
 } from '@/features/opportunities/saved-opportunities'
+import { subscribeToSavedOpportunities, useSavedOpportunitiesStore } from '@/features/opportunities/use-saved-opportunities-store'
 import type { Opportunity } from '@/features/opportunities/types'
+import { KanbanOpportunityPreview } from '@/features/opportunities/components/kanban-opportunity-preview'
 
 const stageMeta: Record<OpportunityStage, { title: string; description: string; dot: string }> = {
   saved: { title: 'Editais salvos', description: 'Novas oportunidades', dot: 'bg-blue-500' },
@@ -31,38 +32,51 @@ const stageMeta: Record<OpportunityStage, { title: string; description: string; 
   submitted: { title: 'Proposta enviada', description: 'Acompanhar resultado', dot: 'bg-emerald-500' },
 }
 
-function OpportunityCard({ opportunity, overlay = false }: { opportunity: Opportunity; overlay?: boolean }) {
+function OpportunityCard({ opportunity, overlay = false, onOpen }: { opportunity: Opportunity; overlay?: boolean; onOpen?: (opportunity: Opportunity) => void }) {
   const value = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(opportunity.estimatedValue)
   const date = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(opportunity.openingDate))
 
   const content = (
-    <article className={cn('rounded-xl border bg-card p-4 shadow-xs transition-shadow', !overlay && 'hover:shadow-sm')}>
-      <div className="flex items-start justify-between gap-3">
-        <Badge variant="outline" className="max-w-[80%] truncate">{opportunity.modality}</Badge>
-        <GripVertical className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+    <article className={cn('relative rounded-lg border bg-card p-2 shadow-xs transition-[border-color,box-shadow] focus-within:border-primary/30 sm:rounded-xl sm:p-4', !overlay && 'hover:shadow-sm')}>
+      <div className="flex items-start justify-between gap-2 sm:gap-3">
+        <Badge variant="outline" className="h-5 max-w-[80%] truncate px-1.5 text-[9px] sm:h-auto sm:px-2 sm:text-xs">{opportunity.modality}</Badge>
+        {!overlay && (
+          <KanbanItemHandle>
+            <button type="button" className="grid size-6 place-items-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-7" aria-label={`Arrastar ${opportunity.title}`}>
+              <GripVertical className="size-3.5 sm:size-4" aria-hidden="true" />
+            </button>
+          </KanbanItemHandle>
+        )}
       </div>
-      <h3 className="mt-3 line-clamp-2 text-sm font-semibold leading-snug">{opportunity.title}</h3>
-      <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">{opportunity.organization}</p>
-      <div className="mt-4 space-y-2 border-t pt-3 text-xs text-muted-foreground">
-        <span className="flex items-center gap-2"><CircleDollarSign className="size-3.5" />{value}</span>
-        <span className="flex items-center gap-2"><CalendarClock className="size-3.5" />{date}</span>
-        <span className="flex items-center gap-2"><MapPin className="size-3.5" />{opportunity.city} / {opportunity.state}</span>
-      </div>
-      <Button asChild variant="secondary" size="sm" className="mt-4 w-full">
-        <Link href={`/oportunidades/${opportunity.id}`}>Ver edital</Link>
-      </Button>
+      <button
+        type="button"
+        disabled={overlay}
+        onClick={() => onOpen?.(opportunity)}
+        data-opportunity-id={opportunity.id}
+        className="mt-1.5 block w-full rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none sm:mt-2"
+        aria-label={`Abrir prévia de ${opportunity.title}`}
+      >
+        <h3 className="line-clamp-2 text-xs font-semibold leading-snug sm:text-sm">{opportunity.title}</h3>
+        <p className="mt-0.5 line-clamp-1 text-[10px] text-muted-foreground sm:mt-1 sm:text-xs">{opportunity.organization}</p>
+        <span className="mt-2 grid grid-cols-2 gap-1 border-t pt-2 text-[9px] text-muted-foreground sm:mt-4 sm:block sm:space-y-2 sm:pt-3 sm:text-xs">
+          <span className="flex min-w-0 items-center gap-1 sm:gap-2"><CircleDollarSign className="size-3 shrink-0 sm:size-3.5" /><span className="truncate">{value}</span></span>
+          <span className="flex min-w-0 items-center gap-1 sm:gap-2"><CalendarClock className="size-3 shrink-0 sm:size-3.5" /><span className="truncate">{date}</span></span>
+          <span className="hidden items-center gap-2 sm:flex"><MapPin className="size-3.5" />{opportunity.city} / {opportunity.state}</span>
+        </span>
+        <span className="mt-2 block rounded-md bg-secondary px-2 py-1.5 text-center text-[10px] font-medium text-secondary-foreground sm:mt-4 sm:px-3 sm:py-2 sm:text-xs">Visualizar edital</span>
+      </button>
     </article>
   )
 
-  return <KanbanItem value={opportunity.id}>{overlay ? content : <KanbanItemHandle>{content}</KanbanItemHandle>}</KanbanItem>
+  return <KanbanItem value={opportunity.id}>{content}</KanbanItem>
 }
 
-function StageColumn({ stage, opportunities, overlay = false }: { stage: OpportunityStage; opportunities: Opportunity[]; overlay?: boolean }) {
+function StageColumn({ stage, opportunities, overlay = false, onOpen }: { stage: OpportunityStage; opportunities: Opportunity[]; overlay?: boolean; onOpen?: (opportunity: Opportunity) => void }) {
   const meta = stageMeta[stage]
   return (
-    <KanbanColumn value={stage}>
-      <section className="flex min-h-120 flex-col rounded-2xl border bg-muted/35 p-2">
-        <header className="rounded-xl bg-card p-3 shadow-xs">
+    <KanbanColumn value={stage} className="min-w-0 snap-start">
+      <section className="flex min-h-96 flex-col rounded-xl border bg-muted/35 p-1.5 sm:min-h-120 sm:rounded-2xl sm:p-2">
+        <header className="rounded-lg bg-card p-2.5 shadow-xs sm:rounded-xl sm:p-3">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span className={cn('size-2 rounded-full', meta.dot)} />
             {meta.description}
@@ -72,10 +86,10 @@ function StageColumn({ stage, opportunities, overlay = false }: { stage: Opportu
             <Badge variant="secondary">{opportunities.length}</Badge>
           </div>
         </header>
-        <KanbanColumnContent value={stage} className="mt-2 flex flex-1 flex-col gap-2.5">
-          {opportunities.map((opportunity) => <OpportunityCard key={opportunity.id} opportunity={opportunity} overlay={overlay} />)}
+        <KanbanColumnContent value={stage} className="mt-1.5 flex flex-1 flex-col gap-1.5 sm:mt-2 sm:gap-2.5">
+          {opportunities.map((opportunity) => <OpportunityCard key={opportunity.id} opportunity={opportunity} overlay={overlay} onOpen={onOpen} />)}
           {!opportunities.length && !overlay && (
-            <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed p-6 text-center text-xs text-muted-foreground">
+            <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed p-3 text-center text-[10px] text-muted-foreground sm:rounded-xl sm:p-6 sm:text-xs">
               Arraste um edital para esta etapa
             </div>
           )}
@@ -86,29 +100,30 @@ function StageColumn({ stage, opportunities, overlay = false }: { stage: Opportu
 }
 
 export default function SavedOpportunitiesKanban() {
-  const [pipeline, setPipeline] = useState<OpportunityPipeline>(emptyOpportunityPipeline)
-  const [loaded, setLoaded] = useState(false)
-
-  useEffect(() => {
-    const saved = readSavedOpportunities()
-    let stored = emptyOpportunityPipeline()
-    try {
-      const raw = localStorage.getItem(SAVED_PIPELINE_KEY)
-      if (raw) stored = { ...stored, ...JSON.parse(raw) }
-    } catch {}
-
-    const existingIds = new Set(Object.values(stored).flat().map((item) => item.id))
-    stored.saved = [...saved.filter((item) => !existingIds.has(item.id)), ...stored.saved]
-    setPipeline(stored)
-    localStorage.setItem(SAVED_PIPELINE_KEY, JSON.stringify(stored))
-    setLoaded(true)
-  }, [])
+  const { pipeline, revision, hydrated: loaded } = useSavedOpportunitiesStore()
+  const [selectedId, setSelectedId] = useState<string | null>(null)
 
   function updatePipeline(next: Record<string, Opportunity[]>) {
     const typed = next as OpportunityPipeline
-    setPipeline(typed)
-    localStorage.setItem(SAVED_PIPELINE_KEY, JSON.stringify(typed))
+    if (!writeOpportunityPipeline(typed, revision)) toast.error('O Kanban foi atualizado em outro lugar. Revise as colunas e tente novamente.')
   }
+
+  function moveOpportunity(opportunityId: string, nextStage: OpportunityStage) {
+    updatePipeline(moveOpportunityInPipeline(pipeline, opportunityId, nextStage))
+  }
+
+  const selectedOpportunity = useMemo(
+    () => Object.values(pipeline).flat().find((item) => item.id === selectedId) ?? null,
+    [pipeline, selectedId],
+  )
+  useEffect(() => subscribeToSavedOpportunities(() => {
+    if (selectedId && !readAllSavedOpportunities().some((item) => item.id === selectedId)) {
+      setSelectedId(null)
+    }
+  }), [selectedId])
+  const selectedStage = selectedId
+    ? (Object.entries(pipeline).find(([, items]) => items.some((item) => item.id === selectedId))?.[0] as OpportunityStage | undefined)
+    : undefined
 
   const total = Object.values(pipeline).flat().length
   if (!loaded) return <div className="h-96 animate-pulse rounded-2xl bg-muted" />
@@ -125,19 +140,27 @@ export default function SavedOpportunitiesKanban() {
   }
 
   return (
-    <Kanban value={pipeline} onValueChange={updatePipeline} getItemValue={(item) => item.id} className="overflow-x-auto pb-4">
-      <KanbanBoard className="grid min-w-216 grid-cols-3 gap-3">
-        {(Object.entries(pipeline) as [OpportunityStage, Opportunity[]][]).map(([stage, opportunities]) => (
-          <StageColumn key={stage} stage={stage} opportunities={opportunities} />
-        ))}
-      </KanbanBoard>
-      <KanbanOverlay>
-        {({ value, variant }) => {
-          if (variant === 'column') return <StageColumn stage={String(value) as OpportunityStage} opportunities={pipeline[String(value) as OpportunityStage]} overlay />
-          const opportunity = Object.values(pipeline).flat().find((item) => item.id === String(value))
-          return opportunity ? <OpportunityCard opportunity={opportunity} overlay /> : null
-        }}
-      </KanbanOverlay>
-    </Kanban>
+    <>
+      <Kanban value={pipeline} onValueChange={updatePipeline} getItemValue={(item) => item.id} className="saved-kanban snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-4">
+        <KanbanBoard className="saved-kanban-board grid w-max grid-flow-col gap-2 sm:min-w-216 sm:w-auto sm:grid-flow-row sm:grid-cols-3 sm:gap-3">
+          {(Object.entries(pipeline) as [OpportunityStage, Opportunity[]][]).map(([stage, opportunities]) => (
+            <StageColumn key={stage} stage={stage} opportunities={opportunities} onOpen={(opportunity) => setSelectedId(opportunity.id)} />
+          ))}
+        </KanbanBoard>
+        <KanbanOverlay>
+          {({ value, variant }) => {
+            if (variant === 'column') return <StageColumn stage={String(value) as OpportunityStage} opportunities={pipeline[String(value) as OpportunityStage]} overlay />
+            const opportunity = Object.values(pipeline).flat().find((item) => item.id === String(value))
+            return opportunity ? <OpportunityCard opportunity={opportunity} overlay /> : null
+          }}
+        </KanbanOverlay>
+      </Kanban>
+      <KanbanOpportunityPreview
+        opportunity={selectedOpportunity}
+        stage={selectedStage}
+        onClose={() => setSelectedId(null)}
+        onStageChange={(stage) => selectedId && moveOpportunity(selectedId, stage)}
+      />
+    </>
   )
 }
