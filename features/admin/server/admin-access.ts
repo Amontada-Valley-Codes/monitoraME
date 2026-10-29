@@ -30,7 +30,7 @@ export async function getAdminAccess(): Promise<AdminAccess> {
   const role = parseAdminRole(readRoleClaim(accessToken));
   if (role) return { status: 'granted', role, demo: false };
 
-  if (process.env.NODE_ENV === 'development') {
+  if (process.env['NODE_ENV'] === 'development') {
     const demoValue = store.get(ADMIN_DEMO_ROLE_COOKIE)?.value ?? 'admin';
     const demoRole = parseAdminRole(demoValue);
     return demoRole ? { status: 'granted', role: demoRole, demo: true } : { status: 'forbidden', demo: true };
