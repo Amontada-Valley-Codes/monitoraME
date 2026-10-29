@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { NextRequest, NextResponse } from 'next/server';
+import { getBackendApiUrl } from '../../../../../lib/http/service-urls.server';
 
-const API_BASE_URL = process.env.BACKEND_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3333';
+const API_BASE_URL = getBackendApiUrl();
 type Tokens = { accessToken: string; refreshToken: string };
 
 export async function POST(request: NextRequest) {

@@ -1,8 +1,8 @@
 import 'server-only';
+import { getPipelineApiUrl } from './service-urls.server';
 
 import axios, { AxiosError } from 'axios';
 
-const DEFAULT_PIPELINE_URL = 'http://127.0.0.1:8000';
 const DEFAULT_TIMEOUT_MS = 120_000;
 
 export type PipelineApiErrorKind = 'timeout' | 'network' | 'http';
@@ -25,7 +25,7 @@ function positiveInteger(value: string | undefined, fallback: number): number {
 }
 
 export const pipelineApi = axios.create({
-  baseURL: process.env.PIPELINE_API_URL ?? DEFAULT_PIPELINE_URL,
+  baseURL: getPipelineApiUrl(),
   timeout: positiveInteger(process.env.PIPELINE_API_TIMEOUT_MS, DEFAULT_TIMEOUT_MS),
   headers: { Accept: 'application/json' },
 });

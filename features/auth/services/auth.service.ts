@@ -1,6 +1,8 @@
 // services/api.service.ts
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3333";
+import { getBackendApiUrl } from '../../../lib/http/service-urls.server';
+
+const API_BASE_URL = getBackendApiUrl();
 
 type ApiResponse = Record<string, unknown> | string;
 type RequestBody = Record<string, unknown> | FormData;
