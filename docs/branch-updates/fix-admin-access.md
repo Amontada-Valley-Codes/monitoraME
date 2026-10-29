@@ -147,3 +147,34 @@ Execute o deploy pelo workflow, verifique as duas variáveis no ambiente do serv
 O primeiro build do job reutilizável de CI não recebia as URLs de backend e pipeline. Como as rotas validam as variáveis ao serem carregadas durante a coleta de configuração do Next.js, `/api/accounts/me` fazia o build falhar com `BACKEND_API_URL precisa estar configurada em produção`. As URLs agora são definidas somente na etapa `Gerar build de produção` de `.github/workflows/ci.yml`, para não trocar os endereços locais esperados pelos mocks durante `npm test`.
 
 Validação: o build local de produção com as duas URLs definidas e a suíte Vitest (28 arquivos, 200 testes) passaram localmente; o CI do GitHub ainda precisa ser executado para confirmar esta alteração no workflow. Nenhuma chamada foi feita às APIs durante a coleta das rotas.
+
+## 29 de outubro de 2026 — Remove multiplicador das métricas da visão geral analítica
+
+### Contexto e problema
+
+A auditoria de cálculos do módulo analítico encontrou `OVERVIEW_DISPLAY_FACTOR = 3.3` no view-model compartilhado da visão geral. O fator multiplicava os valores monetários recebidos em centavos antes de alimentar KPIs, distribuição por porte, elementos de despesa, evolução mensal, destino de recursos e ranking municipal, deixando os valores exibidos 3,3 vezes maiores.
+
+### Solução e decisões técnicas
+
+Removi o fator e a função que arredondava e multiplicava valores. O view-model agora preserva diretamente os valores em centavos do contrato da API em todos esses recortes. As telas continuam formatando centavos em reais no limite de apresentação, sem outro ajuste nos valores recebidos. A busca no código TypeScript/TSX não encontrou outro uso do fator 3,3 no analítico.
+
+### Arquivos afetados
+
+- `features/analytics/pipeline/view-model.ts` — remove o multiplicador das métricas monetárias compartilhadas;
+- `features/analytics/pipeline/view-model.test.ts` — verifica a preservação dos centavos no KPI, porte, despesas, série mensal, destino e ranking;
+- `docs/branch-updates/fix-admin-access.md` — documenta o impacto e a validação.
+
+### Comportamento esperado
+
+Os valores entregues pela API em centavos permanecem iguais no view-model e são formatados uma única vez pelas funções de apresentação. Percentuais, contagens e filtros não são alterados.
+
+### Validações
+
+- Busca textual pelo fator e inspeção de referências concluídas;
+- Teste focado do view-model: 1 aprovado;
+- ESLint dos arquivos alterados: aprovado;
+- Build e suíte completa não executados nesta alteração.
+
+### Como demonstrar
+
+Acessar a visão geral do analítico e comparar KPIs, gráficos, tabelas e ranking com os valores da resposta da API. Cada valor monetário deve corresponder ao montante recebido, formatado de centavos para reais uma única vez.
