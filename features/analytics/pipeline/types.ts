@@ -55,6 +55,7 @@ const expenseElementSchema = z.object({
   descricao_elemento_despesa: z.string().optional(),
   elemento_despesa: z.string().optional(),
   valor_final_centavos: z.number().finite().optional(),
+  valor_liquido_centavos: z.number().finite().optional(),
 }).passthrough();
 
 const monthlyEvolutionSchema = z.object({

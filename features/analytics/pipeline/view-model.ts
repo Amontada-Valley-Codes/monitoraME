@@ -188,7 +188,10 @@ export function toOverviewViewModel(data: PipelineTceOverview): OverviewViewMode
     return {
       key: code,
       name,
-      value: overviewDisplayMoney(numeric(itemRecord, ['valor_final_centavos']) ?? 0),
+      value: overviewDisplayMoney(numeric(itemRecord, [
+        'valor_final_centavos',
+        'valor_liquido_centavos',
+      ]) ?? 0),
       color: 'var(--chart-1)',
     };
   });
