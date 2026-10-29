@@ -141,3 +141,9 @@ Com `BACKEND_API_URL` e `PIPELINE_API_URL` presentes no build e no systemd, o fr
 ### Como demonstrar
 
 Execute o deploy pelo workflow, verifique as duas variáveis no ambiente do serviço `monitorame-web`, teste cadastro, renovação de sessão, onboarding, rotas administrativas e telas analíticas. Para confirmar conectividade real, observar as respostas dos serviços e logs do frontend no mesmo intervalo; build local sozinho não valida DNS, TLS, disponibilidade das APIs nem cadastro real.
+
+### Ajuste posterior do build no CI
+
+O primeiro build do job reutilizável de CI não recebia as URLs de backend e pipeline. Como as rotas validam as variáveis ao serem carregadas durante a coleta de configuração do Next.js, `/api/accounts/me` fazia o build falhar com `BACKEND_API_URL precisa estar configurada em produção`. O job `web` de `.github/workflows/ci.yml` agora recebe as mesmas URLs públicas configuradas no workflow de deploy.
+
+Validação: o build local de produção com as duas URLs definidas já foi concluído com sucesso; o CI do GitHub ainda precisa ser executado para confirmar esta alteração no workflow. Nenhuma chamada foi feita às APIs durante a coleta das rotas.

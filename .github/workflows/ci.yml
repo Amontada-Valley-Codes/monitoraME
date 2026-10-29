@@ -17,6 +17,9 @@ jobs:
     name: Next.js
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      BACKEND_API_URL: https://api.monitorame.tech
+      PIPELINE_API_URL: https://pipeline.monitorame.tech
     steps:
       - name: Baixar o código
         uses: actions/checkout@v4
