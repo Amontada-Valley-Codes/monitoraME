@@ -17,9 +17,11 @@ describe('returnTo', () => {
     '/analytics/fornecedores/1',
     '/analitico',
     '/analitico/municipios?municipality_tce_code=010',
+    '/assinatura',
+    '/assinatura/pagamento?perfil=gestor',
   ])('aceita %s', (path) => expect(isValidReturnTo(path)).toBe(true));
 
-  it.each(['//evil.com', '/\\evil', 'https://evil.com', 'javascript:alert(1)', '/onboarding', '/login'])('rejeita %s', (path) => expect(isValidReturnTo(path)).toBe(false));
+  it.each(['//evil.com', '/\\evil', 'https://evil.com', 'javascript:alert(1)', '/onboarding', '/login', '/assinaturas-falsas'])('rejeita %s', (path) => expect(isValidReturnTo(path)).toBe(false));
 
   it('expira e consome uma unica vez', () => {
     expect(saveReturnTo('/analytics/overview-municipal', 100)).toBe(true);
