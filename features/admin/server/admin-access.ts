@@ -28,14 +28,15 @@ export async function getAdminAccess(): Promise<AdminAccess> {
   const store = await cookies();
   const accessToken = store.get('access_token')?.value;
   const role = parseAdminRole(readRoleClaim(accessToken));
-  if (role) return { status: 'granted', role, demo: false };
 
-  if (process.env.NODE_ENV === 'development') {
-    const demoValue = store.get(ADMIN_DEMO_ROLE_COOKIE)?.value ?? 'admin';
-    const demoRole = parseAdminRole(demoValue);
-    return demoRole ? { status: 'granted', role: demoRole, demo: true } : { status: 'forbidden', demo: true };
+  if (role === 'admin') {
+    return { status: 'granted', role, demo: true };
   }
 
   const hasSession = Boolean(accessToken || store.has('refresh_token'));
-  return hasSession ? { status: 'forbidden', demo: false } : { status: 'unauthenticated' };
+  if (hasSession) {
+    return { status: 'forbidden', demo: true };
+  }
+
+  return { status: 'unauthenticated' };
 }
