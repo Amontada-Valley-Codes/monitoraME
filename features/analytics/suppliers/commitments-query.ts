@@ -39,7 +39,7 @@ export function parseSupplierCommitmentFilters(params: URLSearchParams): Supplie
     page_size: Number.isInteger(pageSize) && pageSize >= 1 && pageSize <= 100 ? pageSize : 50,
     sort_by: COMMITMENT_SORT_FIELDS.includes(rawSort as CommitmentSortField)
       ? rawSort as CommitmentSortField
-      : 'net_value',
+      : 'final_value',
     sort_order: params.get('sort_order') === 'asc' ? 'asc' : 'desc',
   };
 }

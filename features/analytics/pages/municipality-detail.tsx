@@ -113,9 +113,9 @@ function OverviewPanels({ data, input }: { data: MunicipalOverview; input: Munic
     setShowRegistrationNotice(false);
   };
   const kpis = data.kpis ?? {};
-  const sizes = (data.participacao_por_porte_empresarial ?? []).map((item) => ({ key: item.porte ?? 'NAO_IDENTIFICADO', name: sizeNames[item.porte ?? ''] ?? item.porte ?? 'Não identificado', value: item.valor_centavos ?? 0, percentage: item.percentual, color: sizeColors[item.porte ?? ''] ?? 'var(--chart-4)' }));
+  const sizes = (data.overview?.participacao_por_porte_empresarial ?? data.participacao_por_porte_empresarial ?? []).map((item) => ({ key: item.porte ?? 'NAO_IDENTIFICADO', name: sizeNames[item.porte ?? ''] ?? item.porte ?? 'Não identificado', value: item.valor_centavos ?? 0, percentage: item.percentual, color: sizeColors[item.porte ?? ''] ?? 'var(--chart-4)' }));
   const destinations = (data.destino_recursos ?? []).map((item) => ({ key: item.destino ?? 'ORIGEM_NAO_IDENTIFICADA', name: destinationNames[item.destino ?? ''] ?? item.destino ?? 'Não identificado', value: item.valor_centavos ?? 0, percentage: item.percentual, color: destinationColors[item.destino ?? ''] ?? 'var(--chart-4)' }));
-  const expenses = (data.elementos_despesa ?? []).map((item, index) => ({ key: item.codigo ?? item.nome ?? 'elemento', name: item.nome ?? item.codigo ?? 'Elemento', shortLabel: expenseShortLabel(item.codigo ?? '', item.nome ?? item.codigo ?? 'Elemento'), value: item.valor_liquido_centavos ?? 0, color: expenseColor(item.codigo ?? '', index) }));
+  const expenses = (data.overview?.elementos_despesa ?? data.elementos_despesa ?? []).map((item, index) => ({ key: item.codigo ?? item.nome ?? 'elemento', name: item.nome ?? item.codigo ?? 'Elemento', shortLabel: expenseShortLabel(item.codigo ?? '', item.nome ?? item.codigo ?? 'Elemento'), value: item.valor_final_centavos ?? 0, color: expenseColor(item.codigo ?? '', index) }));
   const evolutionByMonth = new Map((data.evolucao_compras_consideradas ?? []).map((item) => [item.periodo, item]));
   const missing = new Set(data.competencias_ausentes ?? []);
   const published = new Set(data.competencias_publicadas ?? []);
@@ -148,9 +148,9 @@ function OverviewPanels({ data, input }: { data: MunicipalOverview; input: Munic
 
     <div className="dashboard-metrics mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
       <OverviewMetricCard label="Participação de ME e MEI" value={percent(kpis.percentual_participacao_me ?? null)} detail="Percentual consolidado para o período" icon={ChartPie} />
-      <OverviewMetricCard label="Total de compras de ME" value={kpis.total_compras_ME_centavos == null ? '—' : compactMoney(kpis.total_compras_ME_centavos)} detail="Valor líquido em reais" icon={Wallet} />
-      <OverviewMetricCard label="Compras com fornecedores locais" value={percent(kpis.percentual_compras_fornecedores_locais ?? null)} detail="No município comprador" icon={MapPin} />
-      <OverviewMetricCard label="Recursos fora do município" value={percent(kpis.percentual_recursos_fora_municipio ?? null)} detail="Percentual consolidado para o período" icon={ArrowUpRight} />
+      <OverviewMetricCard label="Total de compras de ME" value={kpis.total_compras_ME_centavos == null ? '—' : compactMoney(kpis.total_compras_ME_centavos)} detail="Valor final em reais" icon={Wallet} />
+      <OverviewMetricCard label="Compras com fornecedores locais" value={percent(kpis.percentual_compras_local ?? kpis.percentual_compras_fornecedores_locais ?? null)} detail="No município comprador" icon={MapPin} />
+      <OverviewMetricCard label="Recursos fora do município" value={percent(kpis.percentual_compras_fora ?? kpis.percentual_recursos_fora_municipio ?? null)} detail="Percentual consolidado para o período" icon={ArrowUpRight} />
     </div>
 
     <div className="mb-3">

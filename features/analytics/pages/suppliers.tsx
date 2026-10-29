@@ -52,12 +52,10 @@ const SIZE_LABELS: Record<string, string> = {
 const ORIGIN_LABELS: Record<string, string> = Object.fromEntries(SUPPLIER_ORIGINS);
 const SORT_COLUMNS: Array<{ field: SupplierSortField; label: string; align?: 'right' }> = [
   { field: 'supplier', label: 'Fornecedor' },
-  { field: 'commitments_count', label: 'Despesas', align: 'right' },
-  { field: 'first_commitment', label: 'Primeira despesa' },
-  { field: 'last_commitment', label: 'Última despesa' },
-  { field: 'gross_value', label: 'Valor das despesas', align: 'right' },
-  { field: 'cancelled_value', label: 'Anulado', align: 'right' },
-  { field: 'net_value', label: 'Considerado', align: 'right' },
+  { field: 'expenses_count', label: 'Despesas', align: 'right' },
+  { field: 'first_expense', label: 'Primeira despesa' },
+  { field: 'last_expense', label: 'Última despesa' },
+  { field: 'final_value', label: 'Valor final', align: 'right' },
 ];
 
 type SupplierRequestError = { status: number; message: string; requestId?: string };
@@ -177,9 +175,9 @@ export default function Suppliers() {
           const openDetail = () => { if (detailHref) router.push(detailHref); };
           return <TableRow key={`${item.tipo_documento}:${item.documento}`} tabIndex={navigable ? 0 : undefined} aria-label={navigable ? `Abrir fornecedor ${item.nome}` : undefined} className={navigable ? 'group h-[76px] cursor-pointer hover:bg-accent/45 focus-visible:bg-accent/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring' : 'h-[76px]'} onClick={navigable ? openDetail : undefined} onKeyDown={navigable ? (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail(); } } : undefined}>
             <TableCell className="w-[24%] whitespace-normal px-3 py-3">{detailHref ? <Link href={detailHref} className="line-clamp-2 font-semibold text-foreground hover:text-primary hover:underline" onClick={(event) => event.stopPropagation()}>{item.nome}</Link> : <span className="line-clamp-2 font-semibold text-foreground">{item.nome}</span>}<div className="mt-1 font-mono text-[0.6875rem] text-muted-foreground">{navigable ? formatSupplierDocument(item) : <Tooltip><TooltipTrigger asChild><span className="cursor-help underline decoration-dotted underline-offset-4">{formatSupplierDocument(item)}</span></TooltipTrigger><TooltipContent>Documento parcial: detalhe indisponível</TooltipContent></Tooltip>}</div><div className="mt-1.5 flex flex-wrap gap-1"><Badge variant="secondary" className="font-normal">{SIZE_LABELS[item.porte] ?? item.porte}</Badge>{item.cadastro_status === 'NAO_DISPONIVEL' && <Badge variant="outline" className="font-normal text-muted-foreground">Cadastro não disponível</Badge>}</div></TableCell>
-            <TableCell className="w-[23%] whitespace-normal px-3 py-3"><div className="flex flex-wrap gap-1">{item.origens_no_recorte.length > 0 ? item.origens_no_recorte.map((origin, index) => <Badge key={`${origin}:${index}`} variant="outline" className="bg-background/60 font-normal">{ORIGIN_LABELS[origin] ?? origin}</Badge>) : <span className="text-muted-foreground">—</span>}</div><p className="mt-2 text-xs text-muted-foreground">{number(item.quantidade_municipios)} {item.quantidade_municipios === 1 ? 'município' : 'municípios'} · {item.primeiro_empenho ? formatCivilDate(item.primeiro_empenho) : '—'}–{item.ultimo_empenho ? formatCivilDate(item.ultimo_empenho) : '—'}</p></TableCell>
-            <TableCell className="data-value w-[10%] whitespace-normal px-2 py-3 text-right tabular-nums"><span className="font-semibold text-foreground">{number(item.quantidade_empenhos)}</span><span className="mt-1 block font-sans text-xs text-muted-foreground">{number(item.quantidade_anulacoes)} anulações</span></TableCell>
-            <TableCell className="data-value whitespace-normal px-2 py-3 text-right text-xs tabular-nums xl:px-3 xl:text-sm">{money(item.valores.valor_empenhado_centavos)}</TableCell><TableCell className="data-value whitespace-normal px-2 py-3 text-right text-xs tabular-nums xl:px-3 xl:text-sm">{money(item.valores.valor_anulado_centavos)}</TableCell><TableCell className="data-value whitespace-normal px-2 py-3 text-right text-xs font-semibold tabular-nums text-foreground xl:px-3 xl:text-sm">{money(item.valores.valor_considerado_centavos)}</TableCell>
+            <TableCell className="w-[23%] whitespace-normal px-3 py-3"><div className="flex flex-wrap gap-1">{item.origens_no_recorte.length > 0 ? item.origens_no_recorte.map((origin, index) => <Badge key={`${origin}:${index}`} variant="outline" className="bg-background/60 font-normal">{ORIGIN_LABELS[origin] ?? origin}</Badge>) : <span className="text-muted-foreground">—</span>}</div><p className="mt-2 text-xs text-muted-foreground">{number(item.quantidade_municipios)} {item.quantidade_municipios === 1 ? 'município' : 'municípios'} · {item.primeira_despesa ? formatCivilDate(item.primeira_despesa) : '—'}–{item.ultima_despesa ? formatCivilDate(item.ultima_despesa) : '—'}</p></TableCell>
+            <TableCell className="data-value w-[10%] whitespace-normal px-2 py-3 text-right tabular-nums"><span className="font-semibold text-foreground">{number(item.quantidade_despesas)}</span></TableCell>
+            <TableCell className="data-value whitespace-normal px-2 py-3 text-right text-xs font-semibold tabular-nums text-foreground xl:px-3 xl:text-sm">{money(item.valores.valor_final_centavos)}</TableCell>
             <TableCell className="px-3 py-3 text-right">{navigable && <ChevronRight className="ml-auto size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden />}</TableCell>
           </TableRow>;
         })}</TableBody></Table>

@@ -57,3 +57,34 @@ Abrir `/` em uma tela larga com zoom do navegador a 100% para observar o conteú
 Capturas locais foram feitas para a janela física de referência (1920 × 945) reproduzindo viewport CSS de 1536 × 756, DPR 1,25 e zoom do navegador a 100%; e em mobile (390 × 844). A captura desktop usa a escala visual da referência e confirma que o espaço superior aumenta sem alterar a escala da interface. No mobile, o breakpoint desktop não se aplica. A captura mobile também deixa visíveis problemas preexistentes de recorte do título e sobreposição da ilustração com a área do botão; eles não foram alterados neste ajuste desktop. ESLint do componente ativo `components/landing/landing.tsx` passou.
 
 O detector de layout do Impeccable foi executado sobre o CSS e o componente ativos e não reportou findings (`[]`). A captura desktop final foi feita no Edge headless com perfil temporário sem configuração de zoom, viewport CSS 1536 × 756 e DPR 1,25, gerando imagem física de 1920 × 945. `git diff --check` passou. Não foi executado build ou teste automatizado.
+
+## 2026-10-29 - Preservar compatibilidade do valor dos elementos no overview
+
+### Contexto e problema
+
+A suíte falhava em `features/analytics/pipeline/view-model.test.ts`: os elementos do overview ainda podem trazer `valor_liquido_centavos`, e o view model lia apenas `valor_final_centavos`, produzindo zero no gráfico e nos indicadores da seção.
+
+### Solução e decisão técnica
+
+O schema de elementos do overview aceita os dois campos e o view model prioriza `valor_final_centavos`, usando `valor_liquido_centavos` como compatibilidade para o contrato do overview. Esta adaptação limita-se ao overview e preserva em `/despesas` o contrato próprio, que expõe apenas valor final. Os números permanecem em centavos e não recebem fator de multiplicação.
+
+### Arquivos afetados
+
+- `features/analytics/pipeline/types.ts` - campo compatível adicionado ao schema;
+- `features/analytics/pipeline/view-model.ts` - leitura com prioridade ao campo final e fallback do overview;
+- `docs/branch-updates/develop.md` - histórico cumulativo da branch.
+
+### Comportamento esperado
+
+O overview apresenta o valor informado pelo serviço para os elementos de despesa, seja o campo final ou o campo líquido específico do contrato de overview; o valor em centavos é preservado.
+
+### Validações
+
+- `npm.cmd test`: 29 arquivos e 200 testes passaram;
+- `npx.cmd tsc --noEmit`: em execução no momento deste registro.
+
+### Como demonstrar
+
+Executar `npm test` e abrir a Visão Geral analítica para conferir os valores por elemento de despesa.
+
+Validação final: `npx.cmd tsc --noEmit` passou sem erros, assim como a suíte completa `npm.cmd test` (29 arquivos, 200 testes).
