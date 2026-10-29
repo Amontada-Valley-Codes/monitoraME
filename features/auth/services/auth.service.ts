@@ -1,6 +1,6 @@
 // services/api.service.ts
 
-import { getBackendApiUrl } from '@/lib/http/service-urls.server';
+import { getBackendApiUrl } from '../../../lib/http/service-urls.server';
 
 const API_BASE_URL = getBackendApiUrl();
 

@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { NextResponse, type NextRequest } from 'next/server';
-import { getBackendApiUrl } from '@/lib/http/service-urls.server';
+import { getBackendApiUrl } from '../../../lib/http/service-urls.server';
 
 export const BACKEND_URL = getBackendApiUrl();
 export const privateHeaders = { 'cache-control': 'private, no-store' };

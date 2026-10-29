@@ -1,5 +1,3 @@
-import 'server-only';
-
 function resolveServiceUrl(
   value: string | undefined,
   variableName: string,

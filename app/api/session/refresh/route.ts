@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import { getBackendApiUrl } from '@/lib/http/service-urls.server';
+import { getBackendApiUrl } from '../../../../lib/http/service-urls.server';
 import { createSingleFlight } from '@/features/analytics/commitments/single-flight';
 
 const API_BASE_URL = getBackendApiUrl();

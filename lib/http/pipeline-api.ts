@@ -1,5 +1,5 @@
 import 'server-only';
-import { getPipelineApiUrl } from '@/lib/http/service-urls.server';
+import { getPipelineApiUrl } from './service-urls.server';
 
 import axios, { AxiosError } from 'axios';
 

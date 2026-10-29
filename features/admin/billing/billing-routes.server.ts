@@ -1,7 +1,7 @@
 import axios, { type Method } from 'axios';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { z } from 'zod';
-import { getBackendApiUrl } from '@/lib/http/service-urls.server';
+import { getBackendApiUrl } from '../../../lib/http/service-urls.server';
 import { canManageCompanies, parseAdminRole } from '../rules';
 import { readRoleClaim } from '../server/admin-access';
 import {

@@ -111,6 +111,8 @@ Após o erro de cadastro em produção, foi feita uma busca por integrações co
 
 A resolução foi centralizada em `lib/http/service-urls.server.ts`, restrita ao servidor. Backend usa `BACKEND_API_URL` (com compatibilidade para `NEXT_PUBLIC_API_URL`) e pipeline usa `PIPELINE_API_URL`. Em desenvolvimento, os fallbacks locais permanecem; em produção, URL ausente ou inválida gera erro explícito ao invés de tentar localhost. Todas as integrações ativas server-side foram alinhadas ao helper. Requisições do navegador que já passam por `/api` mantêm o mesmo contrato e encaminhamento.
 
+Os imports desse helper usam caminhos relativos porque o Vitest não resolve o alias `@/lib` neste repositório. O helper não importa o marcador `server-only`, que também não é resolvido pelo runner de testes; a auditoria confirmou que seus consumidores são rotas, actions e serviços server-side.
+
 A revisão também identificou `services/api.ts` sem chamadas a `apiFetch` e `features/admin/access-requests/access-requests.service.ts` sem consumidores de produção e marcado como deprecated; esses módulos legados não participam dos fluxos ativos verificados.
 
 ### Arquivos afetados
@@ -133,7 +135,8 @@ Com `BACKEND_API_URL` e `PIPELINE_API_URL` presentes no build e no systemd, o fr
 - ESLint executado com sucesso;
 - `npx.cmd tsc --noEmit` executado com sucesso;
 - Build de produção com `BACKEND_API_URL` e `PIPELINE_API_URL` definidos: aprovado; 48 páginas geradas;
-- Testes automatizados e deploy/validação no servidor remoto não executados.
+- Vitest executado após ajustar a resolução dos imports: 28 arquivos e 200 testes aprovados;
+- Deploy/validação no servidor remoto não executados.
 
 ### Como demonstrar
 

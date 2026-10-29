@@ -1,7 +1,7 @@
 import 'server-only';
 
 import axios from 'axios';
-import { getBackendApiUrl } from '@/lib/http/service-urls.server';
+import { getBackendApiUrl } from '../../lib/http/service-urls.server';
 import { NextRequest, NextResponse } from 'next/server';
 
 const BACKEND_URL = getBackendApiUrl();
