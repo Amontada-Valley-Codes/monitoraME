@@ -45,7 +45,7 @@ export function OpportunitySearch() {
               ))}
             </div>
 
-            <Button type="button">Buscar editais</Button>
+            <Button type="button" className="rounded-md">Buscar editais</Button>
           </div>
         </div>
       </div>

@@ -4,7 +4,6 @@ import {
   Building2,
   CircleCheck,
   Download,
-  ExternalLink,
   FileSpreadsheet,
   FileText,
   Gavel,
@@ -26,6 +25,7 @@ import { Input } from '@/components/ui/input';
 import type { Opportunity } from '../types';
 import { SaveOpportunityButton } from './save-opportunity-button';
 import { OpportunityPage } from './opportunity-ui';
+import { OfficialLinkQr } from './official-link-qr';
 
 type OpportunityDetailsProps = {
   opportunity: Opportunity;
@@ -191,12 +191,7 @@ export function OpportunityDetails({
 
                 <div className="flex flex-col gap-3 sm:flex-row">
                   {opportunity.officialUrl && (
-                    <Button asChild className="sm:flex-1">
-                      <a href={opportunity.officialUrl} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="size-4" />
-                        Acessar edital no PNCP
-                      </a>
-                    </Button>
+                    <OfficialLinkQr url={opportunity.officialUrl} title={opportunity.title} />
                   )}
                   <SaveOpportunityButton opportunity={opportunity} />
                 </div>

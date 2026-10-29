@@ -78,6 +78,13 @@
 - Não apresentar cálculo local como resultado oficial do TCE-CE/PNCP.
 - Não inferir permissão pelo plano exibido no cliente, nem assumir que CPF/CNPJ ou dados pessoais possam ser públicos.
 
+## Documentação das atualizações da branch
+- Toda alteração de código, interface, configuração ou comportamento deve atualizar um arquivo Markdown em `docs/branch-updates/`.
+- Usar um arquivo cumulativo por branch, com o nome da branch normalizado como nome do arquivo.
+- Cada entrada deve informar data, contexto, problema, solução, decisões técnicas, arquivos afetados, comportamento esperado, validações executadas, limitações e forma de demonstrar.
+- Escrever para que uma pessoa sem contexto prévio consiga entender o motivo e o impacto da mudança.
+- Não declarar uma validação como concluída quando ela não tiver sido executada; registrar claramente bloqueios e evidências inválidas.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

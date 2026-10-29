@@ -24,7 +24,6 @@ import {
   UserRound,
   X,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Collapsible,
@@ -52,7 +51,6 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { NotificationBell } from './notification-bell';
-import { useNotifications } from '../notification-context';
 import { companyDemoFixture } from '../demo-fixture';
 import { useSpeechTranscription } from '../use-speech-transcription';
 import { findVoiceCommandSuggestion } from '../voice-command-suggestions';
@@ -75,13 +73,16 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-const navigation = [
+const overviewNavigation = [
   {
     href: '/oportunidades',
     label: 'Encontrar editais',
     icon: LayoutDashboard,
     exact: true,
   },
+] as const;
+
+const workspaceNavigation = [
   {
     href: '/oportunidades/compativeis',
     label: 'Editais compatíveis',
@@ -92,7 +93,7 @@ const navigation = [
     label: 'Minhas oportunidades',
     icon: FolderKanban,
   },
-];
+] as const;
 
 const savedOpportunityViews = [
   {
@@ -143,7 +144,6 @@ function OpportunityNavigation({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { isMobile, setOpen, setOpenMobile, state } = useSidebar();
-  const { unreadCount } = useNotifications();
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
   const company = companyDemoFixture.company;
@@ -216,7 +216,7 @@ function OpportunityNavigation({
         </div>
       </SidebarHeader>
 
-      <SidebarContent data-native-scroll data-lenis-prevent className="gap-1 overflow-x-hidden overflow-y-auto px-2 py-2">
+      <SidebarContent data-native-scroll data-lenis-prevent className="scrollbar-none gap-0 overflow-x-hidden overflow-y-auto px-2 py-2">
         <SidebarGroup className="pb-1 pt-0 group-data-[collapsible=icon]:px-0">
           <Button
             type="button"
@@ -240,38 +240,60 @@ function OpportunityNavigation({
           </Button>
         </SidebarGroup>
 
-        <SidebarSeparator className="my-0" />
+        <SidebarSeparator className="mx-auto my-1.5 w-auto" />
 
-        <SidebarGroup className="py-1.5">
-          <SidebarGroupLabel className="h-7">Visão geral</SidebarGroupLabel>
+        <SidebarGroup className="py-1">
+          <SidebarGroupLabel className="h-6">Visão geral</SidebarGroupLabel>
 
           <SidebarMenu>
-            {navigation.map(({ href, label, icon: Icon, exact }) => (
+            {overviewNavigation.map(({ href, label, icon: Icon, exact }) => (
               <SidebarMenuItem key={href}>
                 <SidebarMenuButton
                   asChild
                   tooltip={label}
                   isActive={isCurrent(pathname, href, exact)}
-                  className="h-10 gap-3 px-2.5 data-[active=true]:font-semibold"
+                  className="h-10 pt-0 gap-3 px-2.5 data-[active=true]:font-semibold"
                 >
                   <Link href={href} onClick={closeMobile}>
                     <Icon />
                     <span>{label}</span>
-
-                    {href === '/oportunidades/notificacoes' &&
-                      unreadCount > 0 && (
-                        <Badge
-                          variant="secondary"
-                          className="ml-auto h-5 min-w-5 px-1.5 text-[10px]"
-                        >
-                          {unreadCount}
-                        </Badge>
-                      )}
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
+          </SidebarMenu>
+        </SidebarGroup>
 
+        <SidebarSeparator className="mx-auto my-0 w-auto" />
+
+        <SidebarGroup className="py-1">
+          <SidebarGroupLabel className="h-6">Gestão e inteligência</SidebarGroupLabel>
+
+          <SidebarMenu>
+            {intelligence.map(({ href, label, icon: Icon }) => (
+              <SidebarMenuItem key={href}>
+                <SidebarMenuButton
+                  asChild
+                  tooltip={label}
+                  isActive={isCurrent(pathname, href)}
+                  className="h-10 pt-0 gap-3 px-2.5 data-[active=true]:font-semibold"
+                >
+                  <Link href={href} onClick={closeMobile}>
+                    <Icon />
+                    <span>{label}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
+
+        <SidebarSeparator className="mx-auto my-0 w-auto" />
+
+        <SidebarGroup className="py-1">
+          <SidebarGroupLabel className="h-6">Workspace</SidebarGroupLabel>
+
+          <SidebarMenu>
             <Collapsible
               asChild
               open={savedMenuOpen}
@@ -285,7 +307,7 @@ function OpportunityNavigation({
                     onClick={() => {
                       if (!isMobile && state === 'collapsed') setOpen(true);
                     }}
-                    className="h-10 gap-3 px-2.5 data-[active=true]:font-semibold"
+                    className="h-10 pt-0 gap-3 px-2.5 data-[active=true]:font-semibold"
                   >
                     <Bookmark />
                     <span>Editais salvos</span>
@@ -294,13 +316,13 @@ function OpportunityNavigation({
                 </CollapsibleTrigger>
 
                 <CollapsibleContent>
-                  <SidebarMenuSub className="mt-1 gap-0.5 pb-1">
+                  <SidebarMenuSub className="gap-0.5 ">
                     {savedOpportunityViews.map(({ href, view, label, icon: Icon }) => (
                       <SidebarMenuSubItem key={view}>
                         <SidebarMenuSubButton
                           asChild
                           isActive={isSavedOpportunities && savedView === view}
-                          className="h-8 gap-2.5 rounded-md"
+                          className="h-8 pt-0 gap-2.5 rounded-md"
                         >
                           <Link href={href} onClick={closeMobile}>
                             <Icon />
@@ -313,21 +335,14 @@ function OpportunityNavigation({
                 </CollapsibleContent>
               </SidebarMenuItem>
             </Collapsible>
-          </SidebarMenu>
-        </SidebarGroup>
 
-        <SidebarSeparator className="my-0" />
-
-        <SidebarGroup className="py-1.5">
-          <SidebarGroupLabel className="h-7">Gestão e inteligência</SidebarGroupLabel>
-
-          <SidebarMenu>
-            {intelligence.map(({ href, label, icon: Icon }) => (
+            {workspaceNavigation.map(({ href, label, icon: Icon }) => (
               <SidebarMenuItem key={href}>
                 <SidebarMenuButton
                   asChild
                   tooltip={label}
-                  className="h-10 gap-3 px-2.5"
+                  isActive={isCurrent(pathname, href)}
+                  className="h-10 pt-0 gap-3 px-2.5 data-[active=true]:font-semibold"
                 >
                   <Link href={href} onClick={closeMobile}>
                     <Icon />
@@ -468,7 +483,7 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
     clearError: clearSpeechError,
   } = useSpeechTranscription(applyTranscript);
 
-  const current = [...navigation, ...intelligence].find((item) =>
+  const current = [...overviewNavigation, ...workspaceNavigation, ...intelligence].find((item) =>
     item.href === '/oportunidades'
       ? pathname === item.href
       : pathname === item.href || pathname.startsWith(`${item.href}/`),

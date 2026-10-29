@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils';
 import { officialStatusLabel } from '../portfolio';
 import { OPPORTUNITY_STAGES, type OpportunityStage } from '../saved-opportunities';
 import type { Opportunity } from '../types';
+import { SaveOpportunityButton } from './save-opportunity-button';
 
 type Props = {
   opportunity: Opportunity | null;
@@ -169,7 +170,12 @@ export function KanbanOpportunityPreview({ opportunity, stage, onClose, onStageC
               )}
             </div>
 
-            <footer className="shrink-0 border-t bg-background p-4 sm:px-6">
+            <footer className="grid shrink-0 gap-2 border-t bg-background p-4 sm:grid-cols-2 sm:px-6">
+              <SaveOpportunityButton
+                opportunity={opportunity}
+                className="w-full"
+                onSavedChange={(saved) => { if (!saved) handleClose(); }}
+              />
               <Button asChild className="w-full">
                 <Link href={`/oportunidades/${opportunity.id}`}>
                   Ver edital completo

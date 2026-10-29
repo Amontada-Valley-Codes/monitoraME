@@ -1,8 +1,7 @@
 'use client'
-/* eslint-disable react-hooks/set-state-in-effect -- localStorage is hydrated after mount to keep the server render deterministic. */
-
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
+import { toast } from 'sonner'
 import { Bookmark, CalendarClock, CircleDollarSign, GripVertical, MapPin } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -17,13 +16,13 @@ import {
 } from '@/components/ui/kanban'
 import { cn } from '@/lib/utils'
 import {
-  emptyOpportunityPipeline,
   moveOpportunityInPipeline,
-  readSavedOpportunities,
-  SAVED_PIPELINE_KEY,
+  readAllSavedOpportunities,
+  writeOpportunityPipeline,
   type OpportunityPipeline,
   type OpportunityStage,
 } from '@/features/opportunities/saved-opportunities'
+import { subscribeToSavedOpportunities, useSavedOpportunitiesStore } from '@/features/opportunities/use-saved-opportunities-store'
 import type { Opportunity } from '@/features/opportunities/types'
 import { KanbanOpportunityPreview } from '@/features/opportunities/components/kanban-opportunity-preview'
 
@@ -101,29 +100,12 @@ function StageColumn({ stage, opportunities, overlay = false, onOpen }: { stage:
 }
 
 export default function SavedOpportunitiesKanban() {
-  const [pipeline, setPipeline] = useState<OpportunityPipeline>(emptyOpportunityPipeline)
-  const [loaded, setLoaded] = useState(false)
+  const { pipeline, revision, hydrated: loaded } = useSavedOpportunitiesStore()
   const [selectedId, setSelectedId] = useState<string | null>(null)
-
-  useEffect(() => {
-    const saved = readSavedOpportunities()
-    let stored = emptyOpportunityPipeline()
-    try {
-      const raw = localStorage.getItem(SAVED_PIPELINE_KEY)
-      if (raw) stored = { ...stored, ...JSON.parse(raw) }
-    } catch {}
-
-    const existingIds = new Set(Object.values(stored).flat().map((item) => item.id))
-    stored.saved = [...saved.filter((item) => !existingIds.has(item.id)), ...stored.saved]
-    setPipeline(stored)
-    localStorage.setItem(SAVED_PIPELINE_KEY, JSON.stringify(stored))
-    setLoaded(true)
-  }, [])
 
   function updatePipeline(next: Record<string, Opportunity[]>) {
     const typed = next as OpportunityPipeline
-    setPipeline(typed)
-    localStorage.setItem(SAVED_PIPELINE_KEY, JSON.stringify(typed))
+    if (!writeOpportunityPipeline(typed, revision)) toast.error('O Kanban foi atualizado em outro lugar. Revise as colunas e tente novamente.')
   }
 
   function moveOpportunity(opportunityId: string, nextStage: OpportunityStage) {
@@ -134,6 +116,11 @@ export default function SavedOpportunitiesKanban() {
     () => Object.values(pipeline).flat().find((item) => item.id === selectedId) ?? null,
     [pipeline, selectedId],
   )
+  useEffect(() => subscribeToSavedOpportunities(() => {
+    if (selectedId && !readAllSavedOpportunities().some((item) => item.id === selectedId)) {
+      setSelectedId(null)
+    }
+  }), [selectedId])
   const selectedStage = selectedId
     ? (Object.entries(pipeline).find(([, items]) => items.some((item) => item.id === selectedId))?.[0] as OpportunityStage | undefined)
     : undefined

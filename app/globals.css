@@ -183,6 +183,16 @@
 /* Keep older screens that still use the Tailwind slate palette in sync with
    the global theme until they are migrated to the semantic color tokens. */
 @layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
   .dark .bg-white {
     background-color: var(--card);
   }
