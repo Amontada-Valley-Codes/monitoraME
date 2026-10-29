@@ -71,7 +71,7 @@ async function requestOverview(
     search.set('codigo_municipio', params.codigo_municipio);
   }
 
-  entry.promise = fetch(`/api/pipeline/tce/overview?${search}`, {
+  entry.promise = fetch(`/api/analytics/tce/overview?${search}`, {
     method: 'GET',
     headers: { Accept: 'application/json' },
     cache: 'no-store',

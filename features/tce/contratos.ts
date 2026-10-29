@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const ROTA_CONTRATOS = '/pipeline/tce/contratos';
+const ROTA_CONTRATOS = '/analytics/tce/contratos';
 const URL_PROXY_PADRAO = 'http://localhost:3000';
 const TIMEOUT_PADRAO_MS = 60_000;
 const DATA_PATTERN = /^\d{4}-\d{2}-\d{2}$/;

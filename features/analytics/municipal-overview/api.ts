@@ -6,7 +6,7 @@ declare module 'axios' {
   interface AxiosRequestConfig { meta?: { allowOnboarding?: boolean } }
 }
 
-export const MUNICIPAL_OVERVIEW_PATH = '/pipeline/tce/overview/municipal';
+export const MUNICIPAL_OVERVIEW_PATH = '/analytics/tce/overview/municipal';
 export const MUNICIPAL_OVERVIEW_BFF_PATH = '/api/analytics/tce/overview/municipal';
 
 export function toMunicipalOverviewApiParams(input: MunicipalOverviewInput): MunicipalOverviewApiParams {
