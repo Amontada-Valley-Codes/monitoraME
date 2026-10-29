@@ -1,0 +1,105 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { ExternalLink, QrCode } from "lucide-react";
+import QRCode from "react-qr-code";
+
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
+
+const QR_HOVER_DELAY_MS = 2_000;
+const QR_CLOSE_DELAY_MS = 180;
+
+export function OfficialLinkQr({ url, title }: { url: string; title: string }) {
+  const [open, setOpen] = useState(false);
+  const hintId = useId();
+  const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+
+  const cancelOpen = () => {
+    if (openTimerRef.current) clearTimeout(openTimerRef.current);
+    openTimerRef.current = null;
+  };
+
+  const cancelClose = () => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = null;
+  };
+
+  const startHover = () => {
+    cancelClose();
+    if (open) return;
+    cancelOpen();
+    openTimerRef.current = setTimeout(() => setOpen(true), QR_HOVER_DELAY_MS);
+  };
+
+  const finishHover = () => {
+    cancelOpen();
+    cancelClose();
+    closeTimerRef.current = setTimeout(() => setOpen(false), QR_CLOSE_DELAY_MS);
+  };
+
+  useEffect(() => () => {
+    if (openTimerRef.current) clearTimeout(openTimerRef.current);
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+  }, []);
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverAnchor asChild>
+        <div
+          ref={actionsRef}
+          className="flex min-w-0 sm:flex-1"
+          onMouseEnter={startHover}
+          onMouseLeave={finishHover}
+          onFocus={() => { cancelOpen(); cancelClose(); setOpen(true); }}
+          onBlur={(event) => {
+            if (!actionsRef.current?.contains(event.relatedTarget)) finishHover();
+          }}
+        >
+          <Button asChild className="min-w-0 flex-1 rounded-r-none">
+            <a href={url} target="_blank" rel="noopener noreferrer" aria-describedby={hintId}>
+              <ExternalLink className="size-4" />
+              <span className="truncate">Acessar edital no PNCP</span>
+            </a>
+          </Button>
+          <Button
+            type="button"
+            className="size-11 shrink-0 rounded-l-none border-l border-primary-foreground/25 px-0"
+            aria-label="Mostrar QR Code do edital"
+            aria-describedby={hintId}
+            aria-expanded={open}
+            onClick={() => { cancelOpen(); cancelClose(); setOpen(true); }}
+          >
+            <QrCode className="size-4" aria-hidden="true" />
+          </Button>
+          <span id={hintId} className="sr-only">
+            Mantenha o ponteiro por dois segundos ou use o botão de QR Code para abrir no celular.
+          </span>
+        </div>
+      </PopoverAnchor>
+
+      <PopoverContent
+        align="center"
+        side="top"
+        sideOffset={10}
+        className="w-64 rounded-xl p-4"
+        aria-label="QR Code para abrir o edital no celular"
+        onMouseEnter={cancelClose}
+        onMouseLeave={finishHover}
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        onCloseAutoFocus={(event) => event.preventDefault()}
+      >
+        <div className="mx-auto w-fit rounded-lg bg-white p-3">
+          <QRCode value={url} size={176} bgColor="#ffffff" fgColor="#0f172a" level="M" />
+        </div>
+        <h3 className="mt-3 text-center text-sm font-semibold">Abra este edital no celular</h3>
+        <p className="mt-1 text-center text-xs leading-5 text-foreground/75">
+          Aponte a câmera para o QR Code. O endereço leva à publicação oficial no PNCP.
+        </p>
+        <p className="sr-only">QR Code de {title}</p>
+      </PopoverContent>
+    </Popover>
+  );
+}
