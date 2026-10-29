@@ -100,3 +100,41 @@ Depois de um novo deploy, a Server Action de `/register` envia o cadastro para `
 ### Como demonstrar
 
 Após publicar a correção, enviar um cadastro de teste em `/register` e conferir no Network que o POST de Server Action retorna sucesso. Se ainda houver erro, consultar os logs do serviço `monitorame-web` no mesmo horário e correlacionar o stack trace com o Ray ID da Cloudflare.
+
+## 29 de outubro de 2026 — Auditoria das URLs de serviços nas rotas
+
+### Contexto e problema
+
+Após o erro de cadastro em produção, foi feita uma busca por integrações com backend e pipeline em todas as rotas, actions e serviços. O cadastro era o único fluxo ativo que ignorava `BACKEND_API_URL`; os demais já priorizavam a variável adequada, mas repetiam fallbacks locais, permitindo que uma configuração de produção ausente fosse confundida com uma falha da API.
+
+### Solução e decisões técnicas
+
+A resolução foi centralizada em `lib/http/service-urls.server.ts`, restrita ao servidor. Backend usa `BACKEND_API_URL` (com compatibilidade para `NEXT_PUBLIC_API_URL`) e pipeline usa `PIPELINE_API_URL`. Em desenvolvimento, os fallbacks locais permanecem; em produção, URL ausente ou inválida gera erro explícito ao invés de tentar localhost. Todas as integrações ativas server-side foram alinhadas ao helper. Requisições do navegador que já passam por `/api` mantêm o mesmo contrato e encaminhamento.
+
+A revisão também identificou `services/api.ts` sem chamadas a `apiFetch` e `features/admin/access-requests/access-requests.service.ts` sem consumidores de produção e marcado como deprecated; esses módulos legados não participam dos fluxos ativos verificados.
+
+### Arquivos afetados
+
+- `lib/http/service-urls.server.ts` — valida e resolve URLs de backend e pipeline;
+- `lib/http/pipeline-api.ts` — usa o resolvedor do pipeline;
+- `features/auth/services/auth.service.ts` e `features/auth/session-revocation.server.ts` — cadastro, autenticação e revogação;
+- `features/company-access/infrastructure/backend.server.ts` — integração de empresas;
+- `features/admin/billing/billing-routes.server.ts` e `features/admin/server/admin-proxy.server.ts` — proxies administrativos;
+- `app/api/session/refresh/route.ts`, `app/api/analytics/tce/_proxy.ts`, `app/api/auth/onboarding/route.ts`, `app/api/auth/onboarding/exchange/route.ts` e `app/api/accounts/me/route.ts` — rotas internas que encaminham ao backend;
+- `docs/branch-updates/fix-admin-access.md` — registro cumulativo desta branch.
+
+### Comportamento esperado
+
+Com `BACKEND_API_URL` e `PIPELINE_API_URL` presentes no build e no systemd, o frontend chama os serviços externos em produção. Configuração ausente ou malformada não resulta em tentativa silenciosa contra localhost. Em desenvolvimento, a execução local continua usando `localhost:3333` e `127.0.0.1:8000` quando as variáveis não estão definidas.
+
+### Validações
+
+- Auditoria textual dos usos de URL e consumidores ativos concluída;
+- ESLint executado com sucesso;
+- `npx.cmd tsc --noEmit` executado com sucesso;
+- Build de produção com `BACKEND_API_URL` e `PIPELINE_API_URL` definidos: aprovado; 48 páginas geradas;
+- Testes automatizados e deploy/validação no servidor remoto não executados.
+
+### Como demonstrar
+
+Execute o deploy pelo workflow, verifique as duas variáveis no ambiente do serviço `monitorame-web`, teste cadastro, renovação de sessão, onboarding, rotas administrativas e telas analíticas. Para confirmar conectividade real, observar as respostas dos serviços e logs do frontend no mesmo intervalo; build local sozinho não valida DNS, TLS, disponibilidade das APIs nem cadastro real.

@@ -5,8 +5,9 @@ import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import { createSingleFlight } from '@/features/analytics/commitments/single-flight';
 import { createPublicDataCache, publicDataCacheKey } from '@/lib/cache/public-data-cache';
+import { getBackendApiUrl } from '@/lib/http/service-urls.server';
 
-const API_BASE_URL = process.env.BACKEND_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3333';
+const API_BASE_URL = getBackendApiUrl();
 const REQUEST_ID_HEADER = 'x-request-id';
 type Tokens = { accessToken: string; refreshToken: string };
 type PublicAnalyticsResponse = {

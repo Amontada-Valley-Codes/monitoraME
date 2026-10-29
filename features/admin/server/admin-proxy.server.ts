@@ -1,9 +1,10 @@
 import axios, { type Method } from 'axios';
 import { NextResponse, type NextRequest } from 'next/server';
+import { getBackendApiUrl } from '@/lib/http/service-urls.server';
 import { canManageCompanies, parseAdminRole } from '../rules';
 import { readRoleClaim } from './admin-access';
 
-const BACKEND_URL = process.env.BACKEND_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3333';
+const BACKEND_URL = getBackendApiUrl();
 const headers = { 'cache-control': 'private, no-store' };
 
 export const adminProxyError = (status: number, message: string) => NextResponse.json({ message }, { status, headers });

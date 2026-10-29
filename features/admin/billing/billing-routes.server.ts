@@ -1,6 +1,7 @@
 import axios, { type Method } from 'axios';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { z } from 'zod';
+import { getBackendApiUrl } from '@/lib/http/service-urls.server';
 import { canManageCompanies, parseAdminRole } from '../rules';
 import { readRoleClaim } from '../server/admin-access';
 import {
@@ -11,7 +12,7 @@ import {
   updateProductSchema,
 } from './schemas';
 
-const BACKEND_URL = process.env.BACKEND_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3333';
+const BACKEND_URL = getBackendApiUrl();
 const headers = { 'cache-control': 'private, no-store' };
 
 const fail = (status: number, message: string, fields?: { path: string; message: string }[]) =>

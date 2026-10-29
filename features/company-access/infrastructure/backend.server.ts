@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { NextResponse, type NextRequest } from 'next/server';
+import { getBackendApiUrl } from '@/lib/http/service-urls.server';
 
-export const BACKEND_URL = process.env.BACKEND_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3333';
+export const BACKEND_URL = getBackendApiUrl();
 export const privateHeaders = { 'cache-control': 'private, no-store' };
 
 export const jsonError = (status: number, message: string, extra?: Record<string, unknown>) =>
