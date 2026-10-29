@@ -1376,10 +1376,13 @@
   }
 }
 
-@media (min-width: 1001px) and (min-height: 850px) {
+@media (min-width: 1001px) {
   .landing-hero {
-    padding-top: clamp(24px, 4svh, 44px);
+    padding-top: clamp(40px, 8svh, 60px);
   }
+}
+
+@media (min-width: 1001px) and (min-height: 850px) {
   .landing-hero-grid {
     min-height: clamp(530px, calc(100svh - 330px), 650px);
   }

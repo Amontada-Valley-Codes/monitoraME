@@ -38,3 +38,22 @@ ESLint do componente alterado foi executado e aprovado. `npx.cmd tsc --noEmit` f
 ### Refinamento de posição — 29 de outubro de 2026
 
 A pedido do usuário, o formulário municipal foi afastado um pouco do texto do hero: o espaço superior aumentou 12 px em telas largas e 8 px nas regras responsivas. O ajuste atua apenas no espaçamento da ação; título, descrição, ilustração e demais seções permanecem na mesma posição. Validação realizada: `git diff --check`. Não foi feita nova validação visual em navegador.
+
+## 29 de outubro de 2026 — Reequilíbrio vertical da hero
+
+### Contexto e solução
+
+Na captura desktop, título, descrição, consulta e ilustração ocupavam a metade superior da área principal, deixando uma área vazia desproporcional abaixo. O primeiro ajuste usava espaçamento entre 112 e 132 px somente para viewports com pelo menos 850 px de altura. A captura de referência mostrou que, com zoom do navegador a 100% e escala de tela de 1,25, uma janela física de 1920 × 945 corresponde a viewport CSS de 1536 × 756; por isso, aquele breakpoint nem era ativado. O ajuste foi corrigido para telas largas (`min-width: 1001px`) com `clamp(40px, 8svh, 60px)`. No viewport CSS de referência, isso adiciona 60 px de respiro superior (75 px na captura física), reduzindo o espaço vazio visual abaixo sem alterar o conteúdo ou a composição em telas menores.
+
+### Arquivos afetados e demonstração
+
+- `app/teste/landing.css` — aumenta o respiro superior da hero em desktop largo e alto;
+- `docs/branch-updates/develop.md` — registra o refinamento.
+
+Abrir `/` em uma tela larga com zoom do navegador a 100% para observar o conteúdo distribuído mais ao centro verticalmente. Em tablet e mobile, conferir que o espaçamento adicional não se aplica.
+
+### Validações e limitações
+
+Capturas locais foram feitas para a janela física de referência (1920 × 945) reproduzindo viewport CSS de 1536 × 756, DPR 1,25 e zoom do navegador a 100%; e em mobile (390 × 844). A captura desktop usa a escala visual da referência e confirma que o espaço superior aumenta sem alterar a escala da interface. No mobile, o breakpoint desktop não se aplica. A captura mobile também deixa visíveis problemas preexistentes de recorte do título e sobreposição da ilustração com a área do botão; eles não foram alterados neste ajuste desktop. ESLint do componente ativo `components/landing/landing.tsx` passou.
+
+O detector de layout do Impeccable foi executado sobre o CSS e o componente ativos e não reportou findings (`[]`). A captura desktop final foi feita no Edge headless com perfil temporário sem configuração de zoom, viewport CSS 1536 × 756 e DPR 1,25, gerando imagem física de 1920 × 945. `git diff --check` passou. Não foi executado build ou teste automatizado.
