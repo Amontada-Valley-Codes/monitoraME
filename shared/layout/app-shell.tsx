@@ -49,6 +49,15 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Separator } from '@/components/ui/separator';
 import {
   CommandDialog,
@@ -174,10 +183,16 @@ export interface ShellUserProps {
   settingsHref?: string;
 }
 
+type AccountProfileState =
+  | { status: 'loading' }
+  | { status: 'authenticated'; name: string; email: string }
+  | { status: 'visitor' }
+  | { status: 'error' };
+
 function ShellContent({
   children,
-  userName = 'Sara Magalhães',
-  userEmail = 'sara.magalhaes@monitorame.com.br',
+  userName,
+  userEmail,
   userAvatarUrl,
   profileHref = '/perfil',
   settingsHref = '/perfil',
@@ -188,19 +203,48 @@ function ShellContent({
   const protectedNavigate = useProtectedNavigate();
   const [search, setSearch] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [revokeAllDialogOpen, setRevokeAllDialogOpen] = useState(false);
+  const [accountProfile, setAccountProfile] = useState<AccountProfileState>({ status: 'loading' });
   const { state: sidebarState, isMobile, openMobile } = useSidebar();
   const isOverview = path === '/analitico';
-  const userInitials = getInitials(userName);
+  useEffect(() => {
+    let active = true;
+    fetch('/api/accounts/me', { cache: 'no-store' })
+      .then(async (response) => {
+        if (response.status === 401) return { status: 'visitor' } as const;
+        if (!response.ok) throw new Error('Perfil indisponível');
+        const data = await response.json() as { name?: unknown; email?: unknown };
+        if (typeof data.name !== 'string' || typeof data.email !== 'string') throw new Error('Resposta de perfil inválida');
+        return { status: 'authenticated', name: data.name, email: data.email } as const;
+      })
+      .then((profile) => { if (active) setAccountProfile(profile); })
+      .catch(() => { if (active) setAccountProfile({ status: 'error' }); });
+    return () => { active = false; };
+  }, []);
 
-  const handleLogout = async () => {
+  const resolvedName = userName ?? (accountProfile.status === 'authenticated'
+    ? accountProfile.name
+    : accountProfile.status === 'loading' ? 'Carregando perfil...' : accountProfile.status === 'visitor' ? 'Visitante' : 'Perfil indisponível');
+  const resolvedEmail = userEmail ?? (accountProfile.status === 'authenticated'
+    ? accountProfile.email
+    : accountProfile.status === 'loading' ? 'Carregando...' : accountProfile.status === 'visitor' ? 'Acesso público' : 'Não foi possível carregar');
+  const userInitials = getInitials(resolvedName);
+
+  const handleLogout = async (scope: 'current' | 'all') => {
     setIsLoggingOut(true);
     try {
-      await fetch('/api/session', { method: 'DELETE' });
-    } catch {
-      // Ignora falha de rede ao encerrar sessão local
-    } finally {
+      const response = await fetch(`/api/session/${scope}`, { method: 'DELETE', cache: 'no-store' });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null) as { message?: unknown } | null;
+        throw new Error(typeof body?.message === 'string' ? body.message : 'Não foi possível encerrar a sessão. Tente novamente.');
+      }
+      setRevokeAllDialogOpen(false);
       router.replace('/login');
       router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível encerrar a sessão. Tente novamente.');
+    } finally {
+      setIsLoggingOut(false);
     }
   };
 
@@ -308,7 +352,7 @@ function ShellContent({
                   className="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:outline-none data-[state=open]:bg-slate-100"
                 >
                   <Avatar className="size-9 border border-slate-200">
-                    {userAvatarUrl && <AvatarImage src={userAvatarUrl} alt={userName} />}
+                    {userAvatarUrl && <AvatarImage src={userAvatarUrl} alt={resolvedName} />}
                     <AvatarFallback className="bg-blue-50 text-xs font-semibold text-blue-700">
                       {userInitials}
                     </AvatarFallback>
@@ -316,10 +360,10 @@ function ShellContent({
 
                   <div className="hidden flex-col leading-tight md:flex">
                     <span className="max-w-[160px] truncate text-sm font-semibold text-slate-800">
-                      {userName}
+                      {resolvedName}
                     </span>
                     <span className="max-w-[160px] truncate text-xs text-slate-500">
-                      {userEmail}
+                      {resolvedEmail}
                     </span>
                   </div>
                 </button>
@@ -333,10 +377,10 @@ function ShellContent({
                 <DropdownMenuLabel className="px-3 py-2 font-normal">
                   <div className="flex flex-col space-y-0.5">
                     <p className="truncate text-sm font-bold text-slate-900">
-                      {userName}
+                      {resolvedName}
                     </p>
                     <p className="truncate text-xs text-slate-500">
-                      {userEmail}
+                      {resolvedEmail}
                     </p>
                   </div>
                 </DropdownMenuLabel>
@@ -369,11 +413,19 @@ function ShellContent({
 
                 <DropdownMenuItem
                   disabled={isLoggingOut}
-                  onSelect={handleLogout}
+                  onSelect={() => void handleLogout('current')}
                   className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:text-red-700 focus:bg-red-50 focus:text-red-700 [&_svg]:text-red-600!"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
-                  <span>{isLoggingOut ? 'Saindo...' : 'Sair'}</span>
+                  <span>{isLoggingOut ? 'Encerrando...' : 'Encerrar sessão atual'}</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={isLoggingOut}
+                  onSelect={() => setRevokeAllDialogOpen(true)}
+                  className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:text-red-700 focus:bg-red-50 focus:text-red-700 [&_svg]:text-red-600!"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>Encerrar todas as sessões</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -450,6 +502,23 @@ function ShellContent({
           </CommandGroup>
         </CommandList>
       </CommandDialog>
+
+      <AlertDialog open={revokeAllDialogOpen} onOpenChange={(open) => { if (!isLoggingOut) setRevokeAllDialogOpen(open); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Encerrar todas as sessões?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Sua conta será desconectada deste dispositivo e de todos os outros dispositivos com sessões ativas.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isLoggingOut}>Cancelar</AlertDialogCancel>
+            <Button variant="destructive" disabled={isLoggingOut} onClick={() => void handleLogout('all')}>
+              {isLoggingOut ? 'Encerrando...' : 'Encerrar todas'}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
     </>
   );
