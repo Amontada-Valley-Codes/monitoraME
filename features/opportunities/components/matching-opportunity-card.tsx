@@ -1,19 +1,17 @@
 import Link from 'next/link';
-import { ArrowRight, Check, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowRight, CalendarClock, Check, MapPin, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import type { Opportunity } from '../types';
 import { SaveOpportunityButton } from './save-opportunity-button';
 
 export function MatchingOpportunityCard({ opportunity }: { opportunity: Opportunity }) {
   const closing = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(opportunity.closingDate));
-  return <article className="border-b px-4 py-5 last:border-b-0 sm:px-5">
-    <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
-      <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><Badge>{opportunity.matchScore}% compatível</Badge><Badge variant="outline"><ShieldCheck />Confiança {opportunity.confidence}%</Badge></div><h2 className="mt-3 text-base font-semibold leading-snug">{opportunity.title}</h2><p className="mt-1 text-sm text-muted-foreground">{opportunity.organization}</p><p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="size-3.5" />{opportunity.city}/{opportunity.state} · {opportunity.modality} · encerra em {closing}</p></div>
-      <div className="w-full shrink-0 xl:w-52"><div className="flex items-center justify-between text-xs"><span className="text-muted-foreground">Aderência do perfil</span><strong>{opportunity.matchScore}%</strong></div><Progress value={opportunity.matchScore} className="mt-2" /></div>
-    </div>
-    <div className="mt-4"><p className="text-xs font-semibold">Motivos da compatibilidade</p><ul className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{opportunity.matchReasons.map((reason) => <li key={reason} className="flex items-start gap-2 text-xs text-muted-foreground"><Check className="mt-0.5 size-3.5 shrink-0 text-success" />{reason}</li>)}</ul></div>
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3"><p className="text-xs text-muted-foreground">CNAEs relacionados: {opportunity.relatedCnaes.join(' · ')}</p><div className="flex items-center gap-2"><SaveOpportunityButton opportunity={opportunity} compact /><Button asChild size="sm"><Link href={`/oportunidades/${opportunity.id}`}>Ver edital<ArrowRight /></Link></Button></div></div>
+  return <article className="rounded-xl border bg-card px-4 py-4 transition-colors hover:border-primary/30 sm:px-5">
+    <div className="flex min-w-0 items-start justify-between gap-3"><div className="min-w-0 flex-1"><h2 className="text-sm font-semibold leading-5 sm:text-[0.9375rem]">{opportunity.title}</h2><p className="mt-1 text-xs text-muted-foreground">{opportunity.organization}</p></div><Badge variant="outline" className="shrink-0 border-success/30 bg-success-soft text-success">{opportunity.matchScore}% compatível</Badge></div>
+    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><MapPin className="size-3.5" aria-hidden="true" />{opportunity.city}/{opportunity.state}</span><span>{opportunity.modality}</span><span className="inline-flex items-center gap-1.5"><CalendarClock className="size-3.5" aria-hidden="true" />Encerra em {closing}</span><span className="inline-flex items-center gap-1.5"><ShieldCheck className="size-3.5" aria-hidden="true" />Confiança {opportunity.confidence}%</span></div>
+    <p className="mt-3 line-clamp-2 text-sm leading-5 text-foreground/75">{opportunity.description}</p>
+    <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2" aria-label="Motivos da compatibilidade">{opportunity.matchReasons.map((reason) => <li key={reason} className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Check className="size-3.5 shrink-0 text-success" aria-hidden="true" />{reason}</li>)}</ul>
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3"><p className="text-xs text-muted-foreground">CNAEs: {opportunity.relatedCnaes.join(' · ')}</p><div className="flex items-center gap-2"><SaveOpportunityButton opportunity={opportunity} compact /><Button asChild size="sm"><Link href={`/oportunidades/${opportunity.id}`}>Ver edital<ArrowRight /></Link></Button></div></div>
   </article>;
 }
