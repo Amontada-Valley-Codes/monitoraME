@@ -6,6 +6,11 @@ export type AdminAccess =
   | { status: 'forbidden'; demo: boolean }
   | { status: 'unauthenticated' };
 
+export type StrictAdminAccess =
+  | { status: 'granted'; role: AdminRole }
+  | { status: 'forbidden' }
+  | { status: 'unauthenticated' };
+
 export interface AdminAccessInput {
   accessToken?: string;
   refreshToken?: string;
@@ -55,4 +60,24 @@ export function resolveAdminAccess({
   return demoAccessRole
     ? { status: 'granted', role: demoAccessRole, demo: true }
     : { status: 'forbidden', demo: true };
+}
+
+export function resolveStrictAdminAccess({
+  accessToken,
+  refreshToken,
+}: {
+  accessToken?: string;
+  refreshToken?: string;
+}): StrictAdminAccess {
+  const role = parseAdminRole(readRoleClaim(accessToken));
+  
+  if (role) {
+    return { status: 'granted', role };
+  }
+
+  if (accessToken || refreshToken) {
+    return { status: 'forbidden' };
+  }
+
+  return { status: 'unauthenticated' };
 }
