@@ -25,7 +25,7 @@ function resolveServiceUrl(
 
 export function getBackendApiUrl(): string {
   return resolveServiceUrl(
-    process.env.BACKEND_API_URL ?? process.env.NEXT_PUBLIC_API_URL,
+    process.env.BACKEND_API_URL,
     'BACKEND_API_URL',
     'http://localhost:3333',
   );

@@ -4,22 +4,17 @@ import axios from 'axios';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import { createSingleFlight } from '@/features/analytics/commitments/single-flight';
-import { createPublicDataCache, publicDataCacheKey } from '@/lib/cache/public-data-cache';
 import { getBackendApiUrl } from '../../../../lib/http/service-urls.server';
 
 const API_BASE_URL = getBackendApiUrl();
 const REQUEST_ID_HEADER = 'x-request-id';
 type Tokens = { accessToken: string; refreshToken: string };
-type PublicAnalyticsResponse = {
+type BackendAnalyticsResponse = {
   data: unknown;
   requestId?: string;
+  cacheStatus?: string;
   status: number;
 };
-
-function positiveInteger(value: string | undefined, fallback: number): number {
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
-}
 
 function isExpiredJwt(token: string): boolean {
   try {
@@ -35,10 +30,6 @@ function isExpiredJwt(token: string): boolean {
   }
 }
 
-const publicAnalyticsCache = createPublicDataCache<PublicAnalyticsResponse>({
-  ttlMs: positiveInteger(process.env.ANALYTICS_CACHE_TTL_SECONDS, 300) * 1000,
-  maxEntries: positiveInteger(process.env.ANALYTICS_CACHE_MAX_ENTRIES, 250),
-});
 const runRefreshSingleFlight = createSingleFlight<string, Tokens>();
 
 function refreshSession(refreshToken: string): Promise<Tokens> {
@@ -61,25 +52,17 @@ async function upstreamPost(path: string, body: unknown, accessToken?: string) {
   });
 }
 
-function publicResponse(
+function backendResponse(
   upstream: Awaited<ReturnType<typeof upstreamGet>>,
-): PublicAnalyticsResponse {
+): BackendAnalyticsResponse {
   const requestId = upstream.headers[REQUEST_ID_HEADER];
+  const cacheStatus = upstream.headers['x-cache'];
   return {
     data: upstream.data,
     status: upstream.status,
     ...(requestId ? { requestId: String(requestId) } : {}),
+    ...(cacheStatus ? { cacheStatus: String(cacheStatus) } : {}),
   };
-}
-
-function cachedUpstreamGet(path: string, accessToken: string) {
-  return publicAnalyticsCache.read(publicDataCacheKey('GET', path), async () =>
-    publicResponse(await upstreamGet(path, accessToken)));
-}
-
-function cachedUpstreamPost(path: string, body: unknown, accessToken: string) {
-  return publicAnalyticsCache.read(publicDataCacheKey('POST', path, body), async () =>
-    publicResponse(await upstreamPost(path, body, accessToken)));
 }
 
 function requestIdFrom(error: unknown): string | undefined {
@@ -108,10 +91,10 @@ function errorResponse(error: unknown) {
   return response;
 }
 
-function successResponse(upstream: PublicAnalyticsResponse, cacheHit: boolean) {
+function successResponse(upstream: BackendAnalyticsResponse) {
   const response = NextResponse.json(upstream.data, { status: upstream.status });
   if (upstream.requestId) response.headers.set(REQUEST_ID_HEADER, upstream.requestId);
-  response.headers.set('x-analytics-cache', cacheHit ? 'HIT' : 'MISS');
+  if (upstream.cacheStatus) response.headers.set('x-cache', upstream.cacheStatus);
   response.headers.set('cache-control', 'private, no-store');
   return response;
 }
@@ -123,18 +106,16 @@ export async function proxyAnalyticsGet(request: NextRequest, path: string, forw
   const upstreamPath = `${path}${query ? `?${query}` : ''}`;
   try {
     if (!accessToken || isExpiredJwt(accessToken)) {
-      return successResponse(publicResponse(await upstreamGet(upstreamPath, accessToken)), false);
+      return successResponse(backendResponse(await upstreamGet(upstreamPath, accessToken)));
     }
-    const cached = await cachedUpstreamGet(upstreamPath, accessToken);
-    return successResponse(cached.value, cached.hit);
+    return successResponse(backendResponse(await upstreamGet(upstreamPath, accessToken)));
   } catch (error) {
     const status = axios.isAxiosError(error) ? error.response?.status : undefined;
     const refreshToken = cookieStore.get('refresh_token')?.value;
     if (status !== 401 || !refreshToken || !allowRefresh) return errorResponse(error);
     try {
       const refreshed = await refreshSession(refreshToken);
-      const cached = await cachedUpstreamGet(upstreamPath, refreshed.accessToken);
-      const response = successResponse(cached.value, cached.hit);
+      const response = successResponse(backendResponse(await upstreamGet(upstreamPath, refreshed.accessToken)));
       response.cookies.set('access_token', refreshed.accessToken, {
         httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 15,
       });
@@ -156,18 +137,16 @@ export async function proxyAnalyticsPost(path: string, body: unknown) {
   const accessToken = cookieStore.get('access_token')?.value;
   try {
     if (!accessToken || isExpiredJwt(accessToken)) {
-      return successResponse(publicResponse(await upstreamPost(path, body, accessToken)), false);
+      return successResponse(backendResponse(await upstreamPost(path, body, accessToken)));
     }
-    const cached = await cachedUpstreamPost(path, body, accessToken);
-    return successResponse(cached.value, cached.hit);
+    return successResponse(backendResponse(await upstreamPost(path, body, accessToken)));
   } catch (error) {
     const status = axios.isAxiosError(error) ? error.response?.status : undefined;
     const refreshToken = cookieStore.get('refresh_token')?.value;
     if (status !== 401 || !refreshToken) return errorResponse(error);
     try {
       const refreshed = await refreshSession(refreshToken);
-      const cached = await cachedUpstreamPost(path, body, refreshed.accessToken);
-      const response = successResponse(cached.value, cached.hit);
+      const response = successResponse(backendResponse(await upstreamPost(path, body, refreshed.accessToken)));
       response.cookies.set('access_token', refreshed.accessToken, {
         httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 15,
       });

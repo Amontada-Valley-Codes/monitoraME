@@ -131,7 +131,7 @@ function OverviewPanels({ data, input }: { data: MunicipalOverview; input: Munic
 
   return <div className="dashboard-overview municipal-overview">
     {accountStatus === 'ONBOARDING' && showRegistrationNotice && (
-      <Alert className="relative mb-6 border-primary/25 bg-primary/[0.06] px-4 py-4 pr-12 shadow-sm sm:px-5 sm:py-5 sm:pr-14">
+      <Alert className="relative mb-6 border-primary/25 bg-primary/6 px-4 py-4 pr-12 shadow-sm sm:px-5 sm:py-5 sm:pr-14">
         <Building2 className="text-primary" />
         <AlertTitle className="text-base font-semibold">Seu acesso inicial está ativo</AlertTitle>
         <AlertDescription className="mt-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">

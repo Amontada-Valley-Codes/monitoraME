@@ -6,6 +6,6 @@ export async function GET(
   context: RouteContext<'/api/analytics/tce/fornecedores/[tipo]/[documento]/despesas'>,
 ) {
   const { tipo, documento } = await context.params;
-  const path = `/analytics/tce/fornecedores/${encodeURIComponent(tipo)}/${encodeURIComponent(documento)}/despesas`;
+  const path = `/analytics/tce/fornecedores/${encodeURIComponent(tipo)}/${encodeURIComponent(documento)}/empenhos`;
   return proxyAnalyticsGet(request, path, true);
 }
