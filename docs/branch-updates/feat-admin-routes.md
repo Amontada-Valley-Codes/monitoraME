@@ -137,3 +137,31 @@ O sidebar administrativo desenhava a marca por meio de um componente SVG própri
 ### Como demonstrar
 
 Abrir uma página `/admin` em tema claro e escuro e confirmar que a marca horizontal permanece legível no sidebar.
+
+## 30 de outubro de 2026 — Alinhamento das expectativas de testes ao contrato
+
+### Contexto e problema
+
+O log de CI anexado indicou três falhas em duas suítes: a expectativa de arquivamento mantinha preços ativos, e dois casos rejeitavam o motivo `curto`, embora o contrato aceite motivos não vazios de 1 a 2000 caracteres.
+
+### Solução e decisões técnicas
+
+Atualizei os testes para validar o comportamento implementado e documentado: arquivar mantém o produto na lista e desativa seus preços associados; motivo vazio é inválido, enquanto a validação de rota retorna `422` para esse corpo. O comentário da rota de aprovação foi corrigido para descrever a ativação da empresa. Nenhuma regra runtime foi alterada para acomodar as expectativas antigas.
+
+### Arquivos afetados
+
+- `features/admin/billing/billing.test.ts` — expectativa de preços inativos no arquivamento;
+- `features/admin/cnpj-review/cnpj-review.test.ts` — motivos vazios como inválidos, em vez de motivos curtos válidos;
+- `features/admin/cnpj-review/cnpj-review-routes.server.ts` — comentário alinhado ao efeito real de aprovação;
+- `docs/branch-updates/feat-admin-routes.md` — registro cumulativo.
+
+### Validações executadas e limitações
+
+- `npx.cmd vitest run features/admin/cnpj-review/cnpj-review.test.ts features/admin/billing/billing.test.ts` — 2 arquivos e 24 testes passaram;
+- `npx.cmd vitest run` — 30 arquivos e 215 testes passaram;
+- `npx.cmd tsc --noEmit`, ESLint nos três arquivos alterados e `git diff --check` — concluídos sem erros;
+- Não houve validação contra serviço remoto.
+
+### Como demonstrar
+
+Executar as duas suítes administrativas ou a suíte completa. As expectativas agora correspondem ao contrato de arquivamento e à validação mínima do motivo de revogação.

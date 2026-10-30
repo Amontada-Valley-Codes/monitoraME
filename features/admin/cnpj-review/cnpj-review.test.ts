@@ -45,7 +45,7 @@ describe('verificação posterior e revogação', () => {
 
   it('revoga com motivo obrigatório, preserva o pagamento e permite reverter', () => {
     const review = byCompany('company-demo-nordeste');
-    expect(() => revokeAccess(review, { reason: 'curto' }, 'Ana')).toThrow(CnpjReviewRuleError);
+    expect(() => revokeAccess(review, { reason: '' }, 'Ana')).toThrow(CnpjReviewRuleError);
     const revoked = revokeAccess(review, { reason: 'Divergência no cartão CNPJ: razão social.' }, 'Ana Admin', '2026-10-27T11:00:00.000Z');
     expect(revoked).toMatchObject({ access: { status: 'revoked' }, verification: { status: 'access_revoked' }, payment: review.payment });
     expect(revoked.audit_trail[0]).toMatchObject({ action: 'access_revoked', reason: 'Divergência no cartão CNPJ: razão social.' });
@@ -112,7 +112,7 @@ describe('rotas internas', () => {
     expect((await cnpjReviewHandlers.list(request('/api/admin/access-requests?status=pending', 'GET', undefined, 'MONITOR'))).status).toBe(403);
     expect((await cnpjReviewHandlers.list(request('/api/admin/access-requests?status=pending', 'GET', undefined, ''))).status).toBe(401);
     expect((await cnpjReviewHandlers.list(request('/api/admin/access-requests?status=x', 'GET'))).status).toBe(400);
-    expect((await cnpjReviewHandlers.revoke(request('/x', 'POST', { reason: 'curto' }), COMPANY_ID)).status).toBe(422);
+    expect((await cnpjReviewHandlers.revoke(request('/x', 'POST', { reason: '' }), COMPANY_ID)).status).toBe(422);
     expect((await cnpjReviewHandlers.revoke(request('/x', 'POST', { reason: 'Motivo suficiente.' }), 'abc')).status).toBe(400);
     expect(mock.history.get.length + mock.history.post.length).toBe(0);
   });

@@ -23,7 +23,7 @@ export const cnpjReviewHandlers = {
     return forwardAsAdmin(request, 'GET', '/admin/access-requests', { params: { status, page: String(page), perPage: String(perPage) } });
   },
 
-  /** PATCH /admin/access-requests/:id/approve — registra o cartão como validado. Não libera nem bloqueia acesso. */
+  /** PATCH /admin/access-requests/:id/approve — aprova a solicitação e ativa a empresa. */
   async validate(request: NextRequest, id: string) {
     const blocked = guard(request, id);
     if (blocked) return blocked;
