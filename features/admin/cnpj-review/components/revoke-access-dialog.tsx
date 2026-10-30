@@ -53,7 +53,7 @@ export function RevokeAccessDialog({
           <Textarea
             id="revocation-reason"
             value={reason}
-            maxLength={500}
+            maxLength={2000}
             disabled={pending}
             aria-invalid={touched && !valid}
             aria-describedby="revocation-reason-hint"
@@ -105,7 +105,7 @@ export function RevertRevocationDialog({
         </AlertDialogHeader>
         <div className="space-y-2">
           <label htmlFor="revert-justification" className="text-sm font-medium">Justificativa (opcional)</label>
-          <Textarea id="revert-justification" value={justification} maxLength={500} disabled={pending} onChange={(event) => setJustification(event.target.value)} />
+          <Textarea id="revert-justification" value={justification} maxLength={2000} disabled={pending} onChange={(event) => setJustification(event.target.value)} />
         </div>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>

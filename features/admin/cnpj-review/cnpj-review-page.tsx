@@ -20,7 +20,7 @@ import type { CnpjCardReview, VerificationStatus } from './types';
 import { useCnpjReviews } from './use-cnpj-reviews';
 
 type Filter = 'all' | VerificationStatus;
-const STATUSES: VerificationStatus[] = ['awaiting_review', 'validated', 'access_revoked'];
+const STATUSES: VerificationStatus[] = ['awaiting_review', 'validated', 'rejected', 'access_revoked'];
 const FILTERS: Filter[] = [...STATUSES, 'all'];
 const date = (value: string) => new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(value));
 
@@ -63,7 +63,7 @@ function CnpjReviewQueue({ reviewerName, demoSession }: { reviewerName: string; 
 
   return (
     <div className="mx-auto max-w-[1480px]">
-      <AdminPageHeader title="Verificação do cartão CNPJ" description="Revisão posterior dos dados da empresa, sem bloquear cadastro, pagamento ou acesso.">
+      <AdminPageHeader title="Solicitações de acesso" description="Analise documentos, aprove solicitações e acompanhe revogações de acesso empresarial.">
         <div className="flex items-center gap-2">
           {state.status === 'ready' && state.source === 'demo' && <Badge variant="secondary">Dados demonstrativos</Badge>}
           <Button variant="outline" className="h-9 min-h-9!" disabled={state.status === 'loading'} onClick={queue.reload}>
@@ -75,9 +75,9 @@ function CnpjReviewQueue({ reviewerName, demoSession }: { reviewerName: string; 
 
       <Alert className="mb-4">
         <Info />
-        <AlertTitle>O acesso é liberado pelo pagamento confirmado</AlertTitle>
+        <AlertTitle>A aprovação ativa a empresa</AlertTitle>
         <AlertDescription>
-          A verificação acontece depois. Se houver divergência ou fraude, revogue o acesso com motivo; a revogação fica no histórico e pode ser revertida.
+          Aprovar uma solicitação em análise ativa a empresa. A revogação suspende o acesso, sem cancelar assinatura ou iniciar reembolso, e pode ser revertida com justificativa.
         </AlertDescription>
       </Alert>
 
@@ -85,7 +85,7 @@ function CnpjReviewQueue({ reviewerName, demoSession }: { reviewerName: string; 
         <AdminPageSkeleton label="Carregando cartões CNPJ para revisão" />
       ) : (
         <div className="space-y-4">
-          <section aria-label="Resumo da verificação" className="grid gap-3 sm:grid-cols-3">
+          <section aria-label="Resumo da verificação" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {STATUSES.map((status) => (
               <Card key={status} className="gap-1 p-4 shadow-none">
                 <span className="text-xs text-muted-foreground">{verificationStatusLabel[status]}</span>

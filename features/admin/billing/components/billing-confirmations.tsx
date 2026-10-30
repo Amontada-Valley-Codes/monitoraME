@@ -124,3 +124,63 @@ export function ArchiveProductDialog({ product, onCancel, onConfirm }: { product
     </AlertDialog>
   );
 }
+
+export function UnarchiveProductDialog({ product, onCancel, onConfirm }: { product: BillingProduct | null; onCancel: () => void; onConfirm: (productId: string) => Promise<unknown> }) {
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const confirm = async () => {
+    if (!product) return;
+    setPending(true);
+    setError(null);
+    try { await onConfirm(product.id); onCancel(); }
+    catch (err) { setError(message(err)); }
+    finally { setPending(false); }
+  };
+  return (
+    <AlertDialog open={product !== null} onOpenChange={(open) => !open && !pending && onCancel()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Desarquivar produto?</AlertDialogTitle>
+          <AlertDialogDescription>
+            {product && <><b className="font-semibold text-foreground">{product.name}</b> voltará a aparecer entre os produtos ativos e será oferecido para novas contratações. Todos os preços associados também serão reativados, inclusive preços antigos que tenham sido substituídos.</>}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
+          <Button disabled={pending} onClick={confirm}>{pending && <Loader2 className="animate-spin" />}{pending ? 'Desarquivando…' : 'Confirmar desarquivamento'}</Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+export function PermanentlyDeleteProductDialog({ product, onCancel, onConfirm }: { product: BillingProduct | null; onCancel: () => void; onConfirm: (productId: string) => Promise<unknown> }) {
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const confirm = async () => {
+    if (!product) return;
+    setPending(true);
+    setError(null);
+    try { await onConfirm(product.id); onCancel(); }
+    catch (err) { setError(message(err)); }
+    finally { setPending(false); }
+  };
+  return (
+    <AlertDialog open={product !== null} onOpenChange={(open) => !open && !pending && onCancel()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Excluir produto permanentemente?</AlertDialogTitle>
+          <AlertDialogDescription>
+            {product && <><b className="font-semibold text-foreground">{product.name}</b> e seus preços serão removidos do cadastro local. Os objetos da Stripe não serão apagados. Produtos ligados a assinaturas históricas não podem ser excluídos.</>}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
+          <Button variant="destructive" disabled={pending} onClick={confirm}>{pending && <Loader2 className="animate-spin" />}{pending ? 'Excluindo…' : 'Excluir permanentemente'}</Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}

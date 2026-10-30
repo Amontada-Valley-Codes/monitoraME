@@ -20,9 +20,9 @@ function review(seed: Seed): CnpjCardReview {
   const trail: Omit<AuditEntry, 'id'>[] = [{ action: 'document_submitted', actor_name: company.trade_name ?? company.legal_name, occurred_at: seed.submitted_at }];
   if (confirmedAt) {
     trail.push({ action: 'payment_confirmed', actor_name: 'Gateway de pagamento', occurred_at: confirmedAt });
-    trail.push({ action: 'access_granted', actor_name: 'Sistema', occurred_at: confirmedAt });
   }
-  if (status !== 'awaiting_review' && seed.reviewed_at) {
+  if ((status === 'validated' || status === 'access_revoked') && seed.reviewed_at) {
+    trail.push({ action: 'access_granted', actor_name: seed.reviewer ?? 'Equipe MonitoraME', occurred_at: new Date(new Date(seed.reviewed_at).getTime() - 60000).toISOString() });
     trail.push({ action: status === 'validated' ? 'verification_validated' : 'access_revoked', actor_name: seed.reviewer ?? 'Equipe MonitoraME', occurred_at: seed.reviewed_at, reason: seed.notes ?? null });
   }
 
@@ -37,7 +37,7 @@ function review(seed: Seed): CnpjCardReview {
     address_label: `${company.municipality.name}/${company.municipality.uf}`,
     submitted_at: seed.submitted_at,
     payment: { status: seed.payment, plan_name: seed.plan ?? (seed.payment === 'confirmed' ? 'Essencial' : null), confirmed_at: confirmedAt },
-    access: { status: status === 'access_revoked' ? 'revoked' : seed.payment === 'confirmed' ? 'active' : 'inactive', revoked_at: status === 'access_revoked' ? seed.reviewed_at ?? null : null },
+    access: { status: status === 'access_revoked' ? 'revoked' : status === 'validated' ? 'active' : 'inactive', revoked_at: status === 'access_revoked' ? seed.reviewed_at ?? null : null },
     verification: { status, reviewed_at: seed.reviewed_at ?? null, reviewer_name: seed.reviewer ?? null, notes: seed.notes ?? null },
     documents: [{ id: `${id}-doc`, file_name: `cartao-cnpj-${company.cnpj.slice(-6)}.pdf`, mime_type: 'application/pdf', size_in_bytes: 182_000, url: null }],
     audit_trail: trail.reverse().map((entry, index, list) => ({ id: `${id}-a${list.length - index}`, ...entry })),

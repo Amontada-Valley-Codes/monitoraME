@@ -5,7 +5,7 @@ export type BillingInterval = 'month' | 'year';
 export type BillingPrice = {
   id: string;
   productId: string;
-  stripePriceId: string;
+  stripePriceId?: string;
   amountInCents: number;
   currency: BillingCurrency;
   interval: BillingInterval;
@@ -28,5 +28,5 @@ export type BillingProduct = {
  */
 export type CreateProductDto = { code: string; name: string; description: string; amountInCents: number };
 export type CreatePriceDto = { amountInCents: number };
-export type UpdateProductDto = { name: string; description: string };
+export type UpdateProductDto = { name?: string; description?: string; active?: boolean };
 export type ReplacePriceDto = { amountInCents: number };

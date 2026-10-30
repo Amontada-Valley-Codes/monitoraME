@@ -24,6 +24,7 @@ import { AdminPageHeader, AdminPageSkeleton } from './components/admin-states';
 import { accessStatusLabel, canManageCompanies, companySizeLabel, formatCnpj } from './rules';
 import type { AdminCompany, CompanyAccessStatus } from './types';
 import { useAdminCompanies } from './use-admin-companies';
+import { AdminDirectoryListPage } from './directory/directory-list-page';
 
 type Filter = 'all' | CompanyAccessStatus;
 type Scenario = 'success' | 'loading' | 'empty' | 'error' | 'failure';
@@ -32,6 +33,11 @@ const FILTER_LABELS: Record<Filter, string> = { all: 'Todas', pending: 'Pendente
 const isFilter = (value: string | null): value is Filter => FILTERS.includes(value as Filter);
 
 export default function AdminCompaniesPage() {
+  const { demo } = useAdminSession();
+  return demo ? <DemoAdminCompaniesPage /> : <AdminDirectoryListPage resource="companies" />;
+}
+
+function DemoAdminCompaniesPage() {
   const { role, demo } = useAdminSession();
   const canManage = canManageCompanies(role);
   const router = useRouter();

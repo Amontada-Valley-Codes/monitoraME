@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { apiCnpjReviewRepository, CnpjReviewApiError, createDemoCnpjReviewRepository, type CnpjReviewRepository } from './cnpj-review.service';
 import { CnpjReviewRuleError } from './rules';
-import type { CnpjCardReview, RevertRevocationPayload, RevokeAccessPayload, ValidatePayload } from './types';
+import type { CnpjCardDocument, CnpjCardReview, RevertRevocationPayload, RevokeAccessPayload, ValidatePayload } from './types';
 
 type State =
   | { status: 'loading' }
@@ -29,8 +29,8 @@ export function useCnpjReviews(reviewerName: string, demoSession: boolean) {
       setState({ status: 'ready', reviews, source: 'api' });
       if (notify) toast.success('Fila sincronizada com a API.');
     } catch (error) {
-      if (!demoSession && error instanceof CnpjReviewApiError && (error.status === 401 || error.status === 403)) {
-        setState({ status: 'error', message: error.message });
+      if (!demoSession) {
+        setState({ status: 'error', message: error instanceof CnpjReviewApiError ? error.message : 'Não foi possível carregar as solicitações de acesso.' });
         return;
       }
       repository.current = demo;
@@ -73,8 +73,8 @@ export function useCnpjReviews(reviewerName: string, demoSession: boolean) {
       run(review, () => repository.current.revoke(review, payload), `Acesso de ${review.company_name} revogado. As permissões são atualizadas na próxima sincronização da sessão.`),
     revert: (review: CnpjCardReview, payload: RevertRevocationPayload) => run(review, () => repository.current.revert(review, payload), 'Revogação revertida.'),
     /** Abre o documento pelo link fornecido pela API, sem armazená-lo na interface. */
-    openDocument(review: CnpjCardReview) {
-      const url = review.documents[0]?.url;
+    openDocument(review: CnpjCardReview, document: CnpjCardDocument) {
+      const url = document.url;
       if (!url) {
         toast.info('No ambiente demonstrativo não há arquivo real para exibir.');
         return;

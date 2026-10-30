@@ -10,6 +10,7 @@ export function VerificationBadge({ status }: { status: VerificationStatus }) {
       className={cn(
         status === 'awaiting_review' && 'bg-warning-soft text-warning',
         status === 'validated' && 'bg-success-soft text-success',
+        status === 'rejected' && 'bg-destructive/10 text-destructive',
         status === 'access_revoked' && 'bg-destructive text-white',
       )}
     >
