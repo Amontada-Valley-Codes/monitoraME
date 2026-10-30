@@ -115,3 +115,30 @@ O código da integração foi conferido em `features/subscriptions/stripe-client
 ### Como demonstrar
 
 Após publicar esta branch por um workflow de produção, abrir a tela de pagamento e verificar que Stripe Elements carrega sem a mensagem de chave pública ausente. Concluir uma cobrança apenas com cartão de teste do Stripe.
+
+## 30 de outubro de 2026 — Exigir login antes da assinatura
+
+### Contexto e problema
+
+O proxy já interceptava as rotas `/assinatura`, mas visitantes sem sessão eram enviados à landing page e podiam acessar a tela pública de escolha de perfil. O requisito é que todas as etapas da assinatura exijam uma sessão autenticada.
+
+### Solução e decisões técnicas
+
+O proxy agora envia visitantes sem cookie de acesso ou renovação diretamente a `/login`, registrando o caminho completo e a querystring em `returnTo`. Assim, após autenticar, a pessoa retorna à etapa solicitada. O gate continua baseado na presença de cookies `httpOnly`, conforme a sessão existente; a autorização das operações de billing permanece validada no backend.
+
+### Arquivos afetados
+
+- `proxy.ts` — redireciona visitantes de `/assinatura` e subrotas ao login com retorno preservado;
+- `docs/branch-updates/fix-user-flow.md` — registra o comportamento e sua demonstração.
+
+### Comportamento esperado
+
+Sem sessão, `/assinatura`, `/assinatura/pagamento` e `/assinatura/retorno` abrem `/login?returnTo=<rota original>` e não mostram as telas de plano ou pagamento. Depois do login, o fluxo retorna à rota solicitada. As demais rotas públicas mantêm seu comportamento atual.
+
+### Validações e limitações
+
+ESLint de `proxy.ts` e `git diff --check` foram executados; a navegação em navegador não foi exercitada nesta alteração. A verificação de cookies no proxy protege o fluxo de interface; endpoints de assinatura continuam responsáveis por validar o token no servidor/backend.
+
+### Como demonstrar
+
+Em janela anônima, abrir `/assinatura` e verificar o redirecionamento ao login com `returnTo=/assinatura`. Repetir com `/assinatura/pagamento?perfil=empresa` e confirmar que caminho e querystring permanecem no retorno. Após login, confirmar a navegação de volta à rota registrada.

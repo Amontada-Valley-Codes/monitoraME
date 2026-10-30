@@ -19,6 +19,12 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  if (pathname === '/assinatura' || pathname.startsWith('/assinatura/')) {
+    const destination = new URL('/login', request.url);
+    destination.searchParams.set('returnTo', returnTo);
+    return NextResponse.redirect(destination);
+  }
+
   const destination = new URL('/', request.url);
   destination.searchParams.set('cta', 'lead');
   destination.searchParams.set('returnTo', returnTo);
