@@ -2,6 +2,7 @@ import axios from 'axios';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { createSingleFlight } from '@/features/analytics/commitments/single-flight';
+import { isSessionRejected } from '@/shared/auth/refresh-failure';
 
 const API_BASE_URL = process.env.BACKEND_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3333';
 type Tokens = { accessToken: string; refreshToken: string };
@@ -28,7 +29,10 @@ export async function POST() {
     response.cookies.set('access_token', tokens.accessToken, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 15 });
     response.cookies.set('refresh_token', tokens.refreshToken, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 7 });
     return response;
-  } catch {
+  } catch (error) {
+    if (!isSessionRejected(error)) {
+      return NextResponse.json({ message: 'Serviço temporariamente indisponível.' }, { status: 503, headers: { 'cache-control': 'private, no-store' } });
+    }
     const response = NextResponse.json({ message: 'Sessão expirada.' }, { status: 401, headers: { 'cache-control': 'private, no-store' } });
     response.cookies.delete('access_token');
     response.cookies.delete('refresh_token');
