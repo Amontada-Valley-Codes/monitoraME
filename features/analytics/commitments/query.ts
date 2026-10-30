@@ -44,6 +44,7 @@ export function normalizeExpenseElementCode(value: string): string | null {
 export function parseCommitmentFilters(params: URLSearchParams): CommitmentListFilters {
   const page = Number(params.get('page'));
   const sortBy = params.get('sort_by');
+  const normalizedSortBy = sortBy === 'net_value' ? 'final_value' : sortBy;
   const sortOrder = params.get('sort_order');
   const startDate = params.get('start_date');
   const requestedExercise = startDate && DATE_PATTERN.test(startDate)
@@ -66,8 +67,8 @@ export function parseCommitmentFilters(params: URLSearchParams): CommitmentListF
     ...(search ? { search: search.slice(0, 200) } : {}),
     page: Number.isInteger(page) && page > 0 ? page : 1,
     page_size: 20,
-    sort_by: COMMITMENT_SORT_FIELDS.includes(sortBy as CommitmentSortField)
-      ? (sortBy as CommitmentSortField)
+    sort_by: COMMITMENT_SORT_FIELDS.includes(normalizedSortBy as CommitmentSortField)
+      ? (normalizedSortBy as CommitmentSortField)
       : 'final_value',
     sort_order: sortOrder === 'asc' ? 'asc' : 'desc',
   };
@@ -101,7 +102,7 @@ export function serializeCommitmentFilters(filters: CommitmentListFilters): URLS
   if (filters.search) params.set('search', filters.search);
   params.set('page', String(filters.page));
   params.set('page_size', String(filters.page_size));
-  params.set('sort_by', filters.sort_by);
+  params.set('sort_by', filters.sort_by === 'final_value' ? 'net_value' : filters.sort_by);
   params.set('sort_order', filters.sort_order);
   return params;
 }

@@ -35,11 +35,18 @@ const SUPPLIER_ORIGINS = [
   ['EM_OUTRO_MUNICIPIO', 'Em outro município'], ['FORA_DO_CEARA', 'Fora do Ceará'],
   ['ORIGEM_NAO_IDENTIFICADA', 'Origem não identificada'],
 ] as const;
-type RequestError = { status: number; message: string };
+type RequestError = { status: number; message: string; code?: string };
 
 function normalizeRequestError(error: unknown): RequestError {
   if (!axios.isAxiosError(error)) return { status: 500, message: 'Não foi possível carregar as despesas.' };
-  const data = error.response?.data as { message?: string; detail?: string } | undefined;
+  const data = error.response?.data as {
+    message?: string;
+    detail?: string;
+    error?: { code?: string; message?: string };
+  } | undefined;
+  if (data?.error?.message) {
+    return { status: error.response?.status ?? 503, message: data.error.message, code: data.error.code };
+  }
   return { status: error.response?.status ?? 503, message: data?.message ?? data?.detail ?? 'Serviço temporariamente indisponível.' };
 }
 
@@ -182,6 +189,6 @@ export default function Expenses() {
 }
 
 function CommitmentError({ error, onRetry }: { error: RequestError; onRetry: () => void }) {
-  const content = getCommitmentErrorContent(error.status, error.message);
+  const content = getCommitmentErrorContent(error.status, error.message, error.code);
   return <Alert variant="destructive" className="panel p-6"><AlertTitle>{content.title}</AlertTitle><AlertDescription><p>{content.description}</p><Button variant="outline" className="mt-3" onClick={() => content.href ? window.location.assign(content.href) : onRetry()}>{content.action}</Button></AlertDescription></Alert>;
 }
