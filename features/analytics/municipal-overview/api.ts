@@ -6,7 +6,8 @@ declare module 'axios' {
   interface AxiosRequestConfig { meta?: { allowOnboarding?: boolean } }
 }
 
-export const MUNICIPAL_OVERVIEW_PATH = '/analytics/tce/overview/municipal';
+// The backend contract intentionally spells this path as `munipal`.
+export const MUNICIPAL_OVERVIEW_PATH = '/analytics/tce/overview/munipal';
 export const MUNICIPAL_OVERVIEW_BFF_PATH = '/api/analytics/tce/overview/municipal';
 
 export function toMunicipalOverviewApiParams(input: MunicipalOverviewInput): MunicipalOverviewApiParams {
