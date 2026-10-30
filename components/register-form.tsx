@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input"
 import { authSchema, type AuthFormData } from "@/features/auth/schemas/auth.schema"
 
 interface RegisterFormProps {
-  onSubmitAction: (data: AuthFormData) => Promise<void>
+  onSubmitAction: (data: AuthFormData) => Promise<void | { loginRequired?: boolean }>
 }
 
 export function RegisterForm({ onSubmitAction }: RegisterFormProps) {
@@ -26,9 +26,14 @@ export function RegisterForm({ onSubmitAction }: RegisterFormProps) {
   async function submit(data: AuthFormData) {
     setIsSubmitting(true)
     try {
-      await onSubmitAction(data)
-      toast.success("Conta criada com sucesso. Entre para continuar.")
-      router.push("/login")
+      const result = await onSubmitAction(data)
+      if (result?.loginRequired) {
+        toast.success("Conta criada. Entre para escolher seu perfil.")
+        router.replace("/login?returnTo=%2Fassinatura")
+        return
+      }
+      toast.success("Conta criada com sucesso!")
+      router.replace("/assinatura")
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível criar sua conta. Tente novamente.")
     } finally {

@@ -38,7 +38,7 @@ describe('as cinco operações de billing', () => {
 
   it('POST /admin/billing/products cria produto e primeiro preço', async () => {
     mock.onPost(`${BACKEND}/admin/billing/products`).reply(201, product);
-    const body = { code: 'ANALYTICS', name: 'Analytics', description: 'Acesso aos indicadores e análises do TCE-CE', amountInCents: 4990, currency: 'BRL', interval: 'month' };
+    const body = { code: 'ANALYTICS', name: 'Analytics', description: 'Acesso aos indicadores e análises do TCE-CE', amountInCents: 4990 };
     const response = await billingHandlers.createProduct(request('POST', body));
     expect(response.status).toBe(201);
     expect(JSON.parse(mock.history.post[0].data)).toEqual(body);
@@ -47,9 +47,9 @@ describe('as cinco operações de billing', () => {
 
   it('POST /admin/billing/products/{id}/prices cria preço', async () => {
     mock.onPost(`${BACKEND}/admin/billing/products/${PRODUCT_ID}/prices`).reply(201, product.prices[0]);
-    const response = await billingHandlers.createPrice(request('POST', { amountInCents: 49900, currency: 'BRL', interval: 'year' }), PRODUCT_ID);
+    const response = await billingHandlers.createPrice(request('POST', { amountInCents: 49900 }), PRODUCT_ID);
     expect(response.status).toBe(201);
-    expect(JSON.parse(mock.history.post[0].data)).toEqual({ amountInCents: 49900, currency: 'BRL', interval: 'year' });
+    expect(JSON.parse(mock.history.post[0].data)).toEqual({ amountInCents: 49900 });
   });
 
   it('PATCH /admin/billing/products/{id} atualiza produto', async () => {
@@ -85,15 +85,17 @@ describe('proteção e erros', () => {
 
   it('valida identificadores e corpo antes de chamar o backend', async () => {
     expect((await billingHandlers.archiveProduct(request('DELETE'), 'abc')).status).toBe(400);
-    const invalid = await billingHandlers.createPrice(request('POST', { amountInCents: -10, currency: 'USD', interval: 'week' }), PRODUCT_ID);
+    const invalidProduct = await billingHandlers.createProduct(request('POST', { code: 'ANALYTICS2', name: 'Analytics 2', description: 'Acesso aos indicadores', amountInCents: 4990 }));
+    expect(invalidProduct.status).toBe(422);
+    const invalid = await billingHandlers.createPrice(request('POST', { amountInCents: -10 }), PRODUCT_ID);
     expect(invalid.status).toBe(422);
-    expect((await invalid.json()).fields.map((field: { path: string }) => field.path)).toEqual(expect.arrayContaining(['amountInCents', 'currency', 'interval']));
+    expect((await invalid.json()).fields.map((field: { path: string }) => field.path)).toEqual(expect.arrayContaining(['amountInCents']));
     expect(mock.history.post).toHaveLength(0);
   });
 
   it('traduz erros da API em mensagens compreensíveis', async () => {
     mock.onPost(`${BACKEND}/admin/billing/products`).reply(409, {});
-    const body = { code: 'ANALYTICS', name: 'Analytics', description: 'Acesso aos indicadores', amountInCents: 4990, currency: 'BRL', interval: 'month' };
+    const body = { code: 'ANALYTICS', name: 'Analytics', description: 'Acesso aos indicadores', amountInCents: 4990 };
     expect(await (await billingHandlers.createProduct(request('POST', body))).json()).toMatchObject({ message: 'Já existe um produto com este código.' });
     mock.onPatch(`${BACKEND}/admin/billing/prices/${PRICE_ID}`).reply(400, { message: ['amountInCents must be a positive number'] });
     expect(await (await billingHandlers.replacePrice(request('PATCH', { amountInCents: 5990 }), PRICE_ID)).json()).toMatchObject({ message: 'amountInCents must be a positive number' });
@@ -110,10 +112,11 @@ describe('formulários e tela', () => {
     expect(parseBrlToCents('abc')).toBeNaN();
   });
 
-  it('valida código, moeda e periodicidade do produto', () => {
-    const parsed = createProductSchema.parse({ code: 'analytics', name: 'Analytics', description: 'Acesso aos indicadores', amountInCents: '49,90', currency: 'BRL', interval: 'month' });
+  it('valida os campos do produto e converte reais em centavos', () => {
+    const parsed = createProductSchema.parse({ code: 'analytics', name: 'Analytics', description: 'Acesso aos indicadores', amountInCents: '49,90' });
     expect(parsed).toMatchObject({ code: 'ANALYTICS', amountInCents: 4990 });
-    expect(createProductSchema.safeParse({ ...parsed, code: 'com espaço', amountInCents: '0', interval: 'week' }).success).toBe(false);
+    expect(createProductSchema.safeParse({ ...parsed, code: 'ANALYTICS2' }).success).toBe(false);
+    expect(createProductSchema.safeParse({ ...parsed, code: 'com espaço', amountInCents: '0' }).success).toBe(false);
   });
 
   it('aplica a substituição de preço nos dois formatos de resposta', () => {

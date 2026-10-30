@@ -88,3 +88,34 @@ O overview apresenta o valor informado pelo serviço para os elementos de despes
 Executar `npm test` e abrir a Visão Geral analítica para conferir os valores por elemento de despesa.
 
 Validação final: `npx.cmd tsc --noEmit` passou sem erros, assim como a suíte completa `npm.cmd test` (29 arquivos, 200 testes).
+
+## 30 de outubro de 2026 — Alinhamento da criação de produtos e preços ao contrato de billing
+
+### Contexto e problema
+
+Na tela `/admin/precos`, os formulários coletavam moeda e periodicidade embora o contrato de `api-frontend.md` não ofereça esses campos nas rotas de criação. As rotas locais validavam os corpos com Zod, que remove campos desconhecidos antes de encaminhá-los; portanto, esses valores extras da interface não chegavam ao backend. A inspeção dos logs do backend em execução identificou uma tentativa com código `ANALYTICS2`. O serviço aceita somente `ANALYTICS`, `OPPORTUNITIES`, `BUNDLE` e `TEAMS`; o controller lançava um `ZodError` não mapeado, que virava 500 e era mostrado pelo frontend como 502.
+
+### Solução e decisões técnicas
+
+Os tipos, esquemas de validação e formulários agora representam somente os campos documentados. A escolha de moeda e periodicidade foi removida para não sugerir opções que as rotas de criação não aceitam; o texto informa a periodicidade mensal mostrada no exemplo de resposta do contrato. O código do produto agora é validado contra o enum atualmente aceito pelo backend, tanto no formulário quanto na rota local, impedindo que códigos como `ANALYTICS2` cheguem ao controller e terminem em 500. O repositório demonstrativo também usa periodicidade mensal por padrão. As rotas, autenticação, unidades em centavos e formatos de resposta permanecem conforme o contrato.
+
+### Arquivos afetados
+
+- `features/admin/billing/types.ts` — restringe os DTOs de criação aos campos documentados;
+- `features/admin/billing/schemas.ts` — valida os corpos e limita o código do produto ao enum do backend;
+- `features/admin/billing/components/billing-forms.tsx` — remove controles não suportados e informa periodicidade mensal;
+- `features/admin/billing/demo-billing.ts` — alinha a criação simulada ao padrão mensal;
+- `features/admin/billing/billing.test.ts` — atualiza os exemplos de payload esperados;
+- `docs/branch-updates/develop.md` — registra a alteração.
+
+### Comportamento esperado
+
+Criar produto envia `POST /admin/billing/products` com `{ code, name, description, amountInCents }`; código fora de `ANALYTICS`, `OPPORTUNITIES`, `BUNDLE` e `TEAMS` é rejeitado localmente com erro de validação 422. Adicionar preço envia `POST /admin/billing/products/:id/prices` com `{ amountInCents }`. O valor continua sendo convertido para centavos antes da chamada.
+
+### Validações e limitações
+
+O teste de billing passou (13 testes); ESLint dos arquivos alterados e `tsc --noEmit` passaram; `git diff --check` passou. O contrato foi comparado ao arquivo `api-frontend.md` fornecido. O ajuste elimina controles não suportados, mas não confirma nem corrige a causa do erro 5xx. Para identificar a falha do backend/Stripe é necessário o log ou corpo original da resposta e uma chamada autenticada real. A documentação não especifica criação de preço anual nessas rotas.
+
+### Como demonstrar
+
+Na tela `/admin/precos`, abrir Novo produto e confirmar que há apenas código, nome, descrição e valor do primeiro preço, com a indicação de cobrança mensal. Criar o produto e conferir no Network o `POST /api/admin/billing/products` e o encaminhamento do mesmo corpo documentado. Em seguida, adicionar preço e conferir que o corpo contém apenas `amountInCents`.
