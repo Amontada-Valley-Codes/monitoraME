@@ -52,7 +52,7 @@ function BillingCatalog({ demoSession }: { demoSession: boolean }) {
   const visible = tab === 'active' ? active : archived;
 
   return (
-    <div className="mx-auto max-w-[1480px]">
+    <div className="mx-auto max-w-370">
       <AdminPageHeader title="Produtos e preços" description="Catálogo de billing usado na contratação dos planos.">
         <div className="flex flex-wrap items-center gap-2">
           {state.status === 'ready' && state.source === 'demo' && <Badge variant="secondary">Dados demonstrativos</Badge>}

@@ -26,7 +26,7 @@ export type BillingProduct = {
  * Corpos das requisições. Enviam apenas campos editáveis, no mesmo formato das respostas;
  * identificadores vão sempre na rota.
  */
-export type CreateProductDto = { code: string; name: string; description: string; amountInCents: number; currency: BillingCurrency; interval: BillingInterval };
-export type CreatePriceDto = { amountInCents: number; currency: BillingCurrency; interval: BillingInterval };
+export type CreateProductDto = { code: string; name: string; description: string; amountInCents: number };
+export type CreatePriceDto = { amountInCents: number };
 export type UpdateProductDto = { name: string; description: string };
 export type ReplacePriceDto = { amountInCents: number };
