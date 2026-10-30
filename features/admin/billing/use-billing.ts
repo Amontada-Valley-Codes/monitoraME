@@ -14,6 +14,8 @@ type State =
 export const upsertProduct = (products: BillingProduct[], product: BillingProduct) =>
   products.some((item) => item.id === product.id) ? products.map((item) => (item.id === product.id ? product : item)) : [...products, product];
 
+const uniqueProducts = (products: BillingProduct[]) => [...new Map(products.map((product) => [product.id, product])).values()];
+
 export const addPrice = (products: BillingProduct[], price: BillingPrice) =>
   products.map((item) => (item.id === price.productId ? { ...item, prices: [...item.prices.filter((entry) => entry.id !== price.id), price] } : item));
 
@@ -26,7 +28,20 @@ export const applyReplacedPrice = (products: BillingProduct[], previousId: strin
   });
 
 export const archiveLocally = (products: BillingProduct[], productId: string, returned: BillingProduct | null) =>
-  products.map((item) => (item.id !== productId ? item : returned && returned.id === productId ? returned : { ...item, active: false }));
+  products.map((item) => item.id !== productId ? item : {
+    ...item,
+    ...returned,
+    active: false,
+    prices: (returned?.prices.length ? returned.prices : item.prices).map((price) => ({ ...price, active: false })),
+  });
+
+const restoreLocally = (products: BillingProduct[], productId: string, returned: BillingProduct) =>
+  products.map((item) => item.id !== productId ? item : {
+    ...item,
+    ...returned,
+    active: true,
+    prices: (returned.prices.length ? returned.prices : item.prices).map((price) => ({ ...price, active: true })),
+  });
 
 /**
  * Na sessão demonstrativa (desenvolvimento, sem login real) as rotas protegidas respondem 401:
@@ -40,17 +55,18 @@ export function useBilling(demoSession: boolean) {
   const load = useCallback(async (notify: boolean) => {
     setState({ status: 'loading' });
     try {
-      const products = await apiBillingRepository.listProducts();
+      const [active, archived] = await Promise.all([apiBillingRepository.listProducts(), apiBillingRepository.listArchivedProducts()]);
       repository.current = apiBillingRepository;
-      setState({ status: 'ready', products, source: 'api' });
+      setState({ status: 'ready', products: uniqueProducts([...active, ...archived]), source: 'api' });
       if (notify) toast.success('Catálogo sincronizado com a API.');
     } catch (error) {
-      if (!demoSession && error instanceof BillingApiError && (error.status === 401 || error.status === 403)) {
-        setState({ status: 'error', message: error.message });
+      if (!demoSession) {
+        setState({ status: 'error', message: error instanceof BillingApiError ? error.message : 'Não foi possível carregar os produtos e preços.' });
         return;
       }
       repository.current = demo;
-      setState({ status: 'ready', products: await demo.listProducts(), source: 'demo' });
+      const [active, archived] = await Promise.all([demo.listProducts(), demo.listArchivedProducts()]);
+      setState({ status: 'ready', products: uniqueProducts([...active, ...archived]), source: 'demo' });
       if (notify) toast.info('API de billing indisponível. Exibindo catálogo demonstrativo.');
     }
   }, [demo, demoSession]);
@@ -75,9 +91,11 @@ export function useBilling(demoSession: boolean) {
   return {
     state,
     reload: () => load(true),
+    restoreProduct: (productId: string) => run(() => repository.current.restoreProduct(productId), (product) => update((list) => restoreLocally(list, productId, product)), 'Produto restaurado. Todos os preços associados foram reativados.'),
+    permanentlyDeleteProduct: (productId: string) => run(() => repository.current.permanentlyDeleteProduct(productId), () => update((list) => list.filter((product) => product.id !== productId)), 'Produto removido do cadastro local.'),
     createProduct: (dto: CreateProductDto) => run(() => repository.current.createProduct(dto), (product) => update((list) => upsertProduct(list, product)), `Produto ${dto.name} criado com o primeiro preço.`),
     createPrice: (productId: string, dto: CreatePriceDto) => run(() => repository.current.createPrice(productId, dto), (price) => update((list) => addPrice(list, price)), 'Preço adicionado ao produto.'),
-    updateProduct: (productId: string, dto: UpdateProductDto) => run(() => repository.current.updateProduct(productId, dto), (product) => update((list) => list.map((item) => (item.id === productId ? { ...item, ...product, prices: product.prices ?? item.prices } : item))), 'Produto atualizado.'),
+    updateProduct: (productId: string, dto: UpdateProductDto) => run(() => repository.current.updateProduct(productId, dto), (product) => update((list) => list.map((item) => (item.id === productId ? { ...item, ...product, prices: product.prices.length ? product.prices : item.prices } : item))), 'Produto atualizado.'),
     archiveProduct: (productId: string) => run(() => repository.current.archiveProduct(productId), (product) => update((list) => archiveLocally(list, productId, product)), 'Produto arquivado. Ele deixa de ser oferecido, mas o histórico é mantido.'),
     replacePrice: (priceId: string, dto: ReplacePriceDto) => run(() => repository.current.replacePrice(priceId, dto), (price) => update((list) => applyReplacedPrice(list, priceId, price)), 'Valor do preço substituído.'),
   };

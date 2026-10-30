@@ -8,7 +8,7 @@ type ApiDocument = { id: string; fileName: string; mimeType: string; size: numbe
 export type ApiAccessRequest = {
   id: string;
   status: string;
-  company: { id: string; name: string; cnpj: string; tradeName?: string | null; companySize?: string | null };
+  company: { id: string; legalName: string; cnpj: string; tradeName?: string | null; companySize?: string | null };
   documents?: ApiDocument[] | Record<string, ApiDocument>;
   reviewComment?: string | null;
   reviewedAt?: string | null;
@@ -22,7 +22,7 @@ export type ApiRevocation = {
   reversedAt: string | null;
   reversalJustification: string | null;
 };
-type Page<T> = { data: T[]; meta: { page: number; perPage: number; total: number } };
+type Page<T> = { data: T[]; meta: { page: number; perPage: number; total: number; totalPages: number } };
 
 export interface CnpjReviewRepository {
   listReviews(): Promise<CnpjCardReview[]>;
@@ -41,7 +41,7 @@ const SIZES = new Set(['MEI', 'ME', 'EPP', 'GOV']);
 const ADMIN_NAME = 'Administração MonitoraME';
 
 const documentsOf = (documents: ApiAccessRequest['documents']): CnpjCardDocument[] =>
-  (Array.isArray(documents) ? documents : Object.values(documents ?? {})).map((doc) => ({
+  (Array.isArray(documents) ? documents : Object.values(documents ?? {})).filter((doc): doc is ApiDocument => Boolean(doc && typeof doc === 'object')).map((doc) => ({
     id: doc.id, file_name: doc.fileName, mime_type: doc.mimeType, size_in_bytes: doc.size, url: doc.url ?? null,
   }));
 
@@ -49,9 +49,11 @@ const documentsOf = (documents: ApiAccessRequest['documents']): CnpjCardDocument
 export function mapAccessRequest(item: ApiAccessRequest, revocations: ApiRevocation[]): CnpjCardReview {
   const active = revocations.find((revocation) => revocation.active);
   const validated = item.status === 'APPROVED';
+  const rejected = item.status === 'REJECTED';
+  const companyName = item.company.legalName;
   const trail: Omit<AuditEntry, 'id'>[] = [];
-  if (item.createdAt) trail.push({ action: 'document_submitted', actor_name: item.company.name, occurred_at: item.createdAt });
-  if (validated && item.reviewedAt) trail.push({ action: 'verification_validated', actor_name: ADMIN_NAME, occurred_at: item.reviewedAt, reason: item.reviewComment ?? null });
+  if (item.createdAt) trail.push({ action: 'document_submitted', actor_name: companyName, occurred_at: item.createdAt });
+  if ((validated || rejected) && item.reviewedAt) trail.push({ action: validated ? 'verification_validated' : 'access_rejected', actor_name: ADMIN_NAME, occurred_at: item.reviewedAt, reason: item.reviewComment ?? null });
   [...revocations].reverse().forEach((revocation) => {
     trail.push({ action: 'access_revoked', actor_name: ADMIN_NAME, occurred_at: revocation.revokedAt, reason: revocation.reason });
     if (revocation.reversedAt) trail.push({ action: 'revocation_reverted', actor_name: ADMIN_NAME, occurred_at: revocation.reversedAt, reason: revocation.reversalJustification });
@@ -61,7 +63,7 @@ export function mapAccessRequest(item: ApiAccessRequest, revocations: ApiRevocat
   return {
     id: item.id,
     company_id: item.company.id,
-    company_name: item.company.name,
+    company_name: companyName,
     cnpj: formatCnpj(item.company.cnpj),
     protocol: null,
     trade_name: item.company.tradeName ?? null,
@@ -69,10 +71,11 @@ export function mapAccessRequest(item: ApiAccessRequest, revocations: ApiRevocat
     address_label: null,
     submitted_at: item.createdAt ?? null,
     payment: null,
-    access: active ? { status: 'revoked', revoked_at: active.revokedAt } : { status: 'unknown', revoked_at: null },
+    access: active ? { status: 'revoked', revoked_at: active.revokedAt } : { status: validated ? 'active' : 'inactive', revoked_at: null },
     verification: active
       ? { status: 'access_revoked', reviewed_at: active.revokedAt, reviewer_name: ADMIN_NAME, notes: active.reason }
-      : { status: validated ? 'validated' : 'awaiting_review', reviewed_at: item.reviewedAt ?? null, reviewer_name: validated ? ADMIN_NAME : null, notes: item.reviewComment ?? null },
+      : { status: validated ? 'validated' : rejected ? 'rejected' : 'awaiting_review', reviewed_at: item.reviewedAt ?? null, reviewer_name: validated || rejected ? ADMIN_NAME : null, notes: item.reviewComment ?? null },
+    approval_available: item.status === 'UNDER_REVIEW',
     documents: documentsOf(item.documents),
     audit_trail: trail.map((entry, index) => ({ id: `${item.id}-a${trail.length - index}`, ...entry })),
   };
@@ -95,12 +98,22 @@ const revocationsPath = (companyId: string) => `/companies/${encodeURIComponent(
 
 export const apiCnpjReviewRepository: CnpjReviewRepository = {
   async listReviews() {
-    const [pending, completed] = await Promise.all(
-      (['pending', 'completed'] as const).map((status) => call<Page<ApiAccessRequest>>(`/access-requests?status=${status}&page=1&perPage=100`)),
-    );
-    const items = [...pending.data, ...completed.data];
+    const listAll = async (status: 'pending' | 'completed') => {
+      const items: ApiAccessRequest[] = [];
+      let page = 1;
+      let totalPages = 1;
+      do {
+        const result = await call<Page<ApiAccessRequest>>(`/access-requests?status=${status}&page=${page}&perPage=100`);
+        items.push(...result.data);
+        totalPages = result.meta.totalPages;
+        page += 1;
+      } while (page <= totalPages);
+      return items;
+    };
+    const [pending, completed] = await Promise.all([listAll('pending'), listAll('completed')]);
+    const items = [...pending, ...completed];
     const companyIds = [...new Set(items.map((item) => item.company.id))];
-    const histories = new Map(await Promise.all(companyIds.map(async (id) => [id, await call<ApiRevocation[]>(revocationsPath(id)).catch(() => [])] as const)));
+    const histories = new Map(await Promise.all(companyIds.map(async (id) => [id, await call<ApiRevocation[]>(revocationsPath(id))] as const)));
     return items.map((item) => mapAccessRequest(item, histories.get(item.company.id) ?? []));
   },
   async validate(review, payload) {

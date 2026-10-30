@@ -64,6 +64,7 @@ const id = (value: string) => encodeURIComponent(value);
 export const billingHandlers = {
   /** Não há listagem administrativa: o catálogo vem de GET /subscriptions/plans (somente produtos ativos). */
   list: (request: NextRequest) => forward(request, 'GET', '/subscriptions/plans'),
+  listArchived: (request: NextRequest) => forward(request, 'GET', '/admin/billing/products/archived'),
 
   async createProduct(request: NextRequest) {
     const auth = requireAdmin(request);
@@ -89,6 +90,14 @@ export const billingHandlers = {
   /** A API arquiva (active=false); a interface nunca trata como exclusão definitiva. */
   archiveProduct(request: NextRequest, productId: string) {
     return guard(request, productId) ?? forward(request, 'DELETE', `/admin/billing/products/${id(productId)}`);
+  },
+
+  restoreProduct(request: NextRequest, productId: string) {
+    return guard(request, productId) ?? forward(request, 'PATCH', `/admin/billing/products/${id(productId)}/restore`);
+  },
+
+  permanentlyDeleteProduct(request: NextRequest, productId: string) {
+    return guard(request, productId) ?? forward(request, 'DELETE', `/admin/billing/products/${id(productId)}/permanent`);
   },
 
   async replacePrice(request: NextRequest, priceId: string) {

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BadgeDollarSign, BarChart3, Building2, FileSearch, LayoutDashboard, Radar, type LucideIcon } from 'lucide-react';
+import { BadgeDollarSign, BarChart3, Building2, FileSearch, LayoutDashboard, Radar, UserPlus, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/shared/components/logo';
 
@@ -13,6 +13,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: '/admin/empresas', label: 'Empresas', icon: Building2 },
   { href: '/admin/precos', label: 'Preços', icon: BadgeDollarSign },
   { href: '/admin/access-requests', label: 'Cartões CNPJ', icon: FileSearch },
+  { href: '/admin/contas', label: 'Administradores', icon: UserPlus },
 ];
 
 const PLATFORM_NAV: NavItem[] = [

@@ -51,6 +51,7 @@ export function createDemoBillingRepository(latency = 300): BillingRepository {
 
   return {
     async listProducts() { await pause(); return JSON.parse(JSON.stringify(products)); },
+    async listArchivedProducts() { await pause(); return JSON.parse(JSON.stringify(products.filter((product) => !product.active))); },
     async createProduct(dto) {
       await pause();
       if (products.some((item) => item.code === dto.code)) throw new BillingApiError(409, 'Já existe um produto com este código.');
@@ -74,6 +75,16 @@ export function createDemoBillingRepository(latency = 300): BillingRepository {
       await pause();
       const product = find(productId);
       return save({ ...product, active: false, prices: product.prices.map((item) => ({ ...item, active: false })) });
+    },
+    async restoreProduct(productId) {
+      await pause();
+      const product = find(productId);
+      return save({ ...product, active: true, prices: product.prices.map((item) => ({ ...item, active: true })) });
+    },
+    async permanentlyDeleteProduct(productId) {
+      await pause();
+      find(productId);
+      products = products.filter((product) => product.id !== productId);
     },
     async replacePrice(priceId, dto) {
       await pause();
