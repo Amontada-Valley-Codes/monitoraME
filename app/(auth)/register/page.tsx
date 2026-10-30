@@ -1,5 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
+import { cookies } from "next/headers"
 import type { Metadata } from "next"
 
 import { RegisterForm } from "@/components/register-form"
@@ -25,6 +26,16 @@ export default function RegisterPage() {
       if (error instanceof ApiError && error.status === 409) throw new Error("E-mail ou CPF já cadastrado.")
       if (error instanceof ApiError) throw new Error(error.message)
       throw error
+    }
+
+    try {
+      const { accessToken, refreshToken } = await apiService.login({ email: data.email, password: data.senha })
+      const cookieStore = await cookies()
+      const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === "production", path: "/", sameSite: "lax" as const }
+      cookieStore.set({ name: "access_token", value: accessToken, ...cookieOptions, maxAge: 60 * 15 })
+      cookieStore.set({ name: "refresh_token", value: refreshToken, ...cookieOptions, maxAge: 60 * 60 * 24 * 7 })
+    } catch {
+      return { loginRequired: true }
     }
   }
 
