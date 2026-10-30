@@ -1,14 +1,19 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, BarChart3, Building2, CheckCircle2, Landmark, Radar } from 'lucide-react';
+import { AlertCircle, ArrowRight, BarChart3, Building2, CheckCircle2, Landmark, Loader2, Radar, RefreshCw } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatCents } from '@/features/admin/billing/schemas';
-import { chargedPrice, planForProfile, SUBSCRIPTION_PROFILES, type SubscriptionProfile } from '../profiles';
+import { LOGIN_PATH } from '@/shared/auth/config';
+import { saveReturnTo } from '@/shared/auth/return-to';
+import { planAvailability, planName, SUBSCRIPTION_PROFILES, type SubscriptionProfile } from '../profiles';
 import { usePlans, useSubscription } from '../use-subscription';
+
+const CHOICE_PATH = '/assinatura';
 
 const COMPANY_REGISTRATION_PATH = '/request-access/company';
 
@@ -24,6 +29,7 @@ const nextStep: Record<SubscriptionProfile, { href: string; label: string; hint:
 export function ProfileChoice() {
   const plans = usePlans();
   const { subscription, isLoading, can } = useSubscription();
+  const failure = plans.data?.source === 'demo' ? plans.data : null;
 
   return (
     <section className="mx-auto max-w-4xl" aria-labelledby="profile-choice-title">
@@ -38,8 +44,28 @@ export function ProfileChoice() {
       {subscription && (
         <p className="mx-auto mt-6 flex w-fit items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm" role="status">
           <CheckCircle2 className="size-4 text-success" aria-hidden />
-          Plano atual: <strong>{subscription.planCode}</strong>
+          Plano atual: <strong>{planName(plans.data, subscription.planCode)}</strong>
         </p>
+      )}
+
+      {failure && (
+        <Alert variant="destructive" className="mx-auto mt-6 max-w-2xl">
+          <AlertCircle />
+          <AlertTitle>Não foi possível carregar os planos</AlertTitle>
+          <AlertDescription>
+            {failure.status === 401 ? 'Sua sessão expirou. Entre novamente para ver os planos e contratar.' : failure.message}
+            {failure.status === 401 ? (
+              <Button asChild size="sm" variant="outline" className="mt-2">
+                <Link href={LOGIN_PATH} onClick={() => saveReturnTo(CHOICE_PATH)}>Entrar novamente</Link>
+              </Button>
+            ) : (
+              <Button size="sm" variant="outline" className="mt-2" onClick={() => void plans.refetch()} disabled={plans.isFetching}>
+                {plans.isFetching ? <Loader2 className="animate-spin" /> : <RefreshCw />}
+                Tentar novamente
+              </Button>
+            )}
+          </AlertDescription>
+        </Alert>
       )}
 
       <div className="mt-8 grid gap-5 md:grid-cols-2">
@@ -47,10 +73,10 @@ export function ProfileChoice() {
           const config = SUBSCRIPTION_PROFILES[profile];
           const Icon = PROFILE_ICONS[profile];
           const ModuleIcon = MODULE_ICONS[profile];
-          const plan = plans.data ? planForProfile(plans.data.plans, profile) : null;
-          const price = plan ? chargedPrice(plan) : null;
+          const availability = planAvailability(plans.data, profile);
           const active = can(config.entitlement);
           const step = nextStep[profile];
+          const canContinue = availability.status === 'available' && !isLoading;
 
           return (
             <Card key={profile} className="flex flex-col gap-5 p-6">
@@ -69,26 +95,35 @@ export function ProfileChoice() {
                 Libera o {config.module}
               </p>
               <div className="mt-auto space-y-3 border-t pt-5">
-                {plans.isLoading ? (
+                {availability.status === 'loading' ? (
                   <Skeleton className="h-7 w-32" />
-                ) : price ? (
+                ) : availability.status === 'available' ? (
                   <p className="text-sm text-muted-foreground">
-                    <strong className="metric text-2xl text-foreground">{formatCents(price.amountInCents)}</strong> /mês
-                    {plans.data?.source === 'demo' && <Badge variant="outline" className="ml-2 align-middle">Dados demonstrativos</Badge>}
+                    <strong className="metric text-2xl text-foreground">{formatCents(availability.price.amountInCents)}</strong> /{availability.price.interval === 'year' ? 'ano' : 'mês'}
                   </p>
                 ) : (
-                  <p className="text-sm text-muted-foreground">Valor informado na etapa de pagamento.</p>
+                  <p className="text-sm font-medium text-muted-foreground">
+                    {availability.status === 'error' ? 'Valor indisponível no momento' : 'Plano indisponível no momento'}
+                  </p>
                 )}
                 {active ? (
                   <Button asChild className="w-full" variant="outline">
                     <Link href={config.modulePath}>Acessar o {config.module} <ArrowRight data-icon="inline-end" /></Link>
                   </Button>
-                ) : (
-                  <Button asChild className="w-full" disabled={isLoading}>
+                ) : canContinue ? (
+                  <Button asChild className="w-full">
                     <Link href={step.href}>{step.label} <ArrowRight data-icon="inline-end" /></Link>
                   </Button>
+                ) : (
+                  <Button className="w-full" disabled>
+                    {step.label} <ArrowRight data-icon="inline-end" />
+                  </Button>
                 )}
-                {!active && <p className="text-xs text-muted-foreground">{step.hint}</p>}
+                {!active && (
+                  <p className="text-xs text-muted-foreground">
+                    {availability.status === 'unavailable' ? 'Esta assinatura ainda não está no catálogo. Tente novamente mais tarde ou fale com o suporte.' : step.hint}
+                  </p>
+                )}
               </div>
             </Card>
           );

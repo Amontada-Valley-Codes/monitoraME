@@ -1,4 +1,4 @@
-import type { CurrentSubscription, Entitlement, SubscriptionPlan, SubscriptionPrice } from './types';
+import type { CurrentSubscription, Entitlement, PlansCatalog, SubscriptionPlan, SubscriptionPrice } from './types';
 
 export type SubscriptionProfile = 'gestor' | 'empresa';
 
@@ -49,7 +49,26 @@ export const chargedPrice = (plan: SubscriptionPlan): SubscriptionPrice | null =
   return active.find((price) => price.interval === 'month') ?? active[0] ?? null;
 };
 
-export const profileForPlanCode = (code: string): SubscriptionProfile | null =>
+export type PlanAvailability =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'unavailable' }
+  | { status: 'available'; plan: SubscriptionPlan; price: SubscriptionPrice };
+
+/** Estado do card de um perfil. O catálogo demonstrativo indica falha na API, então não oferece contratação. */
+export const planAvailability = (catalog: PlansCatalog | undefined, profile: SubscriptionProfile): PlanAvailability => {
+  if (!catalog) return { status: 'loading' };
+  if (catalog.source === 'demo') return { status: 'error' };
+  const plan = planForProfile(catalog.plans, profile);
+  const price = plan ? chargedPrice(plan) : null;
+  return plan && price ? { status: 'available', plan, price } : { status: 'unavailable' };
+};
+
+/** Nome do plano atual para exibição; usa o código quando o plano não está no catálogo ativo. */
+export const planName = (catalog: PlansCatalog | undefined, code: string) =>
+  (catalog?.source === 'api' ? catalog.plans.find((plan) => plan.code === code)?.name : undefined) ?? code;
+
+export const profileForPlanCode =(code: string): SubscriptionProfile | null =>
   (Object.keys(SUBSCRIPTION_PROFILES) as SubscriptionProfile[]).find((profile) => SUBSCRIPTION_PROFILES[profile].planCodes.includes(code)) ?? null;
 
 export const hasEntitlement = (subscription: CurrentSubscription | null, entitlement: Entitlement) =>
