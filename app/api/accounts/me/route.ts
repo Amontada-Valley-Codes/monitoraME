@@ -1,12 +1,13 @@
 import axios from 'axios';
 import { NextRequest, NextResponse } from 'next/server';
 import { getBackendApiUrl } from '../../../../lib/http/service-urls.server';
+import { clearSessionCookies, rotateSessionTokens, setSessionCookies, type SessionTokens } from '../../../../lib/http/session-tokens.server';
+import { isSessionRejected } from '../../../../shared/auth/refresh-failure';
 
 const BACKEND_URL = getBackendApiUrl();
 const privateHeaders = { 'cache-control': 'private, no-store' };
 
 type AccountMe = { name: string; email: string };
-type Tokens = { accessToken: string; refreshToken: string };
 
 function accountFields(data: unknown): AccountMe | null {
   if (!data || typeof data !== 'object') return null;
@@ -47,26 +48,31 @@ export async function GET(request: NextRequest) {
   }
 
   if (!refreshToken) return unauthorized();
+  let tokens: SessionTokens;
   try {
-    const { data: tokens } = await axios.post<Tokens>(`${BACKEND_URL}/sessions/refresh`, { refreshToken }, { timeout: 15_000 });
-    const account = await requestAccount(tokens.accessToken);
-    if (!account) return NextResponse.json({ message: 'A resposta da conta está incompleta.' }, { status: 502, headers: privateHeaders });
-    const response = NextResponse.json(account, { headers: privateHeaders });
-    const secure = process.env.NODE_ENV === 'production';
-    response.cookies.set('access_token', tokens.accessToken, { httpOnly: true, secure, sameSite: 'lax', path: '/', maxAge: 60 * 15 });
-    response.cookies.set('refresh_token', tokens.refreshToken, { httpOnly: true, secure, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 7 });
-    return response;
+    tokens = await rotateSessionTokens(refreshToken);
   } catch (error) {
-    const status = axios.isAxiosError(error) ? error.response?.status : undefined;
-    if (status === 401) {
-      const response = unauthorized();
-      response.cookies.delete('access_token');
-      response.cookies.delete('refresh_token');
-      return response;
-    }
-    if (axios.isAxiosError(error) && error.response) {
-      return NextResponse.json({ message: 'Não foi possível carregar os dados da conta.' }, { status: error.response.status, headers: privateHeaders });
-    }
-    return NextResponse.json({ message: 'Não foi possível carregar os dados da conta.' }, { status: 503, headers: privateHeaders });
+    if (!isSessionRejected(error)) return accountError(error);
+    const response = unauthorized();
+    clearSessionCookies(response.cookies);
+    return response;
   }
+
+  // O par novo precisa chegar ao navegador mesmo se a conta falhar: o refresh antigo já foi rotacionado no backend.
+  let response: NextResponse;
+  try {
+    const account = await requestAccount(tokens.accessToken);
+    response = account
+      ? NextResponse.json(account, { headers: privateHeaders })
+      : NextResponse.json({ message: 'A resposta da conta está incompleta.' }, { status: 502, headers: privateHeaders });
+  } catch (error) {
+    response = accountError(error);
+  }
+  setSessionCookies(response.cookies, tokens);
+  return response;
+}
+
+function accountError(error: unknown) {
+  const status = axios.isAxiosError(error) && error.response ? error.response.status : 503;
+  return NextResponse.json({ message: 'Não foi possível carregar os dados da conta.' }, { status, headers: privateHeaders });
 }
