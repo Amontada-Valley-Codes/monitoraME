@@ -17,7 +17,7 @@ export async function fetchPipelineOverview(
   const params = validateOverviewParams(input);
 
   try {
-    const response = await pipelineApi.get<unknown>('/analytics/tce/overview', {
+    const response = await pipelineApi.get<unknown>('/pipeline/tce/overview', {
       params,
     });
     const payload = response.data !== null && typeof response.data === 'object'

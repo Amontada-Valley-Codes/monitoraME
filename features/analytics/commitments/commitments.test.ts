@@ -14,10 +14,11 @@ afterEach(() => mock.reset());
 
 describe('consulta de empenhos', () => {
   it('serializa arrays como chaves repetidas na requisição Axios real', async () => {
-    mock.onGet('/analytics/tce/despesas').reply((config) => {
+    mock.onGet('/analytics/tce/empenhos').reply((config) => {
       const params = config.params as URLSearchParams;
       expect(params.getAll('company_sizes')).toEqual(['ME', 'EPP']);
       expect(params.getAll('supplier_origins')).toEqual(['FORA_DO_CEARA', 'EM_OUTRO_MUNICIPIO']);
+      expect(params.get('sort_by')).toBe('net_value');
       expect(params.toString()).toContain('company_sizes=ME&company_sizes=EPP');
       return [200, { items: [] }];
     });

@@ -7,7 +7,7 @@ const mock = new MockAdapter(axios);
 afterEach(() => mock.reset());
 
 describe('overview municipal', () => {
-  it('usa a rota municipal publicada pelo pipeline', () => expect(MUNICIPAL_OVERVIEW_PATH).toBe('/analytics/tce/overview/municipal'));
+  it('usa a rota municipal publicada pelo backend', () => expect(MUNICIPAL_OVERVIEW_PATH).toBe('/analytics/tce/overview/munipal'));
   it('mapeia os nomes da URL para os parametros do backend', () => expect(toMunicipalOverviewApiParams({ start_date: '2025-01-01', end_date: '2025-12-31', municipality_tce_code: '010' })).toEqual({ data_inicial: '2025-01-01', data_final: '2025-12-31', codigo_municipio: '010' }));
   it('envia somente os tres parametros mapeados e achata o envelope overview', async () => {
     mock.onGet(MUNICIPAL_OVERVIEW_BFF_PATH).reply((config) => {

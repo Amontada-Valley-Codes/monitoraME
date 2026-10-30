@@ -38,6 +38,19 @@ const SUPPLIER_ORIGIN_VALUES = new Set([
   'ORIGEM_NAO_IDENTIFICADA',
 ]);
 const EXPENSE_ELEMENT_VALUES = new Set(['30', '32', '35', '39', '40', '51', '52']);
+const SUPPLIER_SORT_FIELDS_FROM_API: Record<string, SupplierSortField> = {
+  net_value: 'final_value',
+  commitments_count: 'expenses_count',
+  first_commitment: 'first_expense',
+  last_commitment: 'last_expense',
+};
+const SUPPLIER_SORT_FIELDS_TO_API: Record<SupplierSortField, string> = {
+  supplier: 'supplier',
+  final_value: 'net_value',
+  expenses_count: 'commitments_count',
+  first_expense: 'first_commitment',
+  last_expense: 'last_commitment',
+};
 
 function isCivilDate(value: string): boolean {
   const match = DATE_PATTERN.exec(value);
@@ -86,6 +99,9 @@ export function parseSupplierFilters(params: URLSearchParams): SupplierListFilte
   const page = Number(params.get('page'));
   const pageSize = Number(params.get('page_size'));
   const sortBy = params.get('sort_by');
+  const normalizedSortBy = sortBy
+    ? SUPPLIER_SORT_FIELDS_FROM_API[sortBy] ?? sortBy
+    : sortBy;
   const startDate = params.get('start_date');
   const requestedExercise = startDate && isCivilDate(startDate)
     ? startDate.slice(0, 4)
@@ -107,8 +123,8 @@ export function parseSupplierFilters(params: URLSearchParams): SupplierListFilte
     ...(search ? { search: search.slice(0, 200) } : {}),
     page: Number.isInteger(page) && page > 0 ? page : 1,
     page_size: pageSize === 20 || pageSize === 100 ? pageSize : 50,
-    sort_by: SUPPLIER_SORT_FIELDS.includes(sortBy as SupplierSortField)
-      ? (sortBy as SupplierSortField)
+    sort_by: SUPPLIER_SORT_FIELDS.includes(normalizedSortBy as SupplierSortField)
+      ? (normalizedSortBy as SupplierSortField)
       : 'final_value',
     sort_order: params.get('sort_order') === 'asc' ? 'asc' : 'desc',
   };
@@ -130,7 +146,7 @@ export function serializeSupplierFilters(filters: SupplierListFilters): URLSearc
   if (filters.search) params.set('search', filters.search);
   params.set('page', String(filters.page));
   params.set('page_size', String(filters.page_size));
-  params.set('sort_by', filters.sort_by);
+  params.set('sort_by', SUPPLIER_SORT_FIELDS_TO_API[filters.sort_by]);
   params.set('sort_order', filters.sort_order);
   return params;
 }

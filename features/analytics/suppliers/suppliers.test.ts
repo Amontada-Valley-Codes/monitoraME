@@ -30,6 +30,7 @@ describe('lista de fornecedores', () => {
         'FORA_DO_CEARA',
       ]);
       expect(params.getAll('expense_element_codes')).toEqual(['30', '39']);
+      expect(params.get('sort_by')).toBe('net_value');
       expect(params.toString()).toContain('company_sizes=ME&company_sizes=EPP');
       return [200, { items: [] }];
     });

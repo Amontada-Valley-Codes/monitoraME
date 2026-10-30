@@ -30,7 +30,7 @@ describe('empenhos do fornecedor', () => {
       expect(params.getAll('company_sizes')).toEqual(['ME', 'EPP']);
       expect(params.get('page')).toBe('1');
       expect(params.get('page_size')).toBe('20');
-      expect(params.get('sort_by')).toBe('final_value');
+      expect(params.get('sort_by')).toBe('net_value');
       return [200, { items: [] }];
     });
     await fetchSupplierCommitments('CNPJ', '14313436000145', filters);

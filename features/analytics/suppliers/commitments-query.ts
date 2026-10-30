@@ -26,6 +26,7 @@ export function parseSupplierCommitmentFilters(params: URLSearchParams): Supplie
   const municipality = params.get('municipality_tce_code')?.trim();
   const rawSearch = params.get('search')?.trim();
   const rawSort = params.get('sort_by');
+  const normalizedSort = rawSort === 'net_value' ? 'final_value' : rawSort;
   return {
     start_date: startDate,
     end_date: endDate,
@@ -37,8 +38,8 @@ export function parseSupplierCommitmentFilters(params: URLSearchParams): Supplie
     ...(rawSearch ? { search: rawSearch.slice(0, 200) } : {}),
     page: Number.isInteger(page) && page >= 1 ? page : 1,
     page_size: Number.isInteger(pageSize) && pageSize >= 1 && pageSize <= 100 ? pageSize : 50,
-    sort_by: COMMITMENT_SORT_FIELDS.includes(rawSort as CommitmentSortField)
-      ? rawSort as CommitmentSortField
+    sort_by: COMMITMENT_SORT_FIELDS.includes(normalizedSort as CommitmentSortField)
+      ? normalizedSort as CommitmentSortField
       : 'final_value',
     sort_order: params.get('sort_order') === 'asc' ? 'asc' : 'desc',
   };
@@ -56,7 +57,7 @@ export function serializeSupplierCommitmentFilters(filters: SupplierCommitmentFi
   if (filters.search) params.set('search', filters.search);
   params.set('page', String(filters.page));
   params.set('page_size', String(filters.page_size));
-  params.set('sort_by', filters.sort_by);
+  params.set('sort_by', filters.sort_by === 'final_value' ? 'net_value' : filters.sort_by);
   params.set('sort_order', filters.sort_order);
   return params;
 }
