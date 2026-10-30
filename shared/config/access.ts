@@ -29,6 +29,20 @@ export function getRestrictedFeature(path: string): RestrictedFeature | null {
 
   return route ? RESTRICTED_ROUTES[route] : null;
 }
+
+/** Caminhos equivalentes às áreas restritas: empenhos é o mesmo que despesas, e as páginas de detalhe ficam em /analytics. */
+const RESTRICTED_ALIASES: [prefix: string, restrictedPath: string][] = [
+  ['/analitico/empenhos', '/analitico/despesas'],
+  ['/analytics/despesas', '/analitico/despesas'],
+  ['/analytics/empenhos', '/analitico/despesas'],
+  ['/analytics/comparacao', '/analitico/comparar'],
+];
+
+/** Área do Módulo Analítico que exige assinatura, considerando também os caminhos equivalentes. */
+export function getPlanRestrictedFeature(path: string): RestrictedFeature | null {
+  const alias = RESTRICTED_ALIASES.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`));
+  return getRestrictedFeature(alias ? alias[1] : path);
+}
 const fullAccess = { readAnalytics:true, manageGoals:true, manageReports:true } as const;
 export const ROLE_PERMISSIONS = { visitor:{readAnalytics:true,manageGoals:false,manageReports:true}, municipal_manager:{readAnalytics:true,manageGoals:true,manageReports:true}, monitor:fullAccess, admin:fullAccess };
 export const DEMO_SESSION = { role:'monitor' as Role, label:'Monitor / Admin', demonstration:true };
