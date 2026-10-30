@@ -2,12 +2,12 @@
 
 import { Suspense, type ReactNode } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Providers } from '@/app/providers';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CompleteAccountGate } from '@/shared/auth/complete-account-gate';
 import { LeadCtaProvider } from '@/shared/auth/lead-cta-context';
 import { SessionProvider } from '@/shared/auth/session-context';
-import { Logo } from '@/shared/components/logo';
 
 /** Estrutura das telas de assinatura: exige conta concluída antes de escolher perfil ou pagar. */
 export function SubscriptionShell({ children }: { children: ReactNode }) {
@@ -15,15 +15,16 @@ export function SubscriptionShell({ children }: { children: ReactNode }) {
     <Providers>
       <SessionProvider>
         <LeadCtaProvider>
-          <div className="min-h-svh bg-secondary/30">
-            <header className="border-b bg-background">
-              <div className="container mx-auto flex h-14 items-center px-4">
-                <Link href="/" aria-label="MonitoraME — página inicial">
-                  <Logo className="h-5 w-auto text-brand-ink" />
+          <div className="min-h-svh bg-background">
+            <header className="border-b border-border/80 bg-background">
+              <div className="container mx-auto flex h-16 items-center px-4">
+                <Link href="/" aria-label="MonitoraME — página inicial" className="inline-flex h-11 items-center rounded-md px-1">
+                  <Image src="/brand/default-text-dark.svg" alt="" width={772} height={93} priority className="h-auto w-[206px] dark:hidden" />
+                  <Image src="/brand/light-horizontal-logo.svg" alt="" width={772} height={93} priority className="hidden h-auto w-[206px] dark:block" />
                 </Link>
               </div>
             </header>
-            <main className="container mx-auto px-4 py-10">
+            <main className="container mx-auto px-4 py-8 sm:py-10">
               <Suspense fallback={<ShellSkeleton />}>
                 <CompleteAccountGate>{children}</CompleteAccountGate>
               </Suspense>

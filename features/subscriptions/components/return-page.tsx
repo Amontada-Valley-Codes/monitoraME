@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, ArrowRight, CheckCircle2, Clock, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { notifySessionChanged } from '@/shared/auth/session-context';
 import { hasEntitlement, profileForPlanCode, SUBSCRIPTION_PROFILES } from '../profiles';
 import { clearCheckoutIdempotencyKey, SubscriptionApiError, subscriptionsApi } from '../subscriptions-api';
@@ -66,7 +67,7 @@ export function ReturnPage() {
   const paymentHref = profile ? `/assinatura/pagamento?perfil=${profile}` : '/assinatura';
 
   return (
-    <section className="mx-auto w-full max-w-md rounded-2xl border bg-card p-8 text-center shadow-sm" aria-live="polite">
+    <Card className="mx-auto w-full max-w-md p-8 text-center" aria-live="polite">
       {state === 'confirming' ? (
         <>
           <Loader2 className="mx-auto mb-4 size-8 animate-spin text-primary" aria-hidden />
@@ -82,7 +83,7 @@ export function ReturnPage() {
         </>
       ) : state === 'pending' ? (
         <>
-          <Clock className="mx-auto mb-4 size-8 text-amber-600" aria-hidden />
+          <Clock className="mx-auto mb-4 size-8 text-warning" aria-hidden />
           <h1 className="text-xl font-semibold">Pagamento em processamento</h1>
           <p className="mt-2 text-sm text-muted-foreground">A confirmação ainda não chegou. O acesso será liberado automaticamente assim que o pagamento for aprovado.</p>
           <Button className="mt-6 w-full" onClick={retry}>Verificar novamente</Button>
@@ -106,6 +107,6 @@ export function ReturnPage() {
           )}
         </>
       )}
-    </section>
+    </Card>
   );
 }

@@ -28,9 +28,6 @@ export function ProfileChoice() {
   return (
     <section className="mx-auto max-w-4xl" aria-labelledby="profile-choice-title">
       <div className="mx-auto max-w-2xl space-y-3 text-center">
-        <div className="flex justify-center">
-          <div className="eyebrow rounded-md border bg-card px-4 py-1 text-primary">Assinatura MonitoraME</div>
-        </div>
         <h1 id="profile-choice-title" className="text-3xl font-bold tracking-tight md:text-4xl">Como você vai usar o MonitoraME?</h1>
         <p className="text-sm leading-6 text-muted-foreground md:text-base">Escolha o perfil da sua conta. Ele define o módulo liberado após a confirmação do pagamento.</p>
       </div>
@@ -55,7 +52,7 @@ export function ProfileChoice() {
           return (
             <Card key={profile} className="flex flex-col gap-5 p-6">
               <div className="flex items-start justify-between gap-3">
-                <div className="flex size-12 items-center justify-center rounded-xl border bg-secondary text-primary">
+                <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Icon className="size-6" aria-hidden />
                 </div>
                 {active && <Badge>Ativo</Badge>}
@@ -72,8 +69,8 @@ export function ProfileChoice() {
                 {plans.isLoading ? (
                   <Skeleton className="h-7 w-32" />
                 ) : price ? (
-                  <p className="text-sm text-muted-foreground">
-                    <strong className="metric text-2xl text-foreground">{formatCents(price.amountInCents)}</strong> /mês
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                    <span><strong className="metric text-2xl text-foreground">{formatCents(price.amountInCents)}</strong> /{price.interval === 'year' ? 'ano' : 'mês'}</span>
                     {plans.data?.source === 'demo' && <Badge variant="outline" className="ml-2 align-middle">Dados demonstrativos</Badge>}
                   </p>
                 ) : (
