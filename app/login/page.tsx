@@ -25,7 +25,7 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
           <Image src="/brand/light-horizontal-logo.svg" alt="" width={193} height={24} priority className="hidden h-6 w-auto dark:block" />
         </Link>
         <div className="flex min-h-0 flex-1 items-center justify-center py-5">
-          <Suspense fallback={<LoginForm onSubmitAction={loginAction} returnTo="/analitico" />}>
+          <Suspense fallback={<LoginForm onSubmitAction={loginAction} returnTo="/assinatura" />}>
             <LoginPanel searchParams={searchParams} />
           </Suspense>
         </div>
@@ -61,5 +61,5 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 
 async function LoginPanel({ searchParams }: LoginPageProps) {
   const candidate = (await searchParams).returnTo
-  return <LoginForm onSubmitAction={loginAction} returnTo={isValidReturnTo(candidate) ? candidate : "/analitico"} />
+  return <LoginForm onSubmitAction={loginAction} returnTo={isValidReturnTo(candidate) ? candidate : "/assinatura"} />
 }

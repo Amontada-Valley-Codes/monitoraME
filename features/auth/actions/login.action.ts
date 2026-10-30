@@ -4,6 +4,7 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { ApiError, apiService } from "@/features/auth/services/auth.service"
+import { readRoleClaim } from "@/features/admin/server/admin-access-policy"
 import { isValidReturnTo } from "@/shared/auth/return-to"
 
 export async function loginAction(formData: FormData) {
@@ -15,8 +16,10 @@ export async function loginAction(formData: FormData) {
     throw new Error("Informe seu e-mail e sua senha.")
   }
 
+  let role: string | null = null
   try {
     const { accessToken, refreshToken } = await apiService.login({ email, password })
+    role = readRoleClaim(accessToken)
     const cookieStore = await cookies()
 
     if (accessToken) {
@@ -50,5 +53,6 @@ export async function loginAction(formData: FormData) {
     throw error
   }
 
-  redirect(isValidReturnTo(returnTo) ? returnTo : "/analitico")
+  if (role === "ADMIN") redirect("/admin")
+  redirect(isValidReturnTo(returnTo) ? returnTo : "/assinatura")
 }

@@ -1,5 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
+import { cookies } from "next/headers"
 import type { Metadata } from "next"
 
 import { RegisterForm } from "@/components/register-form"
@@ -26,6 +27,16 @@ export default function RegisterPage() {
       if (error instanceof ApiError) throw new Error(error.message)
       throw error
     }
+
+    try {
+      const { accessToken, refreshToken } = await apiService.login({ email: data.email, password: data.senha })
+      const cookieStore = await cookies()
+      const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === "production", path: "/", sameSite: "lax" as const }
+      cookieStore.set({ name: "access_token", value: accessToken, ...cookieOptions, maxAge: 60 * 15 })
+      cookieStore.set({ name: "refresh_token", value: refreshToken, ...cookieOptions, maxAge: 60 * 60 * 24 * 7 })
+    } catch {
+      return { loginRequired: true }
+    }
   }
 
   return (
@@ -47,9 +58,9 @@ export default function RegisterPage() {
           <span className="rounded-full border border-border bg-background/80 px-3 py-1.5 text-xs text-muted-foreground">Ceará</span>
         </div>
         <div className="absolute inset-0 flex items-center justify-center px-5 py-16" aria-hidden="true">
-          <svg viewBox="0 0 640 520" fill="none" className="h-full max-h-[min(70vh,34rem)] w-full max-w-[42rem]" role="presentation">
+          <svg viewBox="0 0 640 520" fill="none" className="h-full max-h-[min(70vh,34rem)] w-full max-w-2xl" role="presentation">
             <path d="M75 365 180 285l82 48 100-142 91 72 112-110" stroke="currentColor" className="text-primary/30" strokeWidth="2" />
-            <path d="M75 365 180 285l82 48 100-142 91 72 112-110v213H75V365Z" fill="currentColor" className="text-primary/[0.06]" />
+            <path d="M75 365 180 285l82 48 100-142 91 72 112-110v213H75V365Z" fill="currentColor" className="text-primary/6" />
             <path d="M75 397h490M75 345h490M75 293h490M75 241h490" stroke="currentColor" className="text-border" strokeWidth="1" />
             <path d="M118 365v-58h42v58m56 0v-96h42v96m56 0V263h42v102m57 0v-139h42v139m57 0v-78h42v78" fill="currentColor" className="text-primary/15" />
             <path d="M139 307v58m78-96v96m78-102v102m78-139v139m78-78v78" stroke="currentColor" className="text-primary/50" strokeWidth="2" />
