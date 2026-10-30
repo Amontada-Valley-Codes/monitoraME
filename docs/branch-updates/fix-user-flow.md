@@ -62,3 +62,56 @@ ESLint de `features/auth/actions/login.action.ts`, `npx.cmd tsc --noEmit` e `git
 ### Como demonstrar
 
 Entrar com uma conta ADMIN e confirmar a navegação para `/admin`. Entrar com uma conta de outro papel sem `returnTo` e confirmar `/assinatura`; repetir com um `returnTo` interno válido e conferir que ele é mantido.
+
+## 30 de outubro de 2026 — Consistência visual das telas de assinatura
+
+### Contexto e problema
+
+As telas de assinatura usavam uma faixa laranja clara em toda a página (`bg-secondary/30`), enquanto o restante do produto usa superfícies azul-acinzentadas. A escolha de perfil também aplicava o laranja às áreas dos ícones, e o cabeçalho usava uma logo desenhada inline em vez de uma marca oficial do diretório público. O preço sempre indicava cobrança mensal mesmo quando o plano informado era anual, e a tela de retorno tinha superfície e cor de estado definidas fora dos componentes e tokens compartilhados.
+
+### Solução e decisões técnicas
+
+A estrutura da assinatura agora usa `bg-background`, bordas e altura de cabeçalho alinhadas às demais áreas autenticadas. A logo vem de `/public/brand`: variante azul para o tema claro e variante branca para o escuro, mantendo a proporção intrínseca dos SVGs. As áreas dos ícones usam uma tonalidade leve da cor primária, sem a faixa laranja. Removi o rótulo repetido acima do título, ajustei o período do preço para refletir o intervalo recebido e padronizei a superfície da tela de retorno com o componente `Card` e a cor semântica `text-warning`.
+
+### Arquivos afetados
+
+- `features/subscriptions/components/subscription-shell.tsx` — superfície, cabeçalho e logo do fluxo;
+- `features/subscriptions/components/profile-choice.tsx` — hierarquia visual, ícones e período do preço;
+- `features/subscriptions/components/return-page.tsx` — cartão de retorno e cor de estado pendente;
+- `docs/branch-updates/fix-user-flow.md` — registro desta alteração.
+
+### Comportamento esperado
+
+As páginas `/assinatura`, pagamento e retorno passam a compartilhar o fundo e a identidade visual do produto. A logo mantém contraste nos temas claro e escuro. A seleção de perfil destaca os módulos com a cor primária; planos anuais exibem `/ano` e planos mensais exibem `/mês`. Estados de retorno usam a superfície e os tokens semânticos compartilhados.
+
+### Validações e limitações
+
+ESLint nos três componentes, `tsc --noEmit`, `git diff --check` e o detector mecânico da skill Impeccable passaram; o detector não apontou itens. A tentativa de captura headless da rota `/assinatura` não produziu um arquivo de imagem, portanto a inspeção visual no navegador não foi concluída. O fluxo autenticado e os estados reais de pagamento dependem de uma sessão e de resposta do backend/Stripe e não foram simulados nesta revisão.
+
+### Como demonstrar
+
+Abrir `/assinatura` nos temas claro e escuro e conferir logo, fundo, título e cartões de perfil. Conferir a periodicidade com planos mensais e anuais. Abrir as telas de pagamento e retorno e comparar superfícies e mensagens de estados pendente, sucesso e erro.
+
+## 30 de outubro de 2026 — Chave pública Stripe no deploy
+
+### Contexto e solução
+
+A tela de pagamento carrega Stripe.js usando `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`. O deploy standalone compila o frontend antes de enviar o artefato, então a chave precisa existir no ambiente do job de build; o template do serviço também a fornece no ambiente de execução. A chave configurada é publicável e pertence ao modo de teste (`pk_test_`).
+
+### Arquivos afetados
+
+- `.github/workflows/deploy.yml` — disponibiliza a variável no job de produção durante o build;
+- `deploy/systemd/monitorame-web.service.template` — declara a variável no serviço publicado;
+- `docs/branch-updates/fix-user-flow.md` — registra o ajuste.
+
+### Comportamento esperado
+
+Nos próximos builds de produção disparados pelo workflow, a tela de pagamento poderá inicializar Stripe.js com a chave de teste configurada. A variável `STRIPE_PUBLISHABLE_KEY` sem prefixo não é lida pelo frontend atual; o contrato utilizado no código é `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`.
+
+### Validações e limitações
+
+O código da integração foi conferido em `features/subscriptions/stripe-client.ts` e no workflow standalone. `npm.cmd run build` com a variável definida e `git diff --check` passaram. Deploy remoto e pagamento de teste não foram executados nesta alteração. Por ser `pk_test_`, essa configuração não habilita cobranças reais.
+
+### Como demonstrar
+
+Após publicar esta branch por um workflow de produção, abrir a tela de pagamento e verificar que Stripe Elements carrega sem a mensagem de chave pública ausente. Concluir uma cobrança apenas com cartão de teste do Stripe.
