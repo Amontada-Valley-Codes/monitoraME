@@ -10,7 +10,7 @@ import { validateFileConstraints, validateFileSignature } from '../domain/valida
 import type { CreatedRegistration } from '../hooks/use-company-access';
 import { CompanyAccessApiError, companyAccessApiRepository } from '../infrastructure/company-access-api';
 
-const PLANS_PATH = '/analitico/planos';
+const PLANS_PATH = '/assinatura/pagamento?perfil=empresa';
 
 interface DocumentsStepProps {
   created: CreatedRegistration | null;
@@ -108,7 +108,7 @@ export function DocumentsStep({ created, onFinish }: DocumentsStepProps) {
         </Button>
         <Button type="button" onClick={handleSubmit} disabled={!file || submitting || !created}>
           {submitting && <Loader2 className="animate-spin" />}
-          {submitting ? 'Enviando...' : 'Enviar e escolher o plano'}
+          {submitting ? 'Enviando...' : 'Enviar e seguir para o pagamento'}
         </Button>
       </div>
       <p className="text-right text-xs text-muted-foreground">Ao enviar depois, o cartão continua necessário para a conferência administrativa.</p>
