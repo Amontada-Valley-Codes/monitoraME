@@ -47,8 +47,9 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="mx-auto max-w-[1480px]">
-      <AdminPageHeader title="Painel administrativo" description="Pendências e situação geral das empresas da plataforma.">
+      <AdminPageHeader title="Painel administrativo" description="Visão demonstrativa; o contrato do backend ainda não oferece um endpoint agregado para estes indicadores.">
         <div className="flex flex-wrap items-end gap-2">
+          <Badge variant="secondary">Dados demonstrativos</Badge>
           <label className="text-xs text-muted-foreground">
             Cenário
             <NativeSelect className="mt-1 h-9 w-40" value={scenario} onChange={(event) => setScenario(event.target.value as Scenario)}>

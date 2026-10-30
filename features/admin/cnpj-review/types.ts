@@ -1,13 +1,13 @@
 /**
- * Verificação posterior do cartão CNPJ. Os três eixos são independentes:
- * - pagamento: vem da assinatura e é o que libera o acesso;
- * - acesso: ativo após pagamento confirmado, revogável pela administração;
- * - verificação: conferência documental feita depois, sem bloquear cadastro, checkout ou acesso.
+ * Revisão das solicitações empresariais conforme o fluxo administrativo:
+ * - pagamento: informação da assinatura, sem endpoint nesta consulta;
+ * - acesso: liberado pela aprovação da solicitação, revogável pela administração;
+ * - verificação: resultado da análise documental que antecede a ativação.
  * Divergências não têm estado próprio no backend: ficam registradas como motivo da revogação.
  */
 export type PaymentStatus = 'pending' | 'confirmed' | 'failed' | 'refunded';
 export type CompanyAccessState = 'unknown' | 'inactive' | 'active' | 'revoked';
-export type VerificationStatus = 'awaiting_review' | 'validated' | 'access_revoked';
+export type VerificationStatus = 'awaiting_review' | 'validated' | 'rejected' | 'access_revoked';
 export type CompanySizeCode = 'MEI' | 'ME' | 'EPP' | 'GOV';
 
 /** Campos cadastrais conferidos manualmente contra o cartão CNPJ. */
@@ -15,7 +15,7 @@ export type CheckedField = 'cnpj' | 'legal_name' | 'trade_name' | 'company_size'
 
 export type AuditEntry = {
   id: string;
-  action: 'document_submitted' | 'payment_confirmed' | 'access_granted' | 'verification_validated' | 'access_revoked' | 'revocation_reverted';
+  action: 'document_submitted' | 'payment_confirmed' | 'access_granted' | 'verification_validated' | 'access_rejected' | 'access_revoked' | 'revocation_reverted';
   actor_name: string;
   occurred_at: string;
   reason?: string | null;
@@ -37,6 +37,7 @@ export type CnpjCardReview = {
   payment: { status: PaymentStatus; plan_name: string | null; confirmed_at: string | null } | null;
   access: { status: CompanyAccessState; revoked_at: string | null };
   verification: { status: VerificationStatus; reviewed_at: string | null; reviewer_name: string | null; notes: string | null };
+  approval_available?: boolean;
   documents: CnpjCardDocument[];
   audit_trail: AuditEntry[];
 };

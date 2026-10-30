@@ -42,7 +42,7 @@ export const createProductSchema = z.object({
 });
 
 export const createPriceSchema = z.object({ amountInCents: amount });
-export const updateProductSchema = z.object({ name, description });
+export const updateProductSchema = z.object({ name: name.optional(), description: description.optional(), active: z.boolean().optional() }).refine((value) => value.name !== undefined || value.description !== undefined || value.active !== undefined, 'Informe o nome, a descrição ou a situação do produto.');
 export const replacePriceSchema = z.object({ amountInCents: amount });
 
 /** O servidor recebe centavos já convertidos; estes esquemas validam o corpo final. */

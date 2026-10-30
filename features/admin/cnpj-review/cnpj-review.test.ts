@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cnpjReviewHandlers } from './cnpj-review-routes.server';
 import { createDemoCnpjReviewRepository, mapAccessRequest, type ApiAccessRequest, type ApiRevocation } from './cnpj-review.service';
 import { cnpjReviewDemoFixture } from './demo-fixture';
-import { CnpjReviewRuleError, accessFromPayment, countByVerification, revertRevocation, revokeAccess, suggestedRevocationReason, validateCard } from './rules';
+import { CnpjReviewRuleError, countByVerification, revertRevocation, revokeAccess, suggestedRevocationReason, validateCard } from './rules';
 import type { CnpjCardReview } from './types';
 
 const byCompany = (companyId: string) =>
@@ -17,30 +17,25 @@ const REQUEST_ID = '6d102e14-41d6-4779-aa90-c52ed678c10e';
 const apiRequest: ApiAccessRequest = {
   id: REQUEST_ID,
   status: 'UNDER_REVIEW',
-  company: { id: COMPANY_ID, name: 'EMPRESA EXEMPLO LTDA', cnpj: '40950838000160' },
+  company: { id: COMPANY_ID, legalName: 'EMPRESA EXEMPLO LTDA', cnpj: '40950838000160' },
   documents: { simplifiedBoardCertificate: { id: 'e4fd98a5-83c6-43c4-93c1-4be6359cf450', fileName: 'certidao.pdf', mimeType: 'application/pdf', size: 124000, url: 'https://files.example.com/certidao.pdf' } },
 };
 const activeRevocation: ApiRevocation = { id: 'r1', reason: 'Acesso suspenso para análise administrativa.', revokedAt: '2026-10-27T12:00:00.000Z', active: true, reversedAt: null, reversalJustification: null };
 
-describe('acesso e verificação são independentes', () => {
-  it('libera acesso apenas pelo pagamento confirmado', () => {
-    expect(accessFromPayment('confirmed')).toBe('active');
-    expect(accessFromPayment('pending')).toBe('inactive');
-  });
-
-  it('mantém o acesso enquanto o cartão aguarda revisão e não concede acesso sem pagamento', () => {
-    expect(byCompany('monitora-me-tecnologia')).toMatchObject({ payment: { status: 'confirmed' }, access: { status: 'active' }, verification: { status: 'awaiting_review' } });
+describe('aprovação da solicitação de acesso', () => {
+  it('não libera acesso apenas por pagamento confirmado', () => {
+    expect(byCompany('monitora-me-tecnologia')).toMatchObject({ payment: { status: 'confirmed' }, access: { status: 'inactive' }, verification: { status: 'awaiting_review' } });
     expect(byCompany('litoral-alimentos')).toMatchObject({ payment: { status: 'pending' }, access: { status: 'inactive' } });
   });
 });
 
 describe('verificação posterior e revogação', () => {
-  it('valida sem alterar pagamento nem acesso', () => {
+  it('aprova a solicitação e ativa a empresa sem alterar o dado de pagamento', () => {
     const review = byCompany('cariri-digital');
     const validated = validateCard(review, { review_comment: 'Cartão confere.' }, 'Ana Admin', '2026-10-27T10:00:00.000Z');
     expect(validated.verification).toMatchObject({ status: 'validated', reviewer_name: 'Ana Admin', notes: 'Cartão confere.' });
     expect(validated.payment).toEqual(review.payment);
-    expect(validated.access).toEqual(review.access);
+    expect(validated.access).toEqual({ status: 'active', revoked_at: null });
   });
 
   it('monta o motivo da revogação a partir dos campos divergentes', () => {
@@ -49,20 +44,20 @@ describe('verificação posterior e revogação', () => {
   });
 
   it('revoga com motivo obrigatório, preserva o pagamento e permite reverter', () => {
-    const review = byCompany('sobral-tech');
-    expect(() => revokeAccess(review, { reason: 'curto' }, 'Ana')).toThrow(CnpjReviewRuleError);
+    const review = byCompany('company-demo-nordeste');
+    expect(() => revokeAccess(review, { reason: '' }, 'Ana')).toThrow(CnpjReviewRuleError);
     const revoked = revokeAccess(review, { reason: 'Divergência no cartão CNPJ: razão social.' }, 'Ana Admin', '2026-10-27T11:00:00.000Z');
     expect(revoked).toMatchObject({ access: { status: 'revoked' }, verification: { status: 'access_revoked' }, payment: review.payment });
     expect(revoked.audit_trail[0]).toMatchObject({ action: 'access_revoked', reason: 'Divergência no cartão CNPJ: razão social.' });
     expect(() => validateCard(revoked, { review_comment: '' }, 'Ana')).toThrow(/Reverta/);
     const reverted = revertRevocation(revoked, { justification: 'Cartão atualizado enviado.' }, 'Ana Admin');
-    expect(reverted).toMatchObject({ access: { status: 'active' }, verification: { status: 'awaiting_review' } });
+    expect(reverted).toMatchObject({ access: { status: 'active' }, verification: { status: 'validated' } });
     expect(reverted.audit_trail[0]).toMatchObject({ action: 'revocation_reverted' });
   });
 
   it('atualiza a contagem da fila na demonstração', async () => {
     const repository = createDemoCnpjReviewRepository('Ana Admin', 0);
-    const [review] = (await repository.listReviews()).filter((item) => item.verification.status === 'awaiting_review');
+    const [review] = (await repository.listReviews()).filter((item) => item.access.status === 'active');
     await repository.revoke(review, { reason: 'Divergência confirmada com a Receita.' });
     expect(countByVerification(await repository.listReviews())).toMatchObject({ access_revoked: 2 });
   });
@@ -71,7 +66,7 @@ describe('verificação posterior e revogação', () => {
 describe('contrato do backend', () => {
   it('converte a solicitação com documentos em objeto e sem revogação', () => {
     const review = mapAccessRequest(apiRequest, []);
-    expect(review).toMatchObject({ id: REQUEST_ID, company_id: COMPANY_ID, cnpj: '40.950.838/0001-60', payment: null, access: { status: 'unknown' }, verification: { status: 'awaiting_review' } });
+    expect(review).toMatchObject({ id: REQUEST_ID, company_id: COMPANY_ID, cnpj: '40.950.838/0001-60', payment: null, access: { status: 'inactive' }, verification: { status: 'awaiting_review' }, approval_available: true });
     expect(review.documents).toEqual([{ id: 'e4fd98a5-83c6-43c4-93c1-4be6359cf450', file_name: 'certidao.pdf', mime_type: 'application/pdf', size_in_bytes: 124000, url: 'https://files.example.com/certidao.pdf' }]);
   });
 
@@ -117,7 +112,7 @@ describe('rotas internas', () => {
     expect((await cnpjReviewHandlers.list(request('/api/admin/access-requests?status=pending', 'GET', undefined, 'MONITOR'))).status).toBe(403);
     expect((await cnpjReviewHandlers.list(request('/api/admin/access-requests?status=pending', 'GET', undefined, ''))).status).toBe(401);
     expect((await cnpjReviewHandlers.list(request('/api/admin/access-requests?status=x', 'GET'))).status).toBe(400);
-    expect((await cnpjReviewHandlers.revoke(request('/x', 'POST', { reason: 'curto' }), COMPANY_ID)).status).toBe(422);
+    expect((await cnpjReviewHandlers.revoke(request('/x', 'POST', { reason: '' }), COMPANY_ID)).status).toBe(422);
     expect((await cnpjReviewHandlers.revoke(request('/x', 'POST', { reason: 'Motivo suficiente.' }), 'abc')).status).toBe(400);
     expect(mock.history.get.length + mock.history.post.length).toBe(0);
   });

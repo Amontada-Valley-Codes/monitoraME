@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BadgeDollarSign, BarChart3, Building2, FileSearch, LayoutDashboard, Radar, type LucideIcon } from 'lucide-react';
+import Image from 'next/image';
+import { BadgeDollarSign, BarChart3, Building2, FileSearch, LayoutDashboard, Radar, Users, UserPlus, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Logo } from '@/shared/components/logo';
 
 type NavItem = { href: string; label: string; icon: LucideIcon };
 
@@ -13,6 +13,8 @@ export const ADMIN_NAV: NavItem[] = [
   { href: '/admin/empresas', label: 'Empresas', icon: Building2 },
   { href: '/admin/precos', label: 'Preços', icon: BadgeDollarSign },
   { href: '/admin/access-requests', label: 'Cartões CNPJ', icon: FileSearch },
+  { href: '/admin/contas', label: 'Contas', icon: Users },
+  { href: '/admin/leads', label: 'Leads', icon: UserPlus },
 ];
 
 const PLATFORM_NAV: NavItem[] = [
@@ -39,7 +41,8 @@ export function AdminSidebar() {
     <>
       <aside className="sticky top-0 hidden h-screen w-(--sidebar-size) shrink-0 flex-col border-r bg-sidebar px-3 py-4 text-sidebar-foreground xl:flex">
         <Link href="/admin" className="flex h-10 items-center px-2" aria-label="MonitoraME — painel administrativo">
-          <Logo className="h-5 w-auto text-brand-ink" />
+          <Image src="/brand/default-text-dark.svg" alt="" width={772} height={93} priority className="h-6 w-auto dark:hidden" />
+          <Image src="/brand/light-horizontal-logo.svg" alt="" width={772} height={93} priority className="hidden h-6 w-auto dark:block" />
         </Link>
         <div className="eyebrow mb-3 mt-6 px-3 text-muted-foreground">Administração</div>
         <nav className="space-y-1" aria-label="Administração">

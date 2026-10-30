@@ -23,12 +23,12 @@ export const cnpjReviewHandlers = {
     return forwardAsAdmin(request, 'GET', '/admin/access-requests', { params: { status, page: String(page), perPage: String(perPage) } });
   },
 
-  /** PATCH /admin/access-requests/:id/approve — registra o cartão como validado. Não libera nem bloqueia acesso. */
+  /** PATCH /admin/access-requests/:id/approve — aprova a solicitação e ativa a empresa. */
   async validate(request: NextRequest, id: string) {
     const blocked = guard(request, id);
     if (blocked) return blocked;
     const reviewComment = text((await readJson(request))?.reviewComment);
-    if (reviewComment.length > 1000) return adminProxyError(422, 'O comentário deve ter no máximo 1000 caracteres.');
+    if (reviewComment.length > 2000) return adminProxyError(422, 'O comentário deve ter no máximo 2000 caracteres.');
     return forwardAsAdmin(request, 'PATCH', `/admin/access-requests/${encodeURIComponent(id)}/approve`, { body: reviewComment ? { reviewComment } : {} });
   },
 
@@ -42,7 +42,7 @@ export const cnpjReviewHandlers = {
     const blocked = guard(request, companyId);
     if (blocked) return blocked;
     const reason = text((await readJson(request))?.reason);
-    if (reason.length < REVOCATION_REASON_MIN) return adminProxyError(422, `Informe o motivo da revogação (mínimo de ${REVOCATION_REASON_MIN} caracteres).`);
+    if (reason.length < REVOCATION_REASON_MIN || reason.length > 2000) return adminProxyError(422, `Informe o motivo da revogação com até 2000 caracteres.`);
     return forwardAsAdmin(request, 'POST', `/admin/companies/${encodeURIComponent(companyId)}/access-revocations`, { body: { reason } });
   },
 
@@ -51,6 +51,7 @@ export const cnpjReviewHandlers = {
     const blocked = guard(request, companyId);
     if (blocked) return blocked;
     const justification = text((await readJson(request))?.justification);
+    if (justification.length > 2000) return adminProxyError(422, 'A justificativa deve ter no máximo 2000 caracteres.');
     return forwardAsAdmin(request, 'POST', `/admin/companies/${encodeURIComponent(companyId)}/access-revocations/revert`, { body: justification ? { justification } : {} });
   },
 };

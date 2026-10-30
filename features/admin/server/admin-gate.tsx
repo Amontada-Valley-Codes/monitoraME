@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { AdminSessionProvider } from '../admin-session';
-import { getStrictAdminAccess } from './admin-access';
+import { AdminDemoBanner, AdminSessionProvider } from '../admin-session';
+import { getAdminAccess } from './admin-access';
 
 export async function AdminGate({ children }: { children: ReactNode }) {
-  const access = await getStrictAdminAccess();
+  const access = await getAdminAccess();
 
   if (access.status === 'unauthenticated') {
     redirect('/login?returnTo=/admin');
@@ -35,7 +35,8 @@ export async function AdminGate({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AdminSessionProvider role={access.role} demo={true}>
+    <AdminSessionProvider role={access.role} demo={access.demo}>
+      {access.demo && <AdminDemoBanner profile={access.role} />}
       {children}
     </AdminSessionProvider>
   );

@@ -8,7 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { CHECKED_FIELDS, checkedFieldLabel, suggestedRevocationReason } from '../rules';
-import type { AuditEntry, CheckedField, CnpjCardReview } from '../types';
+import type { AuditEntry, CheckedField, CnpjCardDocument, CnpjCardReview } from '../types';
 import { AccessBadge, PaymentBadge, VerificationBadge } from './review-badges';
 
 const dateTime = (value: string) =>
@@ -17,8 +17,9 @@ const dateTime = (value: string) =>
 const auditLabel: Record<AuditEntry['action'], string> = {
   document_submitted: 'enviou o cartão CNPJ',
   payment_confirmed: 'confirmou o pagamento',
-  access_granted: 'liberou o acesso após o pagamento',
-  verification_validated: 'validou o cartão CNPJ',
+  access_granted: 'ativou a empresa ao aprovar a solicitação',
+  verification_validated: 'aprovou a solicitação de acesso',
+  access_rejected: 'rejeitou a solicitação de acesso',
   access_revoked: 'revogou o acesso',
   revocation_reverted: 'reverteu a revogação',
 };
@@ -34,7 +35,7 @@ const registeredValue = (review: CnpjCardReview, field: CheckedField) =>
   })[field] ?? 'Não informado pela API';
 
 export type ReviewActions = {
-  onOpenDocument: (review: CnpjCardReview) => void;
+  onOpenDocument: (review: CnpjCardReview, document: CnpjCardDocument) => void;
   onValidate: (review: CnpjCardReview, comment: string) => void;
   onRequestRevoke: (review: CnpjCardReview, suggestedReason: string) => void;
   onRequestRevert: (review: CnpjCardReview) => void;
@@ -54,6 +55,8 @@ function ReviewContent({ review, pending, onOpenDocument, onValidate, onRequestR
   const [divergent, setDivergent] = useState<Set<CheckedField>>(() => new Set());
   const [notes, setNotes] = useState('');
   const revoked = review.verification.status === 'access_revoked';
+  const rejected = review.verification.status === 'rejected';
+  const canApprove = review.approval_available ?? review.verification.status === 'awaiting_review';
   const hasDivergence = divergent.size > 0;
 
   const toggle = (field: CheckedField, matches: boolean) =>
@@ -87,7 +90,7 @@ function ReviewContent({ review, pending, onOpenDocument, onValidate, onRequestR
           <div className="rounded-lg border p-3">
             <p className="text-[11px] font-medium uppercase text-muted-foreground">Acesso</p>
             <div className="mt-2"><AccessBadge status={review.access.status} /></div>
-            <p className="mt-2 text-xs text-muted-foreground">Liberado pelo pagamento, não pela verificação.</p>
+            <p className="mt-2 text-xs text-muted-foreground">A aprovação ativa a empresa. A revogação suspende esse acesso.</p>
           </div>
         </section>
 
@@ -102,7 +105,7 @@ function ReviewContent({ review, pending, onOpenDocument, onValidate, onRequestR
                     <span className="text-xs text-muted-foreground">{doc.mime_type} · {Math.round(doc.size_in_bytes / 1024)} KB</span>
                   </span>
                 </span>
-                <Button variant="outline" className="h-9 min-h-9!" onClick={() => onOpenDocument(review)}>Abrir cartão CNPJ</Button>
+                <Button variant="outline" className="h-9 min-h-9!" onClick={() => onOpenDocument(review, doc)}>Abrir documento</Button>
               </div>
             ))
           ) : (
@@ -110,10 +113,10 @@ function ReviewContent({ review, pending, onOpenDocument, onValidate, onRequestR
           )}
         </section>
 
-        {!revoked && (
+        {!revoked && !rejected && (
           <>
             <section aria-labelledby="checklist-title">
-              <h3 id="checklist-title" className="text-sm font-semibold">Conferência com o cartão CNPJ</h3>
+          <h3 id="checklist-title" className="text-sm font-semibold">Análise do cartão CNPJ</h3>
               <p className="mt-1 text-xs text-muted-foreground">Desmarque os dados que não conferem com o documento.</p>
               <ul className="mt-3 divide-y rounded-lg border">
                 {CHECKED_FIELDS.map((field) => {
@@ -139,24 +142,24 @@ function ReviewContent({ review, pending, onOpenDocument, onValidate, onRequestR
             </section>
 
             <section className="space-y-2">
-              <label htmlFor="review-notes" className="text-sm font-medium">Observações da verificação</label>
-              <Textarea id="review-notes" value={notes} maxLength={1000} disabled={pending} onChange={(event) => setNotes(event.target.value)} />
+              <label htmlFor="review-notes" className="text-sm font-medium">Comentário da análise</label>
+              <Textarea id="review-notes" value={notes} maxLength={2000} disabled={pending} onChange={(event) => setNotes(event.target.value)} />
               <p className="text-xs text-muted-foreground">
                 {hasDivergence ? 'Em caso de divergência, a revogação registra o motivo no histórico da empresa.' : 'Opcional: fica como comentário da validação.'}
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
-                {hasDivergence ? (
+                {hasDivergence && review.access.status === 'active' ? (
                   <Button className="h-9 min-h-9!" variant="destructive" disabled={pending} onClick={() => onRequestRevoke(review, suggestedRevocationReason([...divergent], notes))}>
                     <ShieldOff />
                     Revogar acesso
                   </Button>
-                ) : (
-                  review.verification.status !== 'validated' && (
-                    <Button className="h-9 min-h-9!" disabled={pending || !review.documents.length} onClick={() => onValidate(review, notes)}>
+                ) : hasDivergence ? (
+                  <p className="text-xs text-muted-foreground">Só é possível revogar acesso de uma empresa ativa. Esta solicitação ainda não foi aprovada.</p>
+                ) : review.verification.status === 'awaiting_review' && (
+                    <Button className="h-9 min-h-9!" disabled={pending || !review.documents.length || !canApprove} onClick={() => onValidate(review, notes)}>
                       {pending ? <Loader2 className="animate-spin" /> : <ShieldCheck />}
-                      Registrar como validado
+                      Aprovar e ativar empresa
                     </Button>
-                  )
                 )}
               </div>
             </section>
@@ -174,8 +177,8 @@ function ReviewContent({ review, pending, onOpenDocument, onValidate, onRequestR
           </section>
         )}
 
-        {review.verification.status === 'validated' && review.verification.notes && (
-          <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">Comentário da validação: {review.verification.notes}</p>
+        {(review.verification.status === 'validated' || rejected) && review.verification.notes && (
+          <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">Comentário da análise: {review.verification.notes}</p>
         )}
 
         <section className="border-t pt-5">

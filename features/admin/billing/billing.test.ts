@@ -127,7 +127,11 @@ describe('formulários e tela', () => {
   });
 
   it('arquiva sem remover o produto da lista', async () => {
-    expect(archiveLocally([product], PRODUCT_ID, null)).toEqual([{ ...product, active: false }]);
+    expect(archiveLocally([product], PRODUCT_ID, null)).toEqual([{
+      ...product,
+      active: false,
+      prices: product.prices.map((price) => ({ ...price, active: false })),
+    }]);
     const demo = createDemoBillingRepository(0);
     const [first] = await demo.listProducts();
     await demo.archiveProduct(first.id);
