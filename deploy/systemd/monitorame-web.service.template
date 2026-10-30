@@ -11,6 +11,7 @@ WorkingDirectory=__APP_DIR__/web
 Environment=NODE_ENV=production
 Environment=BACKEND_API_URL=https://api.monitorame.tech
 Environment=PIPELINE_API_URL=https://pipeline.monitorame.tech
+Environment=NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_51USn6MIvMUZJtpndIfBT6Ql8OduwBUIHXR22QYGvE5HpYh2POPYvp3ejUXNTDxJQfIkAgnU2slgK08zsW4QeUyBc00YC6v7OpA
 Environment=PORT=3002
 Environment=HOSTNAME=127.0.0.1
 ExecStart=/usr/local/bin/node server.js
