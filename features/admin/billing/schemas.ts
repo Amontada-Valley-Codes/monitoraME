@@ -25,23 +25,23 @@ const amount = z
   .refine((cents) => cents > 0, 'O valor deve ser maior que zero.')
   .refine((cents) => cents <= MAX_AMOUNT_IN_CENTS, 'Valor acima do limite permitido.');
 
-const currency = z.literal('BRL', { error: 'Moeda não suportada.' });
-const interval = z.enum(['month', 'year'], { error: 'Selecione a periodicidade.' });
 const name = z.string().trim().min(2, 'Informe o nome do produto.').max(80, 'Use no máximo 80 caracteres.');
 const description = z.string().trim().min(5, 'Descreva o produto (mínimo de 5 caracteres).').max(500, 'Use no máximo 500 caracteres.');
+const billingProductCodes = ['ANALYTICS', 'OPPORTUNITIES', 'BUNDLE', 'TEAMS'] as const;
 
 export const billingIdSchema = z.uuid('Identificador inválido.');
 
 export const createProductSchema = z.object({
-  code: z.string().trim().toUpperCase().regex(/^[A-Z][A-Z0-9_]{1,39}$/, 'Use letras maiúsculas, números e _ (ex.: ANALYTICS).'),
+  code: z.string().trim().toUpperCase().refine(
+    (code) => billingProductCodes.includes(code as (typeof billingProductCodes)[number]),
+    'Use um código aceito pela API: ANALYTICS, OPPORTUNITIES, BUNDLE ou TEAMS.',
+  ),
   name,
   description,
   amountInCents: amount,
-  currency,
-  interval,
 });
 
-export const createPriceSchema = z.object({ amountInCents: amount, currency, interval });
+export const createPriceSchema = z.object({ amountInCents: amount });
 export const updateProductSchema = z.object({ name, description });
 export const replacePriceSchema = z.object({ amountInCents: amount });
 

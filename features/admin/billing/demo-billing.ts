@@ -55,14 +55,14 @@ export function createDemoBillingRepository(latency = 300): BillingRepository {
       await pause();
       if (products.some((item) => item.code === dto.code)) throw new BillingApiError(409, 'Já existe um produto com este código.');
       const productId = uuid();
-      const product: BillingProduct = { id: productId, code: dto.code, stripeProductId: `prod_demo_${productId.slice(0, 8)}`, name: dto.name, description: dto.description, active: true, prices: [price(uuid(), productId, dto.amountInCents, dto.interval)] };
+      const product: BillingProduct = { id: productId, code: dto.code, stripeProductId: `prod_demo_${productId.slice(0, 8)}`, name: dto.name, description: dto.description, active: true, prices: [price(uuid(), productId, dto.amountInCents)] };
       products = [...products, product];
       return product;
     },
     async createPrice(productId, dto) {
       await pause();
       const product = find(productId);
-      const created = price(uuid(), productId, dto.amountInCents, dto.interval);
+      const created = price(uuid(), productId, dto.amountInCents);
       save({ ...product, prices: [...product.prices, created] });
       return created;
     },
