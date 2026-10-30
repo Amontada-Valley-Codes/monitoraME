@@ -39,7 +39,7 @@ export function ThemeToggle() {
       aria-label="Alternar entre tema claro e escuro"
       aria-keyshortcuts="Control+Shift+D"
       title="Alternar tema (Ctrl + Shift + D)"
-      className="no-print fixed right-4 bottom-4 z-40 size-11 rounded-full border-border bg-card/90 shadow-lg backdrop-blur-sm hover:bg-muted"
+      className="no-print fixed right-4 bottom-4 z-40 size-11 rounded-full border-border bg-background text-foreground shadow-lg ring-1 ring-foreground/10 hover:bg-muted"
     >
       <Moon aria-hidden="true" className="dark:hidden" />
       <Sun aria-hidden="true" className="hidden dark:block" />
