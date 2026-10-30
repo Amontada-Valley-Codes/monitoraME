@@ -13,6 +13,8 @@ async function request<T>(input: string, init: RequestInit, fallback: string): P
   if (response?.status === 401) {
     const refreshed = await fetch('/api/session/refresh', { method: 'POST', cache: 'no-store' }).catch(() => null);
     if (refreshed?.ok) response = await send().catch(() => null);
+    // A sessão continua válida: só não foi possível renová-la porque o backend está fora do ar.
+    else if (!refreshed || refreshed.status >= 500) throw new SubscriptionApiError(503, 'Serviço temporariamente indisponível. Tente novamente em instantes.');
   }
   if (!response) throw new SubscriptionApiError(0, 'Sem conexão. Verifique a internet e tente novamente.');
   const body = await response.json().catch(() => ({}));

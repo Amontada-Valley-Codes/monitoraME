@@ -4,15 +4,13 @@ import { useQuery } from '@tanstack/react-query';
 import { demoPlans } from './demo-plans';
 import { hasEntitlement } from './profiles';
 import { SubscriptionApiError, subscriptionsApi } from './subscriptions-api';
-import type { Entitlement, SubscriptionPlan } from './types';
+import type { Entitlement, PlansCatalog } from './types';
 
 export const SUBSCRIPTION_QUERY_KEY = ['subscriptions', 'me'] as const;
 
-type PlansResult = { plans: SubscriptionPlan[]; source: 'api' } | { plans: SubscriptionPlan[]; source: 'demo'; status: number; message: string };
-
 /** Planos ativos. Se a API não responder, exibe o catálogo demonstrativo sinalizado e sem contratação. */
 export function usePlans() {
-  return useQuery<PlansResult>({
+  return useQuery<PlansCatalog>({
     queryKey: ['subscriptions', 'plans'],
     queryFn: async () => {
       try {
