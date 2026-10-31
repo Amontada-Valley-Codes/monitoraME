@@ -231,3 +231,34 @@ Inspeção estática do layout responsivo e `git diff --check`. O lançador do d
 ### Como demonstrar
 
 Abrir o modal de LEAD em desktop e em uma janela estreita. Conferir o espaço entre descrição e nome, entre as linhas de campos e antes do botão; em tela estreita, confirmar que o diálogo rola sem cortar a ação.
+
+## 30 de outubro de 2026 — Compatibilidade de componentes shadcn com Base UI
+
+### Contexto e problema
+
+A checagem TypeScript do CI falhou porque vários pontos do projeto ainda usam a composição `asChild` e propriedades de foco do padrão Radix, enquanto os wrappers de Popover e Dialog agora usam primitivas Base UI. O log também identificou propriedades de estilo ausentes no `CommandDialog` e uma âncora de popover que não existe na API atual.
+
+### Solução e decisões técnicas
+
+Os wrappers de Popover e Dialog agora aceitam `asChild` como compatibilidade e convertem o elemento filho para a prop `render` do Base UI. `PopoverContent` expõe a âncora suportada pelo posicionador. O QR Code usa o elemento de ações como âncora e as props de foco `initialFocus`/`finalFocus`. O modal de LEAD usa `initialFocus`. `CommandDialog` aplica classes de overlay e do root de Command, além de envolver os filhos no contexto Command.
+
+### Arquivos afetados
+
+- `components/ui/popover.tsx` — compatibiliza triggers e oferece âncora do Base UI;
+- `components/ui/dialog.tsx` — compatibiliza trigger e recebe classe do overlay;
+- `components/ui/command.tsx` — tipa e aplica classes de CommandDialog;
+- `features/opportunities/components/official-link-qr.tsx` — usa âncora e foco da API Base UI;
+- `shared/auth/lead-cta-modal.tsx` — usa prop de foco da API Base UI;
+- `docs/branch-updates/style-lead.md` — registra o diagnóstico e a solução.
+
+### Comportamento esperado
+
+Os usos existentes de `asChild` em Popover e Dialog continuam compondo o trigger sem repassar a prop ao DOM. O QR Code posiciona seu popover ao lado do grupo de ações sem roubar foco, e a paleta de comandos conserva suas classes personalizadas.
+
+### Validações e limitações
+
+`npx.cmd tsc --noEmit` passou localmente após as mudanças. O ESLint direcionado aos wrappers e consumidores alterados e `git diff --check` também passaram. Testes automatizados, build e validação visual não foram executados nesta etapa.
+
+### Como demonstrar
+
+Executar `npx tsc --noEmit`, abrir triggers Popover/Dialog que usam `asChild`, abrir o QR Code de um edital e abrir a paleta de comandos com e sem a busca por voz.

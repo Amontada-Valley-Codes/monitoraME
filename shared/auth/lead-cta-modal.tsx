@@ -64,7 +64,7 @@ export function LeadCtaModal({ open, onOpenChange }: { open: boolean; onOpenChan
         className={sentEmail
           ? 'max-h-[calc(100svh-2rem)] gap-0 overflow-y-auto rounded-2xl p-0 sm:max-w-3xl'
           : 'max-h-[calc(100svh-2rem)] gap-0 overflow-y-auto rounded-2xl border-0 bg-transparent p-0 shadow-none ring-0 sm:max-w-2xl'}
-        onOpenAutoFocus={(event) => { if (sentEmail) event.preventDefault(); }}
+        initialFocus={sentEmail ? false : undefined}
       >
         {sentEmail && <div className="absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-primary/40 via-primary to-emerald-400" />}
         {sentEmail ? (
