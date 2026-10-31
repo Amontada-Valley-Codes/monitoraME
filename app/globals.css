@@ -466,7 +466,7 @@
   }
 
   .analytics-shell-scale {
-    --sidebar-size: 12rem;
+    --sidebar-size: 10rem;
     --header-height: 4rem;
     --page-padding: 1rem;
     --content-max: 100rem;

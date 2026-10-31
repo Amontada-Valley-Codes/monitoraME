@@ -104,6 +104,7 @@ export default function SupplierDetail({ id }: { id: string }) {
             className="analytics-fixed-chart"
             title="Evolução dos valores das despesas"
             description="Porte: declarado do fornecedor"
+            info={`Mostra o valor mensal das despesas de ${s.name}, sem acumular os meses. O porte é o declarado para o fornecedor.`}
             legend={series.map((s) => ({ label: s.label, color: s.color }))}
             rows={summary.monthly.map((m) => ({
               label: m.label,

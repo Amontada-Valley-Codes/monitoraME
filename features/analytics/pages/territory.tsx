@@ -46,6 +46,9 @@ export default function Territory() {
     value: destinations.filter((destination) => destination.uf === uf).reduce((sum, destination) => sum + destination.total, 0),
   }));
   const nextChartTitle = showingUf ? 'Origem em relação ao comprador' : 'Compras por UF do fornecedor';
+  const chartInfo = showingUf
+    ? 'Mostra o valor líquido das despesas por UF do fornecedor. Localizações não informadas aparecem em uma categoria própria.'
+    : 'Mostra de onde vêm os fornecedores em relação ao município comprador. O centro exibe o valor total.';
 
   const columns: Column<Row>[] = [
     {
@@ -144,6 +147,7 @@ export default function Territory() {
                 <ChartPanel
                   belowTitleAction={<ChartSwitchButton nextView={nextChartTitle} onClick={() => setShowingUf((value) => !value)} />}
                   description="Porte: seleção global"
+                  info={chartInfo}
                   key={showingUf ? 'supplier-uf' : 'supplier-origin'}
                   legend={showingUf ? [{ label: 'Valor líquido das despesas', color: 'var(--chart-1)' }] : undefined}
                   rows={showingUf

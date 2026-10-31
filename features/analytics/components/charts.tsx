@@ -74,7 +74,7 @@ export function TrendChart({
         data={data}
         className="h-full w-full"
         style={{ height: '100%' }}
-        margin={{ top: 24, right: 28, bottom: 40, left: 70 }}
+        margin={{ top: 0, right: 28, bottom: 40, left: 70 }}
         animationDuration={500}
         animationEasing='ease-in-out'
       >

@@ -83,7 +83,6 @@ export const NAV = [
   { path: '/analitico/fornecedores', label: 'Fornecedores', icon: Building2 },
   // { path: '/analitico/territorio', label: 'Análise territorial', icon: Globe },
   { path: '/analitico/comparar', label: 'Comparação', icon: ArrowLeftRight },
-  // { path: '/analitico/metas', label: 'Metas de gestão', icon: Target },
   // { path: '/analitico/relatorios', label: 'Relatórios', icon: Files },
   // { path: '/analitico/qualidade', label: 'Qualidade da base', icon: Database },
   // { path: '/analitico/metodologia', label: 'Metodologia e fontes', icon: BookOpen },
@@ -363,10 +362,10 @@ function ShellContent({
                   </Avatar>
 
                   <div className="hidden flex-col leading-tight xl:flex">
-                    <span className="max-w-[160px] truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
+                    <span className="max-w-40 truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
                       {resolvedName}
                     </span>
-                    <span className="max-w-[160px] truncate text-xs text-slate-500 dark:text-slate-400">
+                    <span className="max-w-40 truncate text-xs text-slate-500 dark:text-slate-400">
                       {resolvedEmail}
                     </span>
                   </div>
