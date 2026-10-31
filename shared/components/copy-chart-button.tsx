@@ -5,6 +5,7 @@ import { Copy, Download, FileSpreadsheet, FileText, ImageDown, Loader2 } from "l
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { downloadBlob, makeExport, type ExportDataset } from "@/shared/lib/export";
 
 export function CopyChartButton({ title, target, dataset }: { title: string; target: () => HTMLElement | null; dataset: ExportDataset }) {
@@ -117,18 +118,22 @@ export function CopyChartButton({ title, target, dataset }: { title: string; tar
     }
   }
 
-  return <DropdownMenu>
-    <DropdownMenuTrigger asChild>
-      <Button type="button" variant="outline" size="sm" className="min-h-9" disabled={busy} aria-label={`Exportar gráfico: ${title}`}>
-        {busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
-        <span className="hidden sm:inline">Exportar gráfico</span>
-      </Button>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent align="end">
-      <DropdownMenuItem onSelect={() => void copyChart()}><Copy className="size-4" />Copiar imagem PNG</DropdownMenuItem>
-      <DropdownMenuItem onSelect={() => void download("csv")}><FileText className="size-4" />Baixar dados CSV</DropdownMenuItem>
-      <DropdownMenuItem onSelect={() => void download("xlsx")}><FileSpreadsheet className="size-4" />Baixar dados Excel</DropdownMenuItem>
-      <DropdownMenuItem onSelect={() => void download("pdf")}><ImageDown className="size-4" />Baixar tabela em PDF</DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>;
+  return <Tooltip>
+    <DropdownMenu>
+      <TooltipTrigger asChild>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="outline" size="icon" className="size-9" disabled={busy} aria-label={`Exportar gráfico: ${title}`}>
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+          </Button>
+        </DropdownMenuTrigger>
+      </TooltipTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => void copyChart()}><Copy className="size-4" />Copiar imagem PNG</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void download("csv")}><FileText className="size-4" />Baixar dados CSV</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void download("xlsx")}><FileSpreadsheet className="size-4" />Baixar dados Excel</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void download("pdf")}><ImageDown className="size-4" />Baixar tabela em PDF</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+    <TooltipContent>Exportar gráfico</TooltipContent>
+  </Tooltip>;
 }

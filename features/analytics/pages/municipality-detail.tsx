@@ -127,6 +127,9 @@ function OverviewPanels({ data, input }: { data: MunicipalOverview; input: Munic
   const distributionTitle = showingSizes ? 'Participa\u00e7\u00e3o por porte empresarial' : 'Participação por região';
   const nextDistributionTitle = showingSizes ? 'Participação por região' : 'Participa\u00e7\u00e3o por porte';
   const distributionTotal = showingSizes ? totalSizes : totalDestinations;
+  const distributionInfo = showingSizes
+    ? 'Mostra como o valor das compras se divide entre os portes empresariais. O centro exibe o total do período.'
+    : 'Mostra a origem territorial dos fornecedores das compras do município. O centro exibe o total do período.';
   const series = [{ key: 'total', label: 'Total de compras', color: 'var(--chart-1)' }, { key: 'mpe', label: 'Microempresas', color: 'var(--size-me)' }];
 
   return <div className="dashboard-overview municipal-overview">
@@ -154,13 +157,14 @@ function OverviewPanels({ data, input }: { data: MunicipalOverview; input: Munic
     </div>
 
     <div className="mb-3">
-      <ChartPanel className="analytics-fixed-chart dashboard-primary-chart" title="Evolução do total de compras" description="Lacunas representam competências não publicadas; períodos publicados sem movimento aparecem como zero." legend={series.map((item) => ({ label: item.label, color: item.color }))} rows={evolution.map((item) => ({ label: item.label, values: item.unavailable ? ['Dados não publicados', 'Dados não publicados'] : [item.total == null ? '—' : money(item.total), item.mpe == null ? '—' : money(item.mpe)] }))} empty={!evolution.length}><TrendChart data={evolution} series={series} /></ChartPanel>
+      <ChartPanel className="analytics-fixed-chart dashboard-primary-chart" title="Evolução do total de compras" description="Lacunas representam competências não publicadas; períodos publicados sem movimento aparecem como zero." info="Compara, mês a mês, o total de compras e o valor de microempresas no município. Os valores não são acumulados." legend={series.map((item) => ({ label: item.label, color: item.color }))} rows={evolution.map((item) => ({ label: item.label, values: item.unavailable ? ['Dados não publicados', 'Dados não publicados'] : [item.total == null ? '—' : money(item.total), item.mpe == null ? '—' : money(item.mpe)] }))} empty={!evolution.length}><TrendChart data={evolution} series={series} /></ChartPanel>
     </div>
 
     <div className="mb-3">
       <ChartPanel
         belowTitleAction={<ChartSwitchButton nextView={nextDistributionTitle} onClick={() => setActiveDistribution(showingSizes ? 'destinations' : 'sizes')} />}
         description={showingSizes ? undefined : 'Origem em relação ao município comprador'}
+        info={distributionInfo}
         empty={!distribution.length}
         key={activeDistribution}
         rows={distribution.map((item) => ({ label: item.name, values: [money(item.value)] }))}
@@ -171,7 +175,7 @@ function OverviewPanels({ data, input }: { data: MunicipalOverview; input: Munic
     </div>
 
     <div className="mb-3">
-      <ChartPanel className="analytics-fixed-chart" title="Elementos de despesas" description="Valores líquidos consolidados" legend={expenses.map((item) => ({ label: item.shortLabel, color: item.color }))} rows={expenses.map((item) => ({ label: item.name, values: [money(item.value)] }))} empty={!expenses.length}><div className="h-(--chart-height) min-h-(--chart-height) w-full"><BarsChart data={expenses.map((item) => ({ name: item.key.slice(-2), label: item.shortLabel, color: item.color, value: item.value }))} series={[{ key: 'value', label: 'Valor líquido', color: 'var(--chart-1)' }]} colorKey="color" /></div></ChartPanel>
+      <ChartPanel className="analytics-fixed-chart" title="Elementos de despesas" description="Valores líquidos consolidados" info="Mostra o valor líquido por elemento de despesa no município e período selecionados." legend={expenses.map((item) => ({ label: item.shortLabel, color: item.color }))} rows={expenses.map((item) => ({ label: item.name, values: [money(item.value)] }))} empty={!expenses.length}><div className="h-(--chart-height) min-h-(--chart-height) w-full"><BarsChart data={expenses.map((item) => ({ name: item.key.slice(-2), label: item.shortLabel, color: item.color, value: item.value }))} series={[{ key: 'value', label: 'Valor líquido', color: 'var(--chart-1)' }]} colorKey="color" /></div></ChartPanel>
     </div>
   </div>;
 }

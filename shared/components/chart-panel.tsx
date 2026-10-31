@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type ReactNode } from 'react';
-import { Table2, ChartNoAxesCombined } from 'lucide-react';
+import { Table2, ChartNoAxesCombined, Info } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -15,10 +15,13 @@ import {
 import { EmptyState, ErrorState } from './states';
 import { CopyChartButton } from './copy-chart-button';
 import type { LoadState } from '@/features/analytics/data/types';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 export function ChartPanel({
   title,
   description,
+  info,
   children,
   legend,
   rows,
@@ -32,6 +35,7 @@ export function ChartPanel({
 }: {
   title: string;
   description?: string;
+  info?: string;
   children: ReactNode;
   legend?: { label: string; color: string }[];
   rows: { label: string; values: string[] }[];
@@ -49,32 +53,52 @@ export function ChartPanel({
   return (
     <section className={`panel min-w-0 overflow-visible ${className}`}>
       <div className="flex flex-wrap justify-between gap-3 bg-muted/20 px-5 py-4 sm:px-6">
-        <div>
-          <h2 className="text-base font-semibold">{title}</h2>
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h2 className="text-base font-semibold">{title}</h2>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button type="button" variant="ghost" size="icon-sm" className="size-8 text-muted-foreground" aria-label={`Sobre o gráfico: ${title}`}>
+                  <Info aria-hidden="true" />
+                </Button>
+              </TooltipTrigger>
+              <ChartInfoTooltip title={title} description={info ?? description ?? 'Visualização dos dados deste recorte.'} />
+            </Tooltip>
+          </div>
           {description && (
             <p className="mt-1 text-sm text-muted-foreground">{description}</p>
           )}
-          {belowTitleAction && <div className="mt-3">{belowTitleAction}</div>}
         </div>
         <div className="flex items-center gap-2">
           {action}
+          {belowTitleAction}
           {view === 'chart' && <CopyChartButton title={title} target={() => chartContainerRef.current} dataset={{ title, columns: ['Categoria / período', ...(legend?.map((item) => item.label) ?? ['Valor'])], rows: rows.map((row) => [row.label, ...row.values]) }} />}
           <Tabs value={view} onValueChange={setView}>
             <TabsList className="h-9">
-              <TabsTrigger
-                value="chart"
-                aria-label={`Ver gráfico: ${title}`}
-                className="h-8"
-              >
-                <ChartNoAxesCombined className="size-4" />
-              </TabsTrigger>
-              <TabsTrigger
-                value="table"
-                aria-label={`Ver tabela: ${title}`}
-                className="h-8"
-              >
-                <Table2 className="size-4" />
-              </TabsTrigger>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <TabsTrigger
+                    value="chart"
+                    aria-label={`Ver gráfico: ${title}`}
+                    className="h-8"
+                  >
+                    <ChartNoAxesCombined className="size-4" />
+                  </TabsTrigger>
+                </TooltipTrigger>
+                <TooltipContent>Ver gráfico</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <TabsTrigger
+                    value="table"
+                    aria-label={`Ver tabela: ${title}`}
+                    className="h-8"
+                  >
+                    <Table2 className="size-4" />
+                  </TabsTrigger>
+                </TooltipTrigger>
+                <TooltipContent>Ver tabela</TooltipContent>
+              </Tooltip>
             </TabsList>
           </Tabs>
         </div>
@@ -144,5 +168,14 @@ export function ChartPanel({
         )}
       </div>
     </section>
+  );
+}
+
+export function ChartInfoTooltip({ title, description }: { title: string; description: string }) {
+  return (
+    <TooltipContent side="top" align="start" className="max-w-80 whitespace-normal text-left leading-relaxed">
+      <span className="font-medium">{title}</span>
+      <span className="mt-1 block font-normal">{description}</span>
+    </TooltipContent>
   );
 }
