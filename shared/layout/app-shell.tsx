@@ -116,14 +116,14 @@ function Navigation() {
             className="analytics-navigation-brand min-w-0 justify-start p-0 hover:bg-transparent"
             aria-label="MonitoraME início"
           >
-            <Image
-              src={state === 'collapsed' && !isMobile ? '/brand/monochrome-default.svg' : '/brand/default-text-dark.svg'}
-              alt=""
-              aria-hidden="true"
-              width={state === 'collapsed' && !isMobile ? 32 : 160}
-              height={state === 'collapsed' && !isMobile ? 32 : 24}
-              className="analytics-navigation-logo"
-            />
+            {state === 'collapsed' && !isMobile ? (
+              <Image src="/brand/monochrome-default.svg" alt="" aria-hidden="true" width={32} height={32} className="analytics-navigation-logo" />
+            ) : (
+              <>
+                <Image src="/brand/default-text-dark.svg" alt="" aria-hidden="true" width={160} height={24} className="analytics-navigation-logo analytics-logo-light" />
+                <Image src="/brand/light-horizontal-logo.svg" alt="" aria-hidden="true" width={160} height={24} className="analytics-navigation-logo analytics-logo-dark" />
+              </>
+            )}
           </Button>
         </div>
       </SidebarHeader>
@@ -319,7 +319,7 @@ function ShellContent({
           <div className="analytics-topbar-actions flex items-center gap-3">
             {path === '/analitico' && (
               <>
-                <Button variant="outline" size="sm" className="analytics-top-action min-h-11 px-3" aria-label="Compartilhar recorte" onClick={async () => {
+                <Button variant="outline" size="icon" className="analytics-top-action size-11" aria-label="Compartilhar recorte" title="Compartilhar recorte" onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(window.location.href);
                     toast.success('Link com o recorte copiado.');
@@ -328,20 +328,19 @@ function ShellContent({
                   }
                 }}>
                   <Share2 className="size-4" />
-                  <span className="hidden sm:inline">Compartilhar</span>
                 </Button>
               </>
             )}
-            <Button asChild variant="outline" size="sm" className="analytics-home-action min-h-11 gap-2 px-3">
-              <Link href="/">
+            <Button asChild variant="outline" size="icon" className="analytics-home-action size-11">
+              <Link href="/" aria-label="Voltar ao início" title="Voltar ao início">
                 <House className="size-4" aria-hidden="true" />
-                <span>Voltar ao início</span>
               </Link>
             </Button>
             <Button
               variant="ghost"
               size="icon"
               aria-label="Buscar no MonitoraME"
+              title="Buscar no MonitoraME"
               className="analytics-top-action size-11 border border-border bg-muted"
               disabled={state === 'loading'}
               onClick={() => setSearch(true)}
@@ -354,20 +353,20 @@ function ShellContent({
                 <button
                   type="button"
                   aria-label="Abrir menu do perfil do usuário"
-                  className="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:outline-none data-[state=open]:bg-slate-100"
+                  className="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:outline-none data-[state=open]:bg-slate-100 dark:hover:bg-white/10 dark:focus-visible:ring-blue-400 dark:focus-visible:ring-offset-background dark:data-[state=open]:bg-white/10"
                 >
-                  <Avatar className="size-9 border border-slate-200">
+                  <Avatar className="size-9 border border-slate-200 dark:border-white/15">
                     {userAvatarUrl && <AvatarImage src={userAvatarUrl} alt={resolvedName} />}
-                    <AvatarFallback className="bg-blue-50 text-xs font-semibold text-blue-700">
+                    <AvatarFallback className="bg-blue-50 text-xs font-semibold text-blue-700 dark:bg-blue-500/15 dark:text-blue-200">
                       {userInitials}
                     </AvatarFallback>
                   </Avatar>
 
-                  <div className="hidden flex-col leading-tight md:flex">
-                    <span className="max-w-[160px] truncate text-sm font-semibold text-slate-800">
+                  <div className="hidden flex-col leading-tight xl:flex">
+                    <span className="max-w-[160px] truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
                       {resolvedName}
                     </span>
-                    <span className="max-w-[160px] truncate text-xs text-slate-500">
+                    <span className="max-w-[160px] truncate text-xs text-slate-500 dark:text-slate-400">
                       {resolvedEmail}
                     </span>
                   </div>
@@ -377,28 +376,28 @@ function ShellContent({
               <DropdownMenuContent
                 align="end"
                 sideOffset={8}
-                className="w-60 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-md"
+                className="w-60 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-md dark:border-white/10 dark:bg-popover dark:text-slate-100"
               >
                 <DropdownMenuLabel className="px-3 py-2 font-normal">
                   <div className="flex flex-col space-y-0.5">
-                    <p className="truncate text-sm font-bold text-slate-900">
+                    <p className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">
                       {resolvedName}
                     </p>
-                    <p className="truncate text-xs text-slate-500">
+                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                       {resolvedEmail}
                     </p>
                   </div>
                 </DropdownMenuLabel>
 
-                <DropdownMenuSeparator className="my-1 bg-slate-200/80" />
+                <DropdownMenuSeparator className="my-1 bg-slate-200/80 dark:bg-white/10" />
 
                 <DropdownMenuGroup>
                   <DropdownMenuItem
                     asChild
-                    className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 focus:bg-slate-100 focus:text-slate-900"
+                    className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 focus:bg-slate-100 focus:text-slate-900 dark:text-slate-200 dark:focus:bg-white/10 dark:focus:text-slate-50"
                   >
                     <Link href={profileHref}>
-                      <User className="h-4 w-4 text-slate-500" aria-hidden="true" />
+                      <User className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                       <span>Meu Perfil</span>
                     </Link>
                   </DropdownMenuItem>
@@ -406,10 +405,10 @@ function ShellContent({
                   {isAdmin && (
                     <DropdownMenuItem
                       asChild
-                      className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-blue-600 focus:bg-blue-50 focus:text-blue-700"
+                      className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-blue-600 focus:bg-blue-50 focus:text-blue-700 dark:text-blue-300 dark:focus:bg-blue-500/15 dark:focus:text-blue-200"
                     >
                       <Link href="/admin">
-                        <Shield className="h-4 w-4 text-blue-600" aria-hidden="true" />
+                        <Shield className="h-4 w-4 text-blue-600 dark:text-blue-300" aria-hidden="true" />
                         <span>Painel Administrativo</span>
                       </Link>
                     </DropdownMenuItem>
@@ -417,16 +416,16 @@ function ShellContent({
 
                   <DropdownMenuItem
                     asChild
-                    className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 focus:bg-slate-100 focus:text-slate-900"
+                    className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 focus:bg-slate-100 focus:text-slate-900 dark:text-slate-200 dark:focus:bg-white/10 dark:focus:text-slate-50"
                   >
                     <Link href={settingsHref}>
-                      <Settings className="h-4 w-4 text-slate-500" aria-hidden="true" />
+                      <Settings className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                       <span>Configurações</span>
                     </Link>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
 
-                <DropdownMenuSeparator className="my-1 bg-slate-200/80" />
+                <DropdownMenuSeparator className="my-1 bg-slate-200/80 dark:bg-white/10" />
 
                 <DropdownMenuItem
                   disabled={isLoggingOut}

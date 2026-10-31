@@ -22,6 +22,7 @@ import Reports from './pages/reports';
 import Methodology from './pages/methodology';
 import Quality from './pages/quality';
 import { ProfileChoice } from '@/features/subscriptions/components/profile-choice';
+import { AnalyticsPlanGate } from '@/features/subscriptions/components/analytics-plan-gate';
 import { AccessGateProvider } from '@/shared/components/access-gate';
 import { AuthGate } from '@/shared/auth/auth-gate';
 import { CompleteAccountGate } from '@/shared/auth/complete-account-gate';
@@ -63,7 +64,7 @@ function Routes({ isAdmin = false }: { isAdmin?: boolean }) {
 
   return (
     <AppShell isAdmin={isAdmin}>
-      {requiresCompleteAccount ? <CompleteAccountGate>{content}</CompleteAccountGate> : content}
+      {requiresCompleteAccount ? <CompleteAccountGate><AnalyticsPlanGate>{content}</AnalyticsPlanGate></CompleteAccountGate> : content}
     </AppShell>
   );
 }

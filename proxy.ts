@@ -38,4 +38,4 @@ function readStatus(token: string | undefined): string | null {
   }
 }
 
-export const config = { matcher: ['/analitico/:path*', '/analytics/:path*', '/request-access/company/:path*', '/assinatura/:path*', '/home'] };
+export const config = { matcher: ['/analitico/:path*', '/analytics/:path*', '/request-access/company/:path*', '/assinatura/:path*', '/oportunidades/:path*', '/home'] };

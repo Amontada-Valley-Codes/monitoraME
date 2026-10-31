@@ -2,14 +2,14 @@
 import { AlertCircle,SearchX,RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Empty,EmptyHeader,EmptyMedia,EmptyTitle,EmptyDescription } from '@/components/ui/empty';
-import { LogoIcon } from '@/shared/components/logo';
 
 export function LoadingState({ label = 'Carregando dados' }: { label?: string }) {
   return <div data-global-loading role="status" aria-live="polite" aria-busy="true" aria-label={label} className="fixed inset-0 z-[100] grid place-items-center bg-background">
     <div className="relative grid size-28 place-items-center">
       <div aria-hidden className="absolute inset-0 rounded-full border-2 border-primary/10" />
       <div aria-hidden className="absolute inset-0 motion-safe:animate-spin rounded-full border-2 border-primary border-r-primary/15 border-b-primary/15" />
-      <LogoIcon className="size-9 text-primary" aria-hidden />
+      {/* eslint-disable-next-line @next/next/no-img-element -- símbolo SVG estático da marca; o azul funciona nos temas claro e escuro */}
+      <img src="/brand/monochrome-default.svg" alt="" aria-hidden width={226} height={120} className="h-auto w-12" />
       <span className="sr-only">{label}</span>
     </div>
   </div>;

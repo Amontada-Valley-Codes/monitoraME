@@ -2,7 +2,9 @@ import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 import { NextRequest } from 'next/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getPlanRestrictedFeature } from '../../shared/config/access';
 import { BACKEND_URL } from '../company-access/infrastructure/backend.server';
+import { resolveEntitlementAccess } from './entitlement-access';
 import { chargedPrice, hasEntitlement, planAvailability, planForProfile, planName, profileForPlanCode } from './profiles';
 import { checkoutHandler, currentSubscriptionHandler, listPlansHandler, refreshSubscriptionSessionHandler } from './subscription-routes.server';
 import { SubscriptionApiError, subscriptionsApi } from './subscriptions-api';
@@ -46,6 +48,38 @@ describe('planos por perfil', () => {
     expect(profileForPlanCode('OUTRO')).toBeNull();
     expect(hasEntitlement({ planCode: 'BUNDLE', entitlements: ['ANALYTICS', 'OPPORTUNITIES'], userLimit: 10 }, 'OPPORTUNITIES')).toBe(true);
     expect(hasEntitlement(null, 'ANALYTICS')).toBe(false);
+  });
+});
+
+describe('permissões das áreas pagas', () => {
+  const base = { sessionStatus: 'authenticated' as const, accountRole: 'COMPANY_OWNER', subscription: null, subscriptionLoading: false, subscriptionError: false };
+  const opportunities = { planCode: 'OPPORTUNITIES', entitlements: ['OPPORTUNITIES'], userLimit: 5 };
+
+  it('libera a área só com a permissão confirmada pelo backend', () => {
+    expect(resolveEntitlementAccess({ ...base, subscription: opportunities }, 'OPPORTUNITIES')).toBe('granted');
+    expect(resolveEntitlementAccess({ ...base, subscription: opportunities }, 'ANALYTICS')).toBe('locked');
+    expect(resolveEntitlementAccess(base, 'OPPORTUNITIES')).toBe('locked');
+  });
+
+  it('aguarda a sessão e a assinatura antes de decidir', () => {
+    expect(resolveEntitlementAccess({ ...base, sessionStatus: 'loading' }, 'ANALYTICS')).toBe('loading');
+    expect(resolveEntitlementAccess({ ...base, subscriptionLoading: true }, 'ANALYTICS')).toBe('loading');
+  });
+
+  it('não bloqueia por engano quando a consulta falha e libera administradores', () => {
+    expect(resolveEntitlementAccess({ ...base, subscriptionError: true }, 'ANALYTICS')).toBe('error');
+    expect(resolveEntitlementAccess({ ...base, accountRole: 'ADMIN', subscriptionLoading: true }, 'ANALYTICS')).toBe('granted');
+  });
+
+  it('exige assinatura só nas áreas restritas do Módulo Analítico, inclusive nos caminhos equivalentes', () => {
+    expect(getPlanRestrictedFeature('/analitico')).toBeNull();
+    expect(getPlanRestrictedFeature('/analitico/municipios/2304400')).toBeNull();
+    expect(getPlanRestrictedFeature('/analitico/despesas')?.name).toBe('Despesas');
+    expect(getPlanRestrictedFeature('/analitico/empenhos/abc')?.name).toBe('Despesas');
+    expect(getPlanRestrictedFeature('/analytics/empenhos/abc')?.name).toBe('Despesas');
+    expect(getPlanRestrictedFeature('/analitico/territorio')?.name).toBe('Análise territorial');
+    expect(getPlanRestrictedFeature('/analytics/comparacao')?.name).toBe('Comparação de resultados');
+    expect(getPlanRestrictedFeature('/analitico/comparar-falso')).toBeNull();
   });
 });
 
