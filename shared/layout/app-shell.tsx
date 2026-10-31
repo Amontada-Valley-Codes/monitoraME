@@ -319,7 +319,7 @@ function ShellContent({
           <div className="analytics-topbar-actions flex items-center gap-3">
             {path === '/analitico' && (
               <>
-                <Button variant="outline" size="sm" className="analytics-top-action min-h-11 px-3" aria-label="Compartilhar recorte" onClick={async () => {
+                <Button variant="outline" size="icon" className="analytics-top-action size-11" aria-label="Compartilhar recorte" title="Compartilhar recorte" onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(window.location.href);
                     toast.success('Link com o recorte copiado.');
@@ -328,20 +328,19 @@ function ShellContent({
                   }
                 }}>
                   <Share2 className="size-4" />
-                  <span className="hidden xl:inline">Compartilhar</span>
                 </Button>
               </>
             )}
-            <Button asChild variant="outline" size="sm" className="analytics-home-action min-h-11 gap-2 px-3">
-              <Link href="/" aria-label="Voltar ao início">
+            <Button asChild variant="outline" size="icon" className="analytics-home-action size-11">
+              <Link href="/" aria-label="Voltar ao início" title="Voltar ao início">
                 <House className="size-4" aria-hidden="true" />
-                <span className="hidden xl:inline">Voltar ao início</span>
               </Link>
             </Button>
             <Button
               variant="ghost"
               size="icon"
               aria-label="Buscar no MonitoraME"
+              title="Buscar no MonitoraME"
               className="analytics-top-action size-11 border border-border bg-muted"
               disabled={state === 'loading'}
               onClick={() => setSearch(true)}

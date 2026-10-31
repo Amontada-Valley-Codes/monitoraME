@@ -1021,6 +1021,8 @@
 
 .analytics-window .analytics-page-content {
   min-height: calc(100% - var(--header-height));
+  /* Mais respiro entre os botões do topo e o título da página, inclusive quando o topo quebra em duas linhas. */
+  padding-top: calc(var(--page-padding) + .75rem);
 }
 
 .analytics-window .analytics-overview {
