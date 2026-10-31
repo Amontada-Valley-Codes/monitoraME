@@ -1,13 +1,15 @@
 'use client';
 
-import { ArrowUpRight, Equal, Minus, TrendingUp } from 'lucide-react';
+import { ArrowUpRight, Equal, Info, Minus, TrendingUp } from 'lucide-react';
 import { useState } from 'react';
 import { PieCenter } from '@/components/charts/pie-center';
 import { PieChart } from '@/components/charts/pie-chart';
 import { PieSlice } from '@/components/charts/pie-slice';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { ChartPanel } from '@/shared/components/chart-panel';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipTrigger } from '@/components/ui/tooltip';
+import { ChartInfoTooltip, ChartPanel } from '@/shared/components/chart-panel';
 import { money, number, percent, points } from '@/shared/lib/format';
 import { BarsChart, expenseShortLabel, TrendChart, type Series } from '../components/charts';
 import { ChartSwitchButton } from '../components/chart-switch-button';
@@ -164,6 +166,7 @@ export function ComparisonResults({ data }: { data: ComparisonResponse }) {
         className="analytics-fixed-chart"
         title="Elementos de despesa"
         description="Valores líquidos por classificação da despesa"
+        info="Compara o valor líquido de cada elemento de despesa entre os dois recortes."
         legend={series}
         rows={data.sections.elementos_despesa.map((item) => ({
           label: `${item.codigo} · ${item.nome}`,
@@ -206,12 +209,25 @@ function DualPiePanel({
   const [showAlternate, setShowAlternate] = useState(false);
   const activeView = showAlternate ? alternate : { title, description, items };
   const nextView = showAlternate ? title : alternate.title;
+  const info = showAlternate
+    ? `Compara a origem dos fornecedores em ${leftLabel} e ${rightLabel}. A outra visão compara os portes empresariais.`
+    : `Compara a participação por porte em ${leftLabel} e ${rightLabel}. A outra visão mostra a origem dos fornecedores.`;
 
   return (
     <section className="panel overflow-hidden">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b p-5 sm:p-6">
         <div>
-          <h2 className="text-lg font-semibold">{activeView.title}</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-semibold">{activeView.title}</h2>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button type="button" variant="ghost" size="icon-sm" className="size-8 text-muted-foreground" aria-label={`Sobre o gráfico: ${activeView.title}`}>
+                  <Info aria-hidden="true" />
+                </Button>
+              </TooltipTrigger>
+              <ChartInfoTooltip title={activeView.title} description={info} />
+            </Tooltip>
+          </div>
           <p className="mt-1 text-sm text-muted-foreground">{activeView.description}</p>
         </div>
         <ChartSwitchButton nextView={nextView} onClick={() => setShowAlternate((value) => !value)} />
@@ -472,6 +488,7 @@ function EvolutionComparisonChart({
       className="analytics-fixed-chart"
       title="Evolução mensal"
       description="Valores mensais do total de compras, sem acumulação"
+      info={`Compara, mês a mês, os valores de compras de ${leftLabel} e ${rightLabel}. Os valores não são acumulados.`}
       legend={series}
       rows={rows.map((row) => ({
         label: row.label,

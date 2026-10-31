@@ -232,6 +232,126 @@ Inspeção estática do layout responsivo e `git diff --check`. O lançador do d
 
 Abrir o modal de LEAD em desktop e em uma janela estreita. Conferir o espaço entre descrição e nome, entre as linhas de campos e antes do botão; em tela estreita, confirmar que o diálogo rola sem cortar a ação.
 
+## 30 de outubro de 2026 — Ações compactas e contexto nos gráficos analíticos
+
+### Contexto e problema
+
+Os cabeçalhos de gráficos em `/analitico` misturavam nomes de ações por extenso, botões de visualização e descrição do gráfico, reduzindo o espaço disponível para o próprio título e o conteúdo. Também faltava um ponto de consulta consistente para explicar o contexto do gráfico.
+
+### Solução e decisões técnicas
+
+O painel compartilhado de gráficos mantém a descrição sempre visível e adiciona um ícone de informação com tooltip contendo título e descrição. Exportação de gráfico, alternância entre visões de porte/região e controles de gráfico/tabela ficam em um grupo compacto de ícones. Cada ação conserva nome acessível e apresenta tooltip no hover ou foco; a alternância exibe o nome da próxima visão no tooltip.
+
+### Arquivos afetados
+
+- `shared/components/chart-panel.tsx` — alinha controles e adiciona tooltip informativo por gráfico;
+- `shared/components/copy-chart-button.tsx` — reduz exportação a ícone com tooltip;
+- `features/analytics/components/chart-switch-button.tsx` — reduz a troca de visualização a ícone com tooltip;
+- `docs/branch-updates/style-lead.md` — registra a alteração.
+
+### Comportamento esperado
+
+Nos gráficos compartilhados do módulo analítico, o título e a descrição seguem visíveis. O ícone de informação explica o gráfico; exportação, alternância de porte/região e visualização gráfica/tabela usam controles compactos que permanecem compreensíveis por tooltip, foco do teclado e rótulos acessíveis.
+
+### Validações e limitações
+
+ESLint direcionado e `npx.cmd tsc --noEmit` passaram. `git diff --check` também passou. A captura do navegador foi tentada em desktop e a execução headless do Edge encerrou com falha fatal do processo de GPU; por isso não foi possível registrar nem inspecionar capturas desktop/mobile neste ambiente. Não foram executados testes automatizados ou build.
+
+### Como demonstrar
+
+Abrir `/analitico`, `/analitico/territorio` e as páginas analíticas com gráficos. Passar o ponteiro e navegar com Tab pelos ícones de informação, exportação, alternância e tabela; confirmar que o texto descritivo continua visível sem interação.
+
+## 30 de outubro de 2026 — Contexto detalhado por gráfico
+
+### Contexto e problema
+
+O ícone de informação de cada painel repetia apenas o título e a descrição curta. Isso não explicava quais séries, categorias, períodos ou recortes eram comparados em cada visualização.
+
+### Solução e decisões técnicas
+
+`ChartPanel` agora aceita uma explicação contextual própria, maior que a descrição visível. Foram adicionadas explicações específicas para evolução mensal, elementos de despesa, distribuição por porte e origem, distribuição territorial por município/UF, fornecedor individual e comparação entre recortes. O gráfico de roscas comparativas ganhou o mesmo ícone e texto contextual. A descrição curta continua aparente no painel, enquanto o tooltip detalha medidas, agrupamentos, período/filtros e interpretação das categorias sem recalcular ou modificar os dados.
+
+### Arquivos afetados
+
+- `shared/components/chart-panel.tsx` — aceita conteúdo detalhado e compartilha o tooltip informativo;
+- `features/analytics/components/overview-sections.tsx` — explica os gráficos da visão geral;
+- `features/analytics/pages/municipality-detail.tsx` — explica evolução, portes/origem e elementos de despesa municipais;
+- `features/analytics/pages/territory.tsx` — explica distribuição por origem e UF do fornecedor;
+- `features/analytics/comparison/results.tsx` — detalha roscas e gráficos comparativos;
+- `features/analytics/pages/supplier-detail.tsx` — detalha a evolução mensal de despesas do estabelecimento;
+- `docs/branch-updates/style-lead.md` — registra o contexto e a decisão.
+
+### Comportamento esperado
+
+Ao focar ou passar o ponteiro pelo ícone de informação, a pessoa encontra uma explicação específica do gráfico ativo. Ao trocar entre porte/origem ou entre município/UF, a explicação muda junto com o gráfico. A descrição curta continua visível fora do tooltip.
+
+### Validações e limitações
+
+ESLint direcionado e `npx.cmd tsc --noEmit` foram executados; `git diff --check` também foi executado. A inspeção visual do tooltip permanece limitada pela falha do Edge headless já registrada. Não foram executados testes automatizados ou build.
+
+### Como demonstrar
+
+Abrir os gráficos de `/analitico`, `/analitico/municipios`, `/analitico/territorio` e `/analitico/comparar`. Focar o ícone de informação e conferir que o texto descreve séries, categorias e leitura do gráfico ativo; alternar a visualização e repetir a conferência.
+
+## 30 de outubro de 2026 — Tooltips de informação mais breves
+
+### Contexto e problema
+
+As explicações dos gráficos ficaram longas e difíceis de ler rapidamente, especialmente para pessoas que preferem instruções diretas.
+
+### Solução e decisões técnicas
+
+Resumi os textos para uma ou duas frases simples, destacando o que o gráfico compara ou distribui e a unidade/período quando necessário. Mantive distinções essenciais, como valores mensais sem acumulação e o significado das duas visões comparadas.
+
+### Arquivos afetados
+
+- `features/analytics/components/overview-sections.tsx` — resumiu explicações da visão geral;
+- `features/analytics/pages/municipality-detail.tsx` — resumiu os textos municipais;
+- `features/analytics/pages/territory.tsx` — resumiu origem territorial e UF;
+- `features/analytics/pages/supplier-detail.tsx` — resumiu a evolução de despesas por fornecedor;
+- `features/analytics/comparison/results.tsx` — resumiu os gráficos comparativos;
+- `docs/branch-updates/style-lead.md` — registra o ajuste de linguagem.
+
+### Comportamento esperado
+
+Os tooltips explicam o gráfico em linguagem direta e breve, sem parágrafos extensos ou detalhes que dificultem a compreensão.
+
+### Validações e limitações
+
+ESLint direcionado, `npx.cmd tsc --noEmit` e `git diff --check` passaram. A verificação visual do tooltip no navegador continua limitada pela falha do Edge headless registrada nesta documentação. Não foram executados testes automatizados ou build.
+
+### Como demonstrar
+
+Abrir os gráficos de `/analitico`, `/analitico/municipios`, `/analitico/territorio` e `/analitico/comparar`; focar o ícone de informação e conferir que a explicação pode ser lida rapidamente.
+
+## 30 de outubro de 2026 — Tooltips de ações descrevem somente a ação
+
+### Contexto e problema
+
+Os tooltips de exportação e alternância repetiam o título do gráfico ou o destino da próxima visualização, tornando o texto mais longo do que o necessário para identificar a ação.
+
+### Solução e decisões técnicas
+
+O tooltip da exportação agora mostra apenas “Exportar gráfico”; o da troca de gráfico mostra apenas “Alternar visualização”. Os nomes acessíveis dos controles continuam específicos para cada gráfico e próxima visão. A descrição/contexto do gráfico permanece somente no tooltip próprio do ícone de informação e no texto visível.
+
+### Arquivos afetados
+
+- `shared/components/copy-chart-button.tsx` — encurta o tooltip de exportação;
+- `features/analytics/components/chart-switch-button.tsx` — encurta o tooltip de alternância;
+- `docs/branch-updates/style-lead.md` — registra o padrão de texto das ações.
+
+### Comportamento esperado
+
+Tooltips de ação identificam apenas o que a ação faz, sem acrescentar o objeto afetado. O tooltip de informação continua oferecendo contexto sobre o gráfico.
+
+### Validações e limitações
+
+ESLint direcionado aos dois componentes e `git diff --check` passaram. Não foi possível inspecionar os tooltips no navegador neste ambiente por falha do Edge headless registrada acima.
+
+### Como demonstrar
+
+Em um painel de gráfico, focar ou passar o ponteiro sobre exportar e alternar; conferir os textos curtos. Passar sobre o ícone de informação; conferir que o tooltip contextual permanece.
+
 ## 30 de outubro de 2026 — Compatibilidade de componentes shadcn com Base UI
 
 ### Contexto e problema

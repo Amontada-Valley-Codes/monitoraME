@@ -36,7 +36,7 @@ export function OverviewMetricCard({ label, value, detail, icon: Icon }: {
         <span className="text-sm font-medium text-muted-foreground">{label}</span>
         <span className="analytics-overview-metric-icon"><Icon className="size-4" aria-hidden="true" /></span>
       </div>
-      <strong className="metric mt-4 block min-w-0 break-words text-3xl font-semibold leading-tight" title={value}>{value}</strong>
+      <strong className="metric mt-4 block min-w-0 wrap-break-word text-3xl font-semibold leading-tight" title={value}>{value}</strong>
       <p className="mt-2 text-sm leading-5 text-muted-foreground">{detail}</p>
     </Card>
   );
@@ -64,9 +64,6 @@ export function OverviewMunicipalityRanking({ items }: {
     <section className="analytics-overview-panel analytics-overview-ranking overflow-hidden rounded-xl border bg-card">
       <div>
         <h2 className="font-semibold">Munic&#237;pios com maior volume de compras de ME</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Dez municípios com maior participação nas compras de ME.
-        </p>
       </div>
       <div className="overflow-x-auto">
         <Table>
@@ -104,7 +101,7 @@ export function OverviewExpenses({ params }: { params: PipelineOverviewParams })
     <ChartPanel
       className="analytics-fixed-chart analytics-overview-panel analytics-overview-expenses"
       title="Elementos de despesas"
-      description="Valores líquidos dos sete elementos de despesa considerados para ME"
+      info="Mostra o valor líquido das despesas de ME por elemento, no exercício selecionado."
       legend={rows.map((item) => ({ label: item.shortLabel, color: item.color }))}
       rows={rows.map((item) => ({ label: item.name, values: [money(item.value)] }))}
       state={status}
@@ -139,7 +136,7 @@ export function OverviewEvolution({ params }: { params: PipelineOverviewParams }
     <ChartPanel
       className="analytics-fixed-chart dashboard-primary-chart analytics-overview-panel analytics-overview-evolution"
       title="Evolução do total de compras"
-      description="Valores mensais, sem acumulação"
+      info="Compara, mês a mês, o total de compras e o valor de microempresas. Os valores não são acumulados."
       legend={series.map((item) => ({ label: item.label, color: item.color }))}
       rows={rows.map((item) => ({
         label: item.label,
@@ -171,6 +168,9 @@ export function OverviewDistribution({ params }: { params: PipelineOverviewParam
   const nextTitle = showingBusinessSizes
     ? 'Participação por região'
     : 'Porte empresarial';
+  const info = showingBusinessSizes
+    ? 'Mostra como o valor anual se divide entre ME, MEI, outros portes e porte não informado. O centro exibe o total.'
+    : 'Mostra a distribuição das compras de ME por origem territorial, conforme as categorias da fonte. O centro exibe o total.';
   const total = showingBusinessSizes
     ? businessSizes.view?.totalCents ?? 0
     : rows.reduce((sum, item) => sum + item.value, 0);
@@ -196,7 +196,7 @@ export function OverviewDistribution({ params }: { params: PipelineOverviewParam
         />
       )}
       className="analytics-overview-panel analytics-overview-donut"
-      description={showingBusinessSizes ? 'Percentual do valor l\u00edquido anual' : 'Origem das compras de ME'}
+      info={info}
       empty={status === 'ready' && rows.length === 0}
       onRetry={retry}
       rows={rows.map((item) => ({ label: item.name, values: [money(item.value)] }))}
