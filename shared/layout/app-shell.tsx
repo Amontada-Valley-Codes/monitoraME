@@ -17,8 +17,10 @@ import {
   House,
   User,
   Settings,
+  LogIn,
   LogOut,
   Shield,
+  UserPlus,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -234,6 +236,9 @@ function ShellContent({
     ? accountProfile.email
     : accountProfile.status === 'loading' ? 'Carregando...' : accountProfile.status === 'visitor' ? 'Acesso público' : 'Não foi possível carregar');
   const userInitials = getInitials(resolvedName);
+  // Sem sessão, o menu oferece entrar ou criar conta em vez de opções de quem está logado.
+  const isVisitor = !userName && accountProfile.status === 'visitor';
+  const loginHref = `/login?returnTo=${encodeURIComponent(path)}`;
 
   const handleLogout = async (scope: 'current' | 'all') => {
     setIsLoggingOut(true);
@@ -391,6 +396,29 @@ function ShellContent({
 
                 <DropdownMenuSeparator className="my-1 bg-slate-200/80 dark:bg-white/10" />
 
+                {isVisitor ? (
+                  <DropdownMenuGroup>
+                    <DropdownMenuItem
+                      asChild
+                      className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-blue-600 focus:bg-blue-50 focus:text-blue-700 dark:text-blue-300 dark:focus:bg-blue-500/15 dark:focus:text-blue-200"
+                    >
+                      <Link href={loginHref}>
+                        <LogIn className="h-4 w-4 text-blue-600 dark:text-blue-300" aria-hidden="true" />
+                        <span>Entrar</span>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      asChild
+                      className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 focus:bg-slate-100 focus:text-slate-900 dark:text-slate-200 dark:focus:bg-white/10 dark:focus:text-slate-50"
+                    >
+                      <Link href="/register">
+                        <UserPlus className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                        <span>Criar conta</span>
+                      </Link>
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
+                ) : (
+                <>
                 <DropdownMenuGroup>
                   <DropdownMenuItem
                     asChild
@@ -433,7 +461,7 @@ function ShellContent({
                   className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:text-red-700 focus:bg-red-50 focus:text-red-700 [&_svg]:text-red-600!"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
-                  <span>{isLoggingOut ? 'Encerrando...' : 'Encerrar sessão atual'}</span>
+                  <span>{isLoggingOut ? 'Saindo...' : 'Sair'}</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   disabled={isLoggingOut}
@@ -441,8 +469,10 @@ function ShellContent({
                   className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:text-red-700 focus:bg-red-50 focus:text-red-700 [&_svg]:text-red-600!"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
-                  <span>Encerrar todas as sessões</span>
+                  <span>Sair de todos os dispositivos</span>
                 </DropdownMenuItem>
+                </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -522,15 +552,15 @@ function ShellContent({
       <AlertDialog open={revokeAllDialogOpen} onOpenChange={(open) => { if (!isLoggingOut) setRevokeAllDialogOpen(open); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Encerrar todas as sessões?</AlertDialogTitle>
+            <AlertDialogTitle>Sair de todos os dispositivos?</AlertDialogTitle>
             <AlertDialogDescription>
-              Sua conta será desconectada deste dispositivo e de todos os outros dispositivos com sessões ativas.
+              Sua conta será desconectada deste e de todos os outros aparelhos em que você entrou, como celular ou outro computador. Use se perdeu um aparelho ou entrou em um computador compartilhado.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isLoggingOut}>Cancelar</AlertDialogCancel>
             <Button variant="destructive" disabled={isLoggingOut} onClick={() => void handleLogout('all')}>
-              {isLoggingOut ? 'Encerrando...' : 'Encerrar todas'}
+              {isLoggingOut ? 'Saindo...' : 'Sair de todos'}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
