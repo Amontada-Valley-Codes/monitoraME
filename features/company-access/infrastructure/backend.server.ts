@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getBackendApiUrl } from '../../../lib/http/service-urls.server';
+import { rotateSessionTokens, setSessionCookies } from '../../../lib/http/session-tokens.server';
 
 export const BACKEND_URL = getBackendApiUrl();
 export const privateHeaders = { 'cache-control': 'private, no-store' };
@@ -25,10 +26,7 @@ export async function refreshSessionCookies(request: NextRequest, response: Next
   const refreshToken = request.cookies.get('refresh_token')?.value;
   if (!refreshToken) return false;
   try {
-    const { data } = await axios.post<{ accessToken: string; refreshToken: string }>(`${BACKEND_URL}/sessions/refresh`, { refreshToken }, { timeout: 15_000 });
-    const secure = process.env.NODE_ENV === 'production';
-    response.cookies.set('access_token', data.accessToken, { httpOnly: true, secure, sameSite: 'lax', path: '/', maxAge: 60 * 15 });
-    response.cookies.set('refresh_token', data.refreshToken, { httpOnly: true, secure, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 7 });
+    setSessionCookies(response.cookies, await rotateSessionTokens(refreshToken));
     return true;
   } catch {
     return false;

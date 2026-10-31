@@ -1,3 +1,4 @@
+import { refreshSessionAcrossTabs } from '../../../shared/auth/refresh-lock';
 import { CompanyAccessRequest } from '../domain/entities';
 import type { AccessRequestPath, CnpjLookupResult, CreateCompanyDto } from '../domain/company-registration';
 
@@ -17,13 +18,16 @@ export interface ICompanyAccessRepository {
   submitAccessRequest(companySize: AccessRequestPath, file: File): Promise<unknown>;
 }
 
-/** Chama as rotas internas; em sessão expirada, renova uma vez e repete a chamada. */
+/**
+ * Chama as rotas internas; em sessão expirada, renova uma vez e repete a chamada. A renovação é a compartilhada
+ * entre abas, para não reenviar ao backend um refresh token que outra chamada já rotacionou.
+ */
 async function request<T>(input: string, init: RequestInit, fallback: string): Promise<T> {
   const send = () => fetch(input, { ...init, credentials: 'same-origin', cache: 'no-store' });
   let response = await send().catch(() => null);
   if (response?.status === 401) {
-    const refreshed = await fetch('/api/session/refresh', { method: 'POST', cache: 'no-store' }).catch(() => null);
-    if (refreshed?.ok) response = await send().catch(() => null);
+    const refreshed = await refreshSessionAcrossTabs().then(() => true, () => false);
+    if (refreshed) response = await send().catch(() => null);
   }
   if (!response) throw new CompanyAccessApiError(0, 'Sem conexão. Verifique a internet e tente novamente.');
   const body = await response.json().catch(() => ({}));

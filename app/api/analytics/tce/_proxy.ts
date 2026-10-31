@@ -3,12 +3,12 @@ import 'server-only';
 import axios from 'axios';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
-import { createSingleFlight } from '@/features/analytics/commitments/single-flight';
 import { getBackendApiUrl } from '../../../../lib/http/service-urls.server';
+import { clearSessionCookies, rotateSessionTokens, setSessionCookies, type SessionTokens } from '../../../../lib/http/session-tokens.server';
+import { isSessionRejected } from '../../../../shared/auth/refresh-failure';
 
 const API_BASE_URL = getBackendApiUrl();
 const REQUEST_ID_HEADER = 'x-request-id';
-type Tokens = { accessToken: string; refreshToken: string };
 type BackendAnalyticsResponse = {
   data: unknown;
   requestId?: string;
@@ -30,12 +30,27 @@ function isExpiredJwt(token: string): boolean {
   }
 }
 
-const runRefreshSingleFlight = createSingleFlight<string, Tokens>();
-
-function refreshSession(refreshToken: string): Promise<Tokens> {
-  return runRefreshSingleFlight(refreshToken, () => axios
-    .post<Tokens>(`${API_BASE_URL}/sessions/refresh`, { refreshToken }, { timeout: 35_000 })
-    .then((response) => response.data));
+/**
+ * Renova a sessão e repete a consulta. Os cookies novos seguem na resposta mesmo se a consulta repetida falhar,
+ * porque o refresh antigo já foi rotacionado; só uma recusa do backend encerra a sessão.
+ */
+async function retryWithRenewedSession(refreshToken: string, retry: (accessToken: string) => ReturnType<typeof upstreamGet>) {
+  let tokens: SessionTokens;
+  try {
+    tokens = await rotateSessionTokens(refreshToken);
+  } catch (refreshError) {
+    const response = errorResponse(refreshError);
+    if (isSessionRejected(refreshError)) clearSessionCookies(response.cookies);
+    return response;
+  }
+  let response: NextResponse;
+  try {
+    response = successResponse(backendResponse(await retry(tokens.accessToken)));
+  } catch (error) {
+    response = errorResponse(error);
+  }
+  setSessionCookies(response.cookies, tokens);
+  return response;
 }
 
 async function upstreamGet(path: string, accessToken?: string) {
@@ -113,22 +128,7 @@ export async function proxyAnalyticsGet(request: NextRequest, path: string, forw
     const status = axios.isAxiosError(error) ? error.response?.status : undefined;
     const refreshToken = cookieStore.get('refresh_token')?.value;
     if (status !== 401 || !refreshToken || !allowRefresh) return errorResponse(error);
-    try {
-      const refreshed = await refreshSession(refreshToken);
-      const response = successResponse(backendResponse(await upstreamGet(upstreamPath, refreshed.accessToken)));
-      response.cookies.set('access_token', refreshed.accessToken, {
-        httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 15,
-      });
-      response.cookies.set('refresh_token', refreshed.refreshToken, {
-        httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 7,
-      });
-      return response;
-    } catch (refreshError) {
-      const response = errorResponse(refreshError);
-      response.cookies.delete('access_token');
-      response.cookies.delete('refresh_token');
-      return response;
-    }
+    return retryWithRenewedSession(refreshToken, (renewed) => upstreamGet(upstreamPath, renewed));
   }
 }
 
@@ -144,22 +144,7 @@ export async function proxyAnalyticsPost(path: string, body: unknown) {
     const status = axios.isAxiosError(error) ? error.response?.status : undefined;
     const refreshToken = cookieStore.get('refresh_token')?.value;
     if (status !== 401 || !refreshToken) return errorResponse(error);
-    try {
-      const refreshed = await refreshSession(refreshToken);
-      const response = successResponse(backendResponse(await upstreamPost(path, body, refreshed.accessToken)));
-      response.cookies.set('access_token', refreshed.accessToken, {
-        httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 15,
-      });
-      response.cookies.set('refresh_token', refreshed.refreshToken, {
-        httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 7,
-      });
-      return response;
-    } catch (refreshError) {
-      const response = errorResponse(refreshError);
-      response.cookies.delete('access_token');
-      response.cookies.delete('refresh_token');
-      return response;
-    }
+    return retryWithRenewedSession(refreshToken, (renewed) => upstreamPost(path, body, renewed));
   }
 }
 
