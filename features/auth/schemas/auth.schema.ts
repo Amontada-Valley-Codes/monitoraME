@@ -53,6 +53,21 @@ export const authSchema = z.object(authFields).refine(passwordsMatch, {
 
 export type AuthFormData = z.infer<typeof authSchema>;
 
+type ConfirmedField = "name" | "cpf" | "email" | "senha" | "confirmarSenha";
+
+/** Campos preenchidos corretamente pelas mesmas regras do envio; orienta o sinal de confirmação de cada campo. */
+export function validAuthFields(values: Partial<Record<ConfirmedField, string>>): Record<ConfirmedField, boolean> {
+  const passes = (field: Exclude<ConfirmedField, "confirmarSenha">) => authFields[field].safeParse(values[field] ?? "").success;
+  const senha = passes("senha");
+  return {
+    name: passes("name"),
+    cpf: passes("cpf"),
+    email: passes("email"),
+    senha,
+    confirmarSenha: senha && Boolean(values.confirmarSenha) && values.confirmarSenha === values.senha,
+  };
+}
+
 export const completeAuthSchema = z.object({
   ...authFields,
   phone: z.string().min(10, "Telefone inválido"),

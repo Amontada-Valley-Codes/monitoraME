@@ -4,13 +4,13 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Eye, EyeOff, LoaderCircle } from "lucide-react"
-import { useForm } from "react-hook-form"
+import { CircleCheck, Eye, EyeOff, LoaderCircle } from "lucide-react"
+import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { authSchema, type AuthFormData } from "@/features/auth/schemas/auth.schema"
+import { authSchema, validAuthFields, type AuthFormData } from "@/features/auth/schemas/auth.schema"
 
 interface RegisterFormProps {
   onSubmitAction: (data: AuthFormData) => Promise<void | { loginRequired?: boolean }>
@@ -21,7 +21,8 @@ export function RegisterForm({ onSubmitAction }: RegisterFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmation, setShowConfirmation] = useState(false)
-  const { register, handleSubmit, formState: { errors } } = useForm<AuthFormData>({ resolver: zodResolver(authSchema) })
+  const { register, handleSubmit, control, formState: { errors } } = useForm<AuthFormData>({ resolver: zodResolver(authSchema) })
+  const valid = validAuthFields(useWatch({ control }))
 
   async function submit(data: AuthFormData) {
     setIsSubmitting(true)
@@ -49,21 +50,21 @@ export function RegisterForm({ onSubmitAction }: RegisterFormProps) {
       </div>
 
       <form onSubmit={handleSubmit(submit)} noValidate className="space-y-3">
-        <Field id="register-name" label="Nome completo" error={errors.name?.message}>
-          <Input id="register-name" autoComplete="name" placeholder="Seu nome completo" aria-invalid={Boolean(errors.name)} className="h-10 rounded-lg bg-background" {...register("name")} />
+        <Field id="register-name" label="Nome completo" error={errors.name?.message} valid={valid.name}>
+          <Input id="register-name" autoComplete="name" placeholder="Seu nome completo" aria-invalid={Boolean(errors.name)} className="h-10 rounded-lg bg-background pr-10" {...register("name")} />
         </Field>
-        <Field id="register-cpf" label="CPF" error={errors.cpf?.message}>
-          <Input id="register-cpf" inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" aria-invalid={Boolean(errors.cpf)} className="h-10 rounded-lg bg-background" {...register("cpf")} />
+        <Field id="register-cpf" label="CPF" error={errors.cpf?.message} valid={valid.cpf}>
+          <Input id="register-cpf" inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" aria-invalid={Boolean(errors.cpf)} className="h-10 rounded-lg bg-background pr-10" {...register("cpf")} />
         </Field>
-        <Field id="register-email" label="E-mail" error={errors.email?.message}>
-          <Input id="register-email" type="email" autoComplete="email" placeholder="email@exemplo.com" aria-invalid={Boolean(errors.email)} className="h-10 rounded-lg bg-background" {...register("email")} />
+        <Field id="register-email" label="E-mail" error={errors.email?.message} valid={valid.email}>
+          <Input id="register-email" type="email" autoComplete="email" placeholder="email@exemplo.com" aria-invalid={Boolean(errors.email)} className="h-10 rounded-lg bg-background pr-10" {...register("email")} />
         </Field>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <PasswordField id="register-password" label="Senha" visible={showPassword} onToggle={() => setShowPassword(value => !value)} error={errors.senha?.message}>
-            <Input id="register-password" type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="Crie uma senha" aria-invalid={Boolean(errors.senha)} className="h-10 rounded-lg bg-background pr-10" {...register("senha")} />
+          <PasswordField id="register-password" label="Senha" visible={showPassword} onToggle={() => setShowPassword(value => !value)} error={errors.senha?.message} valid={valid.senha}>
+            <Input id="register-password" type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="Crie uma senha" aria-invalid={Boolean(errors.senha)} className="h-10 rounded-lg bg-background pr-16" {...register("senha")} />
           </PasswordField>
-          <PasswordField id="register-confirm-password" label="Confirmar senha" visible={showConfirmation} onToggle={() => setShowConfirmation(value => !value)} error={errors.confirmarSenha?.message}>
-            <Input id="register-confirm-password" type={showConfirmation ? "text" : "password"} autoComplete="new-password" placeholder="Repita a senha" aria-invalid={Boolean(errors.confirmarSenha)} className="h-10 rounded-lg bg-background pr-10" {...register("confirmarSenha")} />
+          <PasswordField id="register-confirm-password" label="Confirmar senha" visible={showConfirmation} onToggle={() => setShowConfirmation(value => !value)} error={errors.confirmarSenha?.message} valid={valid.confirmarSenha}>
+            <Input id="register-confirm-password" type={showConfirmation ? "text" : "password"} autoComplete="new-password" placeholder="Repita a senha" aria-invalid={Boolean(errors.confirmarSenha)} className="h-10 rounded-lg bg-background pr-16" {...register("confirmarSenha")} />
           </PasswordField>
         </div>
         <p className="-mt-1 text-xs text-muted-foreground">Use ao menos 8 caracteres, uma letra maiúscula, um número e um símbolo.</p>
@@ -88,16 +89,37 @@ export function RegisterForm({ onSubmitAction }: RegisterFormProps) {
   )
 }
 
-function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
-  return <div className="space-y-1.5"><label htmlFor={id} className="text-sm font-medium text-foreground">{label}</label>{children}{error && <p role="alert" className="text-xs text-destructive">{error}</p>}</div>
+/** Sinal verde de campo preenchido corretamente; some quando há erro exibido. */
+function ValidMark({ show, className }: { show: boolean; className: string }) {
+  if (!show) return null
+  return (
+    <span className={`pointer-events-none absolute top-1/2 flex -translate-y-1/2 text-success ${className}`}>
+      <CircleCheck className="size-4" aria-hidden="true" />
+      <span className="sr-only">Preenchido corretamente</span>
+    </span>
+  )
 }
 
-function PasswordField({ id, label, visible, onToggle, error, children }: { id: string; label: string; visible: boolean; onToggle: () => void; error?: string; children: React.ReactNode }) {
+function Field({ id, label, error, valid, children }: { id: string; label: string; error?: string; valid: boolean; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="text-sm font-medium text-foreground">{label}</label>
+      <div className="relative">
+        {children}
+        <ValidMark show={valid && !error} className="right-3" />
+      </div>
+      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+    </div>
+  )
+}
+
+function PasswordField({ id, label, visible, onToggle, error, valid, children }: { id: string; label: string; visible: boolean; onToggle: () => void; error?: string; valid: boolean; children: React.ReactNode }) {
   return (
     <div className="min-w-0 space-y-1.5">
       <label htmlFor={id} className="text-sm font-medium text-foreground">{label}</label>
       <div className="relative">
         {children}
+        <ValidMark show={valid && !error} className="right-10" />
         <button type="button" onClick={onToggle} aria-label={visible ? "Ocultar senha" : "Mostrar senha"} className="absolute right-1.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
           {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
         </button>
