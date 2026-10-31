@@ -1157,7 +1157,8 @@
 
 .analytics-window .analytics-overview .analytics-overview-donut > div:last-child > [role="group"] > div > div:last-child > button > span:first-child,
 .analytics-window .analytics-overview .analytics-overview-donut > div:last-child > [role="group"] > div > div:last-child > button > span:first-child > span:last-child {
-  min-width: 0;
+  /* Palavras inteiras: o nome só quebra entre palavras; sem espaço, o valor desce para a linha de baixo. */
+  min-width: min-content;
 }
 
 .analytics-window .analytics-overview .analytics-overview-donut > div:last-child > [role="group"] > div > div:last-child > button > span:last-child {
