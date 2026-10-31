@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from 'react';
 import { Providers } from '@/app/providers';
+import { AnalyticsPlanGate } from '@/features/subscriptions/components/analytics-plan-gate';
 import { CompleteAccountGate } from '@/shared/auth/complete-account-gate';
 import { LeadCtaProvider } from '@/shared/auth/lead-cta-context';
 import { SessionProvider } from '@/shared/auth/session-context';
@@ -15,7 +16,7 @@ export default function AnalyticsProtectedLayout({ children }: { children: React
       <SessionProvider>
         <LeadCtaProvider>
           <Suspense fallback={<main className="page-content"><div className="panel h-96 animate-pulse" /></main>}>
-            <CompleteAccountGate>{children}</CompleteAccountGate>
+            <CompleteAccountGate><AnalyticsPlanGate>{children}</AnalyticsPlanGate></CompleteAccountGate>
           </Suspense>
         </LeadCtaProvider>
       </SessionProvider>

@@ -5,7 +5,7 @@ import { ExternalLink, QrCode } from "lucide-react";
 import QRCode from "react-qr-code";
 
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
+import { Popover, PopoverContent } from "@/components/ui/popover";
 
 const QR_HOVER_DELAY_MS = 2_000;
 const QR_CLOSE_DELAY_MS = 180;
@@ -47,8 +47,7 @@ export function OfficialLinkQr({ url, title }: { url: string; title: string }) {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverAnchor asChild>
-        <div
+      <div
           ref={actionsRef}
           className="flex min-w-0 sm:flex-1"
           onMouseEnter={startHover}
@@ -77,19 +76,19 @@ export function OfficialLinkQr({ url, title }: { url: string; title: string }) {
           <span id={hintId} className="sr-only">
             Mantenha o ponteiro por dois segundos ou use o botão de QR Code para abrir no celular.
           </span>
-        </div>
-      </PopoverAnchor>
+      </div>
 
       <PopoverContent
         align="center"
         side="top"
         sideOffset={10}
+        anchor={actionsRef}
         className="w-64 rounded-xl p-4"
         aria-label="QR Code para abrir o edital no celular"
         onMouseEnter={cancelClose}
         onMouseLeave={finishHover}
-        onOpenAutoFocus={(event) => event.preventDefault()}
-        onCloseAutoFocus={(event) => event.preventDefault()}
+        initialFocus={false}
+        finalFocus={false}
       >
         <div className="mx-auto w-fit rounded-lg bg-white p-3">
           <QRCode value={url} size={176} bgColor="#ffffff" fgColor="#0f172a" level="M" />

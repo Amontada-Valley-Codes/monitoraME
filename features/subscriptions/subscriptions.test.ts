@@ -1,10 +1,13 @@
 import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 import { NextRequest } from 'next/server';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getPlanRestrictedFeature } from '../../shared/config/access';
 import { BACKEND_URL } from '../company-access/infrastructure/backend.server';
-import { chargedPrice, hasEntitlement, planForProfile, profileForPlanCode } from './profiles';
+import { resolveEntitlementAccess } from './entitlement-access';
+import { chargedPrice, hasEntitlement, planAvailability, planForProfile, planName, profileForPlanCode } from './profiles';
 import { checkoutHandler, currentSubscriptionHandler, listPlansHandler, refreshSubscriptionSessionHandler } from './subscription-routes.server';
+import { SubscriptionApiError, subscriptionsApi } from './subscriptions-api';
 import type { SubscriptionPlan, SubscriptionPrice } from './types';
 
 const mock = new MockAdapter(axios);
@@ -45,6 +48,88 @@ describe('planos por perfil', () => {
     expect(profileForPlanCode('OUTRO')).toBeNull();
     expect(hasEntitlement({ planCode: 'BUNDLE', entitlements: ['ANALYTICS', 'OPPORTUNITIES'], userLimit: 10 }, 'OPPORTUNITIES')).toBe(true);
     expect(hasEntitlement(null, 'ANALYTICS')).toBe(false);
+  });
+});
+
+describe('permissões das áreas pagas', () => {
+  const base = { sessionStatus: 'authenticated' as const, accountRole: 'COMPANY_OWNER', subscription: null, subscriptionLoading: false, subscriptionError: false };
+  const opportunities = { planCode: 'OPPORTUNITIES', entitlements: ['OPPORTUNITIES'], userLimit: 5 };
+
+  it('libera a área só com a permissão confirmada pelo backend', () => {
+    expect(resolveEntitlementAccess({ ...base, subscription: opportunities }, 'OPPORTUNITIES')).toBe('granted');
+    expect(resolveEntitlementAccess({ ...base, subscription: opportunities }, 'ANALYTICS')).toBe('locked');
+    expect(resolveEntitlementAccess(base, 'OPPORTUNITIES')).toBe('locked');
+  });
+
+  it('aguarda a sessão e a assinatura antes de decidir', () => {
+    expect(resolveEntitlementAccess({ ...base, sessionStatus: 'loading' }, 'ANALYTICS')).toBe('loading');
+    expect(resolveEntitlementAccess({ ...base, subscriptionLoading: true }, 'ANALYTICS')).toBe('loading');
+  });
+
+  it('não bloqueia por engano quando a consulta falha e libera administradores', () => {
+    expect(resolveEntitlementAccess({ ...base, subscriptionError: true }, 'ANALYTICS')).toBe('error');
+    expect(resolveEntitlementAccess({ ...base, accountRole: 'ADMIN', subscriptionLoading: true }, 'ANALYTICS')).toBe('granted');
+  });
+
+  it('exige assinatura só nas áreas restritas do Módulo Analítico, inclusive nos caminhos equivalentes', () => {
+    expect(getPlanRestrictedFeature('/analitico')).toBeNull();
+    expect(getPlanRestrictedFeature('/analitico/municipios/2304400')).toBeNull();
+    expect(getPlanRestrictedFeature('/analitico/despesas')?.name).toBe('Despesas');
+    expect(getPlanRestrictedFeature('/analitico/empenhos/abc')?.name).toBe('Despesas');
+    expect(getPlanRestrictedFeature('/analytics/empenhos/abc')?.name).toBe('Despesas');
+    expect(getPlanRestrictedFeature('/analitico/territorio')?.name).toBe('Análise territorial');
+    expect(getPlanRestrictedFeature('/analytics/comparacao')?.name).toBe('Comparação de resultados');
+    expect(getPlanRestrictedFeature('/analitico/comparar-falso')).toBeNull();
+  });
+});
+
+describe('estado da listagem de planos', () => {
+  const catalog = { plans: [plan('ANALYTICS', [price('a1', 4990)])], source: 'api' as const };
+
+  it('aguarda o catálogo e oferece o plano com preço ativo', () => {
+    expect(planAvailability(undefined, 'gestor')).toEqual({ status: 'loading' });
+    expect(planAvailability(catalog, 'gestor')).toMatchObject({ status: 'available', price: { amountInCents: 4990 } });
+  });
+
+  it('indica plano indisponível quando o catálogo não tem o perfil ou está vazio', () => {
+    expect(planAvailability(catalog, 'empresa')).toEqual({ status: 'unavailable' });
+    expect(planAvailability({ plans: [], source: 'api' }, 'gestor')).toEqual({ status: 'unavailable' });
+  });
+
+  it('não oferece contratação com o catálogo demonstrativo usado após falha da API', () => {
+    expect(planAvailability({ ...catalog, source: 'demo', status: 503, message: 'Serviço indisponível.' }, 'gestor')).toEqual({ status: 'error' });
+  });
+
+  it('exibe o nome do plano atual e usa o código quando ele não está no catálogo', () => {
+    expect(planName({ plans: [{ ...plan('ANALYTICS', []), name: 'Módulo Analítico' }], source: 'api' }, 'ANALYTICS')).toBe('Módulo Analítico');
+    expect(planName(catalog, 'BUNDLE')).toBe('BUNDLE');
+    expect(planName(undefined, 'ANALYTICS')).toBe('ANALYTICS');
+  });
+});
+
+describe('chamadas do navegador com sessão a renovar', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const stubFetch = (refresh: number) => {
+    const fetchMock = vi.fn(async (input: string) =>
+      input === '/api/session/refresh'
+        ? new Response('{}', { status: refresh })
+        : new Response(JSON.stringify({ message: 'Sua sessão expirou.' }), { status: 401 }));
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  };
+
+  it('informa indisponibilidade, e não sessão expirada, quando o backend não renova por estar fora do ar', async () => {
+    stubFetch(503);
+    await expect(subscriptionsApi.listPlans()).rejects.toMatchObject({ status: 503, message: expect.stringMatching(/indisponível/) });
+  });
+
+  it('mantém a sessão expirada quando a renovação é recusada', async () => {
+    const fetchMock = stubFetch(401);
+    const error = await subscriptionsApi.listPlans().catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(SubscriptionApiError);
+    expect(error).toMatchObject({ status: 401 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
 

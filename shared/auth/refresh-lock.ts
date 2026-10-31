@@ -6,9 +6,16 @@ const LOCK_NAME = 'analytics-auth-refresh';
 const STORAGE_LOCK_KEY = `${LOCK_NAME}:lock`;
 const LOCK_TTL_MS = 10_000;
 
+/** Falha ao renovar: `status` 0 indica sem conexão; 5xx indica serviço indisponível, sem encerrar a sessão. */
+export class SessionRefreshError extends Error {
+  constructor(public status: number) {
+    super('Não foi possível renovar a sessão.');
+  }
+}
+
 async function requestRefresh() {
-  const response = await fetch('/api/session/refresh', { method: 'POST', cache: 'no-store' });
-  if (!response.ok) throw new Error('Não foi possível renovar a sessão.');
+  const response = await fetch('/api/session/refresh', { method: 'POST', cache: 'no-store' }).catch(() => null);
+  if (!response?.ok) throw new SessionRefreshError(response?.status ?? 0);
   notifySessionChanged();
 }
 

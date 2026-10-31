@@ -2,12 +2,12 @@ import 'server-only';
 
 import axios from 'axios';
 import { getBackendApiUrl } from '../../lib/http/service-urls.server';
+import { clearSessionCookies, rotateSessionTokens, setSessionCookies, type SessionTokens } from '../../lib/http/session-tokens.server';
 import { NextRequest, NextResponse } from 'next/server';
 
 const BACKEND_URL = getBackendApiUrl();
 const PRIVATE_HEADERS = { 'cache-control': 'private, no-store' };
 
-type SessionTokens = { accessToken: string; refreshToken: string };
 type RevocationScope = 'current' | 'all';
 
 function errorMessage(error: unknown) {
@@ -16,12 +16,6 @@ function errorMessage(error: unknown) {
   if (typeof body?.message === 'string') return body.message;
   if (typeof body?.error?.message === 'string') return body.error.message;
   return 'Não foi possível encerrar a sessão. Tente novamente.';
-}
-
-function setRotatedCookies(response: NextResponse, tokens: SessionTokens) {
-  const secure = process.env.NODE_ENV === 'production';
-  response.cookies.set('access_token', tokens.accessToken, { httpOnly: true, secure, sameSite: 'lax', path: '/', maxAge: 60 * 15 });
-  response.cookies.set('refresh_token', tokens.refreshToken, { httpOnly: true, secure, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 7 });
 }
 
 export async function revokeSessionHandler(request: NextRequest, scope: RevocationScope) {
@@ -34,7 +28,7 @@ export async function revokeSessionHandler(request: NextRequest, scope: Revocati
 
   try {
     if (!accessToken) {
-      const { data } = await axios.post<SessionTokens>(`${BACKEND_URL}/sessions/refresh`, { refreshToken }, { timeout: 15_000 });
+      const data = await rotateSessionTokens(refreshToken!);
       rotatedTokens = data;
       accessToken = data.accessToken;
     }
@@ -46,7 +40,7 @@ export async function revokeSessionHandler(request: NextRequest, scope: Revocati
       });
     } catch (error) {
       if (!axios.isAxiosError(error) || error.response?.status !== 401 || !refreshToken || rotatedTokens) throw error;
-      const { data } = await axios.post<SessionTokens>(`${BACKEND_URL}/sessions/refresh`, { refreshToken }, { timeout: 15_000 });
+      const data = await rotateSessionTokens(refreshToken);
       rotatedTokens = data;
       await axios.delete(`${BACKEND_URL}/sessions${scope === 'current' ? '/current' : ''}`, {
         headers: { Authorization: `Bearer ${data.accessToken}` },
@@ -55,13 +49,12 @@ export async function revokeSessionHandler(request: NextRequest, scope: Revocati
     }
 
     const response = new NextResponse(null, { status: 204, headers: PRIVATE_HEADERS });
-    response.cookies.delete('access_token');
-    response.cookies.delete('refresh_token');
+    clearSessionCookies(response.cookies);
     return response;
   } catch (error) {
     const status = axios.isAxiosError(error) ? (error.response?.status ?? 503) : 503;
     const response = NextResponse.json({ message: errorMessage(error) }, { status, headers: PRIVATE_HEADERS });
-    if (rotatedTokens) setRotatedCookies(response, rotatedTokens);
+    if (rotatedTokens) setSessionCookies(response.cookies, rotatedTokens);
     return response;
   }
 }
