@@ -225,7 +225,7 @@ export function DonutChart({
       </div>
       <div
         className={`flex w-full flex-col ${
-          fillVerticalSpace ? 'justify-between self-stretch' : 'space-y-1'
+          fillVerticalSpace ? 'justify-between gap-2 self-stretch' : 'space-y-2'
         }`}
       >
         {data.map((item, index) => (
@@ -237,20 +237,21 @@ export function DonutChart({
             onMouseLeave={() => setHover(null)}
             onFocus={() => setHover(index)}
             onBlur={() => setHover(null)}
-            className="flex h-auto min-h-11 w-full items-center justify-between px-2 text-left font-normal"
+            className="flex h-auto min-h-11 w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 py-2 text-left font-normal"
           >
-            <span className="flex min-w-0 items-center gap-2">
+            {/* O nome nunca encolhe além da palavra mais longa; sem espaço, o valor desce para a linha de baixo. */}
+            <span className="flex items-center gap-2">
               <span
                 className="size-2.5 shrink-0 rounded-sm"
                 style={{ background: item.color }}
               />
-              <span className="text-sm whitespace-normal">{item.name}</span>
+              <span className="text-sm leading-snug whitespace-normal">{item.name}</span>
             </span>
-            <span className="pl-2 text-right">
+            <span className="ml-auto text-right whitespace-nowrap">
               <span className="data-value block text-base font-semibold text-foreground">
                 {percent(item.percentage ?? ratio(item.value, total))}
               </span>
-              <span className="text-muted-foreground block text-xs">
+              <span className="text-muted-foreground mt-1 block text-xs">
                 {compactMoney(item.value)}
               </span>
             </span>
