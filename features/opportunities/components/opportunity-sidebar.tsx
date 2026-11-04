@@ -14,11 +14,13 @@ import {
   ChevronsUpDown,
   Columns3,
   FolderKanban,
+  CircleHelp,
   LayoutDashboard,
   List,
   LogOut,
   Mic,
   MicOff,
+  Palette,
   Search,
   Sparkles,
   UserRound,
@@ -54,6 +56,7 @@ import { NotificationBell } from './notification-bell';
 import { companyDemoFixture } from '../demo-fixture';
 import { useSpeechTranscription } from '../use-speech-transcription';
 import { findVoiceCommandSuggestion } from '../voice-command-suggestions';
+import { ThemeCustomizerDialog } from '@/components/theme-customizer';
 import {
   CommandDialog,
   CommandEmpty,
@@ -95,6 +98,10 @@ const workspaceNavigation = [
   },
 ] as const;
 
+const supportNavigation = [
+  { href: '/oportunidades/ajuda', label: 'Perguntas e ajuda', icon: CircleHelp },
+] as const;
+
 const savedOpportunityViews = [
   {
     href: '/oportunidades/salvos?visualizacao=agenda',
@@ -124,7 +131,7 @@ const intelligence = [
   },
 ];
 
-const opportunitySections = new Set(['salvos', 'notificacoes', 'perfil', 'compativeis', 'carteira']);
+const opportunitySections = new Set(['salvos', 'notificacoes', 'perfil', 'compativeis', 'carteira', 'ajuda']);
 
 const isOpportunityDetail = (pathname: string) => {
   const match = pathname.match(/^\/oportunidades\/([^/]+)$/);
@@ -146,6 +153,7 @@ function OpportunityNavigation({
   const { isMobile, setOpen, setOpenMobile, state } = useSidebar();
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [themeCustomizerOpen, setThemeCustomizerOpen] = useState(false);
   const company = companyDemoFixture.company;
   const isSavedOpportunities = pathname === '/oportunidades/salvos';
   const [savedMenuOpen, setSavedMenuOpen] = useState(isSavedOpportunities);
@@ -167,6 +175,7 @@ function OpportunityNavigation({
   };
 
   return (
+    <>
     <Sidebar collapsible="icon" className="border-r border-sidebar-border bg-sidebar">
       <SidebarHeader className="flex h-(--header-height) items-center border-b border-sidebar-border py-4 px-4 group-data-[collapsible=icon]:px-0">
         <div className="flex w-full items-center gap-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
@@ -354,6 +363,21 @@ function OpportunityNavigation({
           </SidebarMenu>
         </SidebarGroup>
 
+        <SidebarSeparator className="mx-auto my-0 w-auto" />
+
+        <SidebarGroup className="py-1">
+          <SidebarGroupLabel className="h-6">Ajuda</SidebarGroupLabel>
+          <SidebarMenu>
+            {supportNavigation.map(({ href, label, icon: Icon }) => (
+              <SidebarMenuItem key={href}>
+                <SidebarMenuButton asChild tooltip={label} isActive={isCurrent(pathname, href)} className="h-10 pt-0 gap-3 px-2.5 data-[active=true]:font-semibold">
+                  <Link href={href} onClick={closeMobile}><Icon /><span>{label}</span></Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
+
       </SidebarContent>
 
       <SidebarFooter className="gap-2 border-t border-sidebar-border p-2">
@@ -438,6 +462,11 @@ function OpportunityNavigation({
                   </Link>
                 </DropdownMenuItem>
 
+                <DropdownMenuItem onSelect={() => setThemeCustomizerOpen(true)}>
+                  <Palette />
+                  Temas
+                </DropdownMenuItem>
+
                 <DropdownMenuSeparator />
 
                 <DropdownMenuItem
@@ -456,6 +485,8 @@ function OpportunityNavigation({
 
       <SidebarRail />
     </Sidebar>
+    <ThemeCustomizerDialog open={themeCustomizerOpen} onOpenChange={setThemeCustomizerOpen} />
+    </>
   );
 }
 
@@ -492,6 +523,8 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
     ? 'Editais salvos'
     : pathname === '/oportunidades/perfil'
       ? 'Perfil da empresa'
+      : pathname === '/oportunidades/ajuda'
+        ? 'Perguntas e ajuda'
       : current?.label ?? 'Detalhes do edital';
 
   useEffect(() => {
@@ -574,7 +607,7 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
         title="Navegar no MonitoraME"
         description="Busque páginas e funcionalidades da plataforma."
         showCloseButton={false}
-        className={listening ? 'h-[min(36rem,calc(100dvh-2rem))] border-border bg-background shadow-2xl sm:max-w-lg' : undefined}
+        className={listening ? 'top-1/2 h-[min(36rem,calc(100dvh-2rem))] -translate-y-1/2 border-border bg-background shadow-2xl sm:max-w-lg' : undefined}
         commandClassName={listening ? 'rounded-lg bg-background text-foreground' : undefined}
         overlayClassName={listening ? 'bg-black/70' : undefined}
       >
@@ -661,6 +694,10 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
             >
               <Bell />
               <span>Central de notificações</span>
+            </CommandItem>
+            <CommandItem keywords={['ajuda', 'perguntas', 'dúvidas', 'suporte', 'faq']} onSelect={() => goTo('/oportunidades/ajuda')}>
+              <CircleHelp />
+              <span>Perguntas e ajuda</span>
             </CommandItem>
           </CommandGroup>
 

@@ -17,7 +17,7 @@ export function OpportunityRightPanel() {
   if (!showProCard) return null;
 
   return (
-    <aside className="hidden w-80 shrink-0 border-l bg-background px-5 py-6 lg:block 2xl:w-96 2xl:px-6">
+    <aside className="hidden w-80 shrink-0 border-l bg-background px-5 py-6 2xl:block 2xl:w-96 2xl:px-6">
       <div className="sticky top-6">
         <Card className="relative gap-4 py-5">
           <Button

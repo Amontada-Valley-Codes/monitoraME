@@ -2,13 +2,14 @@ import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { clearSessionCookies, isUsableAccessToken, rotateSessionTokens, setSessionCookies, type SessionTokens } from './lib/http/session-tokens.server';
 import { isSessionRejected } from './shared/auth/refresh-failure';
+import { isPublicOpportunitiesPath } from './features/opportunities/access';
 
 type RenewedSession = { tokens: SessionTokens | null; rejected: boolean };
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const session = await renewSession(request);
-  if (pathname.startsWith('/analytics/') || pathname === '/analitico' || (pathname.startsWith('/analitico/') && !pathname.startsWith('/analitico/municipios'))) return forward(request, session);
+  if (isPublicOpportunitiesPath(pathname) || pathname.startsWith('/analytics/') || pathname === '/analitico' || (pathname.startsWith('/analitico/') && !pathname.startsWith('/analitico/municipios'))) return forward(request, session);
 
   const accessToken = session.tokens?.accessToken ?? request.cookies.get('access_token')?.value;
   const hasSession = !session.rejected && Boolean(accessToken || request.cookies.has('refresh_token'));

@@ -47,7 +47,7 @@ export function ProfileSectionNavigation({
 
   return (
     <aside className="space-y-4">
-      <Card className="gap-0 overflow-hidden py-0 shadow-none">
+      <Card className="gap-0 overflow-hidden py-0 shadow-none rounded-lg">
         <div className="h-24 bg-primary/15 sm:h-28" aria-hidden="true" />
 
         <div className="px-5 pb-5">
@@ -61,10 +61,6 @@ export function ProfileSectionNavigation({
               <h1 className="truncate text-lg font-semibold tracking-tight">{profile.nomeFantasia}</h1>
               <p className="mt-1 truncate text-xs text-muted-foreground">{profile.razaoSocial}</p>
               <div className="mt-2 flex flex-wrap justify-center gap-2">
-                <Badge className="gap-1 bg-success-soft text-success hover:bg-success-soft">
-                  <CheckCircle2 className="size-3" aria-hidden="true" />
-                  Validada
-                </Badge>
                 <Badge variant="secondary">{profile.porte}</Badge>
               </div>
             </div>
@@ -77,20 +73,10 @@ export function ProfileSectionNavigation({
             <ProfileSummaryItem icon={Building2} label="CNPJ" value={profile.cnpj} mono />
             <ProfileSummaryItem icon={ShieldCheck} label="Plano" value={`${profile.plano} · ${profile.valorPlano}`} />
           </dl>
-
-          <Button
-            type="button"
-            variant="outline"
-            className="mt-5 w-full"
-            onClick={() => onSectionChange("information")}
-          >
-            <UserRound className="size-4" aria-hidden="true" />
-            Ver informações
-          </Button>
         </div>
       </Card>
 
-      <Card className="gap-0 p-2 shadow-none">
+      <Card className="gap-0 p-2 shadow-none rounded-lg">
         <nav aria-label="Seções do perfil">
           <div className="grid grid-cols-2 gap-1 lg:flex lg:flex-col" role="tablist" aria-label="Conteúdo do perfil">
           {sections.map(({ id, label, shortLabel, icon: Icon }) => {
