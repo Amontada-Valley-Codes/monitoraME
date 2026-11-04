@@ -1,19 +1,34 @@
-export type VoiceCommandSuggestion = {
+import {
+  BarChart3,
+  Bell,
+  Bookmark,
+  CalendarDays,
+  Columns3,
+  LayoutDashboard,
+  List,
+  Sparkles,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
+
+export type OpportunityCommandOption = {
   label: string;
   href: string;
-  aliases: readonly string[];
+  group: 'Oportunidades' | 'Organização' | 'Inteligência e conta';
+  icon: LucideIcon;
+  keywords: readonly string[];
 };
 
-const suggestions: readonly VoiceCommandSuggestion[] = [
-  { label: 'Calendário de prazos', href: '/oportunidades/salvos?visualizacao=calendar', aliases: ['calendario', 'datas', 'prazos'] },
-  { label: 'Agenda de oportunidades', href: '/oportunidades/salvos?visualizacao=agenda', aliases: ['agenda', 'compromissos'] },
-  { label: 'Pipeline Kanban', href: '/oportunidades/salvos?visualizacao=kanban', aliases: ['kanban', 'pipeline', 'quadro'] },
-  { label: 'Editais compatíveis', href: '/oportunidades/compativeis', aliases: ['compativeis', 'matching', 'compatibilidade'] },
-  { label: 'Editais salvos', href: '/oportunidades/salvos', aliases: ['salvos', 'favoritos'] },
-  { label: 'Central de notificações', href: '/oportunidades/notificacoes', aliases: ['notificacoes', 'alertas'] },
-  { label: 'Inteligência de mercado', href: '/analitico', aliases: ['inteligencia', 'indicadores', 'mercado'] },
-  { label: 'Perfil da empresa', href: '/oportunidades/perfil', aliases: ['perfil', 'cadastro', 'empresa'] },
-  { label: 'Encontrar editais', href: '/oportunidades', aliases: ['editais', 'licitacoes', 'oportunidades'] },
+export const opportunityCommandOptions: readonly OpportunityCommandOption[] = [
+  { label: 'Encontrar editais', href: '/oportunidades', group: 'Oportunidades', icon: LayoutDashboard, keywords: ['buscar editais', 'procurar editais', 'licitações', 'oportunidades abertas', 'editais'] },
+  { label: 'Editais compatíveis', href: '/oportunidades/compativeis', group: 'Oportunidades', icon: Sparkles, keywords: ['compatíveis', 'matching', 'compatibilidade', 'perfil da empresa'] },
+  { label: 'Editais salvos', href: '/oportunidades/salvos', group: 'Oportunidades', icon: Bookmark, keywords: ['salvos', 'favoritos', 'oportunidades salvas'] },
+  { label: 'Central de notificações', href: '/oportunidades/notificacoes', group: 'Oportunidades', icon: Bell, keywords: ['notificações', 'alertas', 'minhas notificações'] },
+  { label: 'Calendário de prazos', href: '/oportunidades/salvos?visualizacao=calendar', group: 'Organização', icon: CalendarDays, keywords: ['calendário', 'datas', 'prazos'] },
+  { label: 'Agenda de oportunidades', href: '/oportunidades/salvos?visualizacao=agenda', group: 'Organização', icon: List, keywords: ['agenda', 'compromissos'] },
+  { label: 'Pipeline Kanban', href: '/oportunidades/salvos?visualizacao=kanban', group: 'Organização', icon: Columns3, keywords: ['kanban', 'pipeline', 'quadro'] },
+  { label: 'Inteligência de mercado', href: '/analitico', group: 'Inteligência e conta', icon: BarChart3, keywords: ['indicadores', 'mercado', 'análises', 'inteligência'] },
+  { label: 'Perfil da empresa', href: '/oportunidades/perfil', group: 'Inteligência e conta', icon: UserRound, keywords: ['meu perfil', 'empresa', 'cadastro', 'perfil'] },
 ];
 
 const normalize = (value: string) =>
@@ -25,11 +40,35 @@ const normalize = (value: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-export function findVoiceCommandSuggestion(transcript: string) {
-  const normalizedTranscript = normalize(transcript);
-  if (!normalizedTranscript) return null;
+const ignoredWords = new Set(['quero', 'queria', 'para', 'por', 'favor', 'me', 'mostre', 'abrir', 'ir', 'ver', 'buscar', 'procure', 'acessar', 'o', 'a', 'os', 'as', 'de', 'do', 'da', 'no', 'na']);
 
-  return suggestions.find(({ aliases }) =>
-    aliases.some((alias) => normalizedTranscript.includes(alias)),
-  ) ?? null;
+export function findVoiceCommandSuggestions(transcript: string) {
+  const normalizedTranscript = normalize(transcript);
+  if (!normalizedTranscript) return [];
+
+  const transcriptWords = normalizedTranscript
+    .split(' ')
+    .filter((word) => word.length >= 3 && !ignoredWords.has(word));
+
+  return opportunityCommandOptions
+    .map((option) => {
+      const searchableText = normalize([option.label, ...option.keywords].join(' '));
+      const exactPhraseMatch = [option.label, ...option.keywords]
+        .map(normalize)
+        .some((phrase) => normalizedTranscript.includes(phrase));
+      const optionWords = searchableText.split(' ');
+      const partialWordMatches = transcriptWords.filter((word) =>
+        optionWords.some((optionWord) => optionWord.startsWith(word) || (word.length >= 5 && word.startsWith(optionWord))),
+      );
+
+      return { option, score: (exactPhraseMatch ? 100 : 0) + partialWordMatches.length * 10 };
+    })
+    .filter(({ score }) => score > 0)
+    .sort((left, right) => right.score - left.score)
+    .slice(0, 4)
+    .map(({ option }) => option);
+}
+
+export function findVoiceCommandSuggestion(transcript: string) {
+  return findVoiceCommandSuggestions(transcript)[0] ?? null;
 }

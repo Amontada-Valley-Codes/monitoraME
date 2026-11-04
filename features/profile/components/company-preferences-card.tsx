@@ -14,7 +14,7 @@ interface Props {
 
 export function CompanyPreferencesCard({ profile, onSaveMunicipios, saving }: Props) {
   return (
-    <Card className="gap-5 overflow-hidden pt-0 shadow-none">
+    <Card className="gap-5 overflow-hidden pt-0 shadow-none rounded-lg">
       <div className="h-1 bg-primary" aria-hidden="true" />
       <CardHeader className="px-5 sm:px-6">
         <div className="flex items-start gap-3">

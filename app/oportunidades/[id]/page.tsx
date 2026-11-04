@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { OpportunityDetails } from '@/features/opportunities/components/opportunity-details';
 import { opportunitiesMock } from '@/features/opportunities/mocks';
 
+export const instant = false;
+
 type OpportunityDetailsPageProps = {
   params: Promise<{
     id: string;

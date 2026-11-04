@@ -4,8 +4,8 @@ import { CompanyProfileEntity } from "../domain/types";
 
 export function CompanyCadastralCard({ profile }: { profile: CompanyProfileEntity }) {
   return (
-    <Card className="gap-5 overflow-hidden pt-0 shadow-none">
-      <div className="h-1 bg-primary" aria-hidden="true" />
+    <Card className="gap-5 overflow-hidden pt-0 shadow-none rounded-lg">
+      <div className="h-1 bg-primary rounded-lg" aria-hidden="true" />
       <CardHeader className="px-5 sm:px-6">
         <div className="flex items-start gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground">

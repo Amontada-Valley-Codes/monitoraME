@@ -98,7 +98,7 @@ const CountrySelect = ({
         if (open) setSearchValue("");
       }}
     >
-      <PopoverTrigger>
+      <PopoverTrigger asChild>
         <Button
           type="button"
           variant="outline"

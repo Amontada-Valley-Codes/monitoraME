@@ -163,3 +163,22 @@
   --chart-bar: var(--chart-1);
   --chart-line-tertiary: var(--chart-3);
 }
+
+/* Accent themes only remap semantic emphasis tokens; surfaces and status colors stay stable. */
+:root[data-accent='violet'] { --primary: #7c3aed; --brand: #7c3aed; --ring: #7c3aed; --sidebar-primary: #7c3aed; --chart-1: #7c3aed; }
+:root[data-accent='teal'] { --primary: #0f766e; --brand: #0f766e; --ring: #0f766e; --sidebar-primary: #0f766e; --chart-1: #0f766e; }
+:root[data-accent='pink'] { --primary: #db2777; --brand: #db2777; --ring: #db2777; --sidebar-primary: #db2777; --chart-1: #db2777; }
+:root[data-accent='orange'] { --primary: #c2410c; --brand: #c2410c; --ring: #c2410c; --sidebar-primary: #c2410c; --chart-1: #c2410c; }
+:root[data-accent='indigo'] { --primary: #4f46e5; --brand: #4f46e5; --ring: #4f46e5; --sidebar-primary: #4f46e5; --chart-1: #4f46e5; }
+:root[data-accent='mint'] { --primary: #047857; --brand: #047857; --ring: #047857; --sidebar-primary: #047857; --chart-1: #047857; }
+:root[data-accent='bronze'] { --primary: #9a5b35; --brand: #9a5b35; --ring: #9a5b35; --sidebar-primary: #9a5b35; --chart-1: #9a5b35; }
+:root[data-accent='graphite'] { --primary: #475569; --brand: #475569; --ring: #475569; --sidebar-primary: #475569; --chart-1: #475569; }
+
+.dark[data-accent='violet'] { --primary: #7c3aed; --primary-foreground: #fff; --brand: #a78bfa; --ring: #a78bfa; --sidebar-primary: #7c3aed; --chart-1: #a78bfa; }
+.dark[data-accent='teal'] { --primary: #0f766e; --primary-foreground: #fff; --brand: #5eead4; --ring: #2dd4bf; --sidebar-primary: #0f766e; --chart-1: #2dd4bf; }
+.dark[data-accent='pink'] { --primary: #be185d; --primary-foreground: #fff; --brand: #f472b6; --ring: #f472b6; --sidebar-primary: #be185d; --chart-1: #f472b6; }
+.dark[data-accent='orange'] { --primary: #c2410c; --primary-foreground: #fff; --brand: #fb923c; --ring: #fb923c; --sidebar-primary: #c2410c; --chart-1: #fb923c; }
+.dark[data-accent='indigo'] { --primary: #4f46e5; --primary-foreground: #fff; --brand: #818cf8; --ring: #818cf8; --sidebar-primary: #4f46e5; --chart-1: #818cf8; }
+.dark[data-accent='mint'] { --primary: #047857; --primary-foreground: #fff; --brand: #34d399; --ring: #34d399; --sidebar-primary: #047857; --chart-1: #34d399; }
+.dark[data-accent='bronze'] { --primary: #8a4f2d; --primary-foreground: #fff; --brand: #d6a27d; --ring: #d6a27d; --sidebar-primary: #8a4f2d; --chart-1: #d6a27d; }
+.dark[data-accent='graphite'] { --primary: #475569; --primary-foreground: #fff; --brand: #cbd5e1; --ring: #94a3b8; --sidebar-primary: #475569; --chart-1: #94a3b8; }

@@ -3,6 +3,8 @@ import { Suspense } from 'react';
 import SavedOpportunitiesWorkspace from '@/features/opportunities/saved-opportunities-workspace';
 import { OpportunityPage, OpportunityPageContent } from '@/features/opportunities/components/opportunity-ui';
 
+export const instant = false;
+
 type SavedOpportunitiesPageProps = {
   searchParams: Promise<{ visualizacao?: string | string[] }>;
 };
