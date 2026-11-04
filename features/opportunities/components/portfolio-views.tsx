@@ -2,6 +2,7 @@
 
 import { CalendarClock, Loader2, StickyNote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import {
   PORTFOLIO_STAGES,
@@ -37,25 +38,24 @@ function Deadline({ value, today }: { value: string | null; today: string }) {
 
 export function PortfolioList({ entries, members, canEdit, pendingIds, today, onOpen, onStageRequest }: ViewProps) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[760px] text-left text-sm">
-        <thead className="border-b text-xs text-muted-foreground">
-          <tr>
-            <th className="px-4 py-3 font-medium">Oportunidade</th>
-            <th className="px-3 py-3 font-medium">Situação oficial</th>
-            <th className="px-3 py-3 font-medium">Etapa interna</th>
-            <th className="px-3 py-3 font-medium">Responsável</th>
-            <th className="px-3 py-3 font-medium">Prazo interno</th>
-          </tr>
-        </thead>
-        <tbody>
+    <Table className="min-w-[760px]">
+        <TableHeader className="text-xs text-muted-foreground">
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="px-4 py-3">Oportunidade</TableHead>
+            <TableHead className="px-3 py-3">Situação oficial</TableHead>
+            <TableHead className="px-3 py-3">Etapa interna</TableHead>
+            <TableHead className="px-3 py-3">Responsável</TableHead>
+            <TableHead className="px-3 py-3">Prazo interno</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {entries.map((entry) => (
-            <tr
+            <TableRow
               key={entry.id}
               className="cursor-pointer border-b transition-colors last:border-b-0 hover:bg-muted/40"
               onClick={() => onOpen(entry)}
             >
-              <td className="max-w-[320px] px-4 py-3">
+              <TableCell className="max-w-[320px] px-4 py-3">
                 <Button
                   type="button"
                   variant="ghost"
@@ -73,9 +73,9 @@ export function PortfolioList({ entries, members, canEdit, pendingIds, today, on
                     {entry.opportunity.organization} · {entry.opportunity.city}/{entry.opportunity.state}
                   </span>
                 </Button>
-              </td>
-              <td className="px-3 py-3"><OfficialStatusBadge status={entry.opportunity.status} /></td>
-              <td className="px-3 py-3">
+              </TableCell>
+              <TableCell className="px-3 py-3"><OfficialStatusBadge status={entry.opportunity.status} /></TableCell>
+              <TableCell className="px-3 py-3">
                 <div className="flex items-center gap-2">
                   {canEdit && !entry.archived ? (
                     <StageSelect entry={entry} disabled={pendingIds.has(entry.id)} onRequest={(stage) => onStageRequest(entry, stage)} />
@@ -84,19 +84,18 @@ export function PortfolioList({ entries, members, canEdit, pendingIds, today, on
                   )}
                   {pendingIds.has(entry.id) && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label="Salvando" />}
                 </div>
-              </td>
-              <td className="px-3 py-3">
+              </TableCell>
+              <TableCell className="px-3 py-3">
                 <span className="flex items-center gap-2 text-xs">
                   <MemberAvatar member={member(members, entry.assigneeId)} />
                   {member(members, entry.assigneeId)?.name ?? 'Sem responsável'}
                 </span>
-              </td>
-              <td className="px-3 py-3"><Deadline value={entry.internalDeadline} today={today} /></td>
-            </tr>
+              </TableCell>
+              <TableCell className="px-3 py-3"><Deadline value={entry.internalDeadline} today={today} /></TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </TableBody>
+      </Table>
   );
 }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import axios from 'axios';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, MapPin, ReceiptText, Search, SlidersHorizontal, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
@@ -13,10 +13,11 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { SelectField } from '@/shared/components/select-field';
-import { EmptyState, LoadingState } from '@/shared/components/states';
+import { EmptyState } from '@/shared/components/states';
 import { money, number } from '@/shared/lib/format';
 import { AnalyticsApiError } from '../commitments/api';
 import { formatCivilDate } from '../commitments/detail-format';
@@ -131,13 +132,22 @@ export default function Suppliers() {
   }
 
   const activeExtendedFilters = filters.company_sizes.length + filters.supplier_origins.length + filters.expense_element_codes.length;
+  const activeFilterChips = [
+    ...filters.company_sizes.map((value) => ({ group: 'company_sizes' as const, value, label: SIZE_LABELS[value] ?? value })),
+    ...filters.supplier_origins.map((value) => ({ group: 'supplier_origins' as const, value, label: ORIGIN_LABELS[value] ?? value })),
+    ...filters.expense_element_codes.map((value) => ({
+      group: 'expense_element_codes' as const,
+      value,
+      label: `${value} · ${EXPENSE_ELEMENTS.find(([code]) => code === value)?.[1] ?? 'Elemento de despesa'}`,
+    })),
+  ];
   const firstItem = data && data.pagination.total_items ? (data.pagination.page - 1) * data.pagination.page_size + 1 : 0;
   const lastItem = data ? Math.min(data.pagination.page * data.pagination.page_size, data.pagination.total_items) : 0;
   const viewState = getCommitmentViewState(loading && !data, Boolean(error), data?.items.length ?? 0);
 
   return <>
     <PageHeader eyebrow="Ecossistema empresarial" title="Fornecedores" description="Consulte os fornecedores presentes nas compras públicas do exercício selecionado." />
-    <section className="panel no-print mb-6 p-4" aria-label="Filtros de fornecedores">
+    <section className="panel no-print mb-6 p-4 sm:p-5" aria-label="Filtros de fornecedores">
       <div className="grid gap-3 lg:grid-cols-[0.7fr_1.3fr_auto]">
         <div><Label className="filter-label">Exercício</Label><SelectField label="Selecionar exercício" value={filters.start_date.slice(0, 4)} onChange={(exercise) => updateFilters(supplierExerciseFilters(exercise))} options={SUPPLIER_EXERCISES.map((exercise) => ({ value: exercise, label: `Exercício ${exercise}` }))} className="h-11" /></div>
         <div><Label className="filter-label">Município comprador</Label><TceMunicipalitySelect value={filters.municipality_tce_code} onValueChange={(municipality_tce_code) => updateFilters({ municipality_tce_code })} className="h-11" /></div>
@@ -147,6 +157,21 @@ export default function Suppliers() {
         <SupplierSearch key={filters.search ?? ''} currentValue={filters.search ?? ''} onSearch={(search) => updateFilters({ search: search || undefined })} />
         <div className="flex items-center gap-2"><Label className="whitespace-nowrap text-sm text-muted-foreground">Itens por página</Label><SelectField label="Itens por página" value={String(filters.page_size)} onChange={(value) => updateFilters({ page_size: Number(value) as 20 | 50 | 100 })} options={[20, 50, 100].map((value) => ({ value: String(value), label: String(value) }))} className="w-20" /></div>
       </div>
+      {activeFilterChips.length > 0 && <div className="mt-4 border-t pt-4" aria-label="Filtros ativos">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs font-medium text-muted-foreground">Filtros ativos</p>
+          <Button type="button" variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={() => updateFilters({ company_sizes: [], supplier_origins: [], expense_element_codes: [] })}>Limpar todos</Button>
+        </div>
+        <div className="mt-2 flex flex-wrap gap-2">{activeFilterChips.map((chip) => <Button
+          key={`${chip.group}:${chip.value}`}
+          type="button"
+          variant="secondary"
+          size="sm"
+          className="h-auto min-h-8 max-w-full gap-1.5 py-1 text-left text-xs font-normal"
+          aria-label={`Remover filtro ${chip.label}`}
+          onClick={() => updateFilters({ [chip.group]: filters[chip.group].filter((value) => value !== chip.value) })}
+        ><span className="truncate">{chip.label}</span><X className="size-3.5 shrink-0" aria-hidden /></Button>)}</div>
+      </div>}
     </section>
 
     <Sheet open={filterPanelOpen} onOpenChange={setFilterPanelOpen}><SheetContent className="overflow-y-auto"><SheetHeader><SheetTitle>Refinar fornecedores</SheetTitle><SheetDescription>Selecione uma ou mais opções em cada grupo.</SheetDescription></SheetHeader>
@@ -158,12 +183,12 @@ export default function Suppliers() {
       <SheetFooter><Button onClick={() => { updateFilters({ company_sizes: draft.company_sizes, supplier_origins: draft.supplier_origins, expense_element_codes: draft.expense_element_codes }); setFilterPanelOpen(false); }}>Aplicar filtros</Button><Button variant="outline" onClick={() => setDraft({ ...draft, company_sizes: [], supplier_origins: [], expense_element_codes: [] })}>Limpar seleção</Button></SheetFooter>
     </SheetContent></Sheet>
 
-    {viewState === 'loading' ? <LoadingState /> : viewState === 'error' && error ? <SupplierError error={error} onRetry={() => setVersion((value) => value + 1)} /> : viewState === 'empty' ?
+    {viewState === 'loading' ? <SuppliersLoadingSkeleton /> : viewState === 'error' && error ? <SupplierError error={error} onRetry={() => setVersion((value) => value + 1)} /> : viewState === 'empty' ?
       <EmptyState title="Nenhum fornecedor encontrado" description="Ajuste o período ou os filtros para consultar outros fornecedores." onReset={() => replaceFilters(DEFAULT_SUPPLIER_FILTERS)} /> :
       data && <section className="panel overflow-hidden" aria-label="Lista de fornecedores" aria-busy={loading}>
         {loading && <div className="border-b bg-muted/40 px-4 py-2 text-xs text-muted-foreground" role="status">Atualizando resultados…</div>}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-card px-5 py-4"><div><h2 className="font-semibold text-foreground">Fornecedores encontrados</h2><p className="mt-0.5 text-sm text-muted-foreground">{number(data.pagination.total_items)} fornecedores no recorte selecionado</p></div><p className="text-xs text-muted-foreground">Selecione uma linha para consultar o perfil</p></div>
-        <Table className="w-full table-fixed"><TableHeader className="bg-muted/55"><TableRow className="hover:bg-muted/55">
+        <div className="hidden lg:block"><Table className="w-full table-fixed"><TableHeader className="bg-muted/55"><TableRow className="hover:bg-muted/55">
           <SortableHead column={SORT_COLUMNS[0]} filters={filters} onSort={changeSort} />
           <TableHead className="h-12 w-[23%] px-3 text-xs font-semibold tracking-wide text-muted-foreground">Atuação no recorte</TableHead>
           <SortableHead column={SORT_COLUMNS[1]} filters={filters} onSort={changeSort} />
@@ -180,10 +205,45 @@ export default function Suppliers() {
             <TableCell className="data-value whitespace-normal px-2 py-3 text-right text-xs font-semibold tabular-nums text-foreground xl:px-3 xl:text-sm">{money(item.valores.valor_final_centavos)}</TableCell>
             <TableCell className="px-3 py-3 text-right">{navigable && <ChevronRight className="ml-auto size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden />}</TableCell>
           </TableRow>;
-        })}</TableBody></Table>
-        <div className="flex flex-col items-center justify-between gap-3 border-t bg-muted/20 px-5 py-3 sm:flex-row"><p className="text-sm text-muted-foreground" aria-live="polite">Exibindo {number(firstItem)}–{number(lastItem)} de {number(data.pagination.total_items)}</p><div className="flex items-center gap-2"><span className="mr-1 text-sm text-muted-foreground">Página {number(data.pagination.page)} de {number(Math.max(1, data.pagination.total_pages))}</span><Button variant="outline" size="icon" aria-label="Página anterior" disabled={!data.pagination.has_previous || loading} onClick={() => updateFilters({ page: filters.page - 1 }, false)}><ChevronLeft /></Button><Button variant="outline" size="icon" aria-label="Próxima página" disabled={!data.pagination.has_next || loading} onClick={() => updateFilters({ page: filters.page + 1 }, false)}><ChevronRight /></Button></div></div>
+        })}</TableBody></Table></div>
+        <div className="divide-y lg:hidden">{data.items.map((item) => <SupplierMobileCard key={`${item.tipo_documento}:${item.documento}`} item={item} queryString={queryString} />)}</div>
+        <nav className="flex flex-col items-center justify-between gap-3 border-t bg-muted/20 px-4 py-3 sm:flex-row sm:px-5" aria-label="Paginação de fornecedores"><p className="text-sm text-muted-foreground" aria-live="polite">Exibindo <span className="font-medium tabular-nums text-foreground">{number(firstItem)}–{number(lastItem)}</span> de {number(data.pagination.total_items)}</p><div className="flex items-center gap-2"><span className="mr-1 text-sm text-muted-foreground">Página {number(data.pagination.page)} de {number(Math.max(1, data.pagination.total_pages))}</span><Button variant="outline" size="icon" aria-label="Página anterior" disabled={!data.pagination.has_previous || loading} onClick={() => updateFilters({ page: filters.page - 1 }, false)}><ChevronLeft /></Button><Button variant="outline" size="icon" aria-label="Próxima página" disabled={!data.pagination.has_next || loading} onClick={() => updateFilters({ page: filters.page + 1 }, false)}><ChevronRight /></Button></div></nav>
       </section>}
   </>;
+}
+
+function SupplierMobileCard({ item, queryString }: { item: SupplierListResponse['items'][number]; queryString: string }) {
+  const detailHref = buildSupplierDetailHref(item, queryString);
+  const period = item.primeira_despesa && item.ultima_despesa
+    ? `${formatCivilDate(item.primeira_despesa)}–${formatCivilDate(item.ultima_despesa)}`
+    : 'Período não informado';
+
+  const content = <div className="p-4">
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0"><h3 className="line-clamp-2 font-semibold leading-snug text-foreground">{item.nome}</h3><p className="mt-1 font-mono text-xs text-muted-foreground">{formatSupplierDocument(item)}</p></div>
+      {detailHref && <ChevronRight className="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden />}
+    </div>
+    <div className="mt-3 flex flex-wrap gap-1.5"><Badge variant="secondary" className="font-normal">{SIZE_LABELS[item.porte] ?? item.porte}</Badge>{item.origens_no_recorte.slice(0, 2).map((origin, index) => <Badge key={`${origin}:${index}`} variant="outline" className="font-normal">{ORIGIN_LABELS[origin] ?? origin}</Badge>)}{item.origens_no_recorte.length > 2 && <Badge variant="outline" className="font-normal">+{item.origens_no_recorte.length - 2} origem</Badge>}</div>
+    <dl className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-muted/40 p-3">
+      <div><dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><ReceiptText className="size-3.5" aria-hidden />Despesas</dt><dd className="data-value mt-1 font-semibold">{number(item.quantidade_despesas)}</dd></div>
+      <div><dt className="text-xs text-muted-foreground">Valor final</dt><dd className="data-value mt-1 font-semibold text-primary">{money(item.valores.valor_final_centavos)}</dd></div>
+      <div><dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><MapPin className="size-3.5" aria-hidden />Municípios</dt><dd className="data-value mt-1 text-sm font-medium">{number(item.quantidade_municipios)}</dd></div>
+      <div><dt className="text-xs text-muted-foreground">Movimentação</dt><dd className="mt-1 text-xs font-medium">{period}</dd></div>
+    </dl>
+    {!detailHref && <p className="mt-3 text-xs text-muted-foreground">Documento parcial: perfil indisponível.</p>}
+  </div>;
+
+  return detailHref
+    ? <Link href={detailHref} className="block transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" aria-label={`Abrir fornecedor ${item.nome}`}>{content}</Link>
+    : content;
+}
+
+function SuppliersLoadingSkeleton() {
+  return <section className="panel overflow-hidden" aria-label="Carregando fornecedores" aria-busy="true" role="status">
+    <span className="sr-only">Carregando fornecedores</span>
+    <div className="flex items-center gap-3 border-b px-5 py-4"><Skeleton className="size-10 rounded-lg" /><div className="space-y-2"><Skeleton className="h-4 w-44" /><Skeleton className="h-3 w-64 max-w-[65vw]" /></div></div>
+    <div className="divide-y">{Array.from({ length: 5 }, (_, index) => <div key={index} className="grid gap-4 p-4 lg:grid-cols-[1.2fr_1fr_0.5fr_0.7fr]"><div className="space-y-2"><Skeleton className="h-4 w-3/4" /><Skeleton className="h-3 w-32" /><Skeleton className="h-6 w-24" /></div><div className="space-y-2"><Skeleton className="h-6 w-4/5" /><Skeleton className="h-3 w-2/3" /></div><Skeleton className="h-5 w-12 lg:ml-auto" /><Skeleton className="h-5 w-28 lg:ml-auto" /></div>)}</div>
+  </section>;
 }
 
 function SupplierSearch({

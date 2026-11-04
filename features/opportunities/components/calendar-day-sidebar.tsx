@@ -85,13 +85,14 @@ export function CalendarDaySidebar({
 
   return (
     <>
-      <button
+      <Button
         type="button"
+        variant="ghost"
         aria-label="Fechar eventos do dia"
         tabIndex={-1}
         onClick={onClose}
         className={cn(
-          'calendar-day-backdrop fixed inset-0 z-40 bg-slate-950/15 opacity-0 transition-opacity duration-200 xl:pointer-events-none',
+          'calendar-day-backdrop fixed inset-0 z-40 h-auto rounded-none bg-foreground/15 opacity-0 transition-opacity duration-200 hover:bg-foreground/15 xl:pointer-events-none',
           open ? 'pointer-events-auto opacity-100' : 'pointer-events-none',
         )}
       />
@@ -235,22 +236,23 @@ function EventCard({ event, onSelect }: { event: CalendarOpportunityEvent; onSel
   const eventLabel = isDeadline ? 'Prazo final' : 'Abertura de propostas';
 
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
       onClick={onSelect}
       aria-label={`${eventLabel}: ${opportunity.title}${time ? `, às ${time}` : ''}`}
       className={cn(
-        'calendar-event-card group flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-[border-color,background-color,transform,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+        'calendar-event-card group h-auto w-full justify-start gap-2.5 whitespace-normal rounded-xl px-2.5 py-2 text-left transition-[border-color,background-color,transform,box-shadow] duration-150',
         isDeadline
-          ? 'border-red-200/80 bg-red-50/80 dark:border-red-900 dark:bg-red-950/70'
-          : 'border-sky-200/80 bg-sky-50/80 dark:border-sky-900 dark:bg-sky-950/70',
+          ? 'border-destructive/25 bg-destructive/8 hover:bg-destructive/12'
+          : 'border-primary/25 bg-primary/8 hover:bg-primary/12',
       )}
     >
       <span className={cn(
         'grid size-7 shrink-0 place-items-center rounded-full',
         isDeadline
-          ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200'
-          : 'bg-sky-100 text-sky-700 dark:bg-sky-900 dark:text-sky-200',
+          ? 'bg-destructive/15 text-destructive'
+          : 'bg-primary/15 text-primary',
       )}>
         {isDeadline ? <FileClock className="size-3" aria-hidden /> : <PlayCircle className="size-3" aria-hidden />}
       </span>
@@ -260,12 +262,12 @@ function EventCard({ event, onSelect }: { event: CalendarOpportunityEvent; onSel
         </span>
         <span className={cn(
           'mt-0.5 block truncate text-[11px] font-medium tabular-nums',
-          isDeadline ? 'text-red-700 dark:text-red-200' : 'text-sky-700 dark:text-sky-200',
+          isDeadline ? 'text-destructive' : 'text-primary',
         )}>
           {time ? `${eventLabel} · ${time}` : eventLabel}
         </span>
       </span>
-    </button>
+    </Button>
   );
 }
 

@@ -263,7 +263,7 @@ function ShellContent({
     ? NAV.find((item) => item.path === '/analitico/fornecedores')!
     : path.startsWith(PLANS_PAGE.path)
     ? PLANS_PAGE
-    : NAV.find((n) => (n.path === '/' ? path === '/' : path.startsWith(n.path))) ?? NAV[0];
+    : NAV.find((item) => item.path === '/analitico' ? path === item.path : path.startsWith(item.path)) ?? NAV[0];
 
   useEffect(() => {
     const listener = (e: KeyboardEvent) => {
