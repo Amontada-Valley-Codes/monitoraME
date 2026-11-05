@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 type SpeechRecognitionResultLike = {
-  isFinal: boolean;
-  0: { transcript: string };
+  readonly isFinal: boolean;
+  readonly length: number;
+  readonly [index: number]: { readonly transcript: string };
 };
 
 type SpeechRecognitionEventLike = Event & {
@@ -56,6 +57,10 @@ export const normalizeSpeechTranscript = (value: string) =>
 
 export function useSpeechTranscription(onTranscript: (value: string) => void) {
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const onTranscriptRef = useRef(onTranscript);
+  const finalTranscriptRef = useRef('');
+
+  useEffect(() => { onTranscriptRef.current = onTranscript; }, [onTranscript]);
   const [supported, setSupported] = useState<boolean | null>(null);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -93,6 +98,7 @@ export function useSpeechTranscription(onTranscript: (value: string) => void) {
     }
 
     const recognition = new Recognition();
+    finalTranscriptRef.current = '';
     recognition.lang = 'pt-BR';
     recognition.continuous = false;
     recognition.interimResults = true;
@@ -104,11 +110,18 @@ export function useSpeechTranscription(onTranscript: (value: string) => void) {
     recognition.onspeechstart = () => setSpeaking(true);
     recognition.onspeechend = () => setSpeaking(false);
     recognition.onresult = (event) => {
-      let transcript = '';
-      for (let index = 0; index < event.results.length; index += 1) {
-        transcript += event.results[index]?.[0]?.transcript ?? '';
+      let interimTranscript = '';
+      for (let index = event.resultIndex; index < event.results.length; index += 1) {
+        const result = event.results[index];
+        const phrase = result?.[0]?.transcript?.trim();
+        if (!phrase) continue;
+        if (result.isFinal) {
+          finalTranscriptRef.current = [finalTranscriptRef.current, phrase].filter(Boolean).join(' ');
+        } else {
+          interimTranscript += `${phrase} `;
+        }
       }
-      onTranscript(normalizeSpeechTranscript(transcript));
+      onTranscriptRef.current(normalizeSpeechTranscript(`${finalTranscriptRef.current} ${interimTranscript}`));
     };
     recognition.onerror = (event) => {
       setError(errorMessage(event.error));
@@ -130,7 +143,7 @@ export function useSpeechTranscription(onTranscript: (value: string) => void) {
       setSpeaking(false);
       setError('Não foi possível iniciar o microfone. Tente novamente.');
     }
-  }, [listening, onTranscript, stop]);
+  }, [listening, stop]);
 
   const clearError = useCallback(() => setError(null), []);
 

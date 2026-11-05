@@ -25,6 +25,14 @@ export function CopyChartButton({ title, target, dataset }: { title: string; tar
 
     setBusy(true);
     try {
+      const rootStyle = getComputedStyle(document.documentElement);
+      const themeColor = (token: string) => rootStyle.getPropertyValue(token).trim();
+      const colors = {
+        background: themeColor('--card'),
+        foreground: themeColor('--foreground'),
+        secondary: themeColor('--muted-foreground'),
+        muted: themeColor('--muted'),
+      };
       const svg = source.cloneNode(true) as SVGSVGElement;
       const bounds = source.getBoundingClientRect();
       const chartWidth = Math.max(1, Math.round(bounds.width));
@@ -51,7 +59,7 @@ export function CopyChartButton({ title, target, dataset }: { title: string; tar
       const background = document.createElementNS("http://www.w3.org/2000/svg", "rect");
       background.setAttribute("width", String(width));
       background.setAttribute("height", String(footerTop + 52));
-      background.setAttribute("fill", "#ffffff");
+      background.setAttribute("fill", colors.background);
       svg.insertBefore(background, svg.firstChild);
       const chart = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       chart.setAttribute("x", "0");
@@ -61,7 +69,7 @@ export function CopyChartButton({ title, target, dataset }: { title: string; tar
       chart.setAttribute("viewBox", source.getAttribute("viewBox") ?? `0 0 ${width} ${height}`);
       while (svg.childNodes.length > 1) chart.appendChild(svg.childNodes[1]);
       svg.appendChild(chart);
-      const text = (value: string, x: number, y: number, size = 17, weight = "400", color = "#26364d", anchor = "start") => {
+      const text = (value: string, x: number, y: number, size = 17, weight = "400", color = colors.foreground, anchor = "start") => {
         const node = document.createElementNS("http://www.w3.org/2000/svg", "text");
         node.setAttribute("x", String(x)); node.setAttribute("y", String(y)); node.setAttribute("fill", color);
         node.setAttribute("font-family", "Arial, sans-serif"); node.setAttribute("font-size", String(size));
@@ -69,20 +77,20 @@ export function CopyChartButton({ title, target, dataset }: { title: string; tar
         svg.appendChild(node);
       };
       const header = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      header.setAttribute("x", "32"); header.setAttribute("y", String(height + 48)); header.setAttribute("fill", "#102b52");
+      header.setAttribute("x", "32"); header.setAttribute("y", String(height + 48)); header.setAttribute("fill", colors.foreground);
       header.setAttribute("font-family", "Arial, sans-serif"); header.setAttribute("font-size", "28"); header.setAttribute("font-weight", "700"); header.textContent = title;
       svg.appendChild(header);
       const columnWidths = dataset.columns.map(() => (width - 64) / dataset.columns.length);
       const columnX = (index: number) => 32 + columnWidths.slice(0, index).reduce((sum, item) => sum + item, 0);
       const tableHeader = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      tableHeader.setAttribute("x", "32"); tableHeader.setAttribute("y", String(tableTop)); tableHeader.setAttribute("width", String(width - 64)); tableHeader.setAttribute("height", "44"); tableHeader.setAttribute("rx", "6"); tableHeader.setAttribute("fill", "#edf3fb"); svg.appendChild(tableHeader);
+      tableHeader.setAttribute("x", "32"); tableHeader.setAttribute("y", String(tableTop)); tableHeader.setAttribute("width", String(width - 64)); tableHeader.setAttribute("height", "44"); tableHeader.setAttribute("rx", "6"); tableHeader.setAttribute("fill", colors.muted); svg.appendChild(tableHeader);
       dataset.columns.forEach((column, index) => text(column, columnX(index) + 10, tableTop + 28, 15, "700"));
       dataset.rows.forEach((row, rowIndex) => {
         const y = tableTop + 44 + rowIndex * rowHeight;
-        if (rowIndex % 2 === 1) { const stripe = document.createElementNS("http://www.w3.org/2000/svg", "rect"); stripe.setAttribute("x", "32"); stripe.setAttribute("y", String(y)); stripe.setAttribute("width", String(width - 64)); stripe.setAttribute("height", String(rowHeight)); stripe.setAttribute("fill", "#f8fafc"); svg.appendChild(stripe); }
-        row.forEach((value, index) => text(String(value), columnX(index) + 10, y + 26, 14, "400", "#3d4d62"));
+        if (rowIndex % 2 === 1) { const stripe = document.createElementNS("http://www.w3.org/2000/svg", "rect"); stripe.setAttribute("x", "32"); stripe.setAttribute("y", String(y)); stripe.setAttribute("width", String(width - 64)); stripe.setAttribute("height", String(rowHeight)); stripe.setAttribute("fill", colors.background); svg.appendChild(stripe); }
+        row.forEach((value, index) => text(String(value), columnX(index) + 10, y + 26, 14, "400", colors.secondary));
       });
-      text(`Fonte: MonitoraME · ${new Date().toLocaleDateString("pt-BR")}`, 32, footerTop + 32, 14, "600", "#52627a");
+      text(`Fonte: MonitoraME · ${new Date().toLocaleDateString("pt-BR")}`, 32, footerTop + 32, 14, "600", colors.secondary);
 
       const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml;charset=utf-8" });
       const image = new Image();

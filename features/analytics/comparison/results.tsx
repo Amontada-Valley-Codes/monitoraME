@@ -222,7 +222,7 @@ function DualPiePanel({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button type="button" variant="ghost" size="icon-sm" className="size-8 text-muted-foreground" aria-label={`Sobre o gráfico: ${activeView.title}`}>
-                  <Info aria-hidden="true" />
+                  <Info className="analytics-section-icon" aria-hidden="true" />
                 </Button>
               </TooltipTrigger>
               <ChartInfoTooltip title={activeView.title} description={info} />
@@ -414,11 +414,11 @@ function ComparisonCard({ title, value }: { title: string; value: ValueCompariso
         <div>
           <h3 className="text-sm font-medium">{title}</h3>
           <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-            <StatusIcon className="size-3.5" aria-hidden="true" />
+            <StatusIcon className="analytics-section-icon size-3.5" aria-hidden="true" />
             {status}
           </p>
         </div>
-        <TrendingUp className="size-4 text-muted-foreground" aria-hidden="true" />
+        <TrendingUp className="analytics-section-icon size-4" aria-hidden="true" />
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <ValueSide

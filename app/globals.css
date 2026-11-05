@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 @import "lenis/dist/lenis.css";
 @import "tw-animate-css";
@@ -5,7 +6,6 @@
 @import "../vendor/shadcn-tailwind-4.13.0.css";
 @import "../shared/styles/fonts.css";
 @import "../shared/styles/tokens.css";
-@import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @keyframes voice-level {
@@ -72,6 +72,10 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+  --color-chart-9: var(--chart-9);
 
   /* Sidebar */
   --color-sidebar: var(--sidebar);
@@ -168,6 +172,7 @@
   [data-slot="popover-content"] {
     box-shadow: var(--shadow-popover);
   }
+
   html {
     @apply font-sans;
     scrollbar-width: none;
@@ -247,7 +252,7 @@
   .login-page-scale {
     zoom: 0.9;
   }
-  
+
   .saved-calendar .fc {
     --fc-border-color: var(--border);
     --fc-page-bg-color: var(--card);
@@ -392,25 +397,15 @@
   }
 
   .saved-calendar .fc .deadline-event {
-    border: 1px solid #fecaca;
-    background: #fff1f2;
-    color: #991b1b;
+    border: 1px solid var(--danger-border);
+    background: var(--danger-soft);
+    color: var(--danger);
   }
 
   .saved-calendar .fc .opening-event {
-    border: 1px solid #bae6fd;
-    background: #f0f9ff;
-    color: #075985;
-  }
-
-  .dark .saved-calendar .fc .deadline-event {
-    background: #450a0a;
-    color: #fecaca;
-  }
-
-  .dark .saved-calendar .fc .opening-event {
-    background: #172554;
-    color: #bfdbfe;
+    border: 1px solid var(--info-border);
+    background: var(--info-soft);
+    color: var(--info);
   }
 
   .saved-calendar .fc .fc-more-link {
@@ -439,7 +434,7 @@
 
     .calendar-event-card:hover {
       border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
-      box-shadow: 0 8px 20px -14px rgb(15 23 42 / 0.4);
+      box-shadow: var(--shadow-popover);
       transform: translateY(-1px);
     }
   }
@@ -470,42 +465,9 @@
     --header-height: 4rem;
     --page-padding: 1rem;
     --content-max: 100rem;
-    --background: #f2f6fc;
-    --card: #f7f9fd;
-    --card-foreground: #13294f;
-    --muted: #eaf1fb;
-    --muted-foreground: #66758c;
-    --accent: #eaf1fb;
-    --accent-foreground: #2058b7;
-    --border: #dce5f2;
-    --input: #b9c8da;
-    --sidebar: #f7f9fd;
-    --sidebar-foreground: #66758c;
-    --sidebar-accent: #eaf1fb;
-    --sidebar-accent-foreground: #2058b7;
-    --sidebar-border: #dce5f2;
-    --chart-1: #2058b7;
-    --chart-2: #f7931e;
     width: 100%;
     min-height: 100svh;
     overflow-x: clip;
-  }
-
-  .dark .analytics-shell-scale {
-    --background: oklch(0.145 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
   }
 
   .analytics-shell-scale .dashboard-overview {
@@ -518,14 +480,13 @@
     border-color: var(--border);
     border-radius: 0.5rem;
     background: var(--card);
-    box-shadow: 0 1px 2px rgb(23 32 51 / 3%);
+    box-shadow: var(--shadow-panel);
   }
 
   .analytics-shell-scale .dashboard-overview .dashboard-metric {
     min-width: 0;
     min-height: 8rem;
   }
-
 
   .analytics-shell-scale .dashboard-overview .dashboard-metric .metric {
     color: var(--foreground);
@@ -568,7 +529,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--card);
-    box-shadow: 0 1px 2px rgb(39 35 50 / 3%);
+    box-shadow: var(--shadow-panel);
   }
 
   .metric {
@@ -670,9 +631,9 @@
 .analytics-shell-scale .municipal-overview .dashboard-metric,
 .analytics-shell-scale .municipal-overview .panel {
   border-radius: .875rem;
-  border-color: #dce4ef;
-  background: #fff;
-  box-shadow: 0 1px 2px rgb(23 43 77 / 4%);
+  border-color: var(--border);
+  background: var(--card);
+  box-shadow: var(--shadow-panel);
 }
 
 .analytics-shell-scale .municipal-overview .dashboard-metric {
@@ -696,17 +657,13 @@
 .analytics-shell-scale .municipal-overview .panel [role="list"] {
   gap: .5rem 1.25rem;
   padding: .75rem 1.25rem;
-  background: #f8fafc;
-}
-
-.analytics-shell-scale .municipal-overview .panel > div:last-child {
-  padding: 1.25rem;
+  background: var(--muted);
 }
 
 .analytics-shell-scale .municipal-filters > div:first-child {
   gap: 1rem;
-  border-color: #dce4ef;
-  background: #f8fafc;
+  border-color: var(--border);
+  background: var(--muted);
 }
 
 .analytics-shell-scale .municipal-filters [role="combobox"] {
@@ -715,14 +672,14 @@
 
 .dark .analytics-shell-scale .municipal-overview .dashboard-metric,
 .dark .analytics-shell-scale .municipal-overview .panel {
-  border-color: oklch(1 0 0 / 10%);
-  background: oklch(0.205 0 0);
+  border-color: var(--border);
+  background: var(--card);
 }
 
 .dark .analytics-shell-scale .municipal-overview .panel [role="list"],
 .dark .analytics-shell-scale .municipal-filters > div:first-child {
-  border-color: oklch(1 0 0 / 10%);
-  background: oklch(0.175 0 0);
+  border-color: var(--border);
+  background: var(--muted);
 }
 
 @media (max-width: 639px) {
@@ -782,7 +739,7 @@
 /* Analytical dashboard: the frame and overview treatment are intentionally scoped. */
 .analytics-stage {
   min-height: 100svh;
-  background: #e9eef6;
+  background: var(--background);
 }
 
 .analytics-window.analytics-shell-scale {
@@ -791,61 +748,86 @@
   --header-height: 5.25rem;
   --page-padding: clamp(1rem, 2vw, 2rem);
   --content-max: 100%;
-  --background: #fff;
-  --card: #f2f6fc;
-  --analytics-sidebar-bg: #f5f7fa;
-  --analytics-sidebar-surface: #fff;
-  --analytics-sidebar-text: #34445d;
-  --analytics-sidebar-muted: #58677d;
-  --analytics-sidebar-border: #dfe5ed;
-  --analytics-sidebar-hover: #e9eef5;
-  --analytics-sidebar-active-border: #cbd9eb;
+  --analytics-sidebar-bg: var(--card);
+  --analytics-sidebar-surface: var(--card);
+  --analytics-sidebar-text: var(--muted-foreground);
+  --analytics-sidebar-muted: var(--muted-foreground);
+  --analytics-sidebar-border: var(--border);
+  --analytics-sidebar-hover: var(--accent);
+  --analytics-sidebar-active-border: var(--border);
   --sidebar: var(--analytics-sidebar-bg);
   --sidebar-foreground: var(--analytics-sidebar-text);
   --sidebar-accent: var(--analytics-sidebar-surface);
-  --sidebar-accent-foreground: #174b9a;
-  --sidebar-primary: #2058b7;
-  --sidebar-primary-foreground: #fff;
+  --sidebar-accent-foreground: var(--primary);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-border: var(--analytics-sidebar-border);
-  --sidebar-ring: #2058b7;
+  --sidebar-ring: var(--ring);
+  --aw-ink: var(--foreground);
+  --aw-ink-muted: var(--muted-foreground);
+  --aw-accent: var(--primary);
+  --aw-border: var(--border);
+  --aw-panel: var(--background);
+  --aw-surface: var(--card);
+  --aw-card: var(--card);
+  --aw-tint: var(--accent);
+  --aw-track: var(--muted);
+  --aw-topbar: color-mix(in srgb, var(--background) 96%, transparent);
   position: relative;
   width: 100%;
   min-height: 100svh;
-  background: #e9eef6;
+  background: var(--background);
   overflow: clip;
 }
 
-/* Dark theme for the analytical window. The light values stay as fallbacks in each rule (var(--aw-*, light)). */
-.dark .analytics-stage {
-  background: oklch(0.12 0 0);
+.opportunity-navigation {
+  --sidebar-accent: color-mix(in srgb, var(--sidebar) 84%, white 16%);
+  --sidebar-accent-foreground: var(--primary);
 }
 
-.dark .analytics-window.analytics-shell-scale {
-  color-scheme: dark;
-  --background: oklch(0.145 0 0);
-  --card: oklch(0.205 0 0);
-  --analytics-sidebar-bg: oklch(0.175 0 0);
-  --analytics-sidebar-surface: oklch(0.235 0 0);
-  --analytics-sidebar-text: oklch(0.87 0 0);
-  --analytics-sidebar-muted: oklch(0.708 0 0);
-  --analytics-sidebar-border: oklch(1 0 0 / 10%);
-  --analytics-sidebar-hover: oklch(0.269 0 0);
-  --analytics-sidebar-active-border: oklch(1 0 0 / 18%);
-  --sidebar-accent-foreground: #8fb4f4;
-  --sidebar-primary: #6f9df4;
-  --sidebar-primary-foreground: oklch(0.145 0 0);
-  --sidebar-ring: #6f9df4;
-  --aw-ink: oklch(0.985 0 0);
-  --aw-ink-muted: oklch(0.708 0 0);
-  --aw-accent: #8fb4f4;
-  --aw-border: oklch(1 0 0 / 10%);
-  --aw-panel: oklch(0.145 0 0);
-  --aw-surface: oklch(0.205 0 0);
-  --aw-card: oklch(0.205 0 0);
-  --aw-tint: oklch(0.269 0 0);
-  --aw-track: oklch(0.269 0 0);
-  --aw-topbar: oklch(0.145 0 0 / 96%);
-  background: oklch(0.12 0 0);
+.opportunity-navigation svg {
+  color: var(--icon-accent, var(--primary));
+  transition: color var(--transition-fast);
+}
+
+.opportunity-navigation [data-active="true"] {
+  background-color: color-mix(in srgb, white 88%, var(--primary) 12%);
+  color: var(--sidebar-accent-foreground);
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.dark .opportunity-navigation [data-active="true"] {
+  background-color: color-mix(in srgb, var(--sidebar) 82%, white 18%);
+}
+
+
+/* Light analytics theme: separate the canvas, navigation and content surfaces
+   with restrained tints derived from the selected accent color. */
+:root:not(.dark) .analytics-stage {
+  background: color-mix(in srgb, var(--background) 94%, var(--primary));
+}
+
+:root:not(.dark) .analytics-window.analytics-shell-scale {
+  --analytics-sidebar-bg: color-mix(in srgb, var(--card) 97%, var(--primary));
+  --analytics-sidebar-surface: color-mix(in srgb, var(--card) 93%, var(--primary));
+  --analytics-sidebar-border: color-mix(in srgb, var(--border) 78%, var(--primary));
+  --aw-panel: color-mix(in srgb, var(--background) 96%, var(--primary));
+  --aw-surface: color-mix(in srgb, var(--card) 94%, var(--primary));
+  --aw-card: color-mix(in srgb, var(--card) 94%, var(--primary));
+  --aw-border: color-mix(in srgb, var(--border) 78%, var(--primary));
+  background: var(--aw-panel);
+}
+
+:root:not(.dark) .analytics-window .analytics-topbar {
+  background: color-mix(in srgb, var(--card) 97%, var(--primary));
+}
+
+:root:not(.dark) .analytics-window .analytics-page-content .panel,
+:root:not(.dark) .analytics-window .analytics-page-content .dashboard-metric,
+:root:not(.dark) .analytics-window .analytics-page-content [data-slot="card"] {
+  border-color: color-mix(in srgb, var(--border) 78%, var(--primary));
+  background: color-mix(in srgb, var(--card) 100%, var(--primary));
 }
 
 .analytics-window .analytics-navigation-logo.analytics-logo-dark,
@@ -878,14 +860,14 @@
 .analytics-window .analytics-navigation-link:hover:not([data-active="true"]) {
   border-color: var(--analytics-sidebar-border);
   background: var(--analytics-sidebar-hover);
-  color: var(--aw-ink, #1e344f);
+  color: var(--aw-ink);
 }
 
 .analytics-window .analytics-navigation-link[data-active="true"] {
   border-color: var(--analytics-sidebar-active-border);
   background: var(--analytics-sidebar-surface);
-  color: var(--aw-accent, #174b9a);
-  box-shadow: 0 2px 6px rgb(19 41 79 / 6%);
+  color: var(--aw-accent);
+  box-shadow: var(--shadow-panel);
   font-weight: 650;
 }
 
@@ -896,7 +878,7 @@
 }
 
 .analytics-window .analytics-navigation-link[data-active="true"] > svg {
-  color: var(--aw-accent, #2058b7);
+  color: var(--aw-accent);
 }
 
 .analytics-window .analytics-navigation-brand {
@@ -946,19 +928,19 @@
 .analytics-window .analytics-navigation-header [data-sidebar="trigger"] {
   border-color: var(--analytics-sidebar-border);
   background: var(--analytics-sidebar-surface);
-  color: var(--aw-ink, #34445d);
+  color: var(--aw-ink);
 }
 
 .analytics-window .analytics-navigation-header [data-sidebar="trigger"]:hover {
   border-color: var(--analytics-sidebar-active-border);
   background: var(--analytics-sidebar-hover);
-  color: var(--aw-accent, #174b9a);
+  color: var(--aw-accent);
 }
 
 .analytics-window .analytics-navigation-link:focus-visible,
 .analytics-window .analytics-navigation-brand:focus-visible,
 .analytics-window .analytics-navigation-header [data-sidebar="trigger"]:focus-visible {
-  outline: 2px solid var(--aw-accent, #2058b7);
+  outline: 2px solid var(--aw-accent);
   outline-offset: 2px;
 }
 
@@ -981,7 +963,7 @@
 
 .analytics-window .analytics-topbar [data-sidebar="trigger"]:hover {
   background: var(--analytics-sidebar-hover);
-  color: var(--aw-accent, #174b9a);
+  color: var(--aw-accent);
 }
 
 .group[data-collapsible="icon"] .analytics-navigation-link {
@@ -1006,13 +988,13 @@
   min-height: 100%;
   border: 0;
   border-radius: 0;
-  background: var(--aw-panel, #fff);
-  box-shadow: -9px 0 30px rgb(35 62 103 / 5%);
+  background: var(--aw-panel);
+  box-shadow: var(--shadow-popover);
 }
 
 .analytics-window .analytics-topbar {
-  border-bottom: 1px solid var(--aw-border, #e6ebf3);
-  background: var(--aw-topbar, rgb(255 255 255 / 96%));
+  border-bottom: 1px solid var(--aw-border);
+  background: var(--aw-topbar);
 }
 
 .analytics-window .analytics-top-action {
@@ -1021,7 +1003,6 @@
 
 .analytics-window .analytics-page-content {
   min-height: calc(100% - var(--header-height));
-  /* Mais respiro entre os botões do topo e o título da página, inclusive quando o topo quebra em duas linhas. */
   padding-top: calc(var(--page-padding) + .75rem);
 }
 
@@ -1040,15 +1021,31 @@
 }
 
 .analytics-overview-heading h2 {
-  color: var(--aw-ink, #13294f);
+  color: var(--aw-ink);
   font-size: 1.25rem;
   font-weight: 700;
 }
 
 .analytics-overview-heading p {
   margin-top: .25rem;
-  color: var(--aw-ink-muted, #52637c);
+  color: var(--aw-ink-muted);
   font-size: .875rem;
+}
+
+/* Título principal da visão geral: acompanha a cor do tema */
+.analytics-overview-heading h1,
+.analytics-overview-title {
+  color: var(--title-chart, var(--primary));
+  font-size: clamp(1.35rem, 1.2rem + .6vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+  transition: color var(--transition-fast);
+}
+
+.analytics-section-icon {
+  color: var(--icon-accent);
+  transition: color var(--transition-fast);
 }
 
 .analytics-window .analytics-overview .analytics-overview-metrics {
@@ -1057,10 +1054,10 @@
 
 .analytics-window .analytics-overview .analytics-overview-metric,
 .analytics-window .analytics-overview .analytics-overview-panel {
-  border: 1px solid var(--aw-border, #e4eaf3);
+  border: 1px solid var(--aw-border);
   border-radius: 1rem;
-  background: var(--aw-card, #f2f6fc);
-  box-shadow: 0 2px 9px rgb(35 63 105 / 3%);
+  background: var(--aw-card);
+  box-shadow: var(--shadow-panel);
 }
 
 .analytics-window .analytics-overview .analytics-overview-metric {
@@ -1069,7 +1066,7 @@
 }
 
 .analytics-window .analytics-overview .analytics-overview-metric .metric {
-  color: var(--aw-ink, #13294f);
+  color: var(--aw-ink);
   font-weight: 700;
   letter-spacing: -.03em;
 }
@@ -1079,17 +1076,19 @@
   width: 100%;
   overflow: hidden;
   border-radius: 1rem;
-  background: var(--aw-track, #dbe5f2);
+  background: var(--aw-track);
 }
 
 .analytics-metric-fill {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #2058b7;
+  background: var(--chart-1);
 }
 
-.analytics-metric-fill.is-orange { background: #f7931e; }
+.analytics-metric-fill.is-orange {
+  background: var(--chart-2);
+}
 
 .analytics-overview-grid {
   display: grid;
@@ -1122,7 +1121,7 @@
 
 .analytics-window .analytics-overview .analytics-overview-panel > div:last-child {
   padding: 1rem 1rem 1.25rem;
-  border-color: var(--aw-border, #e4eaf3);
+  border-color: var(--aw-border);
 }
 
 .analytics-window .analytics-overview .analytics-overview-donut > div:last-child > [role="group"] > div {
@@ -1157,7 +1156,6 @@
 
 .analytics-window .analytics-overview .analytics-overview-donut > div:last-child > [role="group"] > div > div:last-child > button > span:first-child,
 .analytics-window .analytics-overview .analytics-overview-donut > div:last-child > [role="group"] > div > div:last-child > button > span:first-child > span:last-child {
-  /* Palavras inteiras: o nome só quebra entre palavras; sem espaço, o valor desce para a linha de baixo. */
   min-width: min-content;
 }
 
@@ -1198,6 +1196,7 @@
 /* Overview dashboard: data-first hierarchy, adapted from the supplied reference. */
 .analytics-window .analytics-overview {
   --chart-height: 19rem;
+  --chart-1: var(--primary);
   display: flex;
   flex-direction: column;
   gap: 1.125rem;
@@ -1209,17 +1208,18 @@
 }
 
 .analytics-overview-heading h1 {
-  color: var(--aw-ink, #13294f);
+  color: var(--title-chart, var(--primary));
   font-size: clamp(1.35rem, 1.2rem + .6vw, 1.75rem);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -.025em;
+  transition: color var(--transition-fast);
 }
 
 .analytics-overview-heading p {
   margin-top: .4rem;
   max-width: 65ch;
-  color: var(--aw-ink-muted, #52637c);
+  color: var(--aw-ink-muted);
   font-size: .9375rem;
   line-height: 1.5;
 }
@@ -1230,9 +1230,9 @@
   align-items: center;
   gap: .5rem 1.25rem;
   padding: .75rem 0;
-  border-top: 1px solid var(--aw-border, #e4eaf3);
-  border-bottom: 1px solid var(--aw-border, #e4eaf3);
-  color: var(--aw-ink-muted, #43536b);
+  border-top: 1px solid var(--aw-border);
+  border-bottom: 1px solid var(--aw-border);
+  color: var(--muted-foreground);
   font-size: .8125rem;
   line-height: 1.4;
 }
@@ -1248,7 +1248,7 @@
   width: 1rem;
   height: 1rem;
   flex: 0 0 auto;
-  color: var(--aw-accent, #2058b7);
+  color: var(--primary);
 }
 
 .analytics-window .analytics-overview .analytics-overview-metrics {
@@ -1263,10 +1263,10 @@
   min-height: 9rem;
   padding: 1.125rem;
   gap: 0;
-  border-color: var(--aw-border, #e2e8f0);
+  border-color: var(--aw-border);
   border-radius: .875rem;
-  background: var(--aw-surface, #fff);
-  box-shadow: 0 1px 2px rgb(19 41 79 / 4%);
+  background: var(--aw-surface);
+  box-shadow: var(--shadow-panel);
 }
 
 .analytics-overview-metric-heading {
@@ -1279,12 +1279,13 @@
 
 .analytics-overview-metric-heading > span:first-child {
   max-width: 24ch;
-  color: var(--aw-ink-muted, #43536b);
+  color: var(--kpi-title, var(--aw-ink-muted));
   font-size: .8125rem;
   font-weight: 600;
   line-height: 1.4;
 }
 
+/* Ícones dos indicadores — cores dinâmicas do tema */
 .analytics-overview-metric-icon {
   display: inline-flex;
   width: 2rem;
@@ -1293,13 +1294,21 @@
   align-items: center;
   justify-content: center;
   border-radius: .625rem;
-  background: var(--aw-tint, #edf3fc);
-  color: var(--aw-accent, #2058b7);
+  background: var(--icon-background, var(--accent-soft));
+  color: var(--icon-accent, var(--primary));
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.analytics-overview-metric-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: inherit;
+  stroke: currentColor;
 }
 
 .analytics-window .analytics-overview .analytics-overview-metric .metric {
   margin-top: .75rem;
-  color: var(--aw-ink, #13294f);
+  color: var(--kpi-value, var(--aw-ink));
   font-size: clamp(1.45rem, 1.2rem + .65vw, 1.9rem);
   font-weight: 700;
   letter-spacing: -.03em;
@@ -1308,7 +1317,7 @@
 
 .analytics-window .analytics-overview .analytics-overview-metric p {
   margin-top: .35rem;
-  color: var(--aw-ink-muted, #52637c);
+  color: var(--kpi-description, var(--aw-ink-muted));
   font-size: .75rem;
   line-height: 1.4;
 }
@@ -1328,10 +1337,10 @@
 
 .analytics-window .analytics-overview .analytics-overview-panel {
   height: 100%;
-  border-color: var(--aw-border, #e2e8f0);
+  border-color: var(--aw-border);
   border-radius: .875rem;
-  background: var(--aw-surface, #fff);
-  box-shadow: 0 1px 2px rgb(19 41 79 / 4%);
+  background: var(--aw-surface);
+  box-shadow: var(--shadow-panel);
 }
 
 .analytics-window .analytics-overview .analytics-overview-panel > div:first-child {
@@ -1339,20 +1348,20 @@
 }
 
 .analytics-window .analytics-overview .analytics-overview-panel h2 {
-  color: var(--aw-ink, #13294f);
+  color: var(--chart-title, var(--aw-ink));
   font-size: .975rem;
   line-height: 1.35;
 }
 
 .analytics-window .analytics-overview .analytics-overview-panel > div:first-child p {
-  color: var(--aw-ink-muted, #52637c);
+  color: var(--aw-ink-muted);
   font-size: .8125rem;
   line-height: 1.45;
 }
 
 .analytics-window .analytics-overview .analytics-overview-panel > div:last-child {
   padding: .875rem 1rem 1rem;
-  border-color: var(--aw-border, #e8edf4);
+  border-color: var(--aw-border);
 }
 
 .analytics-window .analytics-overview .analytics-overview-donut > div:last-child > [role="group"] > div {
@@ -1374,7 +1383,7 @@
 }
 
 .analytics-overview-ranking td {
-  color: var(--aw-ink, #33445d);
+  color: var(--aw-ink);
   font-size: .8125rem;
 }
 
@@ -1432,4 +1441,217 @@
   .analytics-window .analytics-overview .analytics-overview-metric { min-height: 7.5rem; }
 }
 
+/* Ícones do header acompanham a cor de destaque ativa, mesmo sem interação. */
+.analytics-window .analytics-topbar svg {
+  color: var(--icon-accent, var(--primary));
+  transition: color var(--transition-fast);
+}
 
+/* Hover das ações */
+.analytics-window .analytics-topbar button:hover svg,
+.analytics-window .analytics-topbar a:hover svg {
+  color: var(--icon-hover, var(--primary));
+}
+
+/* Ícones do breadcrumb */
+.analytics-breadcrumb svg {
+  color: var(--icon-secondary, var(--muted-foreground));
+}
+
+/* Ícones do rodapé */
+.analytics-footer svg {
+  color: var(--icon-secondary, var(--muted-foreground));
+}
+
+/* Central semantic aliases. Canonical colors live in shared/styles/tokens.css. */
+:root {
+  --font-family: var(--font-body);
+  --surface: var(--card);
+  --surface-secondary: var(--muted);
+  --surface-tertiary: var(--border);
+  --surface-hover: var(--accent);
+  --surface-active: color-mix(in srgb, var(--accent) 78%, var(--foreground));
+  --surface-overlay: color-mix(in srgb, var(--foreground) 50%, transparent);
+  --text-primary: var(--foreground);
+  --text-secondary: var(--muted-foreground);
+  --text-muted: var(--muted-foreground);
+  --text-disabled: color-mix(in srgb, var(--muted-foreground) 55%, var(--background));
+  --text-inverse: var(--primary-foreground);
+  --title-primary: var(--foreground);
+  --title-secondary: var(--muted-foreground);
+  --title-section: var(--foreground);
+  --title-chart: var(--primary);
+  --icon-primary: var(--foreground);
+  --icon-secondary: var(--muted-foreground);
+  --icon-muted: var(--muted-foreground);
+  --icon-disabled: var(--text-disabled);
+  --icon-inverse: var(--primary-foreground);
+  --icon-accent: var(--primary);
+  --icon-background: var(--accent-soft);
+  --icon-hover: var(--primary);
+  --icon-active: var(--primary);
+  --border-subtle: color-mix(in srgb, var(--border) 55%, var(--background));
+  --border-strong: var(--border);
+  --border-focus: var(--ring);
+  --accent-primary: var(--primary);
+  --accent-hover: color-mix(in srgb, var(--primary) 88%, var(--foreground));
+  --accent-active: color-mix(in srgb, var(--primary) 76%, var(--foreground));
+  --accent-soft: color-mix(in srgb, var(--primary) 12%, transparent);
+  --accent-muted: color-mix(in srgb, var(--primary) 18%, var(--card));
+  --accent-border: color-mix(in srgb, var(--primary) 35%, var(--border));
+  --danger: var(--destructive);
+  --danger-soft: color-mix(in srgb, var(--destructive) 12%, var(--card));
+  --danger-border: color-mix(in srgb, var(--destructive) 35%, var(--border));
+  --info: var(--chart-1);
+  --info-soft: color-mix(in srgb, var(--info) 12%, var(--card));
+  --info-border: color-mix(in srgb, var(--info) 35%, var(--border));
+  --card-background: var(--card);
+  --card-border: var(--border);
+  --card-title: var(--title-primary);
+  --card-description: var(--text-secondary);
+  --input-background: var(--background);
+  --input-foreground: var(--foreground);
+  --input-placeholder: var(--muted-foreground);
+  --input-border: var(--input);
+  --input-border-focus: var(--ring);
+  --input-disabled-background: var(--muted);
+  --button-primary-bg: var(--primary);
+  --button-primary-hover: var(--accent-hover);
+  --button-primary-text: var(--primary-foreground);
+  --button-secondary-bg: var(--secondary);
+  --button-secondary-hover: color-mix(in srgb, var(--secondary) 88%, var(--foreground));
+  --button-secondary-text: var(--secondary-foreground);
+  --button-secondary-border: var(--border);
+  --button-disabled-background: var(--muted);
+  --button-disabled-text: var(--muted-foreground);
+  --sidebar-background: var(--sidebar);
+  --sidebar-active-bg: var(--sidebar-accent);
+  --sidebar-active-text: var(--sidebar-accent-foreground);
+  --navbar-background: var(--background);
+  --navbar-foreground: var(--foreground);
+  --navbar-border: var(--border);
+  --table-background: var(--card);
+  --table-header-bg: var(--muted);
+  --table-header-text: var(--muted-foreground);
+  --table-row-bg: var(--card);
+  --table-row-hover: var(--accent);
+  --table-row-border: var(--border);
+  --table-text: var(--foreground);
+  --filter-background: var(--card);
+  --filter-border: var(--border);
+  --filter-hover: var(--accent);
+  --chart-title: var(--title-chart);
+  --chart-text: var(--muted-foreground);
+  --chart-axis: var(--muted-foreground);
+  --chart-border: var(--border);
+  --chart-tooltip-bg: var(--chart-tooltip-background);
+  --chart-tooltip-text: var(--chart-tooltip-foreground);
+  --chart-tooltip-border: var(--border);
+  --chart-legend-text: var(--muted-foreground);
+  --chart-legend-value: var(--foreground);
+  --chart-legend-muted: var(--muted-foreground);
+  --chart-6: #ec4899;
+  --chart-7: #06b6d4;
+  --chart-8: #84cc16;
+  --chart-9: #64748b;
+  --kpi-background: var(--card);
+  --kpi-border: var(--border);
+  --kpi-title: var(--primary);
+  --kpi-value: var(--foreground);
+  --kpi-description: var(--muted-foreground);
+  --kpi-accent: var(--primary);
+  --chart-line-width: 2.5px;
+  --chart-line-active-width: 3.5px;
+  --chart-point-fill: var(--card);
+  --chart-point-border: var(--primary);
+  --chart-area-opacity: 0.12;
+  --chart-donut-track: var(--muted);
+  --chart-donut-center: var(--foreground);
+  --shadow-sm: var(--shadow-panel);
+  --shadow-md: var(--shadow-popover);
+  --shadow-lg: var(--shadow-dialog);
+  --shadow-card: var(--shadow-panel);
+  --shadow-modal: var(--shadow-dialog);
+  --focus-ring: 0 0 0 3px var(--accent-soft);
+  --selection-background: var(--primary);
+  --selection-foreground: var(--primary-foreground);
+  --transition-fast: 150ms ease;
+  --transition-normal: 200ms ease;
+}
+
+.dark {
+  --chart-6: #f472b6;
+  --chart-7: #22d3ee;
+  --chart-8: #a3e635;
+  --chart-9: #737373;
+}
+
+.dark[data-accent="blue"] {
+  --primary: #6f9df4;
+  --primary-foreground: #0f172a;
+  --brand: #6f9df4;
+  --ring: #8fb4f4;
+  --sidebar-primary: #6f9df4;
+  --chart-1: #8fb4f4;
+}
+
+html {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+::selection {
+  background: var(--selection-background);
+  color: var(--selection-foreground);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.theme-card {
+  background: var(--card-background);
+  color: var(--card-foreground);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow-card);
+}
+
+.theme-title { color: var(--title-primary); }
+.theme-description { color: var(--text-secondary); }
+.theme-muted { color: var(--text-muted); }
+.theme-icon { color: var(--icon-primary); }
+.theme-icon-accent { color: var(--icon-accent); }
+.theme-accent { color: var(--accent-primary); }
+
+.theme-accent-bg {
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+.theme-border { border-color: var(--border); }
+
+.theme-button-primary {
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+  transition: background var(--transition-fast);
+}
+
+.theme-button-primary:hover {
+  background: var(--button-primary-hover);
+}
+
+.theme-chart {
+  background: var(--chart-background);
+  color: var(--chart-text);
+}
+
+.theme-chart-title { color: var(--chart-title); }
+.theme-chart-label { color: var(--chart-label); }
+.theme-chart-value { color: var(--chart-legend-value); }

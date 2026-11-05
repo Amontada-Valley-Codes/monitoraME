@@ -45,7 +45,7 @@ import { dateLabel } from '@/shared/lib/format';
 import { useAnalytics } from '../data/context';
 import { CATEGORIES, MUNICIPALITIES, ORIGINS, SIZES } from '../data/fixtures';
 
-const FILTER_TRIGGER_CLASS = 'h-11 rounded-md border-border bg-card px-3 shadow-xs';
+const FILTER_TRIGGER_CLASS = 'h-11 rounded-md border-border bg-muted px-3 shadow-xs';
 
 interface MunicipalityPickerProps {
   value: string;
@@ -77,7 +77,7 @@ export function MunicipalityPicker({
           aria-label="Selecionar município"
           className={`${FILTER_TRIGGER_CLASS} w-full min-w-52 justify-between sm:w-auto`}
         >
-          <MapPin className="size-4 text-primary" />
+          <MapPin className="analytics-section-icon size-4" />
           {selectedName}
           <ChevronsUpDown className="size-3 text-muted-foreground" />
         </Button>
@@ -160,7 +160,7 @@ export function GlobalFilters() {
   const isInvalidDateRange = dateStart > dateEnd;
 
   return (
-    <section className="no-print panel mb-6 overflow-visible">
+    <section className="no-print panel mb-6 overflow-visible bg-card">
       <div className="flex items-center justify-between gap-4 border-b px-4 py-3 sm:px-5">
         <div>
           <h2 className="text-sm font-semibold">Filtros da análise</h2>
@@ -180,7 +180,7 @@ export function GlobalFilters() {
         <Popover open={datesOpen} onOpenChange={handleDatesOpenChange}>
           <PopoverTrigger asChild>
             <Button variant="outline" className={FILTER_TRIGGER_CLASS}>
-              <CalendarDays className="size-4 text-primary" />
+              <CalendarDays className="analytics-section-icon size-4" />
               {dateLabel(filters.start)} — {dateLabel(filters.end)}
             </Button>
           </PopoverTrigger>

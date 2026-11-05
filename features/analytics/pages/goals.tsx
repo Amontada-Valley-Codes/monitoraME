@@ -214,7 +214,7 @@ export default function Goals() {
             return (
               <section className="panel p-6" key={g.id}>
                 <div className="flex items-start justify-between gap-3">
-                  <span className="flex size-10 items-center justify-center rounded-lg bg-secondary text-primary">
+                  <span className="analytics-section-icon flex size-10 items-center justify-center rounded-lg bg-secondary">
                     <Target className="size-5" />
                   </span>
                   <DropdownMenu>

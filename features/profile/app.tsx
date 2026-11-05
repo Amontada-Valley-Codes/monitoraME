@@ -45,7 +45,7 @@ export default function ProfileApp() {
 
   return (
     <main className="min-h-[calc(100dvh-var(--header-height))] bg-muted/20 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
-      <div className="mx-auto grid w-full max-w-[90rem] items-start gap-5 lg:grid-cols-[19rem_minmax(0,1fr)]">
+      <div className="mx-auto grid w-full max-w-360 items-start gap-5 lg:grid-cols-[19rem_minmax(0,1fr)]">
         <div className="lg:sticky lg:top-6 lg:self-start">
           <ProfileSectionNavigation
             profile={profile}
@@ -60,10 +60,10 @@ export default function ProfileApp() {
               id="profile-panel-information"
               role="tabpanel"
               aria-labelledby="profile-tab-information"
-              className="overflow-hidden rounded-xl border bg-card shadow-sm"
+              className="overflow-hidden rounded-lg border bg-card shadow-sm"
             >
               <header className="flex min-h-20 items-center gap-3 border-b px-5 py-4 sm:px-6">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                   <UserRound className="size-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -73,7 +73,7 @@ export default function ProfileApp() {
               </header>
 
               <div className="space-y-5 p-4 sm:p-6">
-                <div className="flex items-start gap-3 rounded-xl border border-primary/15 bg-primary/[0.05] px-4 py-3 text-xs text-muted-foreground">
+                <div className="flex items-start gap-3 rounded-lg border border-primary/15 bg-primary/5 px-4 py-3 text-xs text-muted-foreground">
                   <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                   <p>
                     <strong className="font-semibold text-foreground">Ambiente demonstrativo.</strong>{" "}
@@ -82,19 +82,19 @@ export default function ProfileApp() {
                 </div>
 
                 <div className="grid gap-5 xl:grid-cols-12 xl:items-stretch">
-                  <div className="xl:col-span-7 xl:[&>*]:h-full">
+                  <div className="xl:col-span-7 xl:*:h-full">
                     <CompanyCadastralCard profile={profile} />
                   </div>
 
-                  <div className="xl:col-span-5 xl:[&>*]:h-full">
+                  <div className="xl:col-span-5 xl:*:h-full">
                     <CompanyAccessCard profile={profile} />
                   </div>
 
-                  <div className="xl:col-span-7 xl:[&>*]:h-full">
+                  <div className="xl:col-span-7 xl:*:h-full">
                     <CompanyLocationCard profile={profile} onSaveCnaes={handleSaveCnaes} saving={saving} />
                   </div>
 
-                  <div className="xl:col-span-5 xl:[&>*]:h-full">
+                  <div className="xl:col-span-5 xl:*:h-full">
                     <CompanyPreferencesCard profile={profile} onSaveMunicipios={handleSaveMunicipios} saving={saving} />
                   </div>
                 </div>

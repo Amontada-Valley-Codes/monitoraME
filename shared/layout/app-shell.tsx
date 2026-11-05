@@ -21,6 +21,7 @@ import {
   LogOut,
   Shield,
   UserPlus,
+  Palette,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -62,6 +63,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Separator } from '@/components/ui/separator';
+import { ThemeCustomizerDialog } from '@/components/theme-customizer';
 import {
   CommandDialog,
   CommandInput,
@@ -206,6 +208,7 @@ function ShellContent({
   const { navigate, state, filters } = useAnalytics();
   const protectedNavigate = useProtectedNavigate();
   const [search, setSearch] = useState(false);
+  const [themeDialogOpen, setThemeDialogOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [revokeAllDialogOpen, setRevokeAllDialogOpen] = useState(false);
   const [accountProfile, setAccountProfile] = useState<AccountProfileState>({ status: 'loading' });
@@ -263,7 +266,7 @@ function ShellContent({
     ? NAV.find((item) => item.path === '/analitico/fornecedores')!
     : path.startsWith(PLANS_PAGE.path)
     ? PLANS_PAGE
-    : NAV.find((n) => (n.path === '/' ? path === '/' : path.startsWith(n.path))) ?? NAV[0];
+    : NAV.find((item) => item.path === '/analitico' ? path === item.path : path.startsWith(item.path)) ?? NAV[0];
 
   useEffect(() => {
     const listener = (e: KeyboardEvent) => {
@@ -316,7 +319,7 @@ function ShellContent({
             <div className="flex items-center gap-2 text-sm">
               <span className="text-muted-foreground">Análises públicas</span>
               <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
-              <strong className="truncate text-foreground">{current.label}</strong>
+              <strong className="truncate text-foreground/80">{current.label}</strong>
             </div>
           </div>
 
@@ -337,7 +340,7 @@ function ShellContent({
             )}
             <Button asChild variant="outline" size="icon" className="analytics-home-action size-11">
               <Link href="/" aria-label="Voltar ao início" title="Voltar ao início">
-                <House className="size-4" aria-hidden="true" />
+                <House className="size-4 text-muted-foreground" aria-hidden="true" />
               </Link>
             </Button>
             <Button
@@ -361,7 +364,7 @@ function ShellContent({
                 >
                   <Avatar className="size-9 border border-slate-200 dark:border-white/15">
                     {userAvatarUrl && <AvatarImage src={userAvatarUrl} alt={resolvedName} />}
-                    <AvatarFallback className="bg-blue-50 text-xs font-semibold text-blue-700 dark:bg-blue-500/15 dark:text-blue-200">
+                    <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
                       {userInitials}
                     </AvatarFallback>
                   </Avatar>
@@ -424,9 +427,17 @@ function ShellContent({
                     className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 focus:bg-slate-100 focus:text-slate-900 dark:text-slate-200 dark:focus:bg-white/10 dark:focus:text-slate-50"
                   >
                     <Link href={profileHref}>
-                      <User className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                      <User className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                       <span>Meu Perfil</span>
                     </Link>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem
+                    onSelect={() => setThemeDialogOpen(true)}
+                    className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 focus:bg-slate-100 focus:text-slate-900 dark:text-slate-200 dark:focus:bg-white/10 dark:focus:text-slate-50"
+                  >
+                    <Palette className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                    <span>Temas</span>
                   </DropdownMenuItem>
 
                   {isAdmin && (
@@ -547,6 +558,8 @@ function ShellContent({
           </CommandGroup>
         </CommandList>
       </CommandDialog>
+
+      <ThemeCustomizerDialog open={themeDialogOpen} onOpenChange={setThemeDialogOpen} />
 
       <AlertDialog open={revokeAllDialogOpen} onOpenChange={(open) => { if (!isLoggingOut) setRevokeAllDialogOpen(open); }}>
         <AlertDialogContent>

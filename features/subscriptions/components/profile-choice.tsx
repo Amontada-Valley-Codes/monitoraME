@@ -37,7 +37,6 @@ export function ProfileChoice() {
         <h1 id="profile-choice-title" className="text-3xl font-bold tracking-tight md:text-4xl">Como você vai usar o MonitoraME?</h1>
         <p className="text-sm leading-6 text-muted-foreground md:text-base">Escolha o perfil da sua conta. Ele define o módulo liberado após a confirmação do pagamento.</p>
       </div>
-
       {subscription && (
         <p className="mx-auto mt-6 flex w-fit items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm" role="status">
           <CheckCircle2 className="size-4 text-success" aria-hidden />
@@ -126,6 +125,7 @@ export function ProfileChoice() {
           );
         })}
       </div>
+
     </section>
   );
 }

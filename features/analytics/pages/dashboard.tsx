@@ -36,7 +36,7 @@ export default function Dashboard() {
     <div className="dashboard-overview analytics-overview">
       <div className="analytics-overview-heading">
         <div className="min-w-0">
-          <h1>Compras públicas no Ceará</h1>
+          <h1 className="analytics-overview-title">Compras públicas no Ceará</h1>
           <p>Indicadores de ME no exercício selecionado.</p>
         </div>
       </div>
