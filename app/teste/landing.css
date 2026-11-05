@@ -11,6 +11,24 @@
   --secondary: var(--landing-orange);
   --secondary-foreground: #ffffff;
   --landing-line: #dce5f2;
+  --landing-surface: #ffffff;
+  --landing-soft: #eaf1fb;
+  --landing-warm: #ffead3;
+  --landing-warm-2: #fff0dc;
+  --landing-glow: #ffe9cc;
+  --landing-header-bg: rgba(242, 246, 252, 0.92);
+  --landing-eyebrow: #c66b06;
+  --landing-logo-muted: #536680;
+  --landing-blob: #e4eaf2;
+  --landing-faq-open-line: #c7d9f4;
+  --landing-faq-open-bg: #f9fbff;
+  --landing-strong-bg: #13294f;
+  --landing-danger: #b42318;
+  --landing-shadow: #1d315026;
+  /* Barra de portes da prévia, validada para daltonismo (claro e escuro). */
+  --landing-size-micro: #2058b7;
+  --landing-size-epp: #12a08f;
+  --landing-size-demais: #d1840f;
   --landing-radius: 20px;
   --landing-panel: 32px;
   --landing-section: clamp(5rem, 9vw, 9rem);
@@ -19,13 +37,48 @@
   width: 100%;
   max-width: 100%;
   background:
-    radial-gradient(circle at 95% 5%, #ffe9cc 0, transparent 31%) top / 100% 760px no-repeat,
+    radial-gradient(circle at 95% 5%, var(--landing-glow) 0, transparent 31%) top / 100% 760px no-repeat,
     var(--landing-bg);
   overflow-x: clip;
 }
 
 .landing-page * {
   box-sizing: border-box;
+}
+
+/* Modo escuro: o ThemeProvider aplica .dark no <html>. As seções que já são
+   azul-escuras (analítico, cadastro, resultados, rodapé) não mudam. */
+.dark .landing-page {
+  --landing-bg: #0b1220;
+  --landing-card: #121c30;
+  --landing-surface: #131e33;
+  --landing-ink: #e6edf8;
+  --landing-muted: #9fb0c8;
+  --landing-line: #26344d;
+  --landing-soft: #1b2a45;
+  --landing-warm: #3a2814;
+  --landing-warm-2: #3a2814;
+  --landing-glow: #2b2014;
+  --landing-header-bg: rgba(11, 18, 32, 0.9);
+  --landing-eyebrow: #ffae52;
+  --landing-logo-muted: #9fb0c8;
+  --landing-blob: #1b2a45;
+  --landing-faq-open-line: #34507d;
+  --landing-faq-open-bg: #16233b;
+  --landing-strong-bg: #2058b7;
+  --landing-danger: #ff8a80;
+  --landing-shadow: #00000059;
+  --landing-size-micro: #4f86e6;
+  --landing-size-epp: #16a392;
+  --landing-size-demais: #c8821f;
+  color-scheme: dark;
+}
+
+.dark .landing-municipality-popover,
+.dark .landing-municipality-popover [cmdk-root] {
+  border-color: #26344d;
+  background: #121c30;
+  color: #e6edf8;
 }
 
 .landing-action-theme {
@@ -55,7 +108,7 @@
   position: relative;
   z-index: 5;
   border-bottom: 1px solid var(--landing-line);
-  background: rgba(242, 246, 252, 0.92);
+  background: var(--landing-header-bg);
 }
 
 .landing-header-inner {
@@ -119,7 +172,7 @@
 
 .landing-eyebrow {
   display: inline-block;
-  color: #c66b06;
+  color: var(--landing-eyebrow);
   font-size: 0.69rem;
   letter-spacing: 0.16em;
   font-weight: 800;
@@ -128,7 +181,7 @@
 .landing-pill {
   padding: 0.45rem 0.8rem;
   border-radius: 100px;
-  background: #ffead3;
+  background: var(--landing-warm);
 }
 
 .landing-hero h1 {
@@ -184,7 +237,7 @@
 }
 
 .landing-play-link:hover span {
-  background: #ffead3;
+  background: var(--landing-warm);
 }
 
 .landing-hero-art {
@@ -220,8 +273,8 @@
   gap: 0.6rem;
   padding: 0.72rem 0.9rem;
   border-radius: 12px;
-  background: #f7f9fd;
-  box-shadow: 0 14px 37px #1d31502c;
+  background: var(--landing-card);
+  box-shadow: 0 14px 37px var(--landing-shadow);
 }
 
 .landing-float strong,
@@ -246,7 +299,7 @@
   height: 33px;
   border-radius: 8px;
   color: var(--landing-orange);
-  background: #fff0dc;
+  background: var(--landing-warm-2);
 }
 
 .landing-float-left {
@@ -293,8 +346,8 @@
 .landing-social {
   padding: 2rem 3rem 2.2rem;
   border-radius: var(--landing-panel);
-  background: #f8fafe;
-  box-shadow: 0 21px 60px #2545731a;
+  background: var(--landing-card);
+  box-shadow: 0 21px 60px var(--landing-shadow);
   text-align: center;
 }
 
@@ -318,7 +371,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  color: #536680;
+  color: var(--landing-logo-muted);
   font-size: 0.72rem;
   line-height: 1;
   letter-spacing: 0.02em;
@@ -371,7 +424,7 @@
   border-radius: 44% 56% 46% 54% / 42% 38% 62% 58%;
   overflow: hidden;
   transform: rotate(-5deg);
-  background: #e4eaf2;
+  background: var(--landing-blob);
 }
 
 .landing-about-blob img {
@@ -390,8 +443,8 @@
   width: 122px;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #f9fbfe;
-  box-shadow: 0 12px 28px #27457423;
+  background: var(--landing-card);
+  box-shadow: 0 12px 28px var(--landing-shadow);
 }
 
 .landing-seal strong {
@@ -465,7 +518,7 @@
   padding: 2rem 1.5rem;
   border-radius: var(--landing-radius);
   background: var(--landing-card);
-  box-shadow: 0 15px 34px #18386613;
+  box-shadow: 0 15px 34px var(--landing-shadow);
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
@@ -673,13 +726,13 @@
   overflow: hidden;
   border: 1px solid var(--landing-line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--landing-surface);
   transition: background-color 180ms ease, border-color 180ms ease;
 }
 
 .landing-faq-item:has([aria-expanded="true"]) {
-  border-color: #c7d9f4;
-  background: #f9fbff;
+  border-color: var(--landing-faq-open-line);
+  background: var(--landing-faq-open-bg);
 }
 
 .landing-faq-item h3 {
@@ -709,7 +762,7 @@
   place-items: center;
   border-radius: 50%;
   color: var(--landing-blue);
-  background: #eaf1fb;
+  background: var(--landing-soft);
 }
 
 .landing-faq-answer {
@@ -1421,8 +1474,8 @@
   box-shadow: none;
 }
 .landing-page .landing-municipality-trigger svg:first-child { color: var(--landing-blue); }
-.landing-page .landing-municipality-trigger:hover { background: #eaf1fb; }
-.landing-municipality-error { margin-top: .4rem; color: #b42318; font-size: .72rem; }
+.landing-page .landing-municipality-trigger:hover { background: var(--landing-soft); }
+.landing-municipality-error { margin-top: .4rem; color: var(--landing-danger); font-size: .72rem; }
 .landing-municipality-popover { border-color: #dce5f2; background: #f2f6fc; color: #13294f; }
 .landing-municipality-popover [cmdk-root] { background: #f2f6fc; color: #13294f; }
 @media (max-width: 600px) {
@@ -1431,3 +1484,34 @@
 }
 
 
+
+/* Prévia municipal: usa apenas tokens da landing (claro e escuro abaixo). */
+.landing-preview-card {
+  border: 1px solid var(--landing-line);
+  border-radius: var(--landing-radius);
+  background: var(--landing-surface);
+  color: var(--landing-ink);
+  box-shadow: 0 15px 34px var(--landing-shadow);
+}
+
+.landing-preview-notice {
+  border: 1px solid var(--landing-line);
+  border-radius: 12px;
+  background: var(--landing-bg);
+  color: var(--landing-ink);
+}
+
+.landing-preview-skeleton {
+  display: block;
+  border-radius: 6px;
+  background: var(--landing-line);
+  animation: landing-preview-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes landing-preview-pulse {
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-preview-skeleton { animation: none; }
+}
