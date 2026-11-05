@@ -62,7 +62,7 @@ export default function ExpenseDetail({ id }: { id: string }) {
         className="mb-3 pl-0"
         onClick={() => navigate('/analitico/despesas')}
       >
-        <ArrowLeft />
+        <ArrowLeft className="analytics-section-icon" />
         Despesas
       </Button>
       <PageHeader
@@ -140,12 +140,12 @@ export default function ExpenseDetail({ id }: { id: string }) {
             onClick={() => navigate('/analitico/fornecedores/' + supplier.id)}
           >
             Ver fornecedor
-            <ArrowUpRight className="size-4" />
+            <ArrowUpRight className="analytics-section-icon size-4" />
           </Button>
         </section>
       </div>
       <Alert className="mt-6">
-        <Info className="size-4" />
+        <Info className="analytics-section-icon size-4" />
         <AlertDescription>
           Registro fictício para demonstração. A despesa representa compromisso
           orçamentário, sem comprovar entrega, liquidação ou pagamento.

@@ -40,7 +40,7 @@ export default function SupplierDetail({ id }: { id: string }) {
         className="mb-3 pl-0"
         onClick={() => navigate('/analitico/fornecedores')}
       >
-        <ArrowLeft />
+        <ArrowLeft className="analytics-section-icon" />
         Fornecedores
       </Button>
       <PageHeader
@@ -121,7 +121,7 @@ export default function SupplierDetail({ id }: { id: string }) {
         <EmptyState />
       )}
       <Alert className="mt-6">
-        <Info className="size-4" />
+        <Info className="analytics-section-icon size-4" />
         <AlertDescription>
           A situação cadastral é um retrato de referência e não comprova a
           situação na data da compra. A localização pertence ao estabelecimento,

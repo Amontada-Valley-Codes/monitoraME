@@ -147,15 +147,15 @@ export default function Suppliers() {
 
   return <>
     <PageHeader eyebrow="Ecossistema empresarial" title="Fornecedores" description="Consulte os fornecedores presentes nas compras públicas do exercício selecionado." />
-    <section className="panel no-print mb-6 p-4 sm:p-5" aria-label="Filtros de fornecedores">
+    <section className="panel no-print mb-6 p-4 sm:p-5 bg-white" aria-label="Filtros de fornecedores">
       <div className="grid gap-3 lg:grid-cols-[0.7fr_1.3fr_auto]">
-        <div><Label className="filter-label">Exercício</Label><SelectField label="Selecionar exercício" value={filters.start_date.slice(0, 4)} onChange={(exercise) => updateFilters(supplierExerciseFilters(exercise))} options={SUPPLIER_EXERCISES.map((exercise) => ({ value: exercise, label: `Exercício ${exercise}` }))} className="h-11" /></div>
-        <div><Label className="filter-label">Município comprador</Label><TceMunicipalitySelect value={filters.municipality_tce_code} onValueChange={(municipality_tce_code) => updateFilters({ municipality_tce_code })} className="h-11" /></div>
-        <div className="flex items-end"><Button type="button" variant="outline" className="w-full" onClick={() => { setDraft(filters); setFilterPanelOpen(true); }}><SlidersHorizontal />Mais filtros{activeExtendedFilters > 0 && <Badge>{activeExtendedFilters}</Badge>}</Button></div>
+        <div><Label className="filter-label">Exercício</Label><SelectField label="Selecionar exercício" value={filters.start_date.slice(0, 4)} onChange={(exercise) => updateFilters(supplierExerciseFilters(exercise))} options={SUPPLIER_EXERCISES.map((exercise) => ({ value: exercise, label: `Exercício ${exercise}` }))} className="h-11 bg-gray-100" /></div>
+        <div><Label className="filter-label">Município comprador</Label><TceMunicipalitySelect value={filters.municipality_tce_code} onValueChange={(municipality_tce_code) => updateFilters({ municipality_tce_code })} className="h-11 bg-gray-100" /></div>
+        <div className="flex items-end"><Button type="button" variant="outline" className="w-full" onClick={() => { setDraft(filters); setFilterPanelOpen(true); }}><SlidersHorizontal className="analytics-section-icon" />Mais filtros{activeExtendedFilters > 0 && <Badge>{activeExtendedFilters}</Badge>}</Button></div>
       </div>
       <div className="mt-3 flex flex-col gap-3 sm:flex-row">
         <SupplierSearch key={filters.search ?? ''} currentValue={filters.search ?? ''} onSearch={(search) => updateFilters({ search: search || undefined })} />
-        <div className="flex items-center gap-2"><Label className="whitespace-nowrap text-sm text-muted-foreground">Itens por página</Label><SelectField label="Itens por página" value={String(filters.page_size)} onChange={(value) => updateFilters({ page_size: Number(value) as 20 | 50 | 100 })} options={[20, 50, 100].map((value) => ({ value: String(value), label: String(value) }))} className="w-20" /></div>
+        <div className="flex items-center gap-2"><Label className="whitespace-nowrap text-sm text-muted-foreground">Itens por página</Label><SelectField label="Itens por página" value={String(filters.page_size)} onChange={(value) => updateFilters({ page_size: Number(value) as 20 | 50 | 100 })} options={[20, 50, 100].map((value) => ({ value: String(value), label: String(value) }))} className="w-20 bg-gray-100" /></div>
       </div>
       {activeFilterChips.length > 0 && <div className="mt-4 border-t pt-4" aria-label="Filtros ativos">
         <div className="flex items-center justify-between gap-3">
@@ -170,7 +170,7 @@ export default function Suppliers() {
           className="h-auto min-h-8 max-w-full gap-1.5 py-1 text-left text-xs font-normal"
           aria-label={`Remover filtro ${chip.label}`}
           onClick={() => updateFilters({ [chip.group]: filters[chip.group].filter((value) => value !== chip.value) })}
-        ><span className="truncate">{chip.label}</span><X className="size-3.5 shrink-0" aria-hidden /></Button>)}</div>
+        ><span className="truncate">{chip.label}</span><X className="analytics-section-icon size-3.5 shrink-0" aria-hidden /></Button>)}</div>
       </div>}
     </section>
 
@@ -203,11 +203,11 @@ export default function Suppliers() {
             <TableCell className="w-[23%] whitespace-normal px-3 py-3"><div className="flex flex-wrap gap-1">{item.origens_no_recorte.length > 0 ? item.origens_no_recorte.map((origin, index) => <Badge key={`${origin}:${index}`} variant="outline" className="bg-background/60 font-normal">{ORIGIN_LABELS[origin] ?? origin}</Badge>) : <span className="text-muted-foreground">—</span>}</div><p className="mt-2 text-xs text-muted-foreground">{number(item.quantidade_municipios)} {item.quantidade_municipios === 1 ? 'município' : 'municípios'} · {item.primeira_despesa ? formatCivilDate(item.primeira_despesa) : '—'}–{item.ultima_despesa ? formatCivilDate(item.ultima_despesa) : '—'}</p></TableCell>
             <TableCell className="data-value w-[10%] whitespace-normal px-2 py-3 text-right tabular-nums"><span className="font-semibold text-foreground">{number(item.quantidade_despesas)}</span></TableCell>
             <TableCell className="data-value whitespace-normal px-2 py-3 text-right text-xs font-semibold tabular-nums text-foreground xl:px-3 xl:text-sm">{money(item.valores.valor_final_centavos)}</TableCell>
-            <TableCell className="px-3 py-3 text-right">{navigable && <ChevronRight className="ml-auto size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden />}</TableCell>
+            <TableCell className="px-3 py-3 text-right">{navigable && <ChevronRight className="analytics-section-icon ml-auto size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />}</TableCell>
           </TableRow>;
         })}</TableBody></Table></div>
         <div className="divide-y lg:hidden">{data.items.map((item) => <SupplierMobileCard key={`${item.tipo_documento}:${item.documento}`} item={item} queryString={queryString} />)}</div>
-        <nav className="flex flex-col items-center justify-between gap-3 border-t bg-muted/20 px-4 py-3 sm:flex-row sm:px-5" aria-label="Paginação de fornecedores"><p className="text-sm text-muted-foreground" aria-live="polite">Exibindo <span className="font-medium tabular-nums text-foreground">{number(firstItem)}–{number(lastItem)}</span> de {number(data.pagination.total_items)}</p><div className="flex items-center gap-2"><span className="mr-1 text-sm text-muted-foreground">Página {number(data.pagination.page)} de {number(Math.max(1, data.pagination.total_pages))}</span><Button variant="outline" size="icon" aria-label="Página anterior" disabled={!data.pagination.has_previous || loading} onClick={() => updateFilters({ page: filters.page - 1 }, false)}><ChevronLeft /></Button><Button variant="outline" size="icon" aria-label="Próxima página" disabled={!data.pagination.has_next || loading} onClick={() => updateFilters({ page: filters.page + 1 }, false)}><ChevronRight /></Button></div></nav>
+        <nav className="flex flex-col items-center justify-between gap-3 border-t bg-muted/20 px-4 py-3 sm:flex-row sm:px-5" aria-label="Paginação de fornecedores"><p className="text-sm text-muted-foreground" aria-live="polite">Exibindo <span className="font-medium tabular-nums text-foreground">{number(firstItem)}–{number(lastItem)}</span> de {number(data.pagination.total_items)}</p><div className="flex items-center gap-2"><span className="mr-1 text-sm text-muted-foreground">Página {number(data.pagination.page)} de {number(Math.max(1, data.pagination.total_pages))}</span><Button variant="outline" size="icon" aria-label="Página anterior" disabled={!data.pagination.has_previous || loading} onClick={() => updateFilters({ page: filters.page - 1 }, false)}><ChevronLeft className="analytics-section-icon" /></Button><Button variant="outline" size="icon" aria-label="Próxima página" disabled={!data.pagination.has_next || loading} onClick={() => updateFilters({ page: filters.page + 1 }, false)}><ChevronRight className="analytics-section-icon" /></Button></div></nav>
       </section>}
   </>;
 }
@@ -221,13 +221,13 @@ function SupplierMobileCard({ item, queryString }: { item: SupplierListResponse[
   const content = <div className="p-4">
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0"><h3 className="line-clamp-2 font-semibold leading-snug text-foreground">{item.nome}</h3><p className="mt-1 font-mono text-xs text-muted-foreground">{formatSupplierDocument(item)}</p></div>
-      {detailHref && <ChevronRight className="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden />}
+      {detailHref && <ChevronRight className="analytics-section-icon mt-1 size-5 shrink-0" aria-hidden />}
     </div>
     <div className="mt-3 flex flex-wrap gap-1.5"><Badge variant="secondary" className="font-normal">{SIZE_LABELS[item.porte] ?? item.porte}</Badge>{item.origens_no_recorte.slice(0, 2).map((origin, index) => <Badge key={`${origin}:${index}`} variant="outline" className="font-normal">{ORIGIN_LABELS[origin] ?? origin}</Badge>)}{item.origens_no_recorte.length > 2 && <Badge variant="outline" className="font-normal">+{item.origens_no_recorte.length - 2} origem</Badge>}</div>
     <dl className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-muted/40 p-3">
-      <div><dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><ReceiptText className="size-3.5" aria-hidden />Despesas</dt><dd className="data-value mt-1 font-semibold">{number(item.quantidade_despesas)}</dd></div>
+      <div><dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><ReceiptText className="analytics-section-icon size-3.5" aria-hidden />Despesas</dt><dd className="data-value mt-1 font-semibold">{number(item.quantidade_despesas)}</dd></div>
       <div><dt className="text-xs text-muted-foreground">Valor final</dt><dd className="data-value mt-1 font-semibold text-primary">{money(item.valores.valor_final_centavos)}</dd></div>
-      <div><dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><MapPin className="size-3.5" aria-hidden />Municípios</dt><dd className="data-value mt-1 text-sm font-medium">{number(item.quantidade_municipios)}</dd></div>
+      <div><dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><MapPin className="analytics-section-icon size-3.5" aria-hidden />Municípios</dt><dd className="data-value mt-1 text-sm font-medium">{number(item.quantidade_municipios)}</dd></div>
       <div><dt className="text-xs text-muted-foreground">Movimentação</dt><dd className="mt-1 text-xs font-medium">{period}</dd></div>
     </dl>
     {!detailHref && <p className="mt-3 text-xs text-muted-foreground">Documento parcial: perfil indisponível.</p>}
@@ -267,7 +267,7 @@ function SupplierSearch({
   }
 
   return <form onSubmit={submit} className="flex min-w-0 flex-1 gap-2">
-    <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input name="search" aria-label="Buscar fornecedor" className="pl-9" maxLength={200} placeholder="Nome ou documento" value={value} onChange={(event) => setValue(event.target.value)} /></div>
+    <div className="relative min-w-0 flex-1"><Search className="analytics-section-icon pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2" /><Input name="search" aria-label="Buscar fornecedor" className="pl-9 bg-gray-100" maxLength={200} placeholder="Nome ou documento" value={value} onChange={(event) => setValue(event.target.value)} /></div>
     <Button type="submit">Buscar</Button>
   </form>;
 }
@@ -279,7 +279,7 @@ function SortableHead({ column, filters, onSort }: {
 }) {
   const active = filters.sort_by === column.field;
   return <TableHead aria-sort={active ? filters.sort_order === 'asc' ? 'ascending' : 'descending' : 'none'} className={`h-12 px-4 text-xs font-semibold tracking-wide text-muted-foreground ${column.align === 'right' ? 'text-right' : ''}`}>
-    <Button variant="ghost" size="sm" className={column.align === 'right' ? '-mr-3 ml-auto text-xs' : '-ml-3 text-xs'} onClick={() => onSort(column.field)}>{column.label}{!active ? <ArrowUpDown className="size-3.5 opacity-45" /> : filters.sort_order === 'asc' ? <ArrowUp className="size-3.5 text-primary" /> : <ArrowDown className="size-3.5 text-primary" />}</Button>
+    <Button variant="ghost" size="sm" className={column.align === 'right' ? '-mr-3 ml-auto text-xs' : '-ml-3 text-xs'} onClick={() => onSort(column.field)}>{column.label}{!active ? <ArrowUpDown className="analytics-section-icon size-3.5 opacity-45" /> : filters.sort_order === 'asc' ? <ArrowUp className="analytics-section-icon size-3.5" /> : <ArrowDown className="analytics-section-icon size-3.5" />}</Button>
   </TableHead>;
 }
 

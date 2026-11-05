@@ -55,7 +55,7 @@ export function TceMunicipalitySelect({
           className={cn('w-full min-w-0 justify-between bg-card', className)}
         >
           <span className="flex min-w-0 items-center gap-2">
-            <MapPin className="size-4 shrink-0 text-primary" />
+            <MapPin className="analytics-section-icon size-4 shrink-0" />
             <span className="truncate">
               {selected ? `${selected.name}` : 'Todos os municípios'}
             </span>

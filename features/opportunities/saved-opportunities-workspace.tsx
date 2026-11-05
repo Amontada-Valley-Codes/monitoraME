@@ -486,11 +486,11 @@ function PersonalAgenda() {
                           <Button
                             type="button"
                             variant="outline"
-                            className="mb-1 h-auto w-full cursor-pointer justify-start overflow-hidden whitespace-normal rounded border-primary/15 bg-secondary p-1 text-left text-secondary-foreground shadow-sm hover:bg-secondary/80 sm:rounded-lg sm:p-2.5"
+                            className="mb-1 h-auto w-full cursor-pointer justify-start overflow-hidden whitespace-normal rounded border-primary/20 bg-primary p-1 text-left text-primary-foreground shadow-sm hover:bg-primary/90 sm:rounded-lg sm:p-2.5"
                             aria-label={`Ver detalhes da tarefa: ${task.description}`}
                           >
                             <p className="truncate text-[8px] font-semibold sm:text-xs" title={task.description}>{task.description}</p>
-                            <p className="mt-1 hidden items-center gap-1 text-[10px] opacity-75 sm:flex"><Clock3 className="size-3" />{task.time} · {companyName}</p>
+                            <p className="mt-1 hidden items-center gap-1 text-[10px] opacity-75 sm:flex"><Clock3 className="size-3 text-primary-foreground" />{task.time} · {companyName}</p>
                           </Button>
                         </PopoverTrigger>
 
@@ -501,13 +501,13 @@ function PersonalAgenda() {
                         >
                           <div className="flex items-center justify-end gap-1 border-b px-3 py-2">
                             <Button type="button" variant="ghost" size="icon-sm" onClick={() => editTask(task)} aria-label={`Editar tarefa: ${task.description}`}>
-                              <Pencil className="size-4" />
+                              <Pencil className="analytics-section-icon size-4" />
                             </Button>
                             <Button type="button" variant="ghost" size="icon-sm" onClick={() => deleteTask(task.id)} aria-label={`Excluir tarefa: ${task.description}`}>
-                              <Trash2 className="size-4" />
+                              <Trash2 className="analytics-section-icon size-4" />
                             </Button>
                             <Button type="button" variant="ghost" size="icon-sm" onClick={() => setPreviewTaskId(null)} aria-label="Fechar detalhes da tarefa">
-                              <X className="size-4" />
+                              <X className="analytics-section-icon size-4" />
                             </Button>
                           </div>
 
@@ -518,10 +518,10 @@ function PersonalAgenda() {
                               <p className="mt-1 text-sm text-muted-foreground">{formatAgendaSlot(task.date, task.time)}</p>
                             </div>
 
-                            <UserRound className="size-4 text-muted-foreground" aria-hidden="true" />
+                            <UserRound className="analytics-section-icon size-4" aria-hidden="true" />
                             <p className="text-sm">Criado por {companyName}</p>
 
-                            <CalendarClock className="size-4 text-muted-foreground" aria-hidden="true" />
+                            <CalendarClock className="analytics-section-icon size-4" aria-hidden="true" />
                             <p className="text-sm text-muted-foreground">{formatAgendaCreatedAt(task.createdAt)}</p>
                           </div>
                         </PopoverContent>
