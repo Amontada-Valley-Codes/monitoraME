@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { getPipelineOverview, PIPELINE_CACHE_SECONDS } from '@/features/analytics/pipeline/cache';
+import { withStateLocalPercentage } from '@/features/analytics/pipeline/state-local-percentage';
 import { getPipelineOverviewError } from '@/features/analytics/pipeline/types';
 import { validateOverviewParams } from '@/features/analytics/pipeline/validation';
 
@@ -11,10 +12,11 @@ export async function GET(request: NextRequest) {
       data_inicial: search.get('data_inicial') ?? '',
       data_final: search.get('data_final') ?? '',
     });
-    const data = await getPipelineOverview(
+    const cachedData = await getPipelineOverview(
       params.data_inicial,
       params.data_final,
     );
+    const data = withStateLocalPercentage(cachedData);
     const partial = data.competencias_ausentes.length > 0
       || data.falhas_competencias.length > 0;
     const current = Number(params.data_inicial.slice(0, 4)) === new Date().getFullYear();

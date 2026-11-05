@@ -3,6 +3,14 @@ import { pipelineOverviewSchema } from './types';
 import { toOverviewViewModel } from './view-model';
 
 describe('toOverviewViewModel', () => {
+  it('accepts the Pipeline destination alias without losing the unknown-origin category', () => {
+    const destination = pipelineOverviewSchema.shape.destino_recursos.parse([
+      { destino: 'NAO_IDENTIFICADA', valor_centavos: 0, percentual: 0 },
+    ]);
+
+    expect(destination[0].destino).toBe('ORIGEM_NAO_IDENTIFICADA');
+  });
+
   it('preserves monetary values in cents across overview sections', () => {
     const response = {
       fonte: 'TCE-CE',
