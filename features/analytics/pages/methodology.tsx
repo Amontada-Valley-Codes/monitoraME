@@ -49,7 +49,7 @@ export default function Methodology() {
           },
         ].map((f) => (
           <section key={f.title} className="panel p-6">
-            <f.icon className="size-6 text-primary" />
+            <f.icon className="analytics-section-icon size-6" />
             <h2 className="mt-5 font-semibold">{f.title}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               {f.text}

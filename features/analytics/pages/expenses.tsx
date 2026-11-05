@@ -137,24 +137,26 @@ export default function Expenses() {
       <div className="grid gap-3 lg:grid-cols-[0.7fr_1.3fr_auto]">
         <div><Label className="filter-label">Exercício</Label><SelectField label="Selecionar exercício" value={filters.start_date.slice(0, 4)} onChange={(exercise) => updateFilters(commitmentExerciseFilters(exercise))} options={COMMITMENT_EXERCISES.map((exercise) => ({ value: exercise, label: `Exercício ${exercise}` }))} className="h-11" /></div>
         <div><Label className="filter-label">Município comprador</Label><TceMunicipalitySelect value={filters.municipality_tce_code} onValueChange={(municipality_tce_code) => updateFilters({ municipality_tce_code })} className="h-11" /></div>
-        <div className="flex items-end"><Button type="button" variant="outline" className="w-full" onClick={() => { setDraft(filters); setFilterPanelOpen(true); }}><SlidersHorizontal />Mais filtros{activeExtendedFilters > 0 && <Badge>{activeExtendedFilters}</Badge>}</Button></div>
+        <div className="flex items-end"><Button type="button" variant="outline" className="w-full" onClick={() => { setDraft(filters); setFilterPanelOpen(true); }}><SlidersHorizontal className="analytics-section-icon" />Mais filtros{activeExtendedFilters > 0 && <Badge>{activeExtendedFilters}</Badge>}</Button></div>
       </div>
       <div className="mt-3 flex flex-col gap-3 sm:flex-row">
         <form onSubmit={submitSearch} className="flex min-w-0 flex-1 gap-2">
-          <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input key={filters.search ?? ''} name="search" aria-label="Buscar despesa ou fornecedor" className="pl-9" maxLength={200} placeholder="Identificação da despesa ou fornecedor" defaultValue={filters.search ?? ''} /></div>
+          <div className="relative min-w-0 flex-1"><Search className="analytics-section-icon pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2" /><Input key={filters.search ?? ''} name="search" aria-label="Buscar despesa ou fornecedor" className="pl-9" maxLength={200} placeholder="Identificação da despesa ou fornecedor" defaultValue={filters.search ?? ''} /></div>
           <Button type="submit">Buscar</Button>
         </form>
         <p className="self-center text-xs text-muted-foreground sm:pl-2">Até 20 despesas por página</p>
       </div>
     </section>
 
-    <Sheet open={filterPanelOpen} onOpenChange={setFilterPanelOpen}><SheetContent className="overflow-y-auto"><SheetHeader><SheetTitle>Refinar despesas</SheetTitle><SheetDescription>Selecione uma ou mais opções em cada grupo.</SheetDescription></SheetHeader>
-      <div className="space-y-7 p-6">
-        <FilterChecks title="Porte empresarial" options={COMPANY_SIZES} selected={draft.company_sizes} onChange={(company_sizes) => setDraft({ ...draft, company_sizes })} />
-        <FilterChecks title="Origem do fornecedor" options={SUPPLIER_ORIGINS} selected={draft.supplier_origins} onChange={(supplier_origins) => setDraft({ ...draft, supplier_origins })} />
-        <FilterChecks title="Elemento de despesa" options={CATEGORIES.map((item) => { const code = normalizeExpenseElementCode(item.id) ?? item.id; return [code, `${code} · ${item.name}`] as const; })} selected={draft.expense_element_codes} onChange={(expense_element_codes) => setDraft({ ...draft, expense_element_codes })} />
+    <Sheet open={filterPanelOpen} onOpenChange={setFilterPanelOpen}><SheetContent className="h-dvh max-h-dvh overflow-hidden"><SheetHeader className="shrink-0 pr-12"><SheetTitle>Refinar despesas</SheetTitle><SheetDescription>Selecione uma ou mais opções em cada grupo.</SheetDescription></SheetHeader>
+      <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-y-contain px-6 py-6">
+        <div className="space-y-7">
+          <FilterChecks title="Porte empresarial" options={COMPANY_SIZES} selected={draft.company_sizes} onChange={(company_sizes) => setDraft({ ...draft, company_sizes })} />
+          <FilterChecks title="Origem do fornecedor" options={SUPPLIER_ORIGINS} selected={draft.supplier_origins} onChange={(supplier_origins) => setDraft({ ...draft, supplier_origins })} />
+          <FilterChecks title="Elemento de despesa" options={CATEGORIES.map((item) => { const code = normalizeExpenseElementCode(item.id) ?? item.id; return [code, `${code} · ${item.name}`] as const; })} selected={draft.expense_element_codes} onChange={(expense_element_codes) => setDraft({ ...draft, expense_element_codes })} />
+        </div>
       </div>
-      <SheetFooter><Button onClick={() => { updateFilters({ company_sizes: draft.company_sizes, supplier_origins: draft.supplier_origins, expense_element_codes: draft.expense_element_codes }); setFilterPanelOpen(false); }}>Aplicar filtros</Button><Button variant="outline" onClick={() => setDraft({ ...draft, company_sizes: [], supplier_origins: [], expense_element_codes: [] })}>Limpar seleção</Button></SheetFooter>
+      <SheetFooter className="shrink-0 border-t bg-background"><Button onClick={() => { updateFilters({ company_sizes: draft.company_sizes, supplier_origins: draft.supplier_origins, expense_element_codes: draft.expense_element_codes }); setFilterPanelOpen(false); }}>Aplicar filtros</Button><Button variant="outline" onClick={() => setDraft({ ...draft, company_sizes: [], supplier_origins: [], expense_element_codes: [] })}>Limpar seleção</Button></SheetFooter>
     </SheetContent></Sheet>
 
     {viewState === 'loading' ? <LoadingState /> : viewState === 'error' && error ? <CommitmentError error={error} onRetry={() => setVersion((value) => value + 1)} /> : viewState === 'empty' ?
@@ -173,7 +175,7 @@ export default function Expenses() {
             Exibindo <span className="font-medium tabular-nums text-foreground">{number(firstItem)}–{number(lastItem)}</span> de {number(data.pagination.total_items)}
           </p>
           <div className="flex items-center gap-1.5">
-            <Button variant="outline" size="icon" className="size-9" aria-label="Página anterior" disabled={filters.page <= 1} onClick={() => updateFilters({ page: filters.page - 1 }, false)}><ChevronLeft /></Button>
+            <Button variant="outline" size="icon" className="size-9" aria-label="Página anterior" disabled={filters.page <= 1} onClick={() => updateFilters({ page: filters.page - 1 }, false)}><ChevronLeft className="analytics-section-icon" /></Button>
             {visiblePages.map((page, index) => {
               const previous = visiblePages[index - 1];
               return <span key={page} className="flex items-center gap-1.5">
@@ -181,7 +183,7 @@ export default function Expenses() {
                 <Button variant={page === filters.page ? 'default' : 'outline'} size="icon" className="size-9 tabular-nums" aria-label={`Página ${page}`} aria-current={page === filters.page ? 'page' : undefined} onClick={() => updateFilters({ page }, false)}>{page}</Button>
               </span>;
             })}
-            <Button variant="outline" size="icon" className="size-9" aria-label="Próxima página" disabled={filters.page >= totalPages} onClick={() => updateFilters({ page: filters.page + 1 }, false)}><ChevronRight /></Button>
+            <Button variant="outline" size="icon" className="size-9" aria-label="Próxima página" disabled={filters.page >= totalPages} onClick={() => updateFilters({ page: filters.page + 1 }, false)}><ChevronRight className="analytics-section-icon" /></Button>
           </div>
         </nav>
       </section>}

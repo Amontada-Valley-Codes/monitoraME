@@ -211,7 +211,7 @@ export default function Compare() {
             onClick={swapSides}
             aria-label="Inverter os recortes A e B"
           >
-            <Repeat2 className="size-4" aria-hidden="true" />
+            <Repeat2 className="analytics-section-icon size-4" aria-hidden="true" />
             <span className="xl:sr-only">Inverter recortes</span>
           </Button>
           <ComparisonSidePanel
@@ -251,12 +251,12 @@ export default function Compare() {
             <Button type="submit" size="lg" disabled={!valid || loading}>
               {loading ? (
                 <>
-                  <LoaderCircle className="animate-spin" />
+                  <LoaderCircle className="analytics-section-icon animate-spin" />
                   Comparando dados...
                 </>
               ) : (
                 <>
-                  <ArrowLeftRight aria-hidden="true" />
+                  <ArrowLeftRight className="analytics-section-icon" aria-hidden="true" />
                   Comparar recortes
                 </>
               )}
@@ -267,7 +267,7 @@ export default function Compare() {
 
       {loading && (
         <div className="panel mt-6 p-10 text-center" aria-live="polite">
-          <LoaderCircle className="mx-auto mb-3 animate-spin text-primary" />
+          <LoaderCircle className="analytics-section-icon mx-auto mb-3 animate-spin" />
           <p className="font-medium">Comparando dados...</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Esta consulta reúne dois recortes e pode levar alguns segundos.

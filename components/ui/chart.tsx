@@ -7,8 +7,8 @@ import type { TooltipValueType } from "recharts"
 import { cn } from "@/lib/utils"
 
 const THEMES = {
-  light: null,
-  dark: "(prefers-color-scheme: dark)",
+  light: "light",
+  dark: "dark",
 } as const
 
 const INITIAL_DIMENSION = { width: 320, height: 200 } as const
@@ -95,10 +95,13 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
   return (
     <style
       dangerouslySetInnerHTML={{
-        __html: Object.entries(THEMES)
-          .map(([theme, media]) => {
+        __html: (Object.keys(THEMES) as (keyof typeof THEMES)[])
+          .map((theme) => {
+            const selector = theme === "dark"
+              ? `.dark [data-chart=${id}]`
+              : `[data-chart=${id}]`
             const rule = `
-[data-chart=${id}] {
+${selector} {
 ${colorConfig
   .map(([key, itemConfig]) => {
     const color =
@@ -109,7 +112,7 @@ ${colorConfig
   .join("\n")}
 }
 `
-            return media ? `@media ${media} {\n${rule}}\n` : rule
+            return rule
           })
           .join("\n"),
       }}
@@ -194,7 +197,7 @@ function ChartTooltipContent({
   return (
     <div
       className={cn(
-        "grid min-w-[10rem] items-start gap-2 rounded-lg border border-white/10 bg-chart-tooltip-background px-3 py-2.5 text-xs text-chart-tooltip-foreground shadow-[0_14px_36px_-14px_rgb(0_20_41/70%)] [&_.text-muted-foreground]:text-chart-tooltip-muted",
+        "grid min-w-[10rem] items-start gap-2 rounded-lg border border-border bg-chart-tooltip-background px-3 py-2.5 text-xs text-chart-tooltip-foreground shadow-[var(--shadow-popover)] [&_.text-muted-foreground]:text-chart-tooltip-muted",
         className
       )}
     >

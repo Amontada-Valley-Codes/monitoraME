@@ -176,7 +176,7 @@ function OpportunityNavigation({
 
   return (
     <>
-    <Sidebar collapsible="icon" className="border-r border-sidebar-border bg-sidebar">
+    <Sidebar collapsible="icon" className="opportunity-navigation border-r border-sidebar-border bg-sidebar">
       <SidebarHeader className="flex h-(--header-height) items-center border-b border-sidebar-border py-4 px-4 group-data-[collapsible=icon]:px-0">
         <div className="flex w-full items-center gap-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
           <Link
@@ -261,7 +261,7 @@ function OpportunityNavigation({
                   asChild
                   tooltip={label}
                   isActive={isCurrent(pathname, href, exact)}
-                  className="h-10 pt-0 gap-3 px-2.5 data-[active=true]:font-semibold"
+                  className="h-10 gap-3 px-2.5 data-[active=true]:font-semibold"
                 >
                   <Link href={href} onClick={closeMobile}>
                     <Icon />
@@ -285,7 +285,7 @@ function OpportunityNavigation({
                   asChild
                   tooltip={label}
                   isActive={isCurrent(pathname, href)}
-                  className="h-10 pt-0 gap-3 px-2.5 data-[active=true]:font-semibold"
+                  className="h-10 gap-3 px-2.5 data-[active=true]:font-semibold"
                 >
                   <Link href={href} onClick={closeMobile}>
                     <Icon />
@@ -316,7 +316,7 @@ function OpportunityNavigation({
                     onClick={() => {
                       if (!isMobile && state === 'collapsed') setOpen(true);
                     }}
-                    className="h-10 pt-0 gap-3 px-2.5 data-[active=true]:font-semibold"
+                    className="h-10 gap-3 px-2.5 data-[active=true]:font-semibold"
                   >
                     <Bookmark />
                     <span>Editais salvos</span>
@@ -331,7 +331,7 @@ function OpportunityNavigation({
                         <SidebarMenuSubButton
                           asChild
                           isActive={isSavedOpportunities && savedView === view}
-                          className="h-8 pt-0 gap-2.5 rounded-md"
+                          className="h-8 gap-2.5 rounded-md"
                         >
                           <Link href={href} onClick={closeMobile}>
                             <Icon />
@@ -351,7 +351,7 @@ function OpportunityNavigation({
                   asChild
                   tooltip={label}
                   isActive={isCurrent(pathname, href)}
-                  className="h-10 pt-0 gap-3 px-2.5 data-[active=true]:font-semibold"
+                  className="h-10 gap-3 px-2.5 data-[active=true]:font-semibold"
                 >
                   <Link href={href} onClick={closeMobile}>
                     <Icon />
@@ -370,7 +370,7 @@ function OpportunityNavigation({
           <SidebarMenu>
             {supportNavigation.map(({ href, label, icon: Icon }) => (
               <SidebarMenuItem key={href}>
-                <SidebarMenuButton asChild tooltip={label} isActive={isCurrent(pathname, href)} className="h-10 pt-0 gap-3 px-2.5 data-[active=true]:font-semibold">
+                <SidebarMenuButton asChild tooltip={label} isActive={isCurrent(pathname, href)} className="h-10 gap-3 px-2.5 data-[active=true]:font-semibold">
                   <Link href={href} onClick={closeMobile}><Icon /><span>{label}</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
