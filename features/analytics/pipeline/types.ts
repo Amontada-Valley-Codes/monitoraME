@@ -69,14 +69,14 @@ const monthlyEvolutionSchema = z.object({
 );
 
 const resourceDestinationSchema = metricSchema.extend({
-  destino: z.enum([
+  destino: z.preprocess((value) => value === 'NAO_IDENTIFICADA' ? 'ORIGEM_NAO_IDENTIFICADA' : value, z.enum([
     'NO_MUNICIPIO_COMPRADOR',
     'EM_OUTRO_MUNICIPIO',
     'FORA_DO_CEARA',
     'NO_CEARA',
     'OUTRO_MUNICIPIO_DO_CEARA',
     'ORIGEM_NAO_IDENTIFICADA',
-  ]).optional(),
+  ])).optional(),
   destino_recurso: z.string().optional(),
 });
 

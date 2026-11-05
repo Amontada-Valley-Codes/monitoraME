@@ -1335,6 +1335,10 @@
   grid-template-columns: minmax(0, 1.65fr) minmax(22rem, 1fr);
 }
 
+.analytics-overview-secondary-grid-full {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .analytics-window .analytics-overview .analytics-overview-panel {
   height: 100%;
   border-color: var(--aw-border);
