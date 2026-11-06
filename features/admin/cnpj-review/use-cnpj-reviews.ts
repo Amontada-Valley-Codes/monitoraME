@@ -20,6 +20,7 @@ export function useCnpjReviews(reviewerName: string, demoSession: boolean) {
   const repository = useRef<CnpjReviewRepository>(apiCnpjReviewRepository);
   const [state, setState] = useState<State>({ status: 'loading' });
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [viewingDocument, setViewingDocument] = useState<CnpjCardDocument | null>(null);
 
   const load = useCallback(async (notify: boolean) => {
     setState({ status: 'loading' });
@@ -67,6 +68,8 @@ export function useCnpjReviews(reviewerName: string, demoSession: boolean) {
   return {
     state,
     pendingId,
+    viewingDocument,
+    closeDocument: () => setViewingDocument(null), 
     reload: () => load(true),
     validate: (review: CnpjCardReview, payload: ValidatePayload) => run(review, () => repository.current.validate(review, payload), 'Cartão CNPJ validado.'),
     revoke: (review: CnpjCardReview, payload: RevokeAccessPayload) =>
@@ -79,7 +82,7 @@ export function useCnpjReviews(reviewerName: string, demoSession: boolean) {
         toast.info('No ambiente demonstrativo não há arquivo real para exibir.');
         return;
       }
-      window.open(url, '_blank', 'noopener,noreferrer');
+      setViewingDocument(document);
     },
   };
 }
