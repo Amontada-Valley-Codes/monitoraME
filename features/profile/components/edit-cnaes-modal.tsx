@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -87,7 +87,7 @@ export function EditCnaesModal({ cnaesAtuais, onSave, saving }: Props) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-6 px-2 text-xs text-primary hover:text-primary/80">
+        <Button variant="ghost" size="sm" className="h-6 px-2 text-xs text-brand hover:text-brand/80">
           <Edit2 className="w-3 h-3 mr-1" /> Alterar
         </Button>
       </DialogTrigger>
@@ -99,7 +99,7 @@ export function EditCnaesModal({ cnaesAtuais, onSave, saving }: Props) {
           <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto p-1 border rounded-md">
             {cnaes.map((cnae) => (
               <Badge key={cnae.codigo} variant="secondary" className="px-2.5 py-1 text-xs flex items-center gap-1">
-                <span className="font-mono font-bold text-primary">{cnae.codigo}</span>
+                <span className="font-mono font-bold text-brand">{cnae.codigo}</span>
                 <span className="max-w-40 truncate">{cnae.descricao}</span>
                 <button type="button" onClick={() => handleRemove(cnae.codigo)} className="text-muted-foreground hover:text-destructive">
                   <X className="w-3 h-3" />
@@ -149,7 +149,7 @@ export function EditCnaesModal({ cnaesAtuais, onSave, saving }: Props) {
                               selectedCnae?.id === item.id ? "opacity-100" : "opacity-0"
                             )}
                           />
-                          <span className="mr-1 shrink-0 font-mono font-bold text-primary">{item.id}</span>
+                          <span className="mr-1 shrink-0 font-mono font-bold text-brand">{item.id}</span>
                           <span className="truncate">{item.descricao}</span>
                         </CommandItem>
                       ))}

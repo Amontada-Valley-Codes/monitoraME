@@ -92,8 +92,8 @@ export function KanbanOpportunityPreview({ opportunity, stage, onClose, onStageC
       <div
         aria-hidden="true"
         className={cn(
-          'kanban-preview-backdrop pointer-events-none fixed inset-0 z-40 bg-foreground/10 opacity-0 transition-opacity duration-200',
-          open && 'opacity-100',
+          'kanban-preview-backdrop pointer-events-none fixed inset-0 z-40 bg-foreground/10 opacity-0 transition-opacity duration-200 dark:bg-black/40',
+          open && 'pointer-events-auto opacity-100',
         )}
       />
       <aside

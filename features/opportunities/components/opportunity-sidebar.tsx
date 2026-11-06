@@ -261,7 +261,7 @@ function OpportunityNavigation({
                   asChild
                   tooltip={label}
                   isActive={isCurrent(pathname, href, exact)}
-                  className="h-10 gap-3 px-2.5 data-[active=true]:font-semibold"
+                  className="h-10 gap-3 px-2.5 text-muted-foreground hover:bg-brand/5 hover:text-brand data-[active=true]:bg-brand/10 data-[active=true]:font-semibold data-[active=true]:text-brand data-[active=true]:[&_svg]:text-brand"
                 >
                   <Link href={href} onClick={closeMobile}>
                     <Icon />
@@ -381,9 +381,9 @@ function OpportunityNavigation({
       </SidebarContent>
 
       <SidebarFooter className="gap-2 border-t border-sidebar-border p-2">
-        <div className="overflow-hidden rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.09] via-background to-secondary p-3 shadow-sm group-data-[collapsible=icon]:hidden">
+        <div className="overflow-hidden rounded-xl border border-brand/20 bg-gradient-to-br from-brand/10 via-background to-brand/[0.06] p-3 shadow-sm group-data-[collapsible=icon]:hidden">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-8 place-items-center rounded-full bg-background text-primary shadow-sm">
+            <span className="grid size-8 place-items-center rounded-full bg-background text-brand shadow-sm">
               <Sparkles className="size-4" />
             </span>
 
@@ -395,7 +395,7 @@ function OpportunityNavigation({
             </div>
           </div>
 
-          <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
+          <p className="mt-2 text-[11px] leading-snug text-foreground">
             Organize editais e acompanhe oportunidades compatíveis.
           </p>
 
@@ -414,7 +414,7 @@ function OpportunityNavigation({
                   aria-label="Abrir menu da conta"
                   className="data-[state=open]:bg-sidebar-accent"
                 >
-                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-[11px] font-bold text-primary-foreground">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand text-[11px] font-bold text-brand-ink">
                     NC
                   </span>
 
@@ -439,7 +439,7 @@ function OpportunityNavigation({
               >
                 <DropdownMenuLabel className="p-2 font-normal">
                   <span className="flex items-center gap-3">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand text-xs font-bold text-brand-ink">
                       NC
                     </span>
                     <span className="min-w-0 leading-tight">
@@ -634,7 +634,7 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="absolute right-11 top-1/2 -translate-y-1/2 transition-[background-color,color] duration-150 active:bg-primary/10 active:text-primary"
+            className="absolute right-11 top-1/2 -translate-y-1/2 text-brand transition-[background-color,color] duration-150 active:bg-brand/10 active:text-brand"
             onClick={handleVoiceSearch}
             disabled={speechSupported === false}
             aria-label="Iniciar busca por voz"
@@ -766,12 +766,12 @@ function VoiceListeningPanel({ transcript, speaking, suggestion, onSelectSuggest
     <section className="relative flex h-full min-h-0 flex-col overflow-hidden bg-background px-6 py-5 text-foreground" aria-labelledby="voice-listening-title">
       <header className="flex items-center justify-between">
         <Button variant="ghost" size="icon" className="text-muted-foreground" onClick={onClose} aria-label="Fechar transcrição"><ArrowLeft /></Button>
-        <div className="flex items-center gap-2 text-sm font-semibold"><span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><Search className="size-4" /></span><span>MonitoraME</span></div>
+        <div className="flex items-center gap-2 text-sm font-semibold"><span className="grid size-8 place-items-center rounded-lg bg-brand text-brand-ink"><Search className="size-4" /></span><span>MonitoraME</span></div>
         <span className="size-9" aria-hidden />
       </header>
 
       <div className="flex flex-1 flex-col items-center justify-center text-center">
-        <div className="mb-7 grid size-16 place-items-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
+        <div className="mb-7 grid size-16 place-items-center rounded-xl bg-brand/10 text-brand ring-1 ring-brand/20">
           <Mic className="size-7" aria-hidden />
         </div>
         <h2 id="voice-listening-title" className="text-2xl font-semibold tracking-tight">Ouvindo…</h2>
@@ -781,7 +781,7 @@ function VoiceListeningPanel({ transcript, speaking, suggestion, onSelectSuggest
           {barHeights.map((height, index) => (
             <span
               key={`${height}-${index}`}
-              className={speaking ? 'voice-level-bar w-0.5 rounded-full bg-primary' : 'w-0.5 rounded-full bg-primary/35'}
+              className={speaking ? 'voice-level-bar w-0.5 rounded-full bg-brand' : 'w-0.5 rounded-full bg-brand/35'}
               style={{ height, '--voice-bar-delay': `${(index % 7) * -55}ms` } as CSSProperties}
               aria-hidden
             />
@@ -800,7 +800,7 @@ function VoiceListeningPanel({ transcript, speaking, suggestion, onSelectSuggest
             className="mt-3 h-auto w-full max-w-md justify-start rounded-lg px-4 py-3 text-left"
             onClick={() => onSelectSuggestion(suggestion.href)}
           >
-            <Search className="size-4 shrink-0 text-primary" />
+            <Search className="size-4 shrink-0 text-brand" />
             <span className="min-w-0">
               <span className="block text-xs font-normal text-muted-foreground">Sugestão</span>
               <span className="block truncate text-sm font-medium">{suggestion.label}</span>

@@ -41,7 +41,7 @@ export function SaveOpportunityButton({
       type="button"
       variant={compact ? "ghost" : "outline"}
       size={compact ? "icon-sm" : "default"}
-      className={cn(compact && "size-11", saved && "text-primary", className)}
+      className={cn(compact && "size-11", saved && "text-brand", className)}
       aria-label={compact ? (saved ? "Remover edital dos salvos" : "Salvar edital") : undefined}
       onClick={handleToggleSaved}
       disabled={!hydrated}

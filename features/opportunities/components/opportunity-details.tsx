@@ -148,7 +148,7 @@ export function OpportunityDetails({
                       <CircleCheck className="size-4 shrink-0 fill-primary text-primary-foreground" />
                     </div>
                     <CardDescription className="mt-1 flex flex-wrap items-center gap-x-2">
-                      <span className="text-primary">@cpsmcamocim</span>
+                      <span className="text-brand">@cpsmcamocim</span>
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="size-3" /> Ceará · Região Norte
                       </span>
@@ -224,7 +224,7 @@ export function OpportunityDetails({
                       variant="outline"
                       className="h-auto min-w-0 justify-start gap-3 whitespace-normal rounded-xl bg-card p-3 text-left hover:bg-muted/50"
                     >
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
                         <Icon className="size-4" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -254,7 +254,7 @@ export function OpportunityDetails({
 
                 <a
                   href="mailto:licitacao@consorciocamocim.ce.gov.br"
-                  className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+                  className="inline-flex items-center gap-2 text-sm text-brand hover:underline"
                 >
                   <Mail className="size-4" />
                   licitacao@consorciocamocim.ce.gov.br
@@ -333,14 +333,14 @@ export function OpportunityDetails({
 }
 
 const communicationBorder = {
-  primary: 'border-primary',
+  primary: 'border-brand',
   warning: 'border-warning',
   success: 'border-success',
   muted: 'border-border',
 } as const;
 
 const communicationText = {
-  primary: 'text-primary',
+  primary: 'text-brand',
   warning: 'text-warning',
   success: 'text-success',
   muted: 'text-muted-foreground',
@@ -360,7 +360,7 @@ function Metric({
   className?: string;
 }) {
   const toneClass = {
-    primary: 'text-primary',
+    primary: 'text-brand',
     success: 'text-success',
     warning: 'text-warning',
   }[tone];
@@ -369,7 +369,7 @@ function Metric({
     <div className={className}>
       <div className="flex items-center gap-2">
         <span className={`eyebrow ${toneClass}`}>{label}</span>
-        {badge && <Badge className="bg-success text-white hover:bg-success">{badge}</Badge>}
+        {badge && <Badge className="bg-success text-background hover:bg-success">{badge}</Badge>}
       </div>
       <p className={`metric mt-1 text-lg font-semibold ${tone === 'primary' ? 'text-foreground' : toneClass}`}>
         {value}

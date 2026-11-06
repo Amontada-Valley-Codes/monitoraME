@@ -22,15 +22,56 @@ export default function MatchingPage() {
   const highestMatch = matches[0]?.matchScore;
 
   return <OpportunityPage className="bg-background px-3 py-4 sm:px-6 sm:py-5 lg:px-8">
-    <OpportunityPageHeader className="mb-4 hidden sm:flex sm:[&_h1]:text-2xl sm:[&_p]:text-sm" title="Editais compatíveis" description="Recomendações priorizadas a partir do perfil validado da sua empresa." actions={<Badge variant="secondary">Dados demonstrativos</Badge>} />
+    <OpportunityPageHeader className="mb-4 hidden sm:flex sm:[&_h1]:text-xl sm:[&_h1]:font-semibold sm:[&_h1]:text-foreground/85 sm:[&_p]:text-sm" title="Editais compatíveis" description="Recomendações priorizadas a partir do perfil validado da sua empresa." actions={
+      <Badge variant="default" className="border-primary bg-primary text-primary-foreground">
+        Dados demonstrativos
+      </Badge>
+    } />
     <OpportunityPageContent className="space-y-4">
       <div className="flex min-w-0 items-center gap-2">
-        <div className="flex h-10 min-w-0 flex-1 items-center rounded-lg bg-muted/80 ring-1 ring-border/50 focus-within:ring-2 focus-within:ring-ring">
-          <Search className="ml-3 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <Input type="search" value={filters.query} onChange={(event) => setFilters((current) => ({ ...current, query: event.target.value }))} placeholder="Buscar por título ou órgão" aria-label="Pesquisar editais compatíveis" className="h-10 min-w-0 flex-1 border-0 bg-transparent px-3 text-base shadow-none focus-visible:ring-0 sm:text-sm" />
-          {filters.query && <Button type="button" variant="ghost" size="icon-sm" className="mr-1" onClick={() => setFilters((current) => ({ ...current, query: '' }))} aria-label="Limpar pesquisa"><X /></Button>}
+        <div className="flex h-10 min-w-0 flex-1 items-center rounded-lg border border-border outline-none ring-0 focus:border-0 focus:outline-none focus:ring-0 focus-visible:border-0 focus-visible:outline-none focus-visible:ring-0 bg-muted/80">
+          <Search
+            className="ml-3 size-4 shrink-0 text-brand"
+            aria-hidden="true"
+          />
+
+          <Input
+            type="search"
+            value={filters.query}
+            onChange={(event) =>
+              setFilters((current) => ({
+                ...current,
+                query: event.target.value,
+              }))
+            }
+            placeholder="Buscar por título ou órgão"
+            aria-label="Pesquisar editais compatíveis"
+            className="!h-full !min-h-0 !border-0 !bg-transparent !shadow-none !outline-none !ring-0 focus:!border-0 focus:!outline-none focus:!ring-0 focus-visible:!border-0 focus-visible:!outline-none focus-visible:!ring-0 sm:text-sm"
+          />
+
+          {filters.query && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="mr-1"
+              onClick={() =>
+                setFilters((current) => ({ ...current, query: '' }))
+              }
+              aria-label="Limpar pesquisa"
+            >
+              <X />
+            </Button>
+          )}
         </div>
-        <MatchingFilters value={filters} cities={cities} modalities={modalities} organizations={organizations} onChange={setFilters} />
+
+        <MatchingFilters
+          value={filters}
+          cities={cities}
+          modalities={modalities}
+          organizations={organizations}
+          onChange={setFilters}
+        />
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
@@ -48,5 +89,5 @@ export default function MatchingPage() {
 }
 
 function SummaryCard({ icon: Icon, title, description, primary = false }: { icon: typeof Sparkles; title: string; description: string; primary?: boolean }) {
-  return <section className="rounded-xl border bg-card p-4 shadow-sm"><div className="flex items-start gap-3"><span className={`grid size-9 shrink-0 place-items-center rounded-lg ${primary ? 'bg-primary/10 text-primary' : 'bg-secondary text-secondary-foreground'}`}><Icon className="size-4" aria-hidden="true" /></span><div className="min-w-0"><h2 className="text-sm font-semibold">{title}</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">{description}</p></div></div></section>;
+  return <section className="rounded-xl border border-border bg-card p-4 shadow-sm"><div className="flex items-start gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand"><Icon className="size-4" aria-hidden="true" /></span><div className="min-w-0"><h2 className="text-sm font-semibold">{title}</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">{description}</p></div></div></section>;
 }

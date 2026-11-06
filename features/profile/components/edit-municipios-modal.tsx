@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -72,7 +72,7 @@ export function EditMunicipiosModal({ municipiosAtuais, onSave, saving }: Props)
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-6 px-2 text-xs text-primary hover:text-primary/80">
+        <Button variant="ghost" size="sm" className="h-6 px-2 text-xs text-brand hover:text-brand/80">
           <Edit2 className="w-3 h-3 mr-1" /> Alterar
         </Button>
       </DialogTrigger>

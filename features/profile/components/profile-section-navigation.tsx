@@ -48,11 +48,11 @@ export function ProfileSectionNavigation({
   return (
     <aside className="space-y-4">
       <Card className="gap-0 overflow-hidden py-0 shadow-none rounded-lg">
-        <div className="h-24 bg-primary/15 sm:h-28" aria-hidden="true" />
+        <div className="h-24 bg-brand/15 sm:h-28" aria-hidden="true" />
 
         <div className="px-5 pb-5">
           <div className="-mt-10 flex flex-col items-center text-center">
-            <div className="grid size-20 shrink-0 place-items-center rounded-full border-4 border-card bg-primary text-2xl font-semibold text-primary-foreground shadow-sm">
+            <div className="grid size-20 shrink-0 place-items-center rounded-full border-4 border-card bg-brand text-2xl font-semibold text-brand-ink shadow-sm">
               <span aria-hidden="true">{initial}</span>
               <span className="sr-only">Inicial de {profile.nomeFantasia}</span>
             </div>
@@ -91,7 +91,7 @@ export function ProfileSectionNavigation({
                 aria-selected={active}
                 aria-controls={`profile-panel-${id}`}
                 onClick={() => onSectionChange(id)}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:justify-start lg:px-3.5 data-[active=true]:bg-primary/10 data-[active=true]:text-primary"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:justify-start lg:px-3.5 data-[active=true]:bg-brand/10 data-[active=true]:text-brand"
                 data-active={active}
               >
                 <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -123,7 +123,7 @@ function ProfileSummaryItem({
 }) {
   return (
     <div className="flex items-start gap-3">
-      <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+      <Icon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
       <div className="min-w-0">
         <dt className="sr-only">{label}</dt>
         <dd className={`break-words text-muted-foreground ${mono ? "font-mono text-xs" : ""}`}>

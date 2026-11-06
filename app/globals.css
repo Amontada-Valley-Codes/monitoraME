@@ -782,11 +782,11 @@
 
 .opportunity-navigation {
   --sidebar-accent: color-mix(in srgb, var(--sidebar) 84%, white 16%);
-  --sidebar-accent-foreground: var(--primary);
+  --sidebar-accent-foreground: var(--brand);
 }
 
 .opportunity-navigation svg {
-  color: var(--icon-accent, var(--primary));
+  color: var(--brand);
   transition: color var(--transition-fast);
 }
 

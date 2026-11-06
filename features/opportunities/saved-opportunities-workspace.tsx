@@ -486,11 +486,11 @@ function PersonalAgenda() {
                           <Button
                             type="button"
                             variant="outline"
-                            className="mb-1 h-auto w-full cursor-pointer justify-start overflow-hidden whitespace-normal rounded border-primary/20 bg-primary p-1 text-left text-primary-foreground shadow-sm hover:bg-primary/90 sm:rounded-lg sm:p-2.5"
+                            className="mb-1 h-auto w-full cursor-pointer justify-start overflow-hidden whitespace-normal rounded border-brand/20 bg-brand p-1 text-left text-brand-ink shadow-sm hover:bg-brand/90 sm:rounded-lg sm:p-2.5"
                             aria-label={`Ver detalhes da tarefa: ${task.description}`}
                           >
                             <p className="truncate text-[8px] font-semibold sm:text-xs" title={task.description}>{task.description}</p>
-                            <p className="mt-1 hidden items-center gap-1 text-[10px] opacity-75 sm:flex"><Clock3 className="size-3 text-primary-foreground" />{task.time} · {companyName}</p>
+                            <p className="mt-1 hidden items-center gap-1 text-[10px] opacity-75 sm:flex"><Clock3 className="size-3 text-brand-ink" />{task.time} · {companyName}</p>
                           </Button>
                         </PopoverTrigger>
 
@@ -512,7 +512,7 @@ function PersonalAgenda() {
                           </div>
 
                           <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-4 p-4">
-                            <span className="mt-1 size-3 rounded-sm bg-primary" aria-hidden="true" />
+                            <span className="mt-1 size-3 rounded-sm bg-brand" aria-hidden="true" />
                             <div className="min-w-0">
                               <h3 className="break-words text-base font-semibold leading-snug">{task.description}</h3>
                               <p className="mt-1 text-sm text-muted-foreground">{formatAgendaSlot(task.date, task.time)}</p>
@@ -553,7 +553,7 @@ function PersonalAgenda() {
           <div className="grid gap-4 py-2">
             {editingSlot && (
               <div className="flex items-center gap-3 rounded-lg bg-muted/60 px-3 py-2.5 text-sm">
-                <CalendarDays className="size-4 text-primary" />
+                <CalendarDays className="size-4 text-brand" />
                 <span className="font-medium">{formatAgendaSlot(editingSlot.date, editingSlot.time)}</span>
               </div>
             )}

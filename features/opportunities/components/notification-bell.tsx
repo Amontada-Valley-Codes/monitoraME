@@ -42,7 +42,7 @@ export function NotificationBell() {
           <Bell className="size-4" />
 
           {displayedUnreadCount > 0 && (
-            <span className="absolute right-0.5 top-0.5 min-w-4 rounded-full bg-primary px-1 text-[10px] font-bold leading-4 text-primary-foreground">
+            <span className="absolute right-0.5 top-0.5 min-w-4 rounded-full bg-brand px-1 text-[10px] font-bold leading-4 text-brand-ink">
               {displayedUnreadCount}
             </span>
           )}
