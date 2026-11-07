@@ -63,7 +63,7 @@ export default function ProfileApp() {
               className="overflow-hidden rounded-lg border bg-card shadow-sm"
             >
               <header className="flex min-h-20 items-center gap-3 border-b px-5 py-4 sm:px-6">
-                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand">
                   <UserRound className="size-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -73,8 +73,8 @@ export default function ProfileApp() {
               </header>
 
               <div className="space-y-5 p-4 sm:p-6">
-                <div className="flex items-start gap-3 rounded-lg border border-primary/15 bg-primary/5 px-4 py-3 text-xs text-muted-foreground">
-                  <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                <div className="flex items-start gap-3 rounded-lg border border-brand/15 bg-brand/5 px-4 py-3 text-xs text-muted-foreground">
+                  <Info className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
                   <p>
                     <strong className="font-semibold text-foreground">Ambiente demonstrativo.</strong>{" "}
                     Os dados abaixo são exemplos tipados e não representam uma consulta oficial à Receita Federal.

@@ -57,7 +57,7 @@ export function OfficialLinkQr({ url, title }: { url: string; title: string }) {
             if (!actionsRef.current?.contains(event.relatedTarget)) finishHover();
           }}
         >
-          <Button asChild className="min-w-0 flex-1 rounded-r-none">
+          <Button asChild className="min-w-0 flex-1 rounded-r-none bg-primary text-primary-foreground hover:bg-primary/90">
             <a href={url} target="_blank" rel="noopener noreferrer" aria-describedby={hintId}>
               <ExternalLink className="size-4" />
               <span className="truncate">Acessar edital no PNCP</span>
@@ -65,7 +65,7 @@ export function OfficialLinkQr({ url, title }: { url: string; title: string }) {
           </Button>
           <Button
             type="button"
-            className="size-11 shrink-0 rounded-l-none border-l border-primary-foreground/25 px-0"
+            className="size-11 shrink-0 rounded-l-none border-l border-primary-foreground/25 bg-primary px-0 text-primary-foreground hover:bg-primary/90"
             aria-label="Mostrar QR Code do edital"
             aria-describedby={hintId}
             aria-expanded={open}

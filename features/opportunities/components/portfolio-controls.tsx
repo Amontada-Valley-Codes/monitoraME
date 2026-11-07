@@ -44,7 +44,7 @@ export function StageBadge({ stage, className }: { stage: PortfolioStage; classN
       variant="secondary"
       className={cn(
         'max-w-full truncate',
-        tone === 'progress' && 'bg-primary/10 text-primary',
+        tone === 'progress' && 'bg-brand/10 text-brand',
         tone === 'success' && 'bg-success-soft text-success',
         tone === 'closed' && 'bg-muted text-muted-foreground',
         className,

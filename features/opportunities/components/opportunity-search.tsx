@@ -1,20 +1,15 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CalendarDays, MapPin, Mic, Search, SlidersHorizontal, Star, X } from 'lucide-react';
+import { ChevronDown, Mic, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import type { Opportunity } from '../types';
 import { companyDemoFixture } from '../demo-fixture';
 import { useSpeechTranscription } from '../use-speech-transcription';
 import { findVoiceCommandSuggestions } from '../voice-command-suggestions';
-
-const filters = [
-  { label: 'Município', icon: MapPin },
-  { label: 'Cota MPE', icon: Star },
-  { label: 'Modalidade', icon: SlidersHorizontal },
-  { label: 'Data', icon: CalendarDays },
-];
 
 const normalizeSearchText = (value: string) => value
   .normalize('NFD')
@@ -25,10 +20,31 @@ type OpportunitySearchProps = {
   value: string;
   onValueChange: (value: string) => void;
   onSearch: () => void;
+  filters: OpportunitySearchFilters;
+  onFiltersChange: (filters: OpportunitySearchFilters) => void;
+  cities: string[];
+  modalities: string[];
 };
 
-export function OpportunitySearch({ value, onValueChange, onSearch }: OpportunitySearchProps) {
+export type OpportunitySearchFilters = {
+  sortOrder: 'newest' | 'oldest';
+  cities: string[];
+  modalities: string[];
+  statuses: Opportunity['status'][];
+  officialOnly: boolean;
+};
+
+export const initialOpportunitySearchFilters: OpportunitySearchFilters = {
+  sortOrder: 'newest',
+  cities: [],
+  modalities: [],
+  statuses: [],
+  officialOnly: false,
+};
+
+export function OpportunitySearch({ value, onValueChange, onSearch, filters, onFiltersChange, cities, modalities }: OpportunitySearchProps) {
   const [focused, setFocused] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const { supported, listening, error, start, stop, clearError } = useSpeechTranscription(onValueChange);
   const suggestions = useMemo(() => {
     if (!value.trim()) return [];
@@ -46,6 +62,7 @@ export function OpportunitySearch({ value, onValueChange, onSearch }: Opportunit
     return [...matchingOpportunities, ...matchingCommands].slice(0, 5);
   }, [value]);
   const showSuggestions = focused && suggestions.length > 0;
+  const activeFilterCount = Number(filters.sortOrder !== 'newest') + Number(filters.cities.length > 0) + Number(filters.modalities.length > 0) + Number(filters.statuses.length > 0) + Number(filters.officialOnly);
 
   const handleMic = () => {
     clearError();
@@ -55,72 +72,131 @@ export function OpportunitySearch({ value, onValueChange, onSearch }: Opportunit
 
   return (
     <section className="border-b bg-card p-4 sm:p-6" aria-label="Buscar editais">
-      <div className="mx-auto flex w-full max-w-[1480px] gap-3 sm:gap-4">
-        <div className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground sm:flex" aria-hidden="true">
-          SN
-        </div>
+      <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-end sm:gap-2">
+        <div className="flex w-full min-w-0 gap-2 sm:ml-auto sm:max-w-3xl">
+          <OpportunityFilterDropdown filters={filters} onFiltersChange={onFiltersChange} cities={cities} modalities={modalities} activeFilterCount={activeFilterCount} />
+          <div className="min-w-0 flex-1 sm:w-[min(38rem,55vw)] sm:flex-none">
+            <label htmlFor="opportunity-search" className="sr-only">Buscar por objeto, CNAE ou município</label>
+            <div className="relative">
+              <Input
+                id="opportunity-search"
+                type="search"
+                autoComplete="off"
+                placeholder="O que sua empresa quer fornecer? Busque por objeto, CNAE, órgão ou município..."
+                className="h-10 w-full bg-background pl-10 pr-10 text-sm"
+                value={value}
+                onChange={(event) => onValueChange(event.target.value)}
+                onFocus={() => setFocused(true)}
+                onBlur={() => window.setTimeout(() => setFocused(false), 150)}
+                onKeyDown={(event) => { if (event.key === 'Enter') onSearch(); if (event.key === 'Escape') setFocused(false); }}
+                aria-describedby={error ? 'opportunity-search-error' : undefined}
+                aria-expanded={showSuggestions}
+                aria-controls="opportunity-search-suggestions"
+                role="combobox"
+                aria-autocomplete="list"
+              />
+              <Button type="button" variant="ghost" size="icon-sm" className="absolute left-1 top-1/2 -translate-y-1/2 text-brand hover:bg-brand/10 hover:text-brand" onClick={onSearch} aria-label="Buscar editais"><Search /></Button>
+              <div className="absolute inset-y-0 right-2 flex items-center gap-1">
+                {value && <Button type="button" variant="ghost" size="icon-sm" onClick={() => onValueChange('')} aria-label="Limpar pesquisa"><X /></Button>}
+                <Button
+                  type="button"
+                  variant={listening ? 'secondary' : 'ghost'}
+                  size="icon-sm"
+                  onClick={handleMic}
+                  disabled={supported === false}
+                  aria-label={listening ? 'Parar busca por voz' : 'Buscar por voz'}
+                  aria-pressed={listening}
+                  title={supported === false ? 'Busca por voz indisponível neste navegador' : undefined}
+                  className={cn('text-brand hover:bg-brand/10 hover:text-brand', listening && 'bg-brand/10')}
+                ><Mic className={cn(listening && 'animate-pulse')} /></Button>
+              </div>
 
-        <div className="min-w-0 flex-1">
-          <label htmlFor="opportunity-search" className="sr-only">Buscar por objeto, CNAE ou município</label>
-          <div className="relative">
-            <Input
-              id="opportunity-search"
-              type="search"
-              autoComplete="off"
-              placeholder="O que sua empresa quer fornecer? Busque por objeto, CNAE, órgão ou município..."
-              className="h-12 w-full bg-background pr-24 text-base sm:h-14 sm:pr-28"
-              value={value}
-              onChange={(event) => onValueChange(event.target.value)}
-              onFocus={() => setFocused(true)}
-              onBlur={() => window.setTimeout(() => setFocused(false), 150)}
-              onKeyDown={(event) => { if (event.key === 'Enter') onSearch(); if (event.key === 'Escape') setFocused(false); }}
-              aria-describedby={error ? 'opportunity-search-error' : undefined}
-              aria-expanded={showSuggestions}
-              aria-controls="opportunity-search-suggestions"
-              role="combobox"
-              aria-autocomplete="list"
-            />
-            <div className="absolute inset-y-0 right-2 flex items-center gap-1">
-              {value && <Button type="button" variant="ghost" size="icon-sm" onClick={() => onValueChange('')} aria-label="Limpar pesquisa"><X /></Button>}
-              <Button
-                type="button"
-                variant={listening ? 'secondary' : 'ghost'}
-                size="icon-sm"
-                onClick={handleMic}
-                disabled={supported === false}
-                aria-label={listening ? 'Parar busca por voz' : 'Buscar por voz'}
-                aria-pressed={listening}
-                title={supported === false ? 'Busca por voz indisponível neste navegador' : undefined}
-                className={cn(listening && 'text-primary')}
-              ><Mic className={cn(listening && 'animate-pulse')} /></Button>
-              <Button type="button" size="icon-sm" onClick={onSearch} aria-label="Buscar editais"><Search /></Button>
+              {showSuggestions && (
+                <ul id="opportunity-search-suggestions" role="listbox" className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg">
+                  {suggestions.map((suggestion) => (
+                    <li key={`${suggestion.detail}-${suggestion.label}`} role="option" aria-selected="false">
+                      <button type="button" className="flex w-full flex-col items-start rounded-md px-3 py-2 text-left hover:bg-accent" onMouseDown={(event) => event.preventDefault()} onClick={() => { onValueChange(suggestion.value); onSearch(); setFocused(false); }}>
+                        <span className="w-full truncate text-sm font-medium">{suggestion.label}</span>
+                        <span className="w-full truncate text-xs text-muted-foreground">{suggestion.detail}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
-            {showSuggestions && (
-              <ul id="opportunity-search-suggestions" role="listbox" className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg">
-                {suggestions.map((suggestion) => (
-                  <li key={`${suggestion.detail}-${suggestion.label}`} role="option" aria-selected="false">
-                    <button type="button" className="flex w-full flex-col items-start rounded-md px-3 py-2 text-left hover:bg-accent" onMouseDown={(event) => event.preventDefault()} onClick={() => { onValueChange(suggestion.value); onSearch(); setFocused(false); }}>
-                      <span className="w-full truncate text-sm font-medium">{suggestion.label}</span>
-                      <span className="w-full truncate text-xs text-muted-foreground">{suggestion.detail}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {error && <p id="opportunity-search-error" role="status" className="mt-2 text-xs text-destructive">{error}</p>}
+            {listening && <p role="status" aria-live="polite" className="mt-2 text-xs text-brand">Ouvindo… sua fala aparece aqui em tempo real.</p>}
           </div>
 
-          {error && <p id="opportunity-search-error" role="status" className="mt-2 text-xs text-destructive">{error}</p>}
-          {listening && <p role="status" aria-live="polite" className="mt-2 text-xs text-primary">Ouvindo… sua fala aparece aqui em tempo real.</p>}
-
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-            <div className="flex items-center gap-1">
-              {filters.map(({ label, icon: Icon }) => <Button key={label} type="button" variant="ghost" size="icon" title={label} aria-label={label} className="text-primary"><Icon className="size-4" /></Button>)}
-            </div>
-            <Button type="button" className="rounded-md" onClick={onSearch}>Buscar editais</Button>
-          </div>
         </div>
       </div>
     </section>
   );
+}
+
+function OpportunityFilterDropdown({ filters, onFiltersChange, cities, modalities, activeFilterCount }: {
+  filters: OpportunitySearchFilters;
+  onFiltersChange: (filters: OpportunitySearchFilters) => void;
+  cities: string[];
+  modalities: string[];
+  activeFilterCount: number;
+}) {
+  const [open, setOpen] = useState(false);
+  const statusOptions: { value: Opportunity['status']; label: string }[] = [
+    { value: 'open', label: 'Aberto' },
+    { value: 'suspended', label: 'Suspenso' },
+    { value: 'closed', label: 'Encerrado' },
+    { value: 'revoked', label: 'Revogado' },
+    { value: 'cancelled', label: 'Cancelado' },
+  ];
+
+  return (
+    <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger asChild>
+        <Button type="button" variant="outline" aria-label={`Mais filtros${activeFilterCount > 0 ? `, ${activeFilterCount} ativos` : ''}`} className="h-10 shrink-0 gap-2 rounded-lg border-brand/30 px-3 text-brand">
+          <SlidersHorizontal className="size-4" aria-hidden="true" />
+          <span className="hidden sm:inline">Mais filtros</span>
+          {activeFilterCount > 0 && <span className="grid size-5 place-items-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">{activeFilterCount}</span>}
+          <ChevronDown className="size-3.5" aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="max-h-[min(80dvh,36rem)] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto p-3">
+        <DropdownMenuLabel className="px-2">Ordenar oportunidades</DropdownMenuLabel>
+        <DropdownMenuRadioGroup value={filters.sortOrder} onValueChange={(value) => onFiltersChange({ ...filters, sortOrder: value as OpportunitySearchFilters['sortOrder'] })}>
+          <DropdownMenuRadioItem value="newest" onSelect={(event) => event.preventDefault()}>Mais recentes</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="oldest" onSelect={(event) => event.preventDefault()}>Mais antigas</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+
+        <DropdownMenuLabel className="px-2">Localização</DropdownMenuLabel>
+        <DropdownMenuGroup>
+          {cities.map((city) => <DropdownMenuCheckboxItem key={city} checked={filters.cities.includes(city)} onCheckedChange={(checked) => onFiltersChange({ ...filters, cities: toggleSelection(filters.cities, city, checked === true) })} onSelect={(event) => event.preventDefault()}>{city}</DropdownMenuCheckboxItem>)}
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+
+        <DropdownMenuLabel className="px-2">Modalidade</DropdownMenuLabel>
+        <DropdownMenuGroup>
+          {modalities.map((modality) => <DropdownMenuCheckboxItem key={modality} checked={filters.modalities.includes(modality)} onCheckedChange={(checked) => onFiltersChange({ ...filters, modalities: toggleSelection(filters.modalities, modality, checked === true) })} onSelect={(event) => event.preventDefault()}>{modality}</DropdownMenuCheckboxItem>)}
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+
+        <DropdownMenuLabel className="px-2">Situação do edital</DropdownMenuLabel>
+        <DropdownMenuGroup>
+          {statusOptions.map(({ value, label }) => <DropdownMenuCheckboxItem key={value} checked={filters.statuses.includes(value)} onCheckedChange={(checked) => onFiltersChange({ ...filters, statuses: toggleSelection(filters.statuses, value, checked === true) })} onSelect={(event) => event.preventDefault()}>{label}</DropdownMenuCheckboxItem>)}
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuCheckboxItem checked={filters.officialOnly} onCheckedChange={(checked) => onFiltersChange({ ...filters, officialOnly: checked === true })} onSelect={(event) => event.preventDefault()} className="py-2 pl-8 text-xs leading-5">Somente com publicação oficial</DropdownMenuCheckboxItem>
+
+        <div className="mt-2 grid grid-cols-2 gap-2 border-t pt-3">
+          <Button type="button" variant="outline" className="h-10 min-w-0 px-2 text-xs text-brand" disabled={activeFilterCount === 0} onClick={() => onFiltersChange(initialOpportunitySearchFilters)}>Limpar filtros</Button>
+          <Button type="button" className="h-10 min-w-0 bg-primary px-2 text-xs text-primary-foreground hover:bg-primary/90" onClick={() => setOpen(false)}>Ver editais</Button>
+        </div>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function toggleSelection<T extends string>(values: T[], value: T, checked: boolean): T[] {
+  return checked ? [...new Set([...values, value])] : values.filter((item) => item !== value);
 }
