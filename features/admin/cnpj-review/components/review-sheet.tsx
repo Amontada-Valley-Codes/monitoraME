@@ -4,12 +4,15 @@ import { useState } from 'react';
 import { FileText, History, Loader2, ShieldCheck, ShieldOff, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { CHECKED_FIELDS, checkedFieldLabel, suggestedRevocationReason } from '../rules';
 import type { AuditEntry, CheckedField, CnpjCardDocument, CnpjCardReview } from '../types';
 import { AccessBadge, PaymentBadge, VerificationBadge } from './review-badges';
+import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import { X } from "lucide-react";
+import { DocumentViewerDialog } from "./document-viewer-dialog";
 
 const dateTime = (value: string) =>
   new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
@@ -41,13 +44,83 @@ export type ReviewActions = {
   onRequestRevert: (review: CnpjCardReview) => void;
 };
 
-export function ReviewSheet({ review, pending, onClose, ...actions }: { review: CnpjCardReview | null; pending: boolean; onClose: () => void } & ReviewActions) {
+export function ReviewSheet({
+  review,
+  pending,
+  onClose,
+  onOpenDocument,
+  viewingDocument,
+  isViewerOpen,
+  onCloseViewer,
+  ...actions
+}: {
+  review: CnpjCardReview | null;
+  pending: boolean;
+  onClose: () => void;
+  viewingDocument: CnpjCardDocument | null;
+  isViewerOpen: boolean;
+  onCloseViewer: () => void;
+} & ReviewActions) {
   return (
-    <Sheet open={review !== null} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-xl">
-        {review && <ReviewContent key={`${review.id}-${review.verification.status}-${review.audit_trail.length}`} review={review} pending={pending} {...actions} />}
-      </SheetContent>
-    </Sheet>
+    <BaseDialog.Root
+      open={review !== null}
+      onOpenChange={(open) => {
+        if (!open && !isViewerOpen) {
+          onClose();
+        }
+      }}
+    >
+      <BaseDialog.Portal>
+        <BaseDialog.Backdrop
+          className="
+            fixed inset-0 z-50 bg-black/50
+            transition-opacity
+            data-starting-style:opacity-0
+            data-ending-style:opacity-0
+          "
+        />
+
+        <BaseDialog.Popup
+          className="
+            fixed inset-y-0 right-0 z-50
+            flex h-dvh w-full flex-col
+            overflow-y-auto border-l
+            bg-background shadow-lg
+            outline-none sm:max-w-xl
+          "
+        >
+          <BaseDialog.Close
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute right-4 top-4 z-10"
+                aria-label="Fechar painel"
+              />
+            }
+          >
+            <X className="size-4" />
+          </BaseDialog.Close>
+
+          {review && (
+            <ReviewContent
+              key={`${review.id}-${review.verification.status}-${review.audit_trail.length}`}
+              review={review}
+              pending={pending}
+              onOpenDocument={onOpenDocument}
+              {...actions}
+            />
+          )}
+
+          <DocumentViewerDialog
+            document={viewingDocument}
+            isOpen={isViewerOpen}
+            onClose={onCloseViewer}
+          />
+        </BaseDialog.Popup>
+      </BaseDialog.Portal>
+    </BaseDialog.Root>
   );
 }
 
@@ -68,17 +141,26 @@ function ReviewContent({ review, pending, onOpenDocument, onValidate, onRequestR
 
   return (
     <>
-      <SheetHeader className="border-b p-5 pr-12">
-        <div><VerificationBadge status={review.verification.status} /></div>
-        <SheetTitle className="text-lg leading-snug">{review.company_name}</SheetTitle>
-        <SheetDescription>
+      <div className="border-b p-5 pr-12">
+        <div>
+          <VerificationBadge
+            status={review.verification.status}
+          />
+        </div>
+
+        <BaseDialog.Title className="mt-2 text-lg font-semibold leading-snug">
+          {review.company_name}
+        </BaseDialog.Title>
+
+        <BaseDialog.Description className="mt-1 text-sm text-muted-foreground">
           CNPJ {review.cnpj}
           {review.protocol && ` · protocolo ${review.protocol}`}
-          {review.submitted_at && ` · enviado em ${dateTime(review.submitted_at)}`}
-        </SheetDescription>
-      </SheetHeader>
+          {review.submitted_at &&
+            ` · enviado em ${dateTime(review.submitted_at)}`}
+        </BaseDialog.Description>
+      </div>
 
-      <div className="space-y-5 p-5">
+      <div className="space-y-5 p-5 ">
         <section aria-label="Pagamento e acesso" className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-lg border p-3">
             <p className="text-[11px] font-medium uppercase text-muted-foreground">Pagamento</p>
@@ -116,7 +198,7 @@ function ReviewContent({ review, pending, onOpenDocument, onValidate, onRequestR
         {!revoked && !rejected && (
           <>
             <section aria-labelledby="checklist-title">
-          <h3 id="checklist-title" className="text-sm font-semibold">Análise do cartão CNPJ</h3>
+              <h3 id="checklist-title" className="text-sm font-semibold">Análise do cartão CNPJ</h3>
               <p className="mt-1 text-xs text-muted-foreground">Desmarque os dados que não conferem com o documento.</p>
               <ul className="mt-3 divide-y rounded-lg border">
                 {CHECKED_FIELDS.map((field) => {
@@ -156,10 +238,10 @@ function ReviewContent({ review, pending, onOpenDocument, onValidate, onRequestR
                 ) : hasDivergence ? (
                   <p className="text-xs text-muted-foreground">Só é possível revogar acesso de uma empresa ativa. Esta solicitação ainda não foi aprovada.</p>
                 ) : review.verification.status === 'awaiting_review' && (
-                    <Button className="h-9 min-h-9!" disabled={pending || !review.documents.length || !canApprove} onClick={() => onValidate(review, notes)}>
-                      {pending ? <Loader2 className="animate-spin" /> : <ShieldCheck />}
-                      Aprovar e ativar empresa
-                    </Button>
+                  <Button className="h-9 min-h-9!" disabled={pending || !review.documents.length || !canApprove} onClick={() => onValidate(review, notes)}>
+                    {pending ? <Loader2 className="animate-spin" /> : <ShieldCheck />}
+                    Aprovar e ativar empresa
+                  </Button>
                 )}
               </div>
             </section>

@@ -16,8 +16,9 @@ import { AccessBadge, PaymentBadge, VerificationBadge } from './components/revie
 import { ReviewSheet } from './components/review-sheet';
 import { RevertRevocationDialog, RevokeAccessDialog } from './components/revoke-access-dialog';
 import { countByVerification, verificationStatusLabel } from './rules';
-import type { CnpjCardReview, VerificationStatus } from './types';
+import type { CnpjCardDocument, CnpjCardReview, VerificationStatus } from './types';
 import { useCnpjReviews } from './use-cnpj-reviews';
+import { DocumentViewerDialog } from './components/document-viewer-dialog';
 
 type Filter = 'all' | VerificationStatus;
 const STATUSES: VerificationStatus[] = ['awaiting_review', 'validated', 'rejected', 'access_revoked'];
@@ -48,6 +49,8 @@ function CnpjReviewQueue({ reviewerName, demoSession }: { reviewerName: string; 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [revoking, setRevoking] = useState<{ id: string; reason: string } | null>(null);
   const [revertingId, setRevertingId] = useState<string | null>(null);
+  const [viewingDocument, setViewingDocument] = useState<CnpjCardDocument | null>(null);
+  const [isViewerOpen, setIsViewerOpen] = useState(false);
 
   const reviews = useMemo(() => (state.status === 'ready' ? state.reviews : []), [state]);
   const counts = useMemo(() => countByVerification(reviews), [reviews]);
@@ -120,11 +123,34 @@ function CnpjReviewQueue({ reviewerName, demoSession }: { reviewerName: string; 
       <ReviewSheet
         review={selected}
         pending={selected !== null && pendingId === selected.id}
+        viewingDocument={viewingDocument}
+        isViewerOpen={isViewerOpen}
+        onCloseViewer={() => {
+          setIsViewerOpen(false);
+          setViewingDocument(null);
+        }}
         onClose={() => setSelectedId(null)}
-        onOpenDocument={queue.openDocument}
-        onValidate={(review, comment) => void queue.validate(review, { review_comment: comment })}
-        onRequestRevoke={(review, reason) => setRevoking({ id: review.id, reason })}
-        onRequestRevert={(review) => setRevertingId(review.id)}
+        onOpenDocument={(_review, doc) => {
+          setViewingDocument(doc);
+          setIsViewerOpen(true);
+        }}
+        onValidate={(review, comment) =>
+          void queue.validate(review, { review_comment: comment })
+        }
+        onRequestRevoke={(review, reason) =>
+          setRevoking({ id: review.id, reason })
+        }
+        onRequestRevert={(review) =>
+          setRevertingId(review.id)
+        }
+      />
+
+      <DocumentViewerDialog
+        document={viewingDocument}
+        isOpen={isViewerOpen}
+        onClose={() => {
+          setIsViewerOpen(false);
+        }}
       />
       <RevokeAccessDialog
         key={revoking ? `${revoking.id}-${revoking.reason}` : 'closed'}
