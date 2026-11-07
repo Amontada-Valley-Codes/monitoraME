@@ -145,7 +145,7 @@ export function SavedOpportunitiesHistory() {
                     <li key={id} className="group grid w-full grid-cols-[2rem_minmax(0,1fr)] gap-x-3 sm:grid-cols-[2.25rem_minmax(0,1fr)] sm:gap-x-4">
                       <div className="relative flex justify-center" aria-hidden="true">
                         <span className="absolute bottom-0 top-6 w-px bg-border group-last:hidden" />
-                        <span className={`relative z-10 grid size-6 place-items-center rounded-full text-primary-foreground ring-4 ring-card ${action === "removed" ? "bg-destructive" : "bg-primary"}`}>
+                        <span className={`relative z-10 grid size-6 place-items-center rounded-full text-brand-ink ring-4 ring-card ${action === "removed" ? "bg-destructive" : "bg-brand"}`}>
                           {action === "removed" ? <BookmarkX className="size-3" /> : <Bookmark className="size-3" />}
                         </span>
                       </div>

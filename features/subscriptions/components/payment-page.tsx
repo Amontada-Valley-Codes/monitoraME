@@ -15,6 +15,7 @@ import { useTheme } from '@/components/theme-provider';
 import { formatCents } from '@/features/admin/billing/schemas';
 import { EmptyState } from '@/shared/components/states';
 import { chargedPrice, isSubscriptionProfile, planForProfile, SUBSCRIPTION_PROFILES, type SubscriptionProfile } from '../profiles';
+import { PRESENTATION_PAYMENT_MODE } from '../presentation-mode';
 import { getStripe, STRIPE_PUBLISHABLE_KEY } from '../stripe-client';
 import { checkoutIdempotencyKey, SubscriptionApiError, subscriptionsApi } from '../subscriptions-api';
 import type { SubscriptionPlan, SubscriptionPrice } from '../types';
@@ -58,12 +59,50 @@ export function PaymentPage() {
       <Button asChild variant="ghost" size="sm" className="mb-4 -ml-2">
         <Link href="/assinatura"><ArrowLeft />Escolha de perfil</Link>
       </Button>
-      {unavailable ? (
+      {PRESENTATION_PAYMENT_MODE ? (
+        <PresentationPayment profile={profile} plan={plan} price={price} />
+      ) : unavailable ? (
         <PaymentLayout profile={profile} plan={plan} price={price} demo={Boolean(demo)} notice={unavailable} />
       ) : (
         <StripePayment profile={profile} plan={plan} price={price} />
       )}
     </section>
+  );
+}
+
+function PresentationPayment({ profile, plan, price }: { profile: SubscriptionProfile; plan: SubscriptionPlan; price: SubscriptionPrice }) {
+  const router = useRouter();
+  const [submitting, setSubmitting] = useState(false);
+
+  return (
+    <PaymentLayout
+      profile={profile}
+      plan={plan}
+      price={price}
+      demo
+      simulation
+      submit={
+        <Button
+          type="button"
+          size="lg"
+          className="w-full"
+          disabled={submitting}
+          onClick={() => {
+            setSubmitting(true);
+            router.push(`${returnPath(plan.code)}&redirect_status=simulated`);
+          }}
+        >
+          {submitting ? <Loader2 className="animate-spin" /> : <LockKeyhole />}
+          {submitting ? 'Concluindo simulação...' : 'Simular pagamento'}
+        </Button>
+      }
+    >
+      <Alert>
+        <Info />
+        <AlertTitle>Pagamento de demonstração</AlertTitle>
+        <AlertDescription>Esta etapa é fictícia. Nenhum cartão será solicitado, nenhuma cobrança será feita e nenhuma assinatura será ativada.</AlertDescription>
+      </Alert>
+    </PaymentLayout>
   );
 }
 
@@ -158,6 +197,7 @@ type PaymentLayoutProps = {
   plan: SubscriptionPlan;
   price: SubscriptionPrice;
   demo?: boolean;
+  simulation?: boolean;
   notice?: string;
   error?: string | null;
   errorAction?: ReactNode;
@@ -166,7 +206,7 @@ type PaymentLayoutProps = {
 };
 
 /** Layout da cobrança: dados de pagamento à esquerda e resumo com o valor cobrado à direita. */
-function PaymentLayout({ profile, plan, price, demo, notice, error, errorAction, submit, children }: PaymentLayoutProps) {
+function PaymentLayout({ profile, plan, price, demo, simulation, notice, error, errorAction, submit, children }: PaymentLayoutProps) {
   const config = SUBSCRIPTION_PROFILES[profile];
   const cycle = price.interval === 'year' ? 'ano' : 'mês';
 
@@ -175,24 +215,28 @@ function PaymentLayout({ profile, plan, price, demo, notice, error, errorAction,
       <div className="space-y-6 p-6 sm:p-8">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 id="payment-title" className="text-2xl font-bold tracking-tight">Assinar {plan.name}</h1>
+            <h1 id="payment-title" className="text-2xl font-bold tracking-tight">{simulation ? 'Simular assinatura' : 'Assinar'} {plan.name}</h1>
             {demo && <Badge variant="outline">Dados demonstrativos</Badge>}
           </div>
           <p className="text-sm text-muted-foreground">{plan.description}</p>
         </div>
 
         <div className="space-y-2">
-          <h2 className="text-sm font-semibold">Cobrança para</h2>
+          <h2 className="text-sm font-semibold">{simulation ? 'Perfil da demonstração' : 'Cobrança para'}</h2>
           <div className="rounded-lg border bg-muted/30 p-4 text-sm">
             <p className="font-medium">Conta conectada · {config.label}</p>
             <p className="mt-1 text-muted-foreground">
-              {profile === 'empresa' ? 'A cobrança fica vinculada à empresa cadastrada na sua conta.' : 'A cobrança fica vinculada à sua conta de gestor público.'}
+              {simulation
+                ? 'Este perfil é usado apenas para demonstrar a jornada de assinatura.'
+                : profile === 'empresa'
+                  ? 'A cobrança fica vinculada à empresa cadastrada na sua conta.'
+                  : 'A cobrança fica vinculada à sua conta de gestor público.'}
             </p>
           </div>
         </div>
 
         <div className="space-y-3">
-          <h2 className="text-sm font-semibold">Dados de pagamento</h2>
+          <h2 className="text-sm font-semibold">{simulation ? 'Simulação do pagamento' : 'Dados de pagamento'}</h2>
           {notice ? (
             <Alert>
               <Info />
@@ -210,29 +254,33 @@ function PaymentLayout({ profile, plan, price, demo, notice, error, errorAction,
         </div>
       </div>
 
-      <aside className="flex flex-col gap-5 border-t bg-muted/40 p-6 sm:p-8 lg:border-l lg:border-t-0" aria-label="Resumo da cobrança">
-        <h2 className="text-sm font-semibold">Resumo da cobrança</h2>
+      <aside className="flex flex-col gap-5 border-t bg-muted/40 p-6 sm:p-8 lg:border-l lg:border-t-0" aria-label={simulation ? 'Resumo da simulação' : 'Resumo da cobrança'}>
+        <h2 className="text-sm font-semibold">{simulation ? 'Resumo da simulação' : 'Resumo da cobrança'}</h2>
         <div className="space-y-1">
           <p className="font-medium">Plano {plan.name}</p>
           <p className="text-sm text-muted-foreground">Libera o {config.module}</p>
         </div>
         <dl className="space-y-3 text-sm">
-          <SummaryRow icon={<CalendarDays />} label="Cobrança" value={price.interval === 'year' ? 'Anual' : 'Mensal'} />
-          <SummaryRow icon={<RefreshCw />} label="Renovação" value="Automática" />
+          <SummaryRow icon={<CalendarDays />} label={simulation ? 'Período ilustrativo' : 'Cobrança'} value={price.interval === 'year' ? 'Anual' : 'Mensal'} />
+          {!simulation && <SummaryRow icon={<RefreshCw />} label="Renovação" value="Automática" />}
           {plan.userLimit !== null && <SummaryRow icon={<Users />} label="Usuários" value={`Até ${plan.userLimit}`} />}
         </dl>
         <div className="flex items-end justify-between gap-4 border-t pt-4">
-          <strong className="text-base">Total</strong>
+          <strong className="text-base">{simulation ? 'Valor ilustrativo' : 'Total'}</strong>
           <div className="text-right">
             <strong className="metric block text-2xl">{formatCents(price.amountInCents)}</strong>
             <span className="text-xs text-muted-foreground">por {cycle}</span>
           </div>
         </div>
         {submit ?? <Button size="lg" className="w-full" disabled><LockKeyhole />Assinar</Button>}
-        <p className="text-xs leading-5 text-muted-foreground">
-          Ao assinar, você autoriza a cobrança recorrente de {formatCents(price.amountInCents)} por {cycle} até o cancelamento.
-          O pagamento é processado pelo Stripe e o MonitoraME não armazena os dados do cartão. O acesso é liberado após a confirmação do pagamento.
-        </p>
+        {simulation ? (
+          <p className="text-xs leading-5 text-muted-foreground">Valor ilustrativo. Esta simulação não gera cobrança recorrente nem libera acesso a recursos restritos.</p>
+        ) : (
+          <p className="text-xs leading-5 text-muted-foreground">
+            Ao assinar, você autoriza a cobrança recorrente de {formatCents(price.amountInCents)} por {cycle} até o cancelamento.
+            O pagamento é processado pelo Stripe e o MonitoraME não armazena os dados do cartão. O acesso é liberado após a confirmação do pagamento.
+          </p>
+        )}
       </aside>
     </Card>
   );

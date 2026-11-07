@@ -17,7 +17,7 @@ export function OpportunityRightPanel() {
   if (!showProCard) return null;
 
   return (
-    <aside className="hidden w-80 shrink-0 border-l bg-background px-5 py-6 2xl:block 2xl:w-96 2xl:px-6">
+    <aside className="hidden w-80 shrink-0 border-l bg-muted/25 px-5 py-6 2xl:block 2xl:w-96 2xl:px-6">
       <div className="sticky top-6">
         <Card className="relative gap-4 py-5">
           <Button
@@ -39,7 +39,7 @@ export function OpportunityRightPanel() {
             </CardDescription>
           </CardHeader>
           <CardContent className="px-5">
-            <Button>Conhecer planos Pro</Button>
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90">Conhecer planos Pro</Button>
           </CardContent>
         </Card>
       </div>

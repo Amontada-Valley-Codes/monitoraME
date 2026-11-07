@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { demoPlans } from './demo-plans';
+import { PRESENTATION_PAYMENT_MODE } from './presentation-mode';
 import { hasEntitlement } from './profiles';
 import { SubscriptionApiError, subscriptionsApi } from './subscriptions-api';
 import type { Entitlement, PlansCatalog } from './types';
@@ -13,6 +14,7 @@ export function usePlans() {
   return useQuery<PlansCatalog>({
     queryKey: ['subscriptions', 'plans'],
     queryFn: async () => {
+      if (PRESENTATION_PAYMENT_MODE) return { plans: demoPlans, source: 'presentation' };
       try {
         return { plans: await subscriptionsApi.listPlans(), source: 'api' };
       } catch (error) {

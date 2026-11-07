@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, BarChart3, Layers3, Search, TrendingUp, UsersRound } from "lucide-react";
 import { testeContent as c } from "./content";
 import { MunicipalitySearch } from "./municipality-search";
+import { MunicipalPreviewSection } from "./municipal-preview";
 import { LandingLeadCta } from "./landing-lead-cta";
 import { Header } from "@/components/header";
 import { LandingFaq } from "@/components/landing/landing-faq";
@@ -57,6 +59,11 @@ export function Landing() {
           </div>
 
         </section>
+
+        {/* Prévia pública do município escolhido no hero */}
+        <Suspense fallback={null}>
+          <MunicipalPreviewSection />
+        </Suspense>
 
         {/* Seção Sobre */}
         <section className="landing-section landing-about" id="sobre" aria-labelledby="landing-about-title">

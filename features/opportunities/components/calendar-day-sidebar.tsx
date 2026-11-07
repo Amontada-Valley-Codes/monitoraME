@@ -245,14 +245,14 @@ function EventCard({ event, onSelect }: { event: CalendarOpportunityEvent; onSel
         'calendar-event-card group h-auto w-full justify-start gap-2.5 whitespace-normal rounded-xl px-2.5 py-2 text-left transition-[border-color,background-color,transform,box-shadow] duration-150',
         isDeadline
           ? 'border-destructive/25 bg-destructive/8 hover:bg-destructive/12'
-          : 'border-primary/25 bg-primary/8 hover:bg-primary/12',
+          : 'border-brand/25 bg-brand/8 hover:bg-brand/12',
       )}
     >
       <span className={cn(
         'grid size-7 shrink-0 place-items-center rounded-full',
         isDeadline
           ? 'bg-destructive/15 text-destructive'
-          : 'bg-primary/15 text-primary',
+          : 'bg-brand/15 text-brand',
       )}>
         {isDeadline ? <FileClock className="size-3" aria-hidden /> : <PlayCircle className="size-3" aria-hidden />}
       </span>
@@ -262,7 +262,7 @@ function EventCard({ event, onSelect }: { event: CalendarOpportunityEvent; onSel
         </span>
         <span className={cn(
           'mt-0.5 block truncate text-[11px] font-medium tabular-nums',
-          isDeadline ? 'text-destructive' : 'text-primary',
+          isDeadline ? 'text-destructive' : 'text-brand',
         )}>
           {time ? `${eventLabel} · ${time}` : eventLabel}
         </span>

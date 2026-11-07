@@ -11,7 +11,7 @@ export function OpportunityFeedHeader() {
         <nav className="flex min-w-0 flex-1 self-stretch text-sm font-medium" aria-label="Filtros do feed">
           <Button variant="ghost" className="relative h-auto flex-1 rounded-none px-2 py-3 text-foreground">
             Para Você
-            <span className="absolute bottom-0 left-1/2 h-0.5 w-12 -translate-x-1/2 rounded-full bg-primary" />
+            <span className="absolute bottom-0 left-1/2 h-0.5 w-12 -translate-x-1/2 rounded-full bg-brand" />
           </Button>
 
           <Button variant="ghost" className="h-auto flex-1 rounded-none px-2 py-3 text-muted-foreground">

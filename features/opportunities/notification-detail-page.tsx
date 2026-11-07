@@ -53,7 +53,7 @@ export function NotificationDetailPage({ notification }: { notification: Notific
           </div>
           <h1 className="mt-4 max-w-5xl text-2xl font-semibold tracking-tight sm:text-3xl">{notification.title}</h1>
           <div className="mt-5 flex items-start gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><BellRing className="size-5" /></span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand"><BellRing className="size-5" /></span>
             <div>
               <p className="text-sm font-semibold">MonitoraME</p>
               <p className="text-xs text-muted-foreground">Alerta gerado para {companyDemoFixture.company.tradeName}</p>
@@ -66,7 +66,7 @@ export function NotificationDetailPage({ notification }: { notification: Notific
           <main className="min-w-0">
           <section className="overflow-hidden rounded-xl border bg-card" aria-labelledby="notification-summary-title">
             <div className="flex items-start gap-4 p-5 sm:p-6">
-              <span className={cn('grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground', notification.severity === 'critical' && 'bg-destructive/10 text-destructive')}>
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand">
                 {notification.severity === 'critical' ? <CircleAlert className="size-5" /> : <Target className="size-5" />}
               </span>
               <div>
@@ -99,7 +99,7 @@ export function NotificationDetailPage({ notification }: { notification: Notific
 
           {notification.type === 'document_expiry' && (
             <section className="mt-8 rounded-xl border bg-card p-5">
-              <div className="flex items-start gap-3"><FileText className="mt-0.5 size-5 text-primary" /><div><h2 className="font-semibold">Documento monitorado</h2><p className="mt-1 text-sm text-muted-foreground">Certidão Federal · vencimento em 20 de outubro de 2026</p></div></div>
+              <div className="flex items-start gap-3"><FileText className="mt-0.5 size-5 text-brand" /><div><h2 className="font-semibold">Documento monitorado</h2><p className="mt-1 text-sm text-muted-foreground">Certidão Federal · vencimento em 20 de outubro de 2026</p></div></div>
             </section>
           )}
 
@@ -135,10 +135,10 @@ function SummaryDetail({ label, value }: { label: string; value: string }) {
 
 function RelatedOpportunity({ opportunity }: { opportunity: Opportunity }) {
   return (
-    <Link href={`/oportunidades/${opportunity.id}`} className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-4 rounded-xl border bg-card p-4 outline-none hover:border-primary/30 hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:p-5">
-      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Building2 className="size-4" /></span>
+    <Link href={`/oportunidades/${opportunity.id}`} className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-4 rounded-xl border bg-card p-4 outline-none hover:border-brand/30 hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:p-5">
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand"><Building2 className="size-4" /></span>
       <span className="min-w-0 flex-1">
-        <span className="block font-medium leading-snug group-hover:text-primary">{opportunity.title}</span>
+        <span className="block font-medium leading-snug group-hover:text-brand">{opportunity.title}</span>
         <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1"><Building2 className="size-3" />{opportunity.organization}</span>
           <span className="inline-flex items-center gap-1"><MapPin className="size-3" />{opportunity.city}/{opportunity.state}</span>

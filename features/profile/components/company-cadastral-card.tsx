@@ -5,7 +5,7 @@ import { CompanyProfileEntity } from "../domain/types";
 export function CompanyCadastralCard({ profile }: { profile: CompanyProfileEntity }) {
   return (
     <Card className="gap-5 overflow-hidden pt-0 shadow-none rounded-lg">
-      <div className="h-1 bg-primary rounded-lg" aria-hidden="true" />
+      <div className="h-1 bg-brand rounded-lg" aria-hidden="true" />
       <CardHeader className="px-5 sm:px-6">
         <div className="flex items-start gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground">
@@ -28,11 +28,11 @@ export function CompanyCadastralCard({ profile }: { profile: CompanyProfileEntit
 
         <div className="mt-5 grid gap-3 border-t pt-5 sm:grid-cols-2">
           <a href={`mailto:${profile.contato}`} className="flex min-w-0 items-center gap-3 rounded-lg bg-muted/60 p-3 text-sm transition-colors hover:bg-muted">
-            <Mail className="size-4 shrink-0 text-primary" />
+            <Mail className="size-4 shrink-0 text-brand" />
             <span className="truncate">{profile.contato}</span>
           </a>
           <a href={`tel:${profile.telefone.replace(/\D/g, '')}`} className="flex items-center gap-3 rounded-lg bg-muted/60 p-3 text-sm transition-colors hover:bg-muted">
-            <Phone className="size-4 shrink-0 text-primary" />
+            <Phone className="size-4 shrink-0 text-brand" />
             <span>{profile.telefone}</span>
           </a>
         </div>
