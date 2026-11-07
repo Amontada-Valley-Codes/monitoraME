@@ -8,7 +8,7 @@ import { CompanyProfileEntity } from "../domain/types";
 export function CompanyAccessCard({ profile }: { profile: CompanyProfileEntity }) {
   return (
     <Card className="gap-5 overflow-hidden pt-0 shadow-none rounded-lg">
-      <div className="h-1 bg-primary" aria-hidden="true" />
+      <div className="h-1 bg-brand" aria-hidden="true" />
       <CardHeader className="px-5 sm:px-6">
         <div className="flex items-start gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground">
@@ -31,7 +31,7 @@ export function CompanyAccessCard({ profile }: { profile: CompanyProfileEntity }
 
         <div className="flex items-center justify-between gap-4 border-y py-4">
           <div className="flex items-center gap-3">
-            <CreditCard className="size-4 text-primary" />
+            <CreditCard className="size-4 text-brand" />
             <div>
               <p className="text-xs text-muted-foreground">Plano demonstrado</p>
               <p className="mt-0.5 font-semibold">{profile.plano}</p>

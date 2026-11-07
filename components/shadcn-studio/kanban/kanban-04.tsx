@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { Bookmark, CalendarClock, CircleDollarSign, GripVertical, MapPin } from 'lucide-react'
+import { Bookmark, CalendarClock, CircleDollarSign, Columns3, GripVertical, List, MapPin } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -25,11 +25,12 @@ import {
 import { subscribeToSavedOpportunities, useSavedOpportunitiesStore } from '@/features/opportunities/use-saved-opportunities-store'
 import type { Opportunity } from '@/features/opportunities/types'
 import { KanbanOpportunityPreview } from '@/features/opportunities/components/kanban-opportunity-preview'
+import { OpportunityListDetails } from '@/features/opportunities/components/opportunity-list-details'
 
 const stageMeta: Record<OpportunityStage, { title: string; description: string; dot: string }> = {
-  saved: { title: 'Editais salvos', description: 'Novas oportunidades', dot: 'bg-blue-500' },
-  preparing: { title: 'Em preparação', description: 'Documentos e proposta', dot: 'bg-amber-500' },
-  submitted: { title: 'Proposta enviada', description: 'Acompanhar resultado', dot: 'bg-emerald-500' },
+  saved: { title: 'Editais salvos', description: 'Novas oportunidades', dot: 'bg-brand' },
+  preparing: { title: 'Em preparação', description: 'Documentos e proposta', dot: 'bg-warning' },
+  submitted: { title: 'Proposta enviada', description: 'Acompanhar resultado', dot: 'bg-success' },
 }
 
 function OpportunityCard({ opportunity, overlay = false, onOpen }: { opportunity: Opportunity; overlay?: boolean; onOpen?: (opportunity: Opportunity) => void }) {
@@ -37,7 +38,7 @@ function OpportunityCard({ opportunity, overlay = false, onOpen }: { opportunity
   const date = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(opportunity.openingDate))
 
   const content = (
-    <article className={cn('relative rounded-lg border bg-card p-2 shadow-xs transition-[border-color,box-shadow] focus-within:border-primary/30 sm:rounded-xl sm:p-4', !overlay && 'hover:shadow-sm')}>
+    <article className={cn('relative rounded-lg border bg-card p-2 shadow-xs transition-[border-color,box-shadow] focus-within:border-brand/30 sm:rounded-xl sm:p-4', !overlay && 'hover:shadow-sm')}>
       <div className="flex items-start justify-between gap-2 sm:gap-3">
         <Badge variant="outline" className="h-5 max-w-[80%] truncate px-1.5 text-[9px] sm:h-auto sm:px-2 sm:text-xs">{opportunity.modality}</Badge>
         {!overlay && (
@@ -102,6 +103,8 @@ function StageColumn({ stage, opportunities, overlay = false, onOpen }: { stage:
 export default function SavedOpportunitiesKanban() {
   const { pipeline, revision, hydrated: loaded } = useSavedOpportunitiesStore()
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedListId, setSelectedListId] = useState<string | null>(null)
+  const [view, setView] = useState<'list' | 'kanban'>('kanban')
 
   function updatePipeline(next: Record<string, Opportunity[]>) {
     const typed = next as OpportunityPipeline
@@ -116,13 +119,20 @@ export default function SavedOpportunitiesKanban() {
     () => Object.values(pipeline).flat().find((item) => item.id === selectedId) ?? null,
     [pipeline, selectedId],
   )
+  const selectedListOpportunity = useMemo(
+    () => Object.values(pipeline).flat().find((item) => item.id === selectedListId) ?? null,
+    [pipeline, selectedListId],
+  )
   useEffect(() => subscribeToSavedOpportunities(() => {
-    if (selectedId && !readAllSavedOpportunities().some((item) => item.id === selectedId)) {
-      setSelectedId(null)
-    }
-  }), [selectedId])
+    const savedIds = new Set(readAllSavedOpportunities().map((item) => item.id))
+    if (selectedId && !savedIds.has(selectedId)) setSelectedId(null)
+    if (selectedListId && !savedIds.has(selectedListId)) setSelectedListId(null)
+  }), [selectedId, selectedListId])
   const selectedStage = selectedId
     ? (Object.entries(pipeline).find(([, items]) => items.some((item) => item.id === selectedId))?.[0] as OpportunityStage | undefined)
+    : undefined
+  const selectedListStage = selectedListId
+    ? (Object.entries(pipeline).find(([, items]) => items.some((item) => item.id === selectedListId))?.[0] as OpportunityStage | undefined)
     : undefined
 
   const total = Object.values(pipeline).flat().length
@@ -141,26 +151,91 @@ export default function SavedOpportunitiesKanban() {
 
   return (
     <>
-      <Kanban value={pipeline} onValueChange={updatePipeline} getItemValue={(item) => item.id} className="saved-kanban snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-4">
-        <KanbanBoard className="saved-kanban-board grid w-max grid-flow-col gap-2 sm:min-w-216 sm:w-auto sm:grid-flow-row sm:grid-cols-3 sm:gap-3">
-          {(Object.entries(pipeline) as [OpportunityStage, Opportunity[]][]).map(([stage, opportunities]) => (
-            <StageColumn key={stage} stage={stage} opportunities={opportunities} onOpen={(opportunity) => setSelectedId(opportunity.id)} />
-          ))}
-        </KanbanBoard>
-        <KanbanOverlay>
-          {({ value, variant }) => {
-            if (variant === 'column') return <StageColumn stage={String(value) as OpportunityStage} opportunities={pipeline[String(value) as OpportunityStage]} overlay />
-            const opportunity = Object.values(pipeline).flat().find((item) => item.id === String(value))
-            return opportunity ? <OpportunityCard opportunity={opportunity} overlay /> : null
-          }}
-        </KanbanOverlay>
-      </Kanban>
+      <div className="mb-3 flex justify-end">
+        <div className="inline-flex rounded-lg border bg-background p-0.5" role="group" aria-label="Visualização das oportunidades salvas">
+          <Button type="button" size="sm" className="h-8 min-h-8! gap-1.5 px-2.5" variant={view === 'list' ? 'secondary' : 'ghost'} aria-pressed={view === 'list'} onClick={() => setView('list')}>
+            <List className="size-4" aria-hidden="true" />
+            Lista
+          </Button>
+          <Button type="button" size="sm" className="h-8 min-h-8! gap-1.5 px-2.5" variant={view === 'kanban' ? 'secondary' : 'ghost'} aria-pressed={view === 'kanban'} onClick={() => setView('kanban')}>
+            <Columns3 className="size-4" aria-hidden="true" />
+            Kanban
+          </Button>
+        </div>
+      </div>
+      {view === 'list' ? (
+        <OpportunityList pipeline={pipeline} onOpen={(opportunity) => setSelectedListId(opportunity.id)} />
+      ) : (
+        <Kanban value={pipeline} onValueChange={updatePipeline} getItemValue={(item) => item.id} className="saved-kanban snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-4">
+          <KanbanBoard className="saved-kanban-board grid w-max grid-flow-col gap-2 sm:min-w-216 sm:w-auto sm:grid-flow-row sm:grid-cols-3 sm:gap-3">
+            {(Object.entries(pipeline) as [OpportunityStage, Opportunity[]][]).map(([stage, opportunities]) => (
+              <StageColumn key={stage} stage={stage} opportunities={opportunities} onOpen={(opportunity) => setSelectedId(opportunity.id)} />
+            ))}
+          </KanbanBoard>
+          <KanbanOverlay>
+            {({ value, variant }) => {
+              if (variant === 'column') return <StageColumn stage={String(value) as OpportunityStage} opportunities={pipeline[String(value) as OpportunityStage]} overlay />
+              const opportunity = Object.values(pipeline).flat().find((item) => item.id === String(value))
+              return opportunity ? <OpportunityCard opportunity={opportunity} overlay /> : null
+            }}
+          </KanbanOverlay>
+        </Kanban>
+      )}
       <KanbanOpportunityPreview
         opportunity={selectedOpportunity}
         stage={selectedStage}
         onClose={() => setSelectedId(null)}
         onStageChange={(stage) => selectedId && moveOpportunity(selectedId, stage)}
       />
+      <OpportunityListDetails
+        opportunity={selectedListOpportunity}
+        stage={selectedListStage}
+        onClose={() => setSelectedListId(null)}
+        onStageChange={(stage) => selectedListId && moveOpportunity(selectedListId, stage)}
+      />
     </>
+  )
+}
+
+function OpportunityList({ pipeline, onOpen }: { pipeline: OpportunityPipeline; onOpen: (opportunity: Opportunity) => void }) {
+  return (
+    <div className="overflow-hidden rounded-xl border bg-card">
+      {(Object.entries(pipeline) as [OpportunityStage, Opportunity[]][]).map(([stage, opportunities]) => {
+        const meta = stageMeta[stage]
+        return (
+          <section key={stage} aria-labelledby={`saved-opportunities-${stage}`}>
+            <header className="flex items-center gap-2 border-b bg-muted/40 px-3 py-2.5 sm:px-4">
+              <span className={cn('size-2 shrink-0 rounded-full', meta.dot)} aria-hidden="true" />
+              <h2 id={`saved-opportunities-${stage}`} className="text-sm font-semibold">{meta.title}</h2>
+              <Badge variant="secondary" className="ml-1 tabular-nums">{opportunities.length}</Badge>
+            </header>
+            {opportunities.length ? (
+              <ul className="divide-y">
+                {opportunities.map((opportunity) => {
+                  const date = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' }).format(new Date(opportunity.openingDate))
+                  return (
+                    <li key={opportunity.id}>
+                      <button type="button" onClick={() => onOpen(opportunity)} className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-3 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:grid-cols-[minmax(0,1fr)_10rem_7rem] sm:px-4">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <Bookmark className="size-4 shrink-0 text-brand" aria-hidden="true" />
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-medium">{opportunity.title}</span>
+                            <span className="mt-0.5 block truncate text-xs text-muted-foreground">{opportunity.organization} · {opportunity.city}/{opportunity.state}</span>
+                          </span>
+                        </span>
+                        <Badge variant="outline" className="hidden max-w-40 truncate font-normal sm:inline-flex">{opportunity.modality}</Badge>
+                        <time dateTime={opportunity.openingDate} className="col-start-2 row-start-1 text-xs tabular-nums text-muted-foreground sm:col-auto sm:row-auto">{date}</time>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            ) : (
+              <p className="px-4 py-3 text-sm text-muted-foreground">Nenhuma oportunidade nesta etapa.</p>
+            )}
+          </section>
+        )
+      })}
+    </div>
   )
 }

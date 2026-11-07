@@ -118,7 +118,7 @@ export function PortfolioBoard({ entries, members, pendingIds, today, onOpen }: 
                   onClick={() => onOpen(entry)}
                   variant="outline"
                   className={cn(
-                    'h-auto w-full flex-col items-stretch whitespace-normal rounded-lg bg-card p-3 text-left shadow-xs hover:border-primary/40 hover:bg-card',
+                    'h-auto w-full flex-col items-stretch whitespace-normal rounded-lg bg-card p-3 text-left shadow-xs hover:border-brand/40 hover:bg-card',
                     isOfficiallyInterrupted(entry.opportunity.status) && 'border-warning/40',
                     pendingIds.has(entry.id) && 'opacity-60',
                   )}

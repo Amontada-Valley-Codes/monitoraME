@@ -11,7 +11,7 @@ export function ProfileHeader({ profile }: { profile: CompanyProfileEntity }) {
 
   return (
     <header className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-      <div className="h-1.5 bg-primary" />
+      <div className="h-1.5 bg-brand" />
       <div className="p-5 sm:p-6">
         <div className="mb-5 flex items-center justify-between">
           <Button
@@ -23,13 +23,13 @@ export function ProfileHeader({ profile }: { profile: CompanyProfileEntity }) {
             <ArrowLeft className="mr-1 size-4" />
             Voltar
           </Button>
-          <Badge variant="outline" className="border-primary/20 bg-primary/[0.06] text-primary">
+          <Badge variant="outline" className="border-brand/20 bg-brand/[0.06] text-brand">
             Perfil empresarial
           </Badge>
         </div>
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-          <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
+          <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand text-brand-ink shadow-sm">
             <Building2 className="size-6" />
           </div>
           <div className="min-w-0 flex-1">
