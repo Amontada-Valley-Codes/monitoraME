@@ -7,14 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TCE_MUNICIPALITIES } from "@/features/analytics/pipeline/municipalities";
+import { municipalityLabel } from "@/features/landing/municipal-preview/model";
 import { testeContent as c } from "./content";
+import { MUNICIPAL_PREVIEW_PARAM, MUNICIPAL_PREVIEW_SECTION_ID } from "./municipal-preview";
 
-const connectorWords = new Set(["DA", "DAS", "DE", "DO", "DOS", "E"]);
 const municipalities = TCE_MUNICIPALITIES.map((municipality) => ({
   ...municipality,
-  label: municipality.name.split(" ").map((word, index) =>
-    index > 0 && connectorWords.has(word) ? word.toLowerCase() : `${word.charAt(0)}${word.slice(1).toLowerCase()}`,
-  ).join(" "),
+  label: municipalityLabel(municipality.name),
 }));
 
 export function MunicipalitySearch() {
@@ -32,13 +31,12 @@ export function MunicipalitySearch() {
       return;
     }
     setError("");
-    const year = String(new Date().getFullYear());
-    const params = new URLSearchParams({
-      municipality_tce_code: selected.code,
-      start_date: `${year}-01-01`,
-      end_date: `${year}-12-31`,
-    });
-    router.push(`/analitico/municipios?${params.toString()}`);
+    // The public preview opens on the landing page; the full analytics stays
+    // behind the lead gate via the preview CTA.
+    const params = new URLSearchParams({ [MUNICIPAL_PREVIEW_PARAM]: selected.code });
+    router.replace(`/?${params.toString()}`, { scroll: false });
+    // Same municipality again: the URL does not change, so scroll explicitly.
+    document.getElementById(MUNICIPAL_PREVIEW_SECTION_ID)?.scrollIntoView({ block: "start" });
   }
 
   return <form className="landing-municipality-form" onSubmit={submit} noValidate>
