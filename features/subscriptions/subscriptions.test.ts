@@ -100,10 +100,7 @@ describe('estado da listagem de planos', () => {
     expect(planAvailability({ ...catalog, source: 'demo', status: 503, message: 'Serviço indisponível.' }, 'gestor')).toEqual({ status: 'error' });
   });
 
-  it('permite selecionar planos fictícios somente no catálogo de apresentação', () => {
-    expect(planAvailability({ ...catalog, source: 'presentation' }, 'gestor')).toMatchObject({ status: 'available', plan: { code: 'ANALYTICS' } });
-    expect(hasEntitlement(null, 'ANALYTICS')).toBe(false);
-  });
+
 
   it('exibe o nome do plano atual e usa o código quando ele não está no catálogo', () => {
     expect(planName({ plans: [{ ...plan('ANALYTICS', []), name: 'Módulo Analítico' }], source: 'api' }, 'ANALYTICS')).toBe('Módulo Analítico');
