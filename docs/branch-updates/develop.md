@@ -262,3 +262,35 @@ Os títulos renderizados pelo cabeçalho compartilhado mantêm a aparência e a 
 ### Como demonstrar
 
 Abrir as seções de Municípios, Análise territorial, Comparar resultados, Despesas, Metodologia e Metas. Alternar entre temas claro/escuro e cores de destaque no menu do usuário e conferir títulos, ícones de filtro e ícones ilustrativos.
+
+## 9 de novembro de 2026 — Checkout de assinatura com Stripe em modo teste
+
+### Contexto e problema
+
+A tela de assinatura tinha um modo de apresentação controlado por `NEXT_PUBLIC_PRESENTATION_PAYMENT_MODE`. Ele substituía o catálogo oficial por planos fictícios, oferecia um botão que simulava o pagamento e mostrava um retorno de sucesso sem criar checkout no Stripe. Essa jornada impedia validar o checkout usando as credenciais de teste do Stripe.
+
+### Solução e decisões técnicas
+
+O seletor de modo de apresentação e seus caminhos de pagamento simulado foram removidos. A listagem de planos agora sempre consulta a API; se ela falhar, a interface não inventa planos nem permite contratar com valores locais. Com a API e as chaves Stripe de teste configuradas, a jornada utiliza o `PaymentElement`, cria o checkout no backend e aguarda a confirmação do webhook para liberar permissões.
+
+### Arquivos afetados
+
+- `features/subscriptions/use-subscription.ts` — remove o desvio de apresentação e deixa a lista vazia quando a API falha;
+- `features/subscriptions/components/payment-page.tsx` — retira o checkout fictício e mantém o checkout Stripe;
+- `features/subscriptions/components/profile-choice.tsx` — remove o aviso e o CTA de simulação;
+- `features/subscriptions/components/return-page.tsx` — remove o estado de sucesso simulado;
+- `features/subscriptions/types.ts` e `features/subscriptions/subscriptions.test.ts` — retiram o catálogo e o cenário de apresentação;
+- `features/subscriptions/presentation-mode.ts` e `features/subscriptions/demo-plans.ts` — removidos;
+- `docs/branch-updates/develop.md` — registra esta atualização.
+
+### Comportamento esperado
+
+Os planos e preços exibidos vêm da API. O botão de assinatura inicia o fluxo real de checkout do Stripe, que pode usar chaves de teste no ambiente correspondente. Um redirecionamento do navegador não concede acesso: a tela de retorno continua consultando a assinatura confirmada pelo backend.
+
+### Validações e limitações
+
+A busca global nos arquivos de código não encontrou referências restantes ao modo `PRESENTATION_PAYMENT_MODE`, ao retorno `simulated` nem ao catálogo `presentation`. `npm.cmd run lint -- --no-cache features/subscriptions`, `npm.cmd run build` e `git diff --check` passaram. Testes automatizados, integração com Stripe de teste e confirmação real via webhook não foram executados nesta atualização.
+
+### Como demonstrar
+
+Configure a chave pública Stripe de teste no frontend, credenciais de teste e preços de teste no backend, além do webhook de teste necessário para atualizar a assinatura. Carregue os planos pela API, selecione um perfil elegível, use um cartão de teste Stripe e confira que o acesso só aparece após o webhook confirmar a assinatura.

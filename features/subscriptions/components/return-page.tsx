@@ -9,14 +9,13 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { notifySessionChanged } from '@/shared/auth/session-context';
 import { hasEntitlement, profileForPlanCode, SUBSCRIPTION_PROFILES } from '../profiles';
-import { PRESENTATION_PAYMENT_MODE } from '../presentation-mode';
 import { clearCheckoutIdempotencyKey, SubscriptionApiError, subscriptionsApi } from '../subscriptions-api';
 import { SUBSCRIPTION_QUERY_KEY } from '../use-subscription';
 
 const POLL_INTERVAL_MS = 2_000;
 const MAX_ATTEMPTS = 15;
 
-type ViewState = 'confirming' | 'confirmed' | 'simulated' | 'pending' | 'failed' | 'error';
+type ViewState = 'confirming' | 'confirmed' | 'pending' | 'failed' | 'error';
 
 /**
  * Retorno do pagamento. O redirecionamento do Stripe não libera acesso: a tela consulta a assinatura
@@ -28,7 +27,7 @@ export function ReturnPage() {
   const redirectStatus = searchParams.get('redirect_status');
   const profile = profileForPlanCode(planCode);
   const queryClient = useQueryClient();
-  const [state, setState] = useState<ViewState>(!profile ? 'error' : PRESENTATION_PAYMENT_MODE ? redirectStatus === 'simulated' ? 'simulated' : 'error' : redirectStatus === 'failed' ? 'failed' : 'confirming');
+  const [state, setState] = useState<ViewState>(!profile ? 'error' : redirectStatus === 'failed' ? 'failed' : 'confirming');
   const [message, setMessage] = useState<string | null>(null);
   const attempts = useRef(0);
 
@@ -53,7 +52,7 @@ export function ReturnPage() {
   }, [planCode, profile, queryClient]);
 
   useEffect(() => {
-    if (state !== 'confirming' || PRESENTATION_PAYMENT_MODE) return;
+    if (state !== 'confirming') return;
     const timer = setTimeout(() => void check(), attempts.current === 0 ? 0 : POLL_INTERVAL_MS);
     return () => clearTimeout(timer);
   }, [check, state]);
@@ -69,14 +68,7 @@ export function ReturnPage() {
 
   return (
     <Card className="mx-auto w-full max-w-md p-8 text-center" aria-live="polite">
-      {state === 'simulated' && config ? (
-        <>
-          <CheckCircle2 className="mx-auto mb-4 size-8 text-success" aria-hidden />
-          <h1 className="text-xl font-semibold">Pagamento simulado concluído</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Esta foi uma demonstração do fluxo de assinatura. Nenhuma cobrança ou assinatura real foi criada, e o acesso a áreas restritas continua sujeito às permissões da conta.</p>
-          <Button asChild className="mt-6 w-full"><Link href={config.modulePath}>Conhecer o {config.module} <ArrowRight /></Link></Button>
-        </>
-      ) : state === 'confirming' ? (
+      {state === 'confirming' ? (
         <>
           <Loader2 className="mx-auto mb-4 size-8 animate-spin text-primary" aria-hidden />
           <h1 className="text-xl font-semibold">Confirmando o pagamento...</h1>

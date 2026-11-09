@@ -11,7 +11,6 @@ import { formatCents } from '@/features/admin/billing/schemas';
 import { LOGIN_PATH } from '@/shared/auth/config';
 import { saveReturnTo } from '@/shared/auth/return-to';
 import { planAvailability, planName, SUBSCRIPTION_PROFILES, type SubscriptionProfile } from '../profiles';
-import { PRESENTATION_PAYMENT_MODE } from '../presentation-mode';
 import { usePlans, useSubscription } from '../use-subscription';
 
 const CHOICE_PATH = '/assinatura';
@@ -38,13 +37,6 @@ export function ProfileChoice() {
         <h1 id="profile-choice-title" className="text-3xl font-bold tracking-tight md:text-4xl">Como você vai usar o MonitoraME?</h1>
         <p className="text-sm leading-6 text-muted-foreground md:text-base">Escolha o perfil da sua conta. Ele define o módulo liberado após a confirmação do pagamento.</p>
       </div>
-      {PRESENTATION_PAYMENT_MODE && (
-        <Alert className="mx-auto mt-6 max-w-2xl">
-          <AlertCircle />
-          <AlertTitle>Apresentação: pagamento simulado</AlertTitle>
-          <AlertDescription>Os valores são ilustrativos. Nenhuma cobrança ou assinatura real será criada.</AlertDescription>
-        </Alert>
-      )}
       {subscription && (
         <p className="mx-auto mt-6 flex w-fit items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm" role="status">
           <CheckCircle2 className="size-4 text-success" aria-hidden />
@@ -79,10 +71,8 @@ export function ProfileChoice() {
           const ModuleIcon = MODULE_ICONS[profile];
           const availability = planAvailability(plans.data, profile);
           const active = can(config.entitlement);
-          const step = PRESENTATION_PAYMENT_MODE && profile === 'empresa'
-            ? { href: '/assinatura/pagamento?perfil=empresa', label: 'Simular pagamento', hint: 'Demonstração sem cobrança ou cadastro de empresa.' }
-            : nextStep[profile];
-          const canContinue = availability.status === 'available' && (PRESENTATION_PAYMENT_MODE || !isLoading);
+          const step = nextStep[profile];
+          const canContinue = availability.status === 'available' && !isLoading;
 
           return (
             <Card key={profile} className="flex flex-col gap-5 p-6">
