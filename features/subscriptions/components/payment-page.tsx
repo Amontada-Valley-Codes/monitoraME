@@ -7,7 +7,6 @@ import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-
 import type { StripeElementsOptions } from '@stripe/stripe-js';
 import { AlertCircle, ArrowLeft, CalendarDays, Info, Loader2, LockKeyhole, RefreshCw, Users } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -59,7 +58,7 @@ export function PaymentPage() {
         <Link href="/assinatura"><ArrowLeft />Escolha de perfil</Link>
       </Button>
       {unavailable ? (
-        <PaymentLayout profile={profile} plan={plan} price={price} demo={Boolean(demo)} notice={unavailable} />
+        <PaymentLayout profile={profile} plan={plan} price={price} notice={unavailable} />
       ) : (
         <StripePayment profile={profile} plan={plan} price={price} />
       )}
@@ -157,7 +156,6 @@ type PaymentLayoutProps = {
   profile: SubscriptionProfile;
   plan: SubscriptionPlan;
   price: SubscriptionPrice;
-  demo?: boolean;
   notice?: string;
   error?: string | null;
   errorAction?: ReactNode;
@@ -166,7 +164,7 @@ type PaymentLayoutProps = {
 };
 
 /** Layout da cobrança: dados de pagamento à esquerda e resumo com o valor cobrado à direita. */
-function PaymentLayout({ profile, plan, price, demo, notice, error, errorAction, submit, children }: PaymentLayoutProps) {
+function PaymentLayout({ profile, plan, price, notice, error, errorAction, submit, children }: PaymentLayoutProps) {
   const config = SUBSCRIPTION_PROFILES[profile];
   const cycle = price.interval === 'year' ? 'ano' : 'mês';
 
@@ -176,7 +174,6 @@ function PaymentLayout({ profile, plan, price, demo, notice, error, errorAction,
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 id="payment-title" className="text-2xl font-bold tracking-tight">Assinar {plan.name}</h1>
-            {demo && <Badge variant="outline">Dados demonstrativos</Badge>}
           </div>
           <p className="text-sm text-muted-foreground">{plan.description}</p>
         </div>
@@ -186,7 +183,9 @@ function PaymentLayout({ profile, plan, price, demo, notice, error, errorAction,
           <div className="rounded-lg border bg-muted/30 p-4 text-sm">
             <p className="font-medium">Conta conectada · {config.label}</p>
             <p className="mt-1 text-muted-foreground">
-              {profile === 'empresa' ? 'A cobrança fica vinculada à empresa cadastrada na sua conta.' : 'A cobrança fica vinculada à sua conta de gestor público.'}
+              {profile === 'empresa'
+                  ? 'A cobrança fica vinculada à empresa cadastrada na sua conta.'
+                  : 'A cobrança fica vinculada à sua conta de gestor público.'}
             </p>
           </div>
         </div>
@@ -251,8 +250,8 @@ function SummaryRow({ icon, label, value }: { icon: ReactNode; label: string; va
 function PaymentSkeleton() {
   return (
     <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]" role="status" aria-label="Carregando pagamento">
-      <Skeleton className="h-[30rem] rounded-xl" />
-      <Skeleton className="h-[30rem] rounded-xl" />
+      <Skeleton className="h-120 rounded-xl" />
+      <Skeleton className="h-120 rounded-xl" />
     </div>
   );
 }

@@ -106,9 +106,11 @@ export default function Dashboard() {
             <OverviewDistribution params={params} />
           </div>
 
-          <div className="analytics-overview-grid analytics-overview-grid-featured analytics-overview-secondary-grid">
+          <div className={`analytics-overview-grid analytics-overview-grid-featured analytics-overview-secondary-grid${view.municipalityRanking.length === 0 ? ' analytics-overview-secondary-grid-full' : ''}`}>
             <OverviewExpenses params={params} />
-            <OverviewMunicipalityRanking items={view.municipalityRanking} />
+            {view.municipalityRanking.length > 0 && (
+              <OverviewMunicipalityRanking items={view.municipalityRanking} />
+            )}
           </div>
         </>
       )}

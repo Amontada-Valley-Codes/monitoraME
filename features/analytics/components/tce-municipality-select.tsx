@@ -57,7 +57,7 @@ export function TceMunicipalitySelect({
           <span className="flex min-w-0 items-center gap-2">
             <MapPin className="analytics-section-icon size-4 shrink-0" />
             <span className="truncate">
-              {selected ? `${selected.name}` : 'Todos os municípios'}
+              {selected ? selected.name : 'Selecione um município'}
             </span>
           </span>
           <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
@@ -66,7 +66,7 @@ export function TceMunicipalitySelect({
       <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
         <Command>
           <CommandInput placeholder="Pesquisar por nome ou código..." />
-          <CommandList>
+          <CommandList data-native-scroll data-lenis-prevent>
             <CommandEmpty>Município não encontrado.</CommandEmpty>
             <CommandGroup>
               <CommandItem value="todos os municipios" onSelect={() => select(undefined)}>

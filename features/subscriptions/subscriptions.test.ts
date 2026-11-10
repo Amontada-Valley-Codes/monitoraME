@@ -100,6 +100,8 @@ describe('estado da listagem de planos', () => {
     expect(planAvailability({ ...catalog, source: 'demo', status: 503, message: 'Serviço indisponível.' }, 'gestor')).toEqual({ status: 'error' });
   });
 
+
+
   it('exibe o nome do plano atual e usa o código quando ele não está no catálogo', () => {
     expect(planName({ plans: [{ ...plan('ANALYTICS', []), name: 'Módulo Analítico' }], source: 'api' }, 'ANALYTICS')).toBe('Módulo Analítico');
     expect(planName(catalog, 'BUNDLE')).toBe('BUNDLE');

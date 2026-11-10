@@ -24,9 +24,10 @@ export type SubscriptionPlan = {
   prices: SubscriptionPrice[];
 };
 
-/** Catálogo exibido na interface: `demo` indica que a API falhou e os planos são só demonstrativos, sem contratação. */
+/** Catálogo da API; `demo` sinaliza falha e não contém preços de contratação. */
 export type PlansCatalog =
   | { plans: SubscriptionPlan[]; source: 'api' }
+
   | { plans: SubscriptionPlan[]; source: 'demo'; status: number; message: string };
 
 /** POST /subscriptions/checkout — o status inicial é sempre PENDING; quem ativa a assinatura é o webhook. */
