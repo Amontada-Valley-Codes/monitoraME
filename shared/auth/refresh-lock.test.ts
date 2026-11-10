@@ -15,6 +15,10 @@ describe('refresh entre abas', () => {
     await Promise.all([refreshSessionAcrossTabs(), refreshSessionAcrossTabs()]);
     expect(request).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledWith('/api/session/refresh', { method: 'POST', cache: 'no-store' });
+    expect(fetchMock).toHaveBeenCalledWith('/api/session/refresh', {
+      method: 'POST',
+      cache: 'no-store',
+      headers: { 'X-Force-Refresh': 'true' },
+    });
   });
 });

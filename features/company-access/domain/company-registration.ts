@@ -1,20 +1,22 @@
 import { z } from 'zod';
 import { isValidCnpj, normalizeCnpj } from './cnpj';
+import { IBGE_UF_PREFIXES } from './ibge';
 
 /** Porte conforme o DTO vigente de POST /companies. */
-export type RegistrationCompanySize = 'MEI' | 'ME' | 'EEP' | 'GOV';
+export type RegistrationCompanySize = 'MEI' | 'ME' | 'EPP' | 'DEMAIS';
 
 export const companySizeOptions: { value: RegistrationCompanySize; label: string }[] = [
   { value: 'MEI', label: 'Microempreendedor individual — MEI' },
   { value: 'ME', label: 'Microempresa — ME' },
-  { value: 'EEP', label: 'Empresa de pequeno porte — EPP' },
-  { value: 'GOV', label: 'Órgão público' },
+  { value: 'EPP', label: 'Empresa de pequeno porte — EPP' },
+  { value: 'DEMAIS', label: 'Demais portes' },
 ];
 
 export type AccessRequestPath = 'mei' | 'me' | 'eep' | 'gov';
 
 /** Rota de envio do cartão CNPJ por porte. */
-export const accessRequestPath = (size: RegistrationCompanySize) => size.toLowerCase() as AccessRequestPath;
+const accessRequestPaths: Record<RegistrationCompanySize, AccessRequestPath> = { MEI: 'mei', ME: 'me', EPP: 'eep', DEMAIS: 'gov' };
+export const accessRequestPath = (size: RegistrationCompanySize): AccessRequestPath => accessRequestPaths[size];
 
 /** Nome do campo multipart esperado pelo backend em POST /companies/me/access-requests/{porte}. */
 export const documentFieldByPath: Record<AccessRequestPath, string> = {
@@ -31,7 +33,7 @@ export const companyRegistrationSchema = z.object({
   cnpj: z.string().transform(normalizeCnpj).refine(isValidCnpj, 'CNPJ inválido. Confira os dígitos verificadores.'),
   legalName: z.string().trim().min(3, 'Informe a razão social.').max(150, 'Use no máximo 150 caracteres.'),
   tradeName: optional,
-  companySize: z.enum(['MEI', 'ME', 'EEP', 'GOV'], { error: 'Selecione o porte da empresa.' }),
+  companySize: z.enum(['MEI', 'ME', 'EPP', 'DEMAIS'], { error: 'Selecione o porte da empresa.' }),
   primaryCnae: z.string().trim().refine((value) => digits(value).length === 7, 'Informe o CNAE principal com 7 dígitos.'),
   phone: z.string().transform(digits).refine((value) => value.length === 10 || value.length === 11, 'Informe telefone com DDD.'),
   email: z.string().trim().toLowerCase().email('Informe um e-mail válido.'),
@@ -47,6 +49,9 @@ export const companyRegistrationSchema = z.object({
     zipCode: z.string().transform(digits).refine((value) => value.length === 8, 'Informe o CEP com 8 dígitos.'),
     municipalityCode: z.string().transform(digits).refine((value) => value.length === 7, 'Código IBGE do município com 7 dígitos.'),
   }),
+}).superRefine((company, context) => {
+  const prefix = IBGE_UF_PREFIXES[company.address.state as keyof typeof IBGE_UF_PREFIXES];
+  if (prefix && !company.address.municipalityCode.startsWith(prefix)) context.addIssue({ code: 'custom', path: ['address', 'municipalityCode'], message: 'O código IBGE informado não pertence à UF selecionada.' });
 });
 
 export type CompanyRegistrationInput = z.input<typeof companyRegistrationSchema>;
@@ -105,10 +110,11 @@ export function formatCnae(value: string) {
 
 export function inferCompanySize(company: OpenCnpjCompany): RegistrationCompanySize | '' {
   if (company.opcao_mei?.toUpperCase() === 'S') return 'MEI';
-  if (company.codigo_natureza_juridica?.startsWith('1')) return 'GOV';
+  if (company.codigo_natureza_juridica?.startsWith('1')) return 'DEMAIS';
   const size = clean(company.porte_empresa).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
   if (size.includes('MICRO')) return 'ME';
-  if (size.includes('PEQUENO')) return 'EEP';
+  if (size.includes('PEQUENO')) return 'EPP';
+  if (size.includes('DEMAIS')) return 'DEMAIS';
   return '';
 }
 

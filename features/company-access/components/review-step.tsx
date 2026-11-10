@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ComponentProps } from 'react';
-import { useForm, type FieldPath } from 'react-hook-form';
+import { useForm, useWatch, type FieldPath } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,8 @@ import {
 } from '../domain/company-registration';
 import type { CreatedRegistration, LookupNotice } from '../hooks/use-company-access';
 import { CompanyAccessApiError, companyAccessApiRepository } from '../infrastructure/company-access-api';
+import { CnaeAutocomplete } from './cnae-autocomplete';
+import { MunicipalityPicker } from './municipality-picker';
 
 interface ReviewStepProps {
   data: CompanyRegistrationInput;
@@ -31,15 +33,24 @@ type Field = FieldPath<CompanyRegistrationInput>;
 
 export function ReviewStep({ data, notice, idempotencyKey, onChange, onCreated, onPrev }: ReviewStepProps) {
   const [error, setError] = useState<string | null>(null);
+  const [verifiedCnae, setVerifiedCnae] = useState<string | null>(null);
   const form = useForm<CompanyRegistrationInput, unknown, CreateCompanyDto>({
     resolver: zodResolver(companyRegistrationSchema),
     defaultValues: data,
   });
-  const { register, handleSubmit, formState: { errors, isSubmitting }, setError: setFieldError, getValues } = form;
+  const { register, handleSubmit, formState: { errors, isSubmitting }, setError: setFieldError, getValues, setValue, trigger } = form;
+  const primaryCnaeValue = useWatch({ control: form.control, name: 'primaryCnae' });
+  const addressUf = useWatch({ control: form.control, name: 'address.state' });
+  const addressMunicipalityCode = useWatch({ control: form.control, name: 'address.municipalityCode' });
 
   // O botão fica desabilitado enquanto isSubmitting, o que também bloqueia o envio repetido pelo Enter.
   const submit = async (dto: CreateCompanyDto) => {
     setError(null);
+    if (dto.primaryCnae.replace(/\D/gu, '') !== verifiedCnae) {
+      setFieldError('primaryCnae', { message: 'Selecione um CNAE ativo nos resultados do catálogo.' });
+      setError('O cadastro exige um CNAE selecionado no catálogo oficial.');
+      return;
+    }
     try {
       const company = await companyAccessApiRepository.createCompany(dto, idempotencyKey);
       notifySessionChanged();
@@ -102,7 +113,11 @@ export function ReviewStep({ data, notice, idempotencyKey, onChange, onCreated, 
         </div>
         <div className="sm:col-span-2">{field('legalName', 'Razão social')}</div>
         {field('tradeName', 'Nome fantasia (opcional)')}
-        {field('primaryCnae', 'CNAE principal', { placeholder: '0000-0/00' })}
+        <div>
+          <label htmlFor="primaryCnae" className="mb-1 block text-sm font-medium">CNAE principal</label>
+          <CnaeAutocomplete id="primaryCnae" value={primaryCnaeValue} invalid={!!errors.primaryCnae} onValidityChange={setVerifiedCnae} onChange={(value) => { setValue('primaryCnae', value, { shouldDirty: true, shouldValidate: true }); void trigger('primaryCnae'); }} />
+          {errors.primaryCnae && <p className="mt-1 text-xs text-destructive">{errors.primaryCnae.message}</p>}
+        </div>
         {field('email', 'E-mail da empresa', { type: 'email', autoComplete: 'email' })}
         {field('phone', 'Telefone com DDD', { inputMode: 'tel', autoComplete: 'tel' })}
         {field('stateRegistration', 'Inscrição estadual (opcional)')}
@@ -116,9 +131,16 @@ export function ReviewStep({ data, notice, idempotencyKey, onChange, onCreated, 
         <div className="sm:col-span-2">{field('address.number', 'Número')}</div>
         <div className="sm:col-span-4">{field('address.complement', 'Complemento (opcional)')}</div>
         <div className="sm:col-span-3">{field('address.neighborhood', 'Bairro')}</div>
-        <div className="sm:col-span-3">{field('address.city', 'Município')}</div>
-        <div className="sm:col-span-2">{field('address.state', 'UF', { maxLength: 2 })}</div>
-        <div className="sm:col-span-4">{field('address.municipalityCode', 'Código IBGE do município', { inputMode: 'numeric', placeholder: '2304400' })}</div>
+        <div className="sm:col-span-6"><MunicipalityPicker uf={addressUf} municipalityCode={addressMunicipalityCode} onChange={(municipality, uf) => {
+          setValue('address.state', uf, { shouldDirty: true, shouldValidate: true });
+          setValue('address.city', municipality?.name ?? '', { shouldDirty: true, shouldValidate: true });
+          setValue('address.municipalityCode', municipality?.ibgeCode ?? '', { shouldDirty: true, shouldValidate: true });
+          void trigger(['address.state', 'address.city', 'address.municipalityCode']);
+        }} />
+          {errors.address?.state && <p className="mt-1 text-xs text-destructive">{errors.address.state.message}</p>}
+          {errors.address?.city && <p className="mt-1 text-xs text-destructive">{errors.address.city.message}</p>}
+          {errors.address?.municipalityCode && <p className="mt-1 text-xs text-destructive">{errors.address.municipalityCode.message}</p>}
+        </div>
       </fieldset>
 
       <div className="flex justify-between pt-4">

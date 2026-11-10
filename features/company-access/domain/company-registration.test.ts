@@ -58,15 +58,15 @@ describe('pré-preenchimento pela OpenCNPJ', () => {
 
   it('aponta campos que a consulta não trouxe para o usuário completar', () => {
     const result = mapOpenCnpjToRegistration({ ...openCnpjSample, telefones: [], email: '' }, null);
-    expect(result.missingFields).toEqual(expect.arrayContaining(['Porte', 'Telefone', 'E-mail', 'Código IBGE do município']));
+    expect(result.missingFields).toEqual(expect.arrayContaining(['Telefone', 'E-mail', 'Código IBGE do município']));
   });
 
   it('infere o porte quando a base pública permite', () => {
     expect(inferCompanySize({ cnpj: '1', opcao_mei: 'S' })).toBe('MEI');
     expect(inferCompanySize({ cnpj: '1', porte_empresa: 'Micro Empresa' })).toBe('ME');
-    expect(inferCompanySize({ cnpj: '1', porte_empresa: 'Empresa de Pequeno Porte' })).toBe('EEP');
-    expect(inferCompanySize({ cnpj: '1', codigo_natureza_juridica: '1244' })).toBe('GOV');
-    expect(inferCompanySize({ cnpj: '1', porte_empresa: 'Demais' })).toBe('');
+    expect(inferCompanySize({ cnpj: '1', porte_empresa: 'Empresa de Pequeno Porte' })).toBe('EPP');
+    expect(inferCompanySize({ cnpj: '1', codigo_natureza_juridica: '1244' })).toBe('DEMAIS');
+    expect(inferCompanySize({ cnpj: '1', porte_empresa: 'Demais' })).toBe('DEMAIS');
     expect(formatCnae('6201501')).toBe('6201-5/01');
   });
 });
@@ -79,9 +79,16 @@ describe('validação do cadastro', () => {
   });
 
   it('recusa dados obrigatórios ausentes ou inválidos', () => {
-    const result = companyRegistrationSchema.safeParse({ ...mapOpenCnpjToRegistration(openCnpjSample, null).registration, cnpj: '00000000000192' });
+    const result = companyRegistrationSchema.safeParse({ ...mapOpenCnpjToRegistration(openCnpjSample, null).registration, cnpj: '00000000000192', companySize: '' });
     expect(result.success).toBe(false);
     const paths = result.error?.issues.map((issue) => issue.path.join('.'));
     expect(paths).toEqual(expect.arrayContaining(['cnpj', 'companySize', 'address.municipalityCode']));
+  });
+
+  it('recusa código IBGE com prefixo incompatível com a UF', () => {
+    const registration = mapOpenCnpjToRegistration(openCnpjSample, '5300108').registration;
+    const result = companyRegistrationSchema.safeParse({ ...registration, address: { ...registration.address, state: 'CE' } });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.some((issue) => issue.path.join('.') === 'address.municipalityCode')).toBe(true);
   });
 });

@@ -46,8 +46,10 @@ function describe(entry: PortfolioHistoryEntry, members: PortfolioMember[]) {
 export function PortfolioItemSheet({
   entry,
   members,
-  actor,
   canEdit,
+  canAssign,
+  canArchive,
+  canRestore,
   pending,
   onClose,
   onChange,
@@ -56,8 +58,10 @@ export function PortfolioItemSheet({
 }: {
   entry: PortfolioEntry | null;
   members: PortfolioMember[];
-  actor: PortfolioMember | undefined;
   canEdit: boolean;
+  canAssign: boolean;
+  canArchive: boolean;
+  canRestore: boolean;
   pending: boolean;
   onClose: () => void;
   onChange: (entry: PortfolioEntry, change: PortfolioChange) => void;
@@ -122,7 +126,7 @@ export function PortfolioItemSheet({
                     <NativeSelect
                       className="mt-1 h-9 w-full"
                       value={entry.assigneeId ?? ''}
-                      disabled={pending}
+                      disabled={pending || !canAssign}
                       onChange={(event) => onChange(entry, { kind: 'assignee', assigneeId: event.target.value || null })}
                     >
                       <NativeSelectOption value="">Sem responsável</NativeSelectOption>
@@ -131,6 +135,7 @@ export function PortfolioItemSheet({
                       ))}
                     </NativeSelect>
                   </label>
+                  {!canAssign && <p className="text-xs text-muted-foreground">Sua função não pode atribuir responsáveis.</p>}
                   <div className="text-xs text-muted-foreground">
                     <label htmlFor="internal-deadline">Prazo interno</label>
                     <div className="mt-1 flex gap-2">
@@ -171,7 +176,7 @@ export function PortfolioItemSheet({
               {!canEdit && (
                 <p className="flex items-center gap-2 rounded-lg bg-muted p-3 text-xs text-muted-foreground">
                   <Lock className="size-4 shrink-0" />
-                  O perfil {actor?.role ?? 'atual'} pode apenas visualizar a carteira.
+                  Sua funcao nao pode editar etapas, responsaveis, prazos ou notas. Salvar e arquivar dependem de permissoes separadas.
                 </p>
               )}
 
@@ -182,13 +187,13 @@ export function PortfolioItemSheet({
                     <ExternalLink />
                   </Link>
                 </Button>
-                {canEdit && !entry.archived && (
+                {canArchive && !entry.archived && (
                   <Button variant="ghost" disabled={pending} onClick={() => setConfirmArchive(true)}>
                     <Archive />
                     Arquivar
                   </Button>
                 )}
-                {canEdit && entry.archived && (
+                {canRestore && entry.archived && (
                   <Button disabled={pending} onClick={() => onChange(entry, { kind: 'restore' })}>
                     <ArchiveRestore />
                     Restaurar

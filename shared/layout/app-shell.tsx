@@ -4,6 +4,8 @@ import { useEffect, useState, type ReactNode, type CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { apiRequest } from '@/lib/http/api-client';
+import type { AccountMeDto } from '@/features/auth/types';
 import {
   LayoutDashboard,
   MapPinned,
@@ -217,7 +219,8 @@ function ShellContent({
 
   useEffect(() => {
     let active = true;
-    fetch('/api/accounts/me', { cache: 'no-store' })
+    apiRequest<AccountMeDto>('/api/accounts/me')
+      .then((data) => ({ status: 200, ok: true, json: async () => data }))
       .then(async (response) => {
         if (response.status === 401) return { status: 'visitor' } as const;
         if (!response.ok) throw new Error('Perfil indisponível');

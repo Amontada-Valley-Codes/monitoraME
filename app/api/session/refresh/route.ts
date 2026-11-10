@@ -5,9 +5,10 @@ import { isSessionRejected } from '@/shared/auth/refresh-failure';
 
 const privateHeaders = { 'cache-control': 'private, no-store' };
 
-export async function POST() {
+export async function POST(request: Request) {
   const store = await cookies();
-  if (isUsableAccessToken(store.get('access_token')?.value)) return NextResponse.json({ refreshed: false }, { headers: privateHeaders });
+  const force = request.headers.get('x-force-refresh') === 'true';
+  if (!force && isUsableAccessToken(store.get('access_token')?.value)) return NextResponse.json({ refreshed: false }, { headers: privateHeaders });
   const refreshToken = store.get('refresh_token')?.value;
   if (!refreshToken) return NextResponse.json({ message: 'Sessão ausente.' }, { status: 401 });
   try {
