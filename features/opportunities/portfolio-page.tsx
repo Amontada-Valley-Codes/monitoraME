@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Ban, BriefcaseBusiness, ClockAlert, Columns3, Gauge, List, LockKeyhole, RotateCcw, type LucideIcon } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -29,6 +30,7 @@ import { mockPortfolio, type PortfolioMutationOutcome } from './portfolio-reposi
 import { usePortfolio } from './use-portfolio';
 import { hasOpportunityPermission } from './access-policy';
 import { useOpportunityAccess } from './use-opportunity-access';
+import { getSavedOpportunities } from './opportunities-api';
 
 type View = 'list' | 'board';
 type Tab = 'active' | 'archived';
@@ -53,6 +55,11 @@ export default function PortfolioPage() {
   const entries = useMemo(() => ready?.entries ?? [], [ready]);
   const members = ready?.members ?? [];
   const { access } = useOpportunityAccess();
+  const savedOpportunities = useQuery({
+    queryKey: ['opportunities', 'saved', 'ACTIVE'],
+    queryFn: () => getSavedOpportunities({ status: 'ACTIVE', limit: 50 }),
+    retry: false,
+  });
   const canEdit = hasOpportunityPermission(access, 'OPPORTUNITIES_STAGE_MOVE');
   const canAssign = hasOpportunityPermission(access, 'OPPORTUNITIES_ASSIGN');
   const canArchive = hasOpportunityPermission(access, 'OPPORTUNITIES_ARCHIVE');
@@ -107,6 +114,17 @@ export default function PortfolioPage() {
           <OpportunityPageHeader title="Minhas oportunidades" description="Carteira privada da Nordeste Conecta: etapa interna, responsável, prazo e arquivamento." />
 
           <OpportunityPageContent className="space-y-4">
+            <Card className="gap-0 overflow-hidden py-0 shadow-none">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
+                <div><h2 className="font-semibold">Oportunidades salvas na empresa</h2><p className="mt-1 text-xs text-muted-foreground">Registros persistidos pela API, independentes da compatibilidade atual.</p></div>
+                <Button size="sm" variant="outline" onClick={() => void savedOpportunities.refetch()}>Atualizar salvos</Button>
+              </div>
+              {savedOpportunities.isLoading ? <div className="space-y-3 p-4"><Skeleton className="h-16" /><Skeleton className="h-16" /></div> : savedOpportunities.isError ? <div className="p-4 text-sm text-destructive">Não foi possível carregar as oportunidades salvas. Atualize para tentar novamente.</div> : savedOpportunities.data?.items.length ? <ul className="divide-y">{savedOpportunities.data.items.map((item) => {
+                const title = savedText(item.snapshot, 'title') ?? savedText(item.snapshot, 'objectText') ?? `Oportunidade ${item.procurementId}`;
+                const organization = savedText(item.snapshot, 'agencyName') ?? savedText(item.snapshot, 'organization') ?? 'Órgão público';
+                return <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="truncate text-sm font-medium">{title}</p><p className="mt-1 text-xs text-muted-foreground">{organization} · {item.status === 'ACTIVE' ? 'Ativa na carteira' : 'Arquivada'}</p></div><Button asChild size="sm" variant="outline"><Link href={`/oportunidades/${encodeURIComponent(item.procurementId)}`}>Ver compatibilidade</Link></Button></li>;
+              })}</ul> : <div className="p-5 text-sm text-muted-foreground">Nenhuma oportunidade ativa salva pela API.</div>}
+            </Card>
             <OpportunityToolbar className="rounded-xl border border-dashed">
               <span className="mr-auto text-xs font-medium text-muted-foreground">Controles da demonstração</span>
               <OpportunityDemoControl
@@ -303,6 +321,11 @@ export default function PortfolioPage() {
           />
     </OpportunityPage>
   );
+}
+
+function savedText(snapshot: Record<string, unknown>, key: string) {
+  const value = snapshot[key];
+  return typeof value === 'string' && value.trim() ? value : null;
 }
 
 function ViewToggle({ view, onChange }: { view: View; onChange: (view: View) => void }) {
