@@ -1,0 +1,93 @@
+'use client';
+
+import Link from 'next/link';
+import { AlertCircle, BadgeCheck, Building2, LockKeyhole, RefreshCw, ShieldAlert } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ApiClientError } from '@/lib/http/api-client';
+import { useSession } from '@/shared/auth/session-context';
+import { hasActiveOpportunityPlan, hasOpportunityFeature } from '../access-policy';
+import type { OpportunityPermission } from '../access-types';
+import { useOpportunityAccess } from '../use-opportunity-access';
+
+const visiblePermissions: Array<{ permission: OpportunityPermission; label: string }> = [
+  { permission: 'OPPORTUNITIES_READ', label: 'Consultar' },
+  { permission: 'OPPORTUNITIES_SAVE', label: 'Salvar' },
+  { permission: 'OPPORTUNITIES_ARCHIVE', label: 'Arquivar' },
+  { permission: 'OPPORTUNITIES_STAGE_MOVE', label: 'Mover etapas' },
+  { permission: 'OPPORTUNITIES_ASSIGN', label: 'Atribuir responsáveis' },
+  { permission: 'MATCHING_MANAGE', label: 'Editar matching' },
+];
+
+function errorCode(error: unknown) {
+  if (!(error instanceof ApiClientError) || !error.details || typeof error.details !== 'object') return null;
+  const code = (error.details as Record<string, unknown>).code;
+  return typeof code === 'string' ? code : null;
+}
+
+export function OpportunityAccessSummary() {
+  const session = useSession();
+  const query = useOpportunityAccess(session.status === 'authenticated');
+
+  if (session.status === 'loading' || (session.status === 'authenticated' && query.isLoading)) {
+    return <div className="space-y-2 rounded-xl border p-3" aria-label="Carregando acesso"><Skeleton className="h-4 w-28" /><Skeleton className="h-5 w-full" /></div>;
+  }
+
+  if (session.status === 'anonymous') {
+    return <div className="rounded-xl border border-dashed p-3 text-xs text-muted-foreground"><p className="font-semibold text-foreground">Acesso de visitante</p><p className="mt-1">Entre para consultar o plano e as permissões da empresa.</p><Button asChild size="sm" variant="outline" className="mt-2 h-8 w-full"><Link href={`/login?returnTo=${encodeURIComponent('/oportunidades')}`}>Entrar</Link></Button></div>;
+  }
+
+  if (query.isError) {
+    const status = query.error instanceof ApiClientError ? query.error.status : 0;
+    const code = errorCode(query.error);
+    if (status === 403 || status === 404 || code === 'MEMBERSHIP_INACTIVE') {
+      return <Alert className="block border-warning/40 bg-warning-soft p-3"><Building2 className="size-4 text-warning" /><AlertTitle className="mt-1 text-xs">Vínculo empresarial não ativo</AlertTitle><AlertDescription className="mt-1 text-xs">Esta conta ainda não tem vínculo ativo com uma empresa.</AlertDescription></Alert>;
+    }
+    return <Alert role="alert" className="block p-3"><AlertCircle className="size-4 text-destructive" /><AlertTitle className="mt-1 text-xs">Acesso indisponível</AlertTitle><AlertDescription className="mt-1 text-xs">{status === 409 ? 'Os dados de acesso entraram em conflito.' : status === 402 ? 'A assinatura precisa ser regularizada.' : 'Não foi possível consultar permissões agora.'}<Button variant="link" className="mt-1 h-auto p-0 text-xs" onClick={() => void query.refetch()}><RefreshCw className="mr-1 size-3" />Atualizar acesso</Button></AlertDescription></Alert>;
+  }
+
+  const access = query.access;
+  if (!access) return null;
+  const conflict = access.subscriptionStatus === 'CONFLICTING';
+  const entitled = hasActiveOpportunityPlan(access);
+  const included = hasOpportunityFeature(access);
+  const roleLabel = access.accountRole === 'COMPANY_OWNER' ? 'Proprietário' : access.memberRole === 'GERENTE' ? 'Gerente' : 'Colaborador';
+  const planLabel = access.plan === 'TEAMS' ? 'Teams' : access.plan === 'INDIVIDUAL' ? 'Individual' : 'Sem plano';
+
+  return (
+    <div className="space-y-2 rounded-xl border border-sidebar-border bg-sidebar p-3" aria-label="Plano e permissões da empresa">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Acesso a oportunidades</p>
+        {entitled ? <Badge className="gap-1 px-2 py-0.5 text-[10px]"><BadgeCheck className="size-3" />Disponível</Badge> : <Badge variant="outline" className="gap-1 px-2 py-0.5 text-[10px]"><LockKeyhole className="size-3" />Bloqueado</Badge>}
+      </div>
+      <div className="flex flex-wrap gap-1.5 text-[11px]">
+        <Badge variant="secondary">{planLabel}</Badge>
+        <Badge variant="outline">{roleLabel}</Badge>
+        {access.subscriptionStatus && <Badge variant="outline">{access.subscriptionStatus}</Badge>}
+      </div>
+      {conflict ? (
+        <p className="text-xs text-destructive">Assinaturas conflitantes. Atualize os dados ou contate o suporte.</p>
+      ) : !included ? (
+        <p className="text-xs text-muted-foreground">O plano ativo não inclui Oportunidades. <Link className="font-medium text-primary underline" href="/assinatura">Ver planos</Link></p>
+      ) : !entitled ? (
+        <p className="text-xs text-muted-foreground">Assinatura necessária para liberar este módulo. <Link className="font-medium text-primary underline" href="/assinatura">Ver planos</Link></p>
+      ) : access.accountRole === 'COMPANY_MEMBER' && access.plan !== 'TEAMS' ? (
+        <p className="text-xs text-muted-foreground">Membros precisam do plano Teams ativo na empresa.</p>
+      ) : null}
+      {access.plan === 'TEAMS' && (
+        <div className="border-t border-sidebar-border pt-2">
+          <p className="mb-1 flex items-center gap-1 text-[10px] font-semibold text-muted-foreground"><ShieldAlert className="size-3" />Permissões nesta função</p>
+          <ul className="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
+            {visiblePermissions.map(({ permission, label }) => {
+              const allowed = access.permissions.includes(permission);
+              return <li key={permission} className={allowed ? 'text-foreground' : 'text-muted-foreground'}>{allowed ? '✓' : '🔒'} {label}</li>;
+            })}
+          </ul>
+        </div>
+      )}
+      <button type="button" className="text-[10px] text-muted-foreground underline underline-offset-2" onClick={() => void query.refetch()}>Atualizar dados de acesso</button>
+    </div>
+  );
+}

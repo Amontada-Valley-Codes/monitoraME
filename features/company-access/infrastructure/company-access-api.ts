@@ -43,7 +43,7 @@ export const companyAccessApiRepository: ICompanyAccessRepository = {
   },
 
   lookupCnpj(cnpj) {
-    return request<CnpjLookupResult>(`/api/cnpj/${encodeURIComponent(cnpj)}`, { method: 'GET' }, 'Consulta automática indisponível. Preencha os dados manualmente.');
+    return request<CnpjLookupResult>(`/api/companies/cnpj/${encodeURIComponent(cnpj)}`, { method: 'GET' }, 'Consulta automática indisponível. Preencha os dados manualmente.');
   },
 
   async createCompany(data, idempotencyKey) {

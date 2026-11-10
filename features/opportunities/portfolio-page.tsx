@@ -20,7 +20,6 @@ import { PortfolioBoard, PortfolioList } from './components/portfolio-views';
 import type { DemoScenario } from './notification-repository';
 import {
   PORTFOLIO_STAGES,
-  canEditPortfolio,
   isOfficiallyInterrupted,
   type PortfolioChange,
   type PortfolioEntry,
@@ -28,6 +27,8 @@ import {
 } from './portfolio';
 import { mockPortfolio, type PortfolioMutationOutcome } from './portfolio-repository';
 import { usePortfolio } from './use-portfolio';
+import { hasOpportunityPermission } from './access-policy';
+import { useOpportunityAccess } from './use-opportunity-access';
 
 type View = 'list' | 'board';
 type Tab = 'active' | 'archived';
@@ -36,7 +37,7 @@ type StageRequest = { entry: PortfolioEntry; stage: 'discarded' | 'submitted' };
 const localToday = () => new Date().toLocaleDateString('sv-SE');
 
 export default function PortfolioPage() {
-  const [actorId, setActorId] = useState('ana');
+  const actorId = 'ana'; // Autor fictício usado apenas pelo repositório local de demonstração.
   const [scenario, setScenario] = useState<DemoScenario>('success');
   const [nextOutcome, setNextOutcome] = useState<PortfolioMutationOutcome>('success');
   const [view, setView] = useState<View>('list');
@@ -51,8 +52,11 @@ export default function PortfolioPage() {
   const ready = state.status === 'ready' ? state : null;
   const entries = useMemo(() => ready?.entries ?? [], [ready]);
   const members = ready?.members ?? [];
-  const actor = members.find((item) => item.id === actorId);
-  const canEdit = canEditPortfolio(actor);
+  const { access } = useOpportunityAccess();
+  const canEdit = hasOpportunityPermission(access, 'OPPORTUNITIES_STAGE_MOVE');
+  const canAssign = hasOpportunityPermission(access, 'OPPORTUNITIES_ASSIGN');
+  const canArchive = hasOpportunityPermission(access, 'OPPORTUNITIES_ARCHIVE');
+  const canSave = hasOpportunityPermission(access, 'OPPORTUNITIES_SAVE');
   const active = entries.filter((entry) => !entry.archived);
   const archived = entries.filter((entry) => entry.archived);
   const interrupted = active.filter((entry) => isOfficiallyInterrupted(entry.opportunity.status));
@@ -105,7 +109,6 @@ export default function PortfolioPage() {
           <OpportunityPageContent className="space-y-4">
             <OpportunityToolbar className="rounded-xl border border-dashed">
               <span className="mr-auto text-xs font-medium text-muted-foreground">Controles da demonstração</span>
-              <OpportunityDemoControl label="Visualizando como" value={actorId} onValueChange={setActorId} options={members.map((item) => [item.id, `${item.name} — ${item.role}`] as const)} />
               <OpportunityDemoControl
                 label="Cenário"
                 value={scenario}
@@ -245,7 +248,7 @@ export default function PortfolioPage() {
                         Limpar
                       </Button>
                       <ViewToggle view={view} onChange={setView} />
-                      {canEdit && (
+                      {canSave && (
                         <AddToPortfolioDialog available={scenario === 'empty' ? [] : ready.available} disabled={limitReached} onAdd={add} />
                       )}
                     </div>
@@ -280,8 +283,10 @@ export default function PortfolioPage() {
           <PortfolioItemSheet
             entry={scenario === 'success' || scenario === 'blocked' ? selected : null}
             members={members}
-            actor={actor}
             canEdit={canEdit}
+            canAssign={canAssign}
+            canArchive={canArchive}
+            canRestore={canSave}
             pending={selected ? pendingIds.has(selected.id) : false}
             onClose={() => setSelectedId(null)}
             onChange={change}

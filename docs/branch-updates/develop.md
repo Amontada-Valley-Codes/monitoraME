@@ -262,3 +262,62 @@ Os títulos renderizados pelo cabeçalho compartilhado mantêm a aparência e a 
 ### Como demonstrar
 
 Abrir as seções de Municípios, Análise territorial, Comparar resultados, Despesas, Metodologia e Metas. Alternar entre temas claro/escuro e cores de destaque no menu do usuário e conferir títulos, ícones de filtro e ícones ilustrativos.
+# 9 de novembro de 2026 — Cliente HTTP autenticado para Oportunidades
+
+## Contexto e problema
+
+O frontend ja tinha login, refresh rotacionado, leitura de `/accounts/me` e cookies `httpOnly`, mas Oportunidades ainda apagava apenas cookies no logout e nao tinha cliente same-origin comum. O backend possui contratos reais de feed/carteira e matching em `/companies/me/*`; as telas atuais ainda exibem fixtures e nao foram migradas para consumir os dados nesta tarefa.
+
+## Solução e decisões técnicas
+
+- Mantido o login existente em `/login`, a sessão em cookies `httpOnly` e o envio de Bearer no servidor. Tokens não são colocados no `localStorage`, `sessionStorage`, URLs ou logs.
+- Criado cliente same-origin para rotas `/api/*`, com JSON, query params, `X-Request-Id`, erros tipados por 401/402/403/409 e renovação coordenada antes de repetir uma requisição que recebeu 401. A tentativa é repetida no máximo uma vez.
+- O refresh forçado reutiliza `refreshSessionAcrossTabs` no navegador e `rotateSessionTokens` no servidor; a validação dos pares de tokens agora confere o DTO documentado.
+- O cabeçalho do app usa o cliente comum para `/api/accounts/me`. O logout da área Oportunidades revoga a sessão atual no backend por `/api/session/current` e só navega ao login após sucesso.
+- O backend deriva a empresa autenticada do JWT e nao recebe `companyId` na query, body ou path. O cliente nao acrescenta esse identificador. As telas de feed e carteira continuam em demonstracao ate uma tarefa de integracao de dados conectar os contratos existentes.
+
+## Arquivos afetados
+
+- `features/auth/types.ts` — DTOs e validação dos tokens;
+- `features/auth/services/auth.service.ts` — contratos tipados de login e refresh;
+- `lib/http/api-client.ts` e `lib/http/api-client.test.ts` — cliente same-origin, serialização, erros e refresh com retry único;
+- `lib/http/session-tokens.server.ts` — validação do par rotacionado;
+- `app/api/session/refresh/route.ts` e `shared/auth/refresh-lock.ts` — suporte ao refresh explícito e coordenado;
+- `app/api/accounts/me/route.ts` — tipagem da resposta de conta;
+- `shared/layout/app-shell.tsx` — consumo de `/accounts/me` pelo cliente comum;
+- `shared/auth/session-context.tsx` e `shared/auth/session-events.ts` — publicação do perfil autenticado no contexto de sessão e desacoplamento do evento de refresh;
+- `features/opportunities/components/opportunity-sidebar.tsx` — logout com revogação da sessão atual;
+- `shared/auth/refresh-lock.test.ts` — validação do pedido de refresh forçado.
+
+## Como demonstrar
+
+Abrir `/login`, autenticar com uma conta existente e acessar `/oportunidades`. A tela principal é pública; rotas como `/oportunidades/compativeis`, `/oportunidades/carteira`, `/oportunidades/salvos` e `/oportunidades/notificacoes` usam o gate de conta e assinatura. No navegador, `/api/accounts/me` retorna nome/e-mail sem expor tokens. Para testar refresh manualmente, remover apenas o cookie `access_token` nas ferramentas do navegador e recarregar a página; alternativamente, chamar `POST /api/session/refresh` com `X-Force-Refresh: true` e recarregar. A resposta não contém tokens e os cookies são `httpOnly`. O botão de sair na navegação de Oportunidades chama `DELETE /api/session/current` e redireciona para `/login`.
+
+## Validações e limitações
+
+Validações finais: 261 testes passaram em 36 arquivos; lint terminou sem erros e com 7 avisos preexistentes; `npx tsc --noEmit` passou; `npm.cmd run build` passou. `git diff --check` passou. Inspeção manual em navegador não executada.
+
+## 2026-11-10 — Estados de plano, permissao e acesso em Oportunidades
+
+- Criado `/api/opportunities/access`, BFF autenticado que consulta `GET /companies/me/profile`, renova cookies de sessao quando necessario e nao expõe `companyId`.
+- Criados DTOs, hook React Query e politica de apresentacao que espelha a matriz de permissao do guard de Oportunidades no backend.
+- A barreira substitui o gate genérico e mostra carregamento, falha/409, vínculo inativo, assinatura necessária, feature indisponível e função sem permissão. A sidebar exibe plano, status e ações permitidas.
+- A carteira usa permissoes da sessão para incluir, mover etapas, atribuir, arquivar/restaurar. Removido o seletor local de ator fictício; dados da carteira continuam demonstrativos e não persistem na API.
+- Backend verificado: `/accounts/me` só retorna nome/e-mail; permissões não vêm em `/companies/me/profile`; owner e gerente têm a mesma matriz no guard; colaborador tem READ/SAVE/ARCHIVE/MATCHING_READ. Backend segue autoridade final.
+- Arquivos novos: `app/api/opportunities/access/route.ts`; `features/opportunities/access-types.ts`, `access-policy.ts`, `access-policy.test.ts`, `access-route.server.ts`, `use-opportunity-access.ts`, `components/opportunity-access-gate.tsx`, `components/opportunity-access-summary.tsx`.
+- Arquivos alterados nesta tarefa: `features/opportunities/opportunities-access-boundary.tsx`, `components/opportunity-sidebar.tsx`, `components/portfolio-item-sheet.tsx`, `portfolio-page.tsx`.
+- Acesso: abrir `/login`, autenticar com conta existente; navegar para menu Oportunidades > Minhas oportunidades (`/oportunidades/carteira`). Resumo de acesso fica no rodapé da sidebar; permissões da função aparecem para plano Teams. Estados alternativos exigem contas reais de owner sem plano/feature, membro sem vínculo ativo, colaborador e gerente. Não há seletor de conta/role para demonstração.
+- Validações: 265 testes passaram em 37 arquivos; TypeScript passou; lint passou com 7 avisos já presentes; build de produção em andamento; `git diff --check` passou. Navegador não foi executado.
+
+## 2026-11-10 — Cadastro, perfil e matching da empresa
+
+- Integrei CNPJ por `GET /companies/cnpj/{cnpj}` e criacao por `POST /companies`, mantendo o fluxo em `/request-access/company`. O caminho legado `/request-access/company/identify` agora direciona ao wizard integrado.
+- Corrigi os portes do formulario para o contrato real (`MEI`, `ME`, `EPP`, `DEMAIS`), implementei pesquisa/selecionamento de CNAE ativo por `GET /cnaes` e municipio/IBGE por catalogo oficial do IBGE. O schema confere prefixo IBGE x UF.
+- Substitui o repositorio mock de `features/profile/app.tsx` por perfil autenticado. Perfil legal/CNAEs cadastrados ficam separados de descricao, ofertas e preferencias declaradas; edicao respeita `MATCHING_MANAGE`.
+- Criei BFF same-origin para GET/PATCH de `companies/me/profile`, `matching-profile`, `matching-offerings` e `matching-preferences`; as requisicoes derivam a empresa do usuario autenticado e nao enviam companyId.
+- PATCH envia somente campos alterados para perfil/matching/preferencias. Ofertas sao substituidas pelo conjunto enviado; remocao total e confirmada e envia `items: []`. Limites e duplicidade sao verificados antes do envio.
+- Arquivos novos: `app/api/companies/cnpj/[cnpj]/route.ts`, `app/api/companies/me/[resource]/route.ts`, `app/api/cnaes/route.ts`, `app/api/ibge/municipalities/route.ts`; `features/company-access/components/cnae-autocomplete.tsx`, `components/municipality-picker.tsx`, `domain/ibge.ts`, `infrastructure/company-lookup-route.server.ts`; `features/profile/company-matching-app.tsx`, `infrastructure/company-profile-routes.server.ts`, `services/company-matching.service.ts`.
+- Arquivos alterados nesta tarefa: `app/request-access/company/identify/page.tsx`, `features/company-access/components/review-step.tsx`, `domain/company-registration.ts`, `domain/company-registration.test.ts`, `infrastructure/company-access-api.ts`, `features/profile/app.tsx`, `features/opportunities/access.ts`, `features/opportunities/access.test.ts`.
+- Navegacao: cadastro em `/request-access/company`; perfil em `/perfil` ou menu de conta Oportunidades > Perfil da empresa (`/oportunidades/perfil`). Descricao/CNAEs, ofertas e palavras-chave, regioes/modos e salvar ficam em secoes da pagina.
+- Limites do backend: GET do perfil nao fornece endereco/telefone/inscricoes; PATCH nao permite alterar razao social, nome fantasia, endereco nem contatos. Modalidades chegam como codigos 1–18 sem rotulos descritivos. Nao inventei estes campos/rotulos na interface; dados legais disponiveis sao somente leitura.
+- Validacoes: 266 testes passaram em 37 arquivos; TypeScript passou; lint passou com 7 avisos preexistentes; build final em andamento na hora deste registro; `git diff --check` passou. Teste manual no navegador nao executado.
