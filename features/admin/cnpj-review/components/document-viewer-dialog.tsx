@@ -11,6 +11,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import type { CnpjCardDocument } from "../types";
+import Image from "next/image";
 
 type Props = {
     document: CnpjCardDocument | null;
@@ -153,7 +154,9 @@ export function DocumentViewerDialog({
                                 className={`w-full h-full flex items-center justify-center ${scale > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}
                                 onMouseDown={handleMouseDown}
                             >
-                                <img
+                                <Image
+                                    width={1000}
+                                    height={1000}
                                     src={document.url}
                                     alt={document.file_name}
                                     className="max-h-full max-w-full rounded-md object-contain shadow-sm transition-transform duration-75 ease-out"

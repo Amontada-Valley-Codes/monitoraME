@@ -722,3 +722,7 @@ A API de compatibilidade e de salvamento não foi chamada durante esta correção; 
 
 Execute `npm run lint`. Em uma sessão autorizada, abra a área Editais compatíveis, pesquise e refine resultados, percorra páginas de cursor, solicite atualização do matching e abra um edital para consultar detalhes e salvar na carteira.
 
+
+### Complemento de validação — TypeScript
+
+Após adaptar os itens do DTO de matching com `toOpportunity` antes de passá-los ao cartão, `npx tsc --noEmit` concluiu sem erros. A conversão usa o adaptador existente, preservando os campos exigidos pelo modelo de apresentação.

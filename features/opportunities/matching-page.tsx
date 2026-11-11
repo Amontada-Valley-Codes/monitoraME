@@ -14,7 +14,7 @@ import { OpportunityAccessGate } from './components/opportunity-access-gate';
 import { MatchingFilters } from './components/matching-filters';
 import { MatchingOpportunityCard } from './components/matching-opportunity-card';
 import { OpportunityDemoNotice, OpportunityPage, OpportunityPageContent, OpportunityPageHeader } from './components/opportunity-ui';
-import { getMatches, submitMatchingProfile } from './opportunities-api';
+import { getMatches, submitMatchingProfile, toOpportunity } from './opportunities-api';
 import { initialMatchingFilters, type MatchingFiltersValue } from './matching-filtering';
 import { hasOpportunityPermission } from './access-policy';
 import { useOpportunityAccess } from './use-opportunity-access';
@@ -107,7 +107,10 @@ export default function MatchingPage() {
                 <span>Ordenados por score do serviço de matching</span>
               </div>
               {matchesQuery.isLoading ? <div className="p-6 text-sm text-muted-foreground">Carregando editais compatíveis…</div> : items.length ? (
-                <div className="space-y-3 p-3 sm:p-4">{items.map((opportunity) => <MatchingOpportunityCard key={opportunity.procurementId} opportunity={opportunity} />)}</div>
+                <div className="space-y-3 p-3 sm:p-4">{items.map((match) => {
+                  const opportunity = toOpportunity(match);
+                  return <MatchingOpportunityCard key={match.procurementId} opportunity={opportunity} />;
+                })}</div>
               ) : (
                 <div className="p-6"><EmptyState title="Nenhum edital compatível" description="Quando houver compatibilidades disponíveis, elas aparecerão aqui." /></div>
               )}
