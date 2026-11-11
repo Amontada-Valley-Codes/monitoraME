@@ -3,9 +3,10 @@ export type EditalResumo = {
   source: string;
   url_oficial: string | null;
   orgao: { cnpj: string | null; nome: string | null; razaoSocial?: string | null } | null;
-  unidade: { codigo: string | null; nome: string | null; codigoUnidade?: string | null; nomeUnidade?: string | null } | null;
-  dados_semanticos?: { data_publicacao?: { valor?: string | null } | null } | null;
+  unidade: { codigo: string | null; nome: string | null; codigoUnidade?: string | null; nomeUnidade?: string | null; municipioNome?: string | null; ufSigla?: string | null } | null;
+  dados_semanticos?: { data_publicacao?: { valor?: string | null } | null; valor_total_estimado?: string | number | null } | null;
   objeto: string | null;
+  informacao_complementar?: string | null;
   modalidade: string | null;
   situacao: string | null;
   official_status: string | null;

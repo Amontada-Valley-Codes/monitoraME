@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { FileCheck2, Paperclip } from 'lucide-react';
+import { ArrowRight, CalendarDays, FileCheck2, MapPin, Paperclip } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,31 +12,63 @@ function formatDate(value: string | null) {
   return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: value.includes('T') ? 'short' : undefined, timeZone: 'America/Fortaleza' }).format(date);
 }
 
+function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+  return <div className="min-w-0 space-y-1">
+    <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{label}</dt>
+    <dd className="break-words font-mono text-sm font-medium tabular-nums text-foreground">{children}</dd>
+  </div>;
+}
+
 export function EditalCard({ edital }: { edital: EditalResumo }) {
-  return <Card className="space-y-4 p-4 sm:p-5">
-    <article aria-labelledby={`edital-${encodeURIComponent(edital.id)}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          {edital.derived_status && <Badge variant="secondary">{edital.derived_status}</Badge>}
-          {edital.modalidade && <Badge variant="outline">{edital.modalidade}</Badge>}
+  const orgao = edital.orgao?.nome || edital.orgao?.razaoSocial || 'Órgão não informado';
+  const unidade = edital.unidade?.nome || edital.unidade?.nomeUnidade;
+  const municipio = edital.unidade?.municipioNome;
+  const uf = edital.unidade?.ufSigla;
+  const local = [municipio, uf].filter(Boolean).join('/');
+  const ano = edital.ano_compra ?? (Number(edital.id.match(/\/(\d{4})(?:\/|$)/)?.[1]) || null);
+  const publicacao = edital.data_publicacao || edital.dados_semanticos?.data_publicacao?.valor || null;
+  const detalhesHref = `/oportunidades/edital/${edital.id.split('/').map(encodeURIComponent).join('/')}`;
+
+  return <Card className="border-border/80 bg-card p-5 shadow-sm transition-colors hover:border-primary/30 sm:p-6 lg:p-7">
+    <article aria-labelledby={`edital-${encodeURIComponent(edital.id)}`} className="space-y-5 sm:space-y-6">
+      <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 space-y-1.5">
+          <p className="truncate text-base font-semibold text-foreground sm:text-lg">{orgao}</p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+            {local && <span className="inline-flex items-center gap-1.5"><MapPin aria-hidden="true" className="size-4 text-primary" />{local}</span>}
+            {local && edital.modalidade && <span aria-hidden="true">·</span>}
+            {edital.modalidade && <span>{edital.modalidade}</span>}
+            {unidade && <><span aria-hidden="true">·</span><span className="max-w-full truncate">{unidade}</span></>}
+          </div>
         </div>
-        <span className="text-xs text-muted-foreground">Fonte: {edital.source || 'PNCP'}</span>
-      </div>
-      <h2 id={`edital-${encodeURIComponent(edital.id)}`} className="line-clamp-2 text-base font-semibold uppercase leading-6" title={edital.objeto || undefined}>{edital.objeto || 'Objeto não informado'}</h2>
-      <dl className="grid gap-3 text-sm sm:grid-cols-2">
-        <div><dt className="text-xs text-muted-foreground">Órgão</dt><dd className="font-medium">{edital.orgao?.nome || 'Órgão não informado'}</dd></div>
-        <div><dt className="text-xs text-muted-foreground">Unidade</dt><dd>{edital.unidade?.nome || 'Unidade não informada'}</dd></div>
-        <div><dt className="text-xs text-muted-foreground">Publicação</dt><dd>{formatDate(edital.data_publicacao)}</dd></div>
-        <div><dt className="text-xs text-muted-foreground">Prazo para proposta</dt><dd className="font-medium">{formatDate(edital.prazo_proposta_final)}</dd></div>
+        <div className="flex flex-wrap gap-2">
+          {(edital.official_status || edital.situacao) && <Badge variant="secondary">{edital.official_status || edital.situacao}</Badge>}
+          {edital.derived_status && <Badge variant="outline">{edital.derived_status}</Badge>}
+        </div>
+      </header>
+
+      <section className="space-y-2">
+        <h2 id={`edital-${encodeURIComponent(edital.id)}`} className="line-clamp-2 text-lg font-semibold leading-snug tracking-tight text-foreground sm:text-xl" title={edital.objeto || undefined}>{edital.objeto || 'Objeto não informado'}</h2>
+        <p className="line-clamp-2 text-sm leading-6 text-muted-foreground sm:text-base">{edital.informacao_complementar || edital.objeto || 'Descrição não informada.'}</p>
+      </section>
+
+      <dl className="grid gap-x-6 gap-y-4 rounded-xl border border-border/70 bg-muted/30 px-4 py-4 sm:grid-cols-2 sm:px-5 lg:grid-cols-4">
+        <Detail label="Valor estimado">{edital.dados_semanticos?.valor_total_estimado ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(edital.dados_semanticos.valor_total_estimado)) : 'Não informado'}</Detail>
+        <Detail label="Encerramento">{formatDate(edital.prazo_proposta_final)}</Detail>
+        <Detail label="Publicação">{formatDate(publicacao)}</Detail>
+        <Detail label="Ano da compra">{ano ?? 'Não informado'}</Detail>
       </dl>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-        <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+
+      <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border/70 pt-4">
+        <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5"><FileCheck2 aria-hidden="true" className="size-4" />{edital.itens_disponiveis ? 'Itens disponíveis' : 'Sem itens disponíveis'}</span>
           <span className="inline-flex items-center gap-1.5"><Paperclip aria-hidden="true" className="size-4" />{edital.anexos_disponiveis ? 'Anexos disponíveis' : 'Sem anexos disponíveis'}</span>
-          {edital.ano_compra != null && <span>Ano da compra: {edital.ano_compra}</span>}
+          <span className="inline-flex items-center gap-1.5"><CalendarDays aria-hidden="true" className="size-4" />{edital.source || 'PNCP'}</span>
         </div>
-        <Button asChild variant="outline" size="sm"><Link href={`/oportunidades/edital/${edital.id.split('/').map(encodeURIComponent).join('/')}`}>Ver detalhes</Link></Button>
-      </div>
+        <Button asChild size="sm" className="h-9 px-4">
+          <Link href={detalhesHref}>Ver detalhes <ArrowRight aria-hidden="true" /></Link>
+        </Button>
+      </footer>
     </article>
   </Card>;
 }

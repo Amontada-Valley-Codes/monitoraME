@@ -245,3 +245,30 @@ Abra `/oportunidades` em desktop e mobile: a busca e filtros aparecem no header 
 ### Validações e limitações
 
 - TypeScript, testes, detector visual e screenshots ainda não foram executados.
+## 2026-11-11 — Cards públicos de editais alinhados à referência visual
+
+### Contexto e problema
+
+Os cards públicos exibiam campos técnicos de modo disperso e a tela de oportunidades tem conteúdo de matching que não pertence à consulta pública de editais.
+
+### Solução e decisões técnicas
+
+- Reorganizado o card com órgão/localidade/modalidade no cabeçalho, objeto e descrição no corpo, dados factuais em faixa e ação “Ver detalhes” no rodapé.
+- Incluídos valor estimado quando disponível, encerramento, publicação e ano da compra; campos sem dado permanecem explicitamente como não informados.
+- Mantidos somente situação oficial/derivada e disponibilidade de itens/anexos. Não há compatibilidade, score ou motivos de matching.
+- Tipos opcionais refletem os campos adicionais efetivamente presentes no detalhe PNCP.
+
+### Arquivos afetados
+
+- `features/editais/edital-card.tsx`
+- `features/editais/types.ts`
+- `docs/branch-updates/bypass-opportunities.md`
+
+### Comportamento esperado e demonstração
+
+Na listagem pública, os cards seguem a hierarquia da referência sem importar os textos de matching; dados ausentes não são fabricados.
+
+### Validações e limitações
+
+- TypeScript e detector visual ainda não foram executados.
+- A listagem pode não fornecer valor estimado ou informação complementar; nesses casos, o card usa fallback sem simular valor.
