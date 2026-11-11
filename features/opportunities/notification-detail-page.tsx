@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, BellRing, Building2, CalendarClock, CircleAlert,
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { cardVariants } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { companyDemoFixture, type NotificationItem } from './demo-fixture';
 import type { Opportunity } from './types';
@@ -37,7 +38,7 @@ export function NotificationDetailPage({ notification }: { notification: Notific
   const opportunities = relatedOpportunities(notification);
 
   return (
-    <OpportunityPage className="bg-background">
+    <OpportunityPage>
       <div className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur sm:px-6">
         <Button type="button" variant="ghost" size="icon" onClick={() => router.push('/oportunidades/notificacoes')} aria-label="Voltar para notificações">
           <ArrowLeft />
@@ -64,7 +65,7 @@ export function NotificationDetailPage({ notification }: { notification: Notific
 
         <div className="grid items-start gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:gap-10">
           <main className="min-w-0">
-          <section className="overflow-hidden rounded-xl border bg-card" aria-labelledby="notification-summary-title">
+          <section className={cardVariants({ variant: 'surface', className: 'overflow-hidden' })} aria-labelledby="notification-summary-title">
             <div className="flex items-start gap-4 p-5 sm:p-6">
               <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand">
                 {notification.severity === 'critical' ? <CircleAlert className="size-5" /> : <Target className="size-5" />}
@@ -98,7 +99,7 @@ export function NotificationDetailPage({ notification }: { notification: Notific
           )}
 
           {notification.type === 'document_expiry' && (
-            <section className="mt-8 rounded-xl border bg-card p-5">
+            <section className={cardVariants({ className: 'mt-8 p-5 shadow-none' })}>
               <div className="flex items-start gap-3"><FileText className="mt-0.5 size-5 text-brand" /><div><h2 className="font-semibold">Documento monitorado</h2><p className="mt-1 text-sm text-muted-foreground">Certidão Federal · vencimento em 20 de outubro de 2026</p></div></div>
             </section>
           )}
@@ -106,7 +107,7 @@ export function NotificationDetailPage({ notification }: { notification: Notific
           </main>
 
           <aside className="min-w-0 lg:sticky lg:top-20">
-            <section className="overflow-hidden rounded-xl border bg-card" aria-labelledby="alert-action-title">
+            <section className={cardVariants({ variant: 'surface' })} aria-labelledby="alert-action-title">
               <div className="px-5 py-5">
                 <h2 id="alert-action-title" className="font-semibold">Próximo passo</h2>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">Abra o conteúdo relacionado para conferir todos os dados e documentos disponíveis.</p>
@@ -135,7 +136,7 @@ function SummaryDetail({ label, value }: { label: string; value: string }) {
 
 function RelatedOpportunity({ opportunity }: { opportunity: Opportunity }) {
   return (
-    <Link href={`/oportunidades/${opportunity.id}`} className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-4 rounded-xl border bg-card p-4 outline-none hover:border-brand/30 hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:p-5">
+    <Link href={`/oportunidades/${opportunity.id}`} className={cn(cardVariants({ variant: 'interactive', className: 'group grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-4 p-4 outline-none sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:p-5' }))}>
       <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand"><Building2 className="size-4" /></span>
       <span className="min-w-0 flex-1">
         <span className="block font-medium leading-snug group-hover:text-brand">{opportunity.title}</span>

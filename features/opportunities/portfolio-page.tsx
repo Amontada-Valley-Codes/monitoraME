@@ -114,18 +114,7 @@ export default function PortfolioPage() {
           <OpportunityPageHeader title="Minhas oportunidades" description="Carteira privada da Nordeste Conecta: etapa interna, responsável, prazo e arquivamento." />
 
           <OpportunityPageContent className="space-y-4">
-            <Card className="gap-0 overflow-hidden py-0 shadow-none">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
-                <div><h2 className="font-semibold">Oportunidades salvas na empresa</h2><p className="mt-1 text-xs text-muted-foreground">Registros persistidos pela API, independentes da compatibilidade atual.</p></div>
-                <Button size="sm" variant="outline" onClick={() => void savedOpportunities.refetch()}>Atualizar salvos</Button>
-              </div>
-              {savedOpportunities.isLoading ? <div className="space-y-3 p-4"><Skeleton className="h-16" /><Skeleton className="h-16" /></div> : savedOpportunities.isError ? <div className="p-4 text-sm text-destructive">Não foi possível carregar as oportunidades salvas. Atualize para tentar novamente.</div> : savedOpportunities.data?.items.length ? <ul className="divide-y">{savedOpportunities.data.items.map((item) => {
-                const title = savedText(item.snapshot, 'title') ?? savedText(item.snapshot, 'objectText') ?? `Oportunidade ${item.procurementId}`;
-                const organization = savedText(item.snapshot, 'agencyName') ?? savedText(item.snapshot, 'organization') ?? 'Órgão público';
-                return <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="truncate text-sm font-medium">{title}</p><p className="mt-1 text-xs text-muted-foreground">{organization} · {item.status === 'ACTIVE' ? 'Ativa na carteira' : 'Arquivada'}</p></div><Button asChild size="sm" variant="outline"><Link href={`/oportunidades/${encodeURIComponent(item.procurementId)}`}>Ver compatibilidade</Link></Button></li>;
-              })}</ul> : <div className="p-5 text-sm text-muted-foreground">Nenhuma oportunidade ativa salva pela API.</div>}
-            </Card>
-            <OpportunityToolbar className="rounded-xl border border-dashed">
+            <OpportunityToolbar>
               <span className="mr-auto text-xs font-medium text-muted-foreground">Controles da demonstração</span>
               <OpportunityDemoControl
                 label="Cenário"
@@ -229,7 +218,7 @@ export default function PortfolioPage() {
                   </Alert>
                 )}
 
-                <Card className="min-w-0 gap-0 overflow-hidden py-0 shadow-sm">
+                <Card variant="surface" className="min-w-0">
                   <div className="flex flex-col gap-3 border-b p-3 xl:flex-row xl:items-end">
                     <div className="flex flex-wrap gap-1">
                       <Button variant={tab === 'active' ? 'default' : 'ghost'} className="h-9 min-h-9!" onClick={() => setTab('active')}>
@@ -330,7 +319,7 @@ function savedText(snapshot: Record<string, unknown>, key: string) {
 
 function ViewToggle({ view, onChange }: { view: View; onChange: (view: View) => void }) {
   return (
-    <div className="flex rounded-lg border p-0.5" role="group" aria-label="Visualização">
+    <div className="flex rounded-lg border border-border bg-muted/35 p-0.5" role="group" aria-label="Visualização">
       <Button size="sm" className="h-8 min-h-8!" variant={view === 'list' ? 'secondary' : 'ghost'} aria-pressed={view === 'list'} onClick={() => onChange('list')}>
         <List />
         Lista

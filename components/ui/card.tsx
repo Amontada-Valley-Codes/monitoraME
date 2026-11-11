@@ -1,15 +1,32 @@
 import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+const cardVariants = cva(
+  "rounded-xl border border-border bg-card text-card-foreground",
+  {
+    variants: {
+      variant: {
+        default: "shadow-sm",
+        surface: "shadow-sm",
+        interactive: "shadow-sm transition-[background-color,border-color,box-shadow] hover:border-primary/35 hover:bg-muted/20 focus-within:border-primary/35",
+        inset: "rounded-lg border-border/80 bg-muted/35 shadow-none",
+      },
+    },
+    defaultVariants: { variant: "default" },
+  }
+)
+
+function Card({ className, variant, ...props }: React.ComponentProps<"div"> & VariantProps<typeof cardVariants>) {
+  const layout = variant === "surface" || variant === "inset"
+    ? "flex min-w-0 flex-col gap-0 overflow-hidden py-0"
+    : "flex flex-col gap-6 py-6"
   return (
     <div
       data-slot="card"
-      className={cn(
-        "flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm",
-        className
-      )}
+      data-variant={variant ?? "default"}
+      className={cn(cardVariants({ variant }), layout, className)}
       {...props}
     />
   )
@@ -83,6 +100,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
 
 export {
   Card,
+  cardVariants,
   CardHeader,
   CardFooter,
   CardTitle,

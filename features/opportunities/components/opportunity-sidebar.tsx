@@ -28,9 +28,9 @@ import {
   Search,
   Sparkles,
   UserRound,
-  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
   Collapsible,
   CollapsibleContent,
@@ -61,6 +61,7 @@ import { companyDemoFixture } from '../demo-fixture';
 import { useSpeechTranscription } from '../use-speech-transcription';
 import { findVoiceCommandSuggestion } from '../voice-command-suggestions';
 import { ThemeCustomizerDialog } from '@/components/theme-customizer';
+import { InputSearchIconDemo } from '@/components/shadcn-studio/input/input-38';
 import {
   CommandDialog,
   CommandEmpty,
@@ -597,8 +598,12 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
         title="Navegar no MonitoraME"
         description="Busque páginas e funcionalidades da plataforma."
         showCloseButton={false}
-        className={listening ? 'top-1/2 h-[min(36rem,calc(100dvh-2rem))] -translate-y-1/2 border-border bg-background shadow-2xl sm:max-w-lg' : undefined}
-        commandClassName={listening ? 'rounded-lg bg-background text-foreground' : undefined}
+        className={cn('w-[min(42rem,calc(100vw-2rem))] sm:max-w-xl', listening && 'top-1/2 h-[min(36rem,calc(100dvh-2rem))] -translate-y-1/2 bg-background shadow-2xl sm:max-w-lg')}
+        commandClassName={cn(
+          'rounded-lg bg-background text-foreground',
+          listening && 'flex h-full min-h-0',
+          !listening && '[&_[data-slot=command-list]]:max-h-72 [&_[data-slot=command-list]]:overflow-y-auto [&_[data-slot=command-list]]:pt-2 [&_[data-slot=command-item]]:py-2.5 [&_[data-slot=command-group]]:space-y-1',
+        )}
         overlayClassName={listening ? 'bg-black/70' : undefined}
       >
         {listening ? (
@@ -613,37 +618,24 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
         ) : (
           <>
         <div className="relative">
+          <InputSearchIconDemo
+            value={searchValue}
+            onValueChange={setSearchValue}
+            onVoiceClick={handleVoiceSearch}
+            onCloseClick={() => handleSearchOpenChange(false)}
+            placeholder="Buscar calendário, editais, indicadores..."
+            voiceDisabled={speechSupported === false}
+            voiceActive={listening}
+            className="px-3 pt-3"
+          />
           <CommandInput
-            className="pr-20"
+            className="sr-only"
+            outerClassName="hidden"
             value={searchValue}
             onValueChange={setSearchValue}
             placeholder="Buscar calendário, editais, indicadores..."
             aria-describedby={speechError ? 'voice-search-status' : undefined}
           />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="absolute right-11 top-1/2 -translate-y-1/2 text-brand transition-[background-color,color] duration-150 active:bg-brand/10 active:text-brand"
-            onClick={handleVoiceSearch}
-            disabled={speechSupported === false}
-            aria-label="Iniciar busca por voz"
-            aria-pressed={false}
-            aria-haspopup="dialog"
-            title={speechSupported === false ? 'Busca por voz indisponível neste navegador' : undefined}
-          >
-            <Mic />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="absolute right-2 top-1/2 -translate-y-1/2"
-            onClick={() => handleSearchOpenChange(false)}
-            aria-label="Fechar pesquisa"
-          >
-            <X />
-          </Button>
         </div>
 
         {speechError && (

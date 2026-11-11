@@ -6,7 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { OpportunityDemoControl } from './opportunity-ui';
 import type { Opportunity } from '../types';
+import type { DemoScenario } from '../notification-repository';
 import { companyDemoFixture } from '../demo-fixture';
 import { useSpeechTranscription } from '../use-speech-transcription';
 import { findVoiceCommandSuggestions } from '../voice-command-suggestions';
@@ -24,6 +26,8 @@ type OpportunitySearchProps = {
   onFiltersChange: (filters: OpportunitySearchFilters) => void;
   cities: string[];
   modalities: string[];
+  scenario: DemoScenario;
+  onScenarioChange: (scenario: DemoScenario) => void;
 };
 
 export type OpportunitySearchFilters = {
@@ -42,9 +46,8 @@ export const initialOpportunitySearchFilters: OpportunitySearchFilters = {
   officialOnly: false,
 };
 
-export function OpportunitySearch({ value, onValueChange, onSearch, filters, onFiltersChange, cities, modalities }: OpportunitySearchProps) {
+export function OpportunitySearch({ value, onValueChange, onSearch, filters, onFiltersChange, cities, modalities, scenario, onScenarioChange }: OpportunitySearchProps) {
   const [focused, setFocused] = useState(false);
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const { supported, listening, error, start, stop, clearError } = useSpeechTranscription(onValueChange);
   const suggestions = useMemo(() => {
     if (!value.trim()) return [];
@@ -72,18 +75,19 @@ export function OpportunitySearch({ value, onValueChange, onSearch, filters, onF
 
   return (
     <section className="border-b bg-card p-4 sm:p-6" aria-label="Buscar editais">
-      <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-end sm:gap-2">
-        <div className="flex w-full min-w-0 gap-2 sm:ml-auto sm:max-w-3xl">
+      <div className="mx-auto w-full max-w-[1480px] overflow-x-auto scrollbar-none">
+        <div className="ml-auto flex w-max min-w-full flex-nowrap items-center justify-end gap-2">
+          <OpportunityDemoControl label="Cenário" value={scenario} onValueChange={(next) => onScenarioChange(next as DemoScenario)} options={[["success", "Com dados"], ["loading", "Carregando"], ["empty", "Vazio"], ["error", "Erro"], ["blocked", "Plano bloqueado"]]} className="h-10 min-w-32 shrink-0" />
           <OpportunityFilterDropdown filters={filters} onFiltersChange={onFiltersChange} cities={cities} modalities={modalities} activeFilterCount={activeFilterCount} />
-          <div className="min-w-0 flex-1 sm:w-[min(38rem,55vw)] sm:flex-none">
+          <div className="relative w-[min(25rem,38vw)] min-w-48 shrink-0 mr-1">
             <label htmlFor="opportunity-search" className="sr-only">Buscar por objeto, CNAE ou município</label>
             <div className="relative">
               <Input
                 id="opportunity-search"
-                type="search"
+                type="text"
                 autoComplete="off"
-                placeholder="O que sua empresa quer fornecer? Busque por objeto, CNAE, órgão ou município..."
-                className="h-10 w-full bg-background pl-10 pr-10 text-sm"
+                placeholder="O que sua empresa quer fornecer ? Busque por objeto, CNAE, órgão ou município..."
+                className="h-10 w-full bg-background pl-9 pr-20 text-xs"
                 value={value}
                 onChange={(event) => onValueChange(event.target.value)}
                 onFocus={() => setFocused(true)}
@@ -96,8 +100,8 @@ export function OpportunitySearch({ value, onValueChange, onSearch, filters, onF
                 aria-autocomplete="list"
               />
               <Button type="button" variant="ghost" size="icon-sm" className="absolute left-1 top-1/2 -translate-y-1/2 text-brand hover:bg-brand/10 hover:text-brand" onClick={onSearch} aria-label="Buscar editais"><Search /></Button>
-              <div className="absolute inset-y-0 right-2 flex items-center gap-1">
-                {value && <Button type="button" variant="ghost" size="icon-sm" onClick={() => onValueChange('')} aria-label="Limpar pesquisa"><X /></Button>}
+              <div className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
+                {value && <Button type="button" variant="ghost" size="icon-sm" className="size-9 rounded-lg" onClick={() => onValueChange('')} aria-label="Limpar pesquisa"><X /></Button>}
                 <Button
                   type="button"
                   variant={listening ? 'secondary' : 'ghost'}
@@ -107,7 +111,7 @@ export function OpportunitySearch({ value, onValueChange, onSearch, filters, onF
                   aria-label={listening ? 'Parar busca por voz' : 'Buscar por voz'}
                   aria-pressed={listening}
                   title={supported === false ? 'Busca por voz indisponível neste navegador' : undefined}
-                  className={cn('text-brand hover:bg-brand/10 hover:text-brand', listening && 'bg-brand/10')}
+                  className={cn('size-8 shrink-0 rounded-full w-9 text-brand hover:bg-brand/5 hover:text-brand', listening && 'bg-brand/5')}
                 ><Mic className={cn(listening && 'animate-pulse')} /></Button>
               </div>
 
@@ -125,8 +129,8 @@ export function OpportunitySearch({ value, onValueChange, onSearch, filters, onF
               )}
             </div>
 
-            {error && <p id="opportunity-search-error" role="status" className="mt-2 text-xs text-destructive">{error}</p>}
-            {listening && <p role="status" aria-live="polite" className="mt-2 text-xs text-brand">Ouvindo… sua fala aparece aqui em tempo real.</p>}
+            {error && <p id="opportunity-search-error" role="status" className="absolute right-0 top-full z-30 mt-1 w-max max-w-[min(24rem,calc(100vw-2rem))] rounded-md border border-destructive/20 bg-background px-2 py-1.5 text-xs text-destructive shadow-sm">{error}</p>}
+            {listening && <p role="status" aria-live="polite" className="absolute right-0 top-full z-30 mt-1 w-max max-w-[min(24rem,calc(100vw-2rem))] rounded-md border bg-background px-2 py-1.5 text-xs text-brand shadow-sm">Ouvindo… sua fala aparece aqui em tempo real.</p>}
           </div>
 
         </div>

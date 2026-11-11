@@ -15,11 +15,11 @@ import { useOpportunityAccess } from '../use-opportunity-access';
 import type { OpportunityPermission } from '../access-types';
 import type { LucideIcon } from 'lucide-react';
 
-export function OpportunityAccessGate({ children }: { children: ReactNode }) {
-  return <CompleteAccountGate><AuthenticatedOpportunityGate>{children}</AuthenticatedOpportunityGate></CompleteAccountGate>;
+export function OpportunityAccessGate({ children, permission }: { children: ReactNode; permission?: OpportunityPermission }) {
+  return <CompleteAccountGate><AuthenticatedOpportunityGate permission={permission}>{children}</AuthenticatedOpportunityGate></CompleteAccountGate>;
 }
 
-function AuthenticatedOpportunityGate({ children }: { children: ReactNode }) {
+function AuthenticatedOpportunityGate({ children, permission: requestedPermission }: { children: ReactNode; permission?: OpportunityPermission }) {
   const { access, isLoading, isError, error, refetch } = useOpportunityAccess();
   const pathname = usePathname();
 
@@ -43,7 +43,7 @@ function AuthenticatedOpportunityGate({ children }: { children: ReactNode }) {
     return <AccessState icon={Building2} title="Vínculo empresarial não ativo" description="Esta conta não tem convite aceito e vínculo ativo com uma empresa." action={<Button asChild><Link href="/request-access/company">Solicitar acesso à empresa</Link></Button>} />;
   }
 
-  const permission = requiredOpportunityPermission(pathname);
+  const permission = requestedPermission ?? requiredOpportunityPermission(pathname);
   if (!hasOpportunityPermission(access, permission)) {
     return <RoleForbidden permission={permission} />;
   }
