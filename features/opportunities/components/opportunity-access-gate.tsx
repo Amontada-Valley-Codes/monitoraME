@@ -30,13 +30,13 @@ function AuthenticatedOpportunityGate({ children, permission: requestedPermissio
   if (access.subscriptionStatus === 'CONFLICTING') {
     return <AccessState icon={AlertCircle} title="Conflito nos dados da assinatura" description="O backend encontrou mais de uma assinatura corrente para esta empresa. Atualize os dados ou solicite a reconciliação do cadastro." action={<Button variant="outline" onClick={() => void refetch()}><RefreshCw />Atualizar acesso</Button>} />;
   }
-  if (!access.plan || access.subscriptionStatus !== 'ACTIVE') {
+  if (!access.developmentBypass && (!access.plan || access.subscriptionStatus !== 'ACTIVE')) {
     return <AccessState icon={LockKeyhole} title="Assinatura necessária" description="O acesso a esta área exige um plano ativo de Oportunidades para a empresa vinculada." action={<Button asChild><Link href="/assinatura">Ver planos</Link></Button>} />;
   }
-  if (!hasOpportunityFeature(access)) {
+  if (!access.developmentBypass && !hasOpportunityFeature(access)) {
     return <AccessState icon={LockKeyhole} title="Funcionalidade fora do plano" description="A assinatura atual não inclui a funcionalidade de Oportunidades." action={<Button asChild><Link href="/assinatura">Ver planos</Link></Button>} />;
   }
-  if (access.accountRole === 'COMPANY_MEMBER' && access.plan !== 'TEAMS') {
+  if (!access.developmentBypass && access.accountRole === 'COMPANY_MEMBER' && access.plan !== 'TEAMS') {
     return <AccessState icon={Building2} title="Plano Teams necessário para membros" description="Membros e gerentes acessam Oportunidades quando a empresa possui o plano Teams ativo." action={<Button asChild><Link href="/assinatura">Ver planos</Link></Button>} />;
   }
   if (access.accountRole === 'COMPANY_MEMBER' && !access.memberRole) {

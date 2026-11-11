@@ -11,8 +11,8 @@ describe('política de apresentação do acesso a Oportunidades', () => {
   it('limita colaborador a leitura, salvar/arquivar e leitura de matching', () => {
     const permissions = permissionsForAccess('COMPANY_MEMBER', 'COLABORADOR');
     expect(permissions).toEqual(['OPPORTUNITIES_READ', 'OPPORTUNITIES_SAVE', 'OPPORTUNITIES_ARCHIVE', 'MATCHING_READ']);
-    expect(hasOpportunityPermission({ accountRole: 'COMPANY_MEMBER', memberRole: 'COLABORADOR', plan: 'TEAMS', subscriptionStatus: 'ACTIVE', features: ['OPPORTUNITIES'], permissions }, 'OPPORTUNITIES_ARCHIVE')).toBe(true);
-    expect(hasOpportunityPermission({ accountRole: 'COMPANY_MEMBER', memberRole: 'COLABORADOR', plan: 'TEAMS', subscriptionStatus: 'ACTIVE', features: ['OPPORTUNITIES'], permissions }, 'OPPORTUNITIES_STAGE_MOVE')).toBe(false);
+    expect(hasOpportunityPermission({ developmentBypass: false, accountRole: 'COMPANY_MEMBER', memberRole: 'COLABORADOR', plan: 'TEAMS', subscriptionStatus: 'ACTIVE', features: ['OPPORTUNITIES'], permissions }, 'OPPORTUNITIES_ARCHIVE')).toBe(true);
+    expect(hasOpportunityPermission({ developmentBypass: false, accountRole: 'COMPANY_MEMBER', memberRole: 'COLABORADOR', plan: 'TEAMS', subscriptionStatus: 'ACTIVE', features: ['OPPORTUNITIES'], permissions }, 'OPPORTUNITIES_STAGE_MOVE')).toBe(false);
   });
 
   it('monta o DTO de acesso sem companyId usando o perfil autenticado', () => {
@@ -20,14 +20,24 @@ describe('política de apresentação do acesso a Oportunidades', () => {
       currentUser: { role: 'COMPANY_MEMBER', memberRole: 'GERENTE' },
       subscription: { plan: 'TEAMS', status: 'ACTIVE', features: ['OPPORTUNITIES'] },
     });
-    expect(access).toMatchObject({ accountRole: 'COMPANY_MEMBER', memberRole: 'GERENTE', plan: 'TEAMS', subscriptionStatus: 'ACTIVE', features: ['OPPORTUNITIES'] });
+    expect(access).toMatchObject({ developmentBypass: false, accountRole: 'COMPANY_MEMBER', memberRole: 'GERENTE', plan: 'TEAMS', subscriptionStatus: 'ACTIVE', features: ['OPPORTUNITIES'] });
     expect(access).not.toHaveProperty('companyId');
     expect(hasOpportunityFeature(access)).toBe(true);
     expect(hasActiveOpportunityPlan(access)).toBe(true);
   });
 
+  it('marca o bypass somente quando explicitamente confirmado pela rota autenticada', () => {
+    const access = toOpportunityAccessDto({
+      currentUser: { role: 'COMPANY_OWNER', memberRole: null },
+      subscription: { plan: null, status: null, features: [] },
+    }, true);
+    expect(access).toMatchObject({ developmentBypass: true, accountRole: 'COMPANY_OWNER', plan: null, subscriptionStatus: null, features: [] });
+    expect(hasOpportunityFeature(access)).toBe(false);
+    expect(hasActiveOpportunityPlan(access)).toBe(false);
+  });
+
   it('não concede feature sem assinatura ACTIVE que inclua oportunidades', () => {
-    const access = { accountRole: 'COMPANY_OWNER' as const, memberRole: null, plan: 'INDIVIDUAL' as const, subscriptionStatus: 'PAST_DUE', features: [], permissions: permissionsForAccess('COMPANY_OWNER', null) };
+    const access = { developmentBypass: false, accountRole: 'COMPANY_OWNER' as const, memberRole: null, plan: 'INDIVIDUAL' as const, subscriptionStatus: 'PAST_DUE', features: [], permissions: permissionsForAccess('COMPANY_OWNER', null) };
     expect(hasOpportunityFeature(access)).toBe(false);
     expect(hasActiveOpportunityPlan(access)).toBe(false);
   });
