@@ -1,7 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { CircleHelp, Search, Sparkles, X } from 'lucide-react';
+import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { AlertCircle, ArrowRight, RefreshCw, Send, Sparkles } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -14,13 +19,64 @@ import { MatchingOpportunityCard } from './components/matching-opportunity-card'
 import { OpportunityDemoNotice, OpportunityPage, OpportunityPageContent, OpportunityPageHeader } from './components/opportunity-ui';
 
 export default function MatchingPage() {
-  const [filters, setFilters] = useState(initialMatchingFilters);
-  const opportunities = companyDemoFixture.opportunities;
-  const cities = [...new Set(opportunities.map((item) => item.city))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  const modalities = [...new Set(opportunities.map((item) => item.modality))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  const organizations = [...new Set(opportunities.map((item) => item.organization))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  const matches = useMemo(() => filterMatchingOpportunities(opportunities, filters), [filters, opportunities]);
-  const highestMatch = matches[0]?.matchScore;
+  const queryClient = useQueryClient();
+  const [cursor, setCursor] = useState<string | undefined>();
+  const [cursorHistory, setCursorHistory] = useState<Array<string | undefined>>([]);
+  const [page, setPage] = useState(1);
+  const [submission, setSubmission] = useState<MatchingSubmissionDto | null>(null);
+  const { access, isLoading: accessLoading, isError: accessError, refetch: refetchAccess } = useOpportunityAccess();
+  const canRead = hasOpportunityPermission(access, 'MATCHING_READ');
+  const canSubmit = hasOpportunityPermission(access, 'MATCHING_SUBMIT');
+  const profile = useQuery({
+    queryKey: PROFILE_KEY,
+    queryFn: () => apiRequest<{ version: number; updatedAt: string }>('/api/companies/me/matching-profile'),
+    enabled: canRead,
+    retry: false,
+  });
+  const matches = useQuery({
+    queryKey: [...MATCHES_KEY, cursor],
+    queryFn: () => getMatches({ cursor, limit: 20 }),
+    enabled: canRead,
+    retry: false,
+  });
+  const recommendations = useQuery({
+    queryKey: [...RECOMMENDATIONS_KEY, page],
+    queryFn: () => getRecommendations(page, 20),
+    enabled: canRead,
+    retry: false,
+    refetchInterval: submission && submission.status !== 'FAILED' ? 10_000 : false,
+  });
+
+  const submit = async () => {
+    try {
+      const result = await submitMatchingProfile();
+      setSubmission(result);
+      toast[result.status === 'FAILED' ? 'error' : 'success'](
+        result.status === 'FAILED' ? 'O processamento do perfil falhou.' : 'Perfil enviado para avaliação.',
+      );
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: MATCHES_KEY }),
+        queryClient.invalidateQueries({ queryKey: RECOMMENDATIONS_KEY }),
+      ]);
+    } catch (error) {
+      toast.error(apiMessage(error));
+    }
+  };
+
+  const items = matches.data?.items ?? [];
+  const recommendationItems = recommendations.data?.results ?? [];
+  const changeCursor = (next: string | null) => {
+    if (!next) return;
+    setCursorHistory((history) => [...history, cursor]);
+    setCursor(next);
+  };
+  const previousCursor = () => {
+    setCursorHistory((history) => {
+      const copy = [...history];
+      setCursor(copy.pop());
+      return copy;
+    });
+  };
 
   return <OpportunityPage className="px-3 py-4 sm:px-6 sm:py-5 lg:px-8">
     <OpportunityPageHeader className="mb-4 hidden sm:flex sm:[&_h1]:text-xl sm:[&_h1]:font-semibold sm:[&_h1]:text-foreground/85 sm:[&_p]:text-sm" title="Editais compatíveis" description="Recomendações priorizadas a partir do perfil validado da sua empresa." actions={
@@ -51,19 +107,20 @@ export default function MatchingPage() {
           )}
         </InputGroup>
 
-        <MatchingFilters
-          value={filters}
-          cities={cities}
-          modalities={modalities}
-          organizations={organizations}
-          onChange={setFilters}
-        />
-      </div>
+function AccessAlert({ message }: { message: string }) {
+  return <Alert variant="destructive"><AlertCircle /><AlertTitle>Acesso não permitido</AlertTitle><AlertDescription>{message}</AlertDescription></Alert>;
+}
 
-      <div className="grid gap-3 md:grid-cols-2">
-        <SummaryCard icon={Sparkles} title={`${matches.length} ${matches.length === 1 ? 'recomendação encontrada' : 'recomendações encontradas'}`} description={`${opportunities.length} editais disponíveis nesta demonstração${highestMatch ? ` · maior compatibilidade ${highestMatch}%` : ''}.`} primary />
-        <SummaryCard icon={CircleHelp} title="Como as recomendações são geradas?" description="O serviço considera CNAEs, porte e interesse regional e devolve score, confiança e motivos." />
-      </div>
+function apiMessage(error: unknown) {
+  if (error instanceof ApiClientError) {
+    if (error.status === 402) return 'A assinatura da empresa precisa incluir Oportunidades para usar este recurso.';
+    if (error.status === 403) return 'Seu vínculo ou permissão não permite esta ação.';
+    if (error.status === 409) return 'O estado do perfil mudou. Atualize os dados e tente novamente.';
+    if (error.status === 401) return 'A sessão expirou. Entre novamente.';
+    return error.message;
+  }
+  return 'Não foi possível consultar os dados. Tente novamente.';
+}
 
       <Card variant="surface">
         <div className="flex min-h-12 items-center justify-between gap-3 border-b px-4 py-2 text-xs text-muted-foreground"><span>{matches.length} {matches.length === 1 ? 'edital compatível' : 'editais compatíveis'}</span><span>Ordenados por maior score</span></div>

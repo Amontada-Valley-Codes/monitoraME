@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Ban, BriefcaseBusiness, ClockAlert, Columns3, Gauge, List, LockKeyhole, RotateCcw, type LucideIcon } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -29,6 +30,7 @@ import { mockPortfolio, type PortfolioMutationOutcome } from './portfolio-reposi
 import { usePortfolio } from './use-portfolio';
 import { hasOpportunityPermission } from './access-policy';
 import { useOpportunityAccess } from './use-opportunity-access';
+import { getSavedOpportunities } from './opportunities-api';
 
 type View = 'list' | 'board';
 type Tab = 'active' | 'archived';
@@ -53,6 +55,11 @@ export default function PortfolioPage() {
   const entries = useMemo(() => ready?.entries ?? [], [ready]);
   const members = ready?.members ?? [];
   const { access } = useOpportunityAccess();
+  const savedOpportunities = useQuery({
+    queryKey: ['opportunities', 'saved', 'ACTIVE'],
+    queryFn: () => getSavedOpportunities({ status: 'ACTIVE', limit: 50 }),
+    retry: false,
+  });
   const canEdit = hasOpportunityPermission(access, 'OPPORTUNITIES_STAGE_MOVE');
   const canAssign = hasOpportunityPermission(access, 'OPPORTUNITIES_ASSIGN');
   const canArchive = hasOpportunityPermission(access, 'OPPORTUNITIES_ARCHIVE');
@@ -303,6 +310,11 @@ export default function PortfolioPage() {
           />
     </OpportunityPage>
   );
+}
+
+function savedText(snapshot: Record<string, unknown>, key: string) {
+  const value = snapshot[key];
+  return typeof value === 'string' && value.trim() ? value : null;
 }
 
 function ViewToggle({ view, onChange }: { view: View; onChange: (view: View) => void }) {

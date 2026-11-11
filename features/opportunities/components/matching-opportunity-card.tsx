@@ -16,3 +16,8 @@ export function MatchingOpportunityCard({ opportunity }: { opportunity: Opportun
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3"><p className="text-xs text-muted-foreground">CNAEs: {opportunity.relatedCnaes.join(' · ')}</p><div className="flex items-center gap-2"><SaveOpportunityButton opportunity={opportunity} compact /><Button asChild size="sm"><Link href={`/oportunidades/${opportunity.id}`}>Ver edital<ArrowRight /></Link></Button></div></div>
   </article>;
 }
+
+function formatDeadline(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Prazo indisponível' : `Propostas até ${new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(date)}`;
+}
