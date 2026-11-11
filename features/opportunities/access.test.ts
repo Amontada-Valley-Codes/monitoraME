@@ -6,8 +6,6 @@ describe('acesso público às oportunidades', () => {
   it.each([
     '/oportunidades',
     '/oportunidades/',
-    '/oportunidades/perfil',
-    '/oportunidades/perfil/',
   ])('libera a rota pública em %s', (pathname) => {
     expect(isPublicOpportunitiesPath(pathname)).toBe(true);
   });
@@ -16,6 +14,8 @@ describe('acesso público às oportunidades', () => {
     '/oportunidades/edital-123',
     '/oportunidades/compativeis',
     '/oportunidades/carteira',
+    '/oportunidades/perfil',
+    '/oportunidades/perfil/',
     '/oportunidades/salvos',
     '/oportunidades/notificacoes',
   ])('mantém a área restrita em %s', (pathname) => {

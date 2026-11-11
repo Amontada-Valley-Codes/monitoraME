@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Ban, BriefcaseBusiness, ClockAlert, Columns3, Gauge, List, LockKeyhole, RotateCcw, type LucideIcon } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -20,7 +21,6 @@ import { PortfolioBoard, PortfolioList } from './components/portfolio-views';
 import type { DemoScenario } from './notification-repository';
 import {
   PORTFOLIO_STAGES,
-  canEditPortfolio,
   isOfficiallyInterrupted,
   type PortfolioChange,
   type PortfolioEntry,
@@ -28,6 +28,9 @@ import {
 } from './portfolio';
 import { mockPortfolio, type PortfolioMutationOutcome } from './portfolio-repository';
 import { usePortfolio } from './use-portfolio';
+import { hasOpportunityPermission } from './access-policy';
+import { useOpportunityAccess } from './use-opportunity-access';
+import { getSavedOpportunities } from './opportunities-api';
 
 type View = 'list' | 'board';
 type Tab = 'active' | 'archived';
@@ -36,7 +39,7 @@ type StageRequest = { entry: PortfolioEntry; stage: 'discarded' | 'submitted' };
 const localToday = () => new Date().toLocaleDateString('sv-SE');
 
 export default function PortfolioPage() {
-  const [actorId, setActorId] = useState('ana');
+  const actorId = 'ana'; // Autor fictício usado apenas pelo repositório local de demonstração.
   const [scenario, setScenario] = useState<DemoScenario>('success');
   const [nextOutcome, setNextOutcome] = useState<PortfolioMutationOutcome>('success');
   const [view, setView] = useState<View>('list');
@@ -51,8 +54,16 @@ export default function PortfolioPage() {
   const ready = state.status === 'ready' ? state : null;
   const entries = useMemo(() => ready?.entries ?? [], [ready]);
   const members = ready?.members ?? [];
-  const actor = members.find((item) => item.id === actorId);
-  const canEdit = canEditPortfolio(actor);
+  const { access } = useOpportunityAccess();
+  const savedOpportunities = useQuery({
+    queryKey: ['opportunities', 'saved', 'ACTIVE'],
+    queryFn: () => getSavedOpportunities({ status: 'ACTIVE', limit: 50 }),
+    retry: false,
+  });
+  const canEdit = hasOpportunityPermission(access, 'OPPORTUNITIES_STAGE_MOVE');
+  const canAssign = hasOpportunityPermission(access, 'OPPORTUNITIES_ASSIGN');
+  const canArchive = hasOpportunityPermission(access, 'OPPORTUNITIES_ARCHIVE');
+  const canSave = hasOpportunityPermission(access, 'OPPORTUNITIES_SAVE');
   const active = entries.filter((entry) => !entry.archived);
   const archived = entries.filter((entry) => entry.archived);
   const interrupted = active.filter((entry) => isOfficiallyInterrupted(entry.opportunity.status));
@@ -103,9 +114,8 @@ export default function PortfolioPage() {
           <OpportunityPageHeader title="Minhas oportunidades" description="Carteira privada da Nordeste Conecta: etapa interna, responsável, prazo e arquivamento." />
 
           <OpportunityPageContent className="space-y-4">
-            <OpportunityToolbar className="rounded-xl border border-dashed">
+            <OpportunityToolbar>
               <span className="mr-auto text-xs font-medium text-muted-foreground">Controles da demonstração</span>
-              <OpportunityDemoControl label="Visualizando como" value={actorId} onValueChange={setActorId} options={members.map((item) => [item.id, `${item.name} — ${item.role}`] as const)} />
               <OpportunityDemoControl
                 label="Cenário"
                 value={scenario}
@@ -208,7 +218,7 @@ export default function PortfolioPage() {
                   </Alert>
                 )}
 
-                <Card className="min-w-0 gap-0 overflow-hidden py-0 shadow-sm">
+                <Card variant="surface" className="min-w-0">
                   <div className="flex flex-col gap-3 border-b p-3 xl:flex-row xl:items-end">
                     <div className="flex flex-wrap gap-1">
                       <Button variant={tab === 'active' ? 'default' : 'ghost'} className="h-9 min-h-9!" onClick={() => setTab('active')}>
@@ -245,7 +255,7 @@ export default function PortfolioPage() {
                         Limpar
                       </Button>
                       <ViewToggle view={view} onChange={setView} />
-                      {canEdit && (
+                      {canSave && (
                         <AddToPortfolioDialog available={scenario === 'empty' ? [] : ready.available} disabled={limitReached} onAdd={add} />
                       )}
                     </div>
@@ -280,8 +290,10 @@ export default function PortfolioPage() {
           <PortfolioItemSheet
             entry={scenario === 'success' || scenario === 'blocked' ? selected : null}
             members={members}
-            actor={actor}
             canEdit={canEdit}
+            canAssign={canAssign}
+            canArchive={canArchive}
+            canRestore={canSave}
             pending={selected ? pendingIds.has(selected.id) : false}
             onClose={() => setSelectedId(null)}
             onChange={change}
@@ -300,9 +312,14 @@ export default function PortfolioPage() {
   );
 }
 
+function savedText(snapshot: Record<string, unknown>, key: string) {
+  const value = snapshot[key];
+  return typeof value === 'string' && value.trim() ? value : null;
+}
+
 function ViewToggle({ view, onChange }: { view: View; onChange: (view: View) => void }) {
   return (
-    <div className="flex rounded-lg border p-0.5" role="group" aria-label="Visualização">
+    <div className="flex rounded-lg border border-border bg-muted/35 p-0.5" role="group" aria-label="Visualização">
       <Button size="sm" className="h-8 min-h-8!" variant={view === 'list' ? 'secondary' : 'ghost'} aria-pressed={view === 'list'} onClick={() => onChange('list')}>
         <List />
         Lista

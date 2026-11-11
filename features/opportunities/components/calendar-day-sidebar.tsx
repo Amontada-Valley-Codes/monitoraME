@@ -231,9 +231,13 @@ function DayTimeline({
 
 function EventCard({ event, onSelect }: { event: CalendarOpportunityEvent; onSelect: () => void }) {
   const opportunity = event.extendedProps.opportunity;
-  const isDeadline = event.extendedProps.kind === 'deadline';
+  const isDeadline = event.extendedProps.kind === 'deadline' || event.extendedProps.kind === 'internal-deadline';
   const time = eventTime(event.start);
-  const eventLabel = isDeadline ? 'Prazo final' : 'Abertura de propostas';
+  const eventLabel = event.extendedProps.kind === 'deadline' ? 'Prazo oficial'
+    : event.extendedProps.kind === 'internal-deadline' ? 'Prazo interno'
+      : event.extendedProps.kind === 'publication' ? 'Publicação oficial' : 'Tarefa';
+  const isInternal = event.extendedProps.kind === 'internal-deadline';
+  const isOfficial = event.extendedProps.kind === 'deadline' || event.extendedProps.kind === 'publication';
 
   return (
     <Button
@@ -243,16 +247,20 @@ function EventCard({ event, onSelect }: { event: CalendarOpportunityEvent; onSel
       aria-label={`${eventLabel}: ${opportunity.title}${time ? `, às ${time}` : ''}`}
       className={cn(
         'calendar-event-card group h-auto w-full justify-start gap-2.5 whitespace-normal rounded-xl px-2.5 py-2 text-left transition-[border-color,background-color,transform,box-shadow] duration-150',
-        isDeadline
+        isOfficial && event.extendedProps.kind === 'deadline'
           ? 'border-destructive/25 bg-destructive/8 hover:bg-destructive/12'
-          : 'border-brand/25 bg-brand/8 hover:bg-brand/12',
+          : isInternal
+            ? 'border-brand/25 bg-brand/8 hover:bg-brand/12'
+            : 'border-info/25 bg-info/8 hover:bg-info/12',
       )}
     >
       <span className={cn(
         'grid size-7 shrink-0 place-items-center rounded-full',
-        isDeadline
+        isOfficial && event.extendedProps.kind === 'deadline'
           ? 'bg-destructive/15 text-destructive'
-          : 'bg-brand/15 text-brand',
+          : isInternal
+            ? 'bg-brand/15 text-brand'
+            : 'bg-info/15 text-info',
       )}>
         {isDeadline ? <FileClock className="size-3" aria-hidden /> : <PlayCircle className="size-3" aria-hidden />}
       </span>
@@ -262,10 +270,11 @@ function EventCard({ event, onSelect }: { event: CalendarOpportunityEvent; onSel
         </span>
         <span className={cn(
           'mt-0.5 block truncate text-[11px] font-medium tabular-nums',
-          isDeadline ? 'text-destructive' : 'text-brand',
+          isOfficial && event.extendedProps.kind === 'deadline' ? 'text-destructive' : isInternal ? 'text-brand' : 'text-info',
         )}>
           {time ? `${eventLabel} · ${time}` : eventLabel}
         </span>
+        {(event.overdue || event.blocked || event.stalled || !event.assignee) && <span className="mt-1 block truncate text-[10px] text-muted-foreground">{event.overdue ? 'Vencido · ' : ''}{event.blocked ? 'Bloqueado · ' : ''}{!event.assignee ? 'Sem responsável · ' : ''}{event.stalled ? 'Parado · ' : ''}{event.stageName}</span>}
       </span>
     </Button>
   );

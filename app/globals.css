@@ -408,6 +408,18 @@
     color: var(--info);
   }
 
+  .saved-calendar .fc .internal-deadline-event {
+    border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border));
+    background: color-mix(in srgb, var(--primary) 10%, var(--card));
+    color: var(--primary);
+  }
+
+  .saved-calendar .fc .publication-event {
+    border: 1px solid var(--border);
+    background: var(--muted);
+    color: var(--foreground);
+  }
+
   .saved-calendar .fc .fc-more-link {
     display: none;
   }

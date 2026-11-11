@@ -4,6 +4,10 @@ import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } 
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { toast } from 'sonner';
+import { apiRequest } from '@/lib/http/api-client';
+import { useSession } from '@/shared/auth/session-context';
+import { OpportunityAccessSummary } from './opportunity-access-summary';
 import {
   ArrowLeft,
   BarChart3,
@@ -24,9 +28,9 @@ import {
   Search,
   Sparkles,
   UserRound,
-  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
   Collapsible,
   CollapsibleContent,
@@ -57,6 +61,7 @@ import { companyDemoFixture } from '../demo-fixture';
 import { useSpeechTranscription } from '../use-speech-transcription';
 import { findVoiceCommandSuggestion } from '../voice-command-suggestions';
 import { ThemeCustomizerDialog } from '@/components/theme-customizer';
+import { InputSearchIconDemo } from '@/components/shadcn-studio/input/input-38';
 import {
   CommandDialog,
   CommandEmpty,
@@ -152,9 +157,13 @@ function OpportunityNavigation({
   const searchParams = useSearchParams();
   const { isMobile, setOpen, setOpenMobile, state } = useSidebar();
   const router = useRouter();
+  const { account } = useSession();
   const [loggingOut, setLoggingOut] = useState(false);
   const [themeCustomizerOpen, setThemeCustomizerOpen] = useState(false);
   const company = companyDemoFixture.company;
+  const accountLabel = account?.name ?? company.tradeName;
+  const accountEmail = account?.email ?? company.email;
+  const accountInitials = account?.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() ?? 'NC';
   const isSavedOpportunities = pathname === '/oportunidades/salvos';
   const [savedMenuOpen, setSavedMenuOpen] = useState(isSavedOpportunities);
   const savedView = searchParams.get('visualizacao') ?? 'calendar';
@@ -167,10 +176,13 @@ function OpportunityNavigation({
     setLoggingOut(true);
 
     try {
-      await fetch('/api/session', { method: 'DELETE' });
-    } finally {
+      await apiRequest<void>('/api/session/current', { method: 'DELETE' });
       router.replace('/login');
       router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível encerrar a sessão.');
+    } finally {
+      setLoggingOut(false);
     }
   };
 
@@ -381,28 +393,7 @@ function OpportunityNavigation({
       </SidebarContent>
 
       <SidebarFooter className="gap-2 border-t border-sidebar-border p-2">
-        <div className="overflow-hidden rounded-xl border border-brand/20 bg-gradient-to-br from-brand/10 via-background to-brand/[0.06] p-3 shadow-sm group-data-[collapsible=icon]:hidden">
-          <div className="flex items-center gap-2.5">
-            <span className="grid size-8 place-items-center rounded-full bg-background text-brand shadow-sm">
-              <Sparkles className="size-4" />
-            </span>
-
-            <div>
-              <p className="text-[10px] text-muted-foreground">Plano atual</p>
-              <p className="text-xs font-semibold text-foreground">
-                Demonstração Pro
-              </p>
-            </div>
-          </div>
-
-          <p className="mt-2 text-[11px] leading-snug text-foreground">
-            Organize editais e acompanhe oportunidades compatíveis.
-          </p>
-
-          <Button asChild size="sm" className="mt-2 h-8 w-full text-xs">
-            <Link href="/analitico/planos">Aderir a um plano</Link>
-          </Button>
-        </div>
+        <OpportunityAccessSummary />
 
         <SidebarMenu>
           <SidebarMenuItem>
@@ -420,10 +411,10 @@ function OpportunityNavigation({
 
                   <span className="min-w-0 flex-1 leading-tight">
                     <span className="block truncate text-xs font-semibold">
-                      {company.tradeName}
+                      {accountLabel}
                     </span>
                     <span className="block truncate text-[10px] text-muted-foreground">
-                      Conta demonstrativa
+                      {account ? 'Conta autenticada' : 'Conta demonstrativa'}
                     </span>
                   </span>
 
@@ -440,14 +431,14 @@ function OpportunityNavigation({
                 <DropdownMenuLabel className="p-2 font-normal">
                   <span className="flex items-center gap-3">
                     <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand text-xs font-bold text-brand-ink">
-                      NC
+                      {accountInitials}
                     </span>
                     <span className="min-w-0 leading-tight">
                       <span className="block truncate text-sm font-semibold">
-                        {company.tradeName}
+                        {accountLabel}
                       </span>
                       <span className="mt-1 block break-all text-xs font-normal text-muted-foreground">
-                        {company.email}
+                        {accountEmail}
                       </span>
                     </span>
                   </span>
@@ -607,8 +598,12 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
         title="Navegar no MonitoraME"
         description="Busque páginas e funcionalidades da plataforma."
         showCloseButton={false}
-        className={listening ? 'top-1/2 h-[min(36rem,calc(100dvh-2rem))] -translate-y-1/2 border-border bg-background shadow-2xl sm:max-w-lg' : undefined}
-        commandClassName={listening ? 'rounded-lg bg-background text-foreground' : undefined}
+        className={cn('w-[min(42rem,calc(100vw-2rem))] sm:max-w-xl', listening && 'top-1/2 h-[min(36rem,calc(100dvh-2rem))] -translate-y-1/2 bg-background shadow-2xl sm:max-w-lg')}
+        commandClassName={cn(
+          'rounded-lg bg-background text-foreground',
+          listening && 'flex h-full min-h-0',
+          !listening && '[&_[data-slot=command-list]]:max-h-72 [&_[data-slot=command-list]]:overflow-y-auto [&_[data-slot=command-list]]:pt-2 [&_[data-slot=command-item]]:py-2.5 [&_[data-slot=command-group]]:space-y-1',
+        )}
         overlayClassName={listening ? 'bg-black/70' : undefined}
       >
         {listening ? (
@@ -623,37 +618,24 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
         ) : (
           <>
         <div className="relative">
+          <InputSearchIconDemo
+            value={searchValue}
+            onValueChange={setSearchValue}
+            onVoiceClick={handleVoiceSearch}
+            onCloseClick={() => handleSearchOpenChange(false)}
+            placeholder="Buscar calendário, editais, indicadores..."
+            voiceDisabled={speechSupported === false}
+            voiceActive={listening}
+            className="px-3 pt-3"
+          />
           <CommandInput
-            className="pr-20"
+            className="sr-only"
+            outerClassName="hidden"
             value={searchValue}
             onValueChange={setSearchValue}
             placeholder="Buscar calendário, editais, indicadores..."
             aria-describedby={speechError ? 'voice-search-status' : undefined}
           />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="absolute right-11 top-1/2 -translate-y-1/2 text-brand transition-[background-color,color] duration-150 active:bg-brand/10 active:text-brand"
-            onClick={handleVoiceSearch}
-            disabled={speechSupported === false}
-            aria-label="Iniciar busca por voz"
-            aria-pressed={false}
-            aria-haspopup="dialog"
-            title={speechSupported === false ? 'Busca por voz indisponível neste navegador' : undefined}
-          >
-            <Mic />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="absolute right-2 top-1/2 -translate-y-1/2"
-            onClick={() => handleSearchOpenChange(false)}
-            aria-label="Fechar pesquisa"
-          >
-            <X />
-          </Button>
         </div>
 
         {speechError && (

@@ -3,13 +3,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getBackendApiUrl } from '../../../../lib/http/service-urls.server';
 import { clearSessionCookies, rotateSessionTokens, setSessionCookies, type SessionTokens } from '../../../../lib/http/session-tokens.server';
 import { isSessionRejected } from '../../../../shared/auth/refresh-failure';
+import type { AccountMeDto } from '@/features/auth/types';
 
 const BACKEND_URL = getBackendApiUrl();
 const privateHeaders = { 'cache-control': 'private, no-store' };
 
-type AccountMe = { name: string; email: string };
-
-function accountFields(data: unknown): AccountMe | null {
+function accountFields(data: unknown): AccountMeDto | null {
   if (!data || typeof data !== 'object') return null;
   const account = data as Record<string, unknown>;
   return typeof account.name === 'string' && typeof account.email === 'string'

@@ -1,9 +1,7 @@
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
   Building2,
-  CheckCircle2,
   ChevronRight,
   History,
   Mail,
@@ -126,7 +124,7 @@ function ProfileSummaryItem({
       <Icon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
       <div className="min-w-0">
         <dt className="sr-only">{label}</dt>
-        <dd className={`break-words text-muted-foreground ${mono ? "font-mono text-xs" : ""}`}>
+        <dd className={`wrap-break-word text-muted-foreground ${mono ? "font-mono text-xs" : ""}`}>
           {href ? (
             <a href={href} className="transition-colors hover:text-foreground">{value}</a>
           ) : value}

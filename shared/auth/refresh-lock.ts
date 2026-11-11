@@ -1,6 +1,6 @@
 'use client';
 
-import { notifySessionChanged } from './session-context';
+import { notifySessionChanged } from './session-events';
 
 const LOCK_NAME = 'analytics-auth-refresh';
 const STORAGE_LOCK_KEY = `${LOCK_NAME}:lock`;
@@ -14,7 +14,11 @@ export class SessionRefreshError extends Error {
 }
 
 async function requestRefresh() {
-  const response = await fetch('/api/session/refresh', { method: 'POST', cache: 'no-store' }).catch(() => null);
+  const response = await fetch('/api/session/refresh', {
+    method: 'POST',
+    cache: 'no-store',
+    headers: { 'X-Force-Refresh': 'true' },
+  }).catch(() => null);
   if (!response?.ok) throw new SessionRefreshError(response?.status ?? 0);
   notifySessionChanged();
 }

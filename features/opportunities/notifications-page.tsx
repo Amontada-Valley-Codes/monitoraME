@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { AlarmClock, BellRing, CalendarDays, CheckCheck, ChevronLeft, ChevronRight, Clock3, FileText, Filter, RefreshCw, Search, Target, Trash2, UserRound, UsersRound, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { EmptyState, ErrorState, LoadingState } from '@/shared/components/states';
@@ -14,7 +15,7 @@ import { cn } from '@/lib/utils';
 import type { NotificationItem } from './demo-fixture';
 import { useNotifications } from './notification-context';
 import type { DemoScenario } from './notification-repository';
-import { OpportunityDemoNotice, OpportunityPage, OpportunityPageContent, OpportunityPageHeader, OpportunitySurface } from './components/opportunity-ui';
+import { OpportunityDemoNotice, OpportunityPage, OpportunityPageContent, OpportunityPageHeader } from './components/opportunity-ui';
 
 const PAGE_SIZE = 8;
 const DAY = 86_400_000;
@@ -56,7 +57,7 @@ export default function NotificationsPage() {
   const togglePage = () => setCheckedIds((current) => { const next = new Set(current); if (allPageItemsChecked) items.forEach((item) => next.delete(item.id)); else items.forEach((item) => next.add(item.id)); return next; });
   const deleteSelected = () => { deleteMany([...checkedIds]); setCheckedIds(new Set()); };
 
-  return <OpportunityPage className="bg-background px-3 py-4 sm:px-6 lg:px-8">
+  return <OpportunityPage className="px-3 py-4 sm:px-6 lg:px-8">
     <OpportunityPageHeader
       title="Central de notificações"
       description="Acompanhe alertas de editais e da operação da sua empresa."
@@ -68,7 +69,7 @@ export default function NotificationsPage() {
         <NotificationFilters dateRange={dateRange} scenario={scenario} resultCount={filtered.length} onDateRangeChange={(value) => { setDateRange(value); setPage(1); }} onScenarioChange={(value) => { setScenario(value); setPage(1); }} />
       </div>
 
-      <OpportunitySurface className="rounded-xl shadow-none">
+      <Card variant="surface">
         <div className="flex min-h-12 items-center gap-1 border-b px-3">
           <Checkbox checked={allPageItemsChecked} onCheckedChange={togglePage} aria-label="Selecionar notificações desta página" />
           <Button variant="ghost" size="icon-sm" onClick={markAllRead} disabled={!unreadCount} aria-label="Marcar todas como lidas"><CheckCheck /></Button>
@@ -89,7 +90,7 @@ export default function NotificationsPage() {
         {scenario === 'blocked' && <div className="p-10 text-center"><h2 className="font-semibold">Central disponível no plano Equipe</h2><p className="mt-2 text-sm text-muted-foreground">O acesso está bloqueado neste cenário demonstrativo.</p><Button asChild className="mt-4" variant="outline"><Link href="/analitico/planos">Conhecer planos</Link></Button></div>}
         {(scenario === 'empty' || (scenario === 'success' && items.length === 0)) && <div className="p-6"><EmptyState title="Nenhuma notificação encontrada" description={query || dateRange !== 'all' ? 'Tente ajustar a pesquisa ou o período selecionado.' : 'Novos alertas relevantes aparecerão nesta central.'} /></div>}
         {scenario === 'success' && items.length > 0 && <div>{items.map((item) => <NotificationInboxRow key={item.id} item={item} checked={checkedIds.has(item.id)} onToggleChecked={() => toggleChecked(item.id)} onRead={() => markRead(item.id)} />)}</div>}
-      </OpportunitySurface>
+      </Card>
     </OpportunityPageContent>
     <OpportunityDemoNotice className="mx-auto mt-4 max-w-[1480px]">Ambiente demonstrativo · dados oficiais devem manter proveniência e data de atualização</OpportunityDemoNotice>
   </OpportunityPage>;
@@ -104,18 +105,18 @@ function NotificationSearchField({ value, onChange }: { value: string; onChange:
   }, [mobileOpen]);
 
   return <>
-    <div className="hidden h-10 min-w-0 flex-1 items-center rounded-lg bg-muted/80 ring-1 ring-border/50 focus-within:ring-2 focus-within:ring-ring sm:flex">
-      <Search className="ml-3 size-4 shrink-0 text-muted-foreground" aria-hidden />
-      <Input type="search" value={value} onChange={(event) => onChange(event.target.value)} placeholder="Pesquisar títulos de notificações" aria-label="Pesquisar títulos de notificações" className="h-10 min-w-0 flex-1 border-0 bg-transparent px-3 shadow-none focus-visible:ring-0" />
-      {value && <Button type="button" variant="ghost" size="icon-sm" className="mr-1" onClick={() => onChange('')} aria-label="Limpar pesquisa"><X /></Button>}
-    </div>
+    <InputGroup className="hidden h-10 min-w-0 flex-1 sm:flex">
+      <InputGroupAddon><Search className="text-muted-foreground" aria-hidden /></InputGroupAddon>
+      <InputGroupInput type="search" value={value} onChange={(event) => onChange(event.target.value)} placeholder="Pesquisar títulos de notificações" aria-label="Pesquisar títulos de notificações" className="h-10 text-sm" />
+      {value && <InputGroupAddon align="inline-end" className="pr-1"><Button type="button" variant="ghost" size="icon-sm" className="size-7" onClick={() => onChange('')} aria-label="Limpar pesquisa"><X /></Button></InputGroupAddon>}
+    </InputGroup>
 
     {mobileOpen ? (
-      <div className="flex h-10 min-w-0 flex-1 items-center rounded-lg bg-muted/80 ring-1 ring-border/50 focus-within:ring-2 focus-within:ring-ring sm:hidden">
-        <Search className="ml-3 size-4 shrink-0 text-muted-foreground" aria-hidden />
-        <Input ref={mobileInputRef} type="search" value={value} onChange={(event) => onChange(event.target.value)} placeholder="Pesquisar notificações" aria-label="Pesquisar títulos de notificações" className="h-10 min-w-0 flex-1 border-0 bg-transparent px-2 text-base shadow-none focus-visible:ring-0" />
-        <Button type="button" variant="ghost" size="icon-sm" className="mr-1" onClick={() => { onChange(''); setMobileOpen(false); }} aria-label="Fechar pesquisa"><X /></Button>
-      </div>
+      <InputGroup className="h-10 min-w-0 flex-1 sm:hidden">
+        <InputGroupAddon><Search className="text-muted-foreground" aria-hidden /></InputGroupAddon>
+        <InputGroupInput ref={mobileInputRef} type="search" value={value} onChange={(event) => onChange(event.target.value)} placeholder="Pesquisar notificações" aria-label="Pesquisar títulos de notificações" className="h-10 text-base" />
+        <InputGroupAddon align="inline-end" className="pr-1"><Button type="button" variant="ghost" size="icon-sm" className="size-7" onClick={() => { onChange(''); setMobileOpen(false); }} aria-label="Fechar pesquisa"><X /></Button></InputGroupAddon>
+      </InputGroup>
     ) : (
       <Button type="button" variant="outline" size="icon" className="size-10 rounded-lg sm:hidden" onClick={() => setMobileOpen(true)} aria-label="Abrir pesquisa de notificações">
         <Search />
@@ -126,7 +127,7 @@ function NotificationSearchField({ value, onChange }: { value: string; onChange:
 
 function CategoryTab({ active, onClick, icon: Icon, label, count }: { active: boolean; onClick: () => void; icon: typeof BellRing; label: string; count: number }) {
   return <Button variant="ghost" className={cn('relative h-16 min-w-0 justify-start rounded-none px-3 text-muted-foreground sm:px-5', active && 'text-brand hover:text-brand')} onClick={onClick} aria-pressed={active}>
-    <Icon className="size-4 shrink-0" /><span className="truncate">{label}</span><Badge variant={active ? 'default' : 'secondary'} className="ml-auto hidden sm:inline-flex">{count}</Badge>{active && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-brand sm:inset-x-5" aria-hidden />}
+    <Icon className="size-4 shrink-0" /><span className="truncate">{label}</span><Badge variant={active ? 'brand' : 'secondary'} className="ml-auto hidden sm:inline-flex">{count}</Badge>{active && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-brand sm:inset-x-5" aria-hidden />}
   </Button>;
 }
 

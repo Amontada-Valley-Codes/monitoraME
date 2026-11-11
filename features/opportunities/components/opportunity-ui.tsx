@@ -41,15 +41,12 @@ function OpportunityPageContent({ className, ...props }: ComponentProps<'div'>) 
   return <div data-slot="opportunity-page-content" className={cn('mx-auto max-w-[1480px]', className)} {...props} />;
 }
 
-function OpportunitySurface({ className, ...props }: ComponentProps<typeof Card>) {
-  return <Card data-slot="opportunity-surface" className={cn('min-w-0 gap-0 overflow-hidden py-0 shadow-sm', className)} {...props} />;
-}
-
 function OpportunityToolbar({ className, ...props }: ComponentProps<'div'>) {
   return (
-    <div
-      data-slot="opportunity-toolbar"
-      className={cn('flex flex-wrap items-end gap-3 border-b bg-card px-4 py-3', className)}
+    <Card
+      variant="surface"
+      data-opportunity-toolbar=""
+      className={cn('flex-row flex-wrap items-end gap-3 px-3 py-3', className)}
       {...props}
     />
   );
@@ -132,6 +129,5 @@ export {
   OpportunityPageContent,
   OpportunityPageHeader,
   OpportunityPagination,
-  OpportunitySurface,
   OpportunityToolbar,
 };

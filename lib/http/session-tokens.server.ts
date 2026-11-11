@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { getBackendApiUrl } from './service-urls.server';
+import { SessionTokensSchema } from '../../features/auth/types';
 
 export type SessionTokens = { accessToken: string; refreshToken: string };
 type CookieWriter = { set: (name: string, value: string, options: Record<string, unknown>) => unknown; delete: (name: string) => unknown };
@@ -28,10 +29,11 @@ export function rotateSessionTokens(refreshToken: string, now = Date.now()): Pro
   if (pending) return pending;
 
   const request = axios
-    .post<SessionTokens>(`${getBackendApiUrl()}/sessions/refresh`, { refreshToken }, { timeout: 15_000 })
+    .post<unknown>(`${getBackendApiUrl()}/sessions/refresh`, { refreshToken }, { timeout: 15_000 })
     .then(({ data }) => {
-      rotated.set(refreshToken, { tokens: data, expiresAt: Date.now() + ROTATION_GRACE_MS });
-      return data;
+      const tokens = SessionTokensSchema.parse(data);
+      rotated.set(refreshToken, { tokens, expiresAt: Date.now() + ROTATION_GRACE_MS });
+      return tokens;
     })
     .finally(() => inFlight.delete(refreshToken));
   inFlight.set(refreshToken, request);

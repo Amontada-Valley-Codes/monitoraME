@@ -1,34 +1,17 @@
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  Building2,
-  CircleCheck,
-  Download,
-  FileSpreadsheet,
-  FileText,
-  Gavel,
-  Mail,
-  MapPin,
-  Search,
-  Share2,
-} from 'lucide-react';
+import { ArrowLeft, Building2, CircleCheck, Download, FileSpreadsheet, FileText, Gavel, Mail, MapPin, Search, Share2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { toOpportunity, type OpportunityMatchDto } from '../opportunities-api';
 import type { Opportunity } from '../types';
-import { SaveOpportunityButton } from './save-opportunity-button';
 import { OpportunityPage } from './opportunity-ui';
 import { OfficialLinkQr } from './official-link-qr';
+import { SaveOpportunityButton as SaveMatchButton } from './save-opportunity-button';
 
 type OpportunityDetailsProps = {
-  opportunity: Opportunity;
+  opportunity: OpportunityMatchDto;
 };
 
 const documents = [
@@ -98,8 +81,9 @@ const communications = [
 ] as const;
 
 export function OpportunityDetails({
-  opportunity,
+  opportunity: match,
 }: OpportunityDetailsProps) {
+  const opportunity = toOpportunity(match);
   const formattedValue = new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL',
@@ -111,7 +95,7 @@ export function OpportunityDetails({
   }).format(new Date(opportunity.openingDate));
 
   return (
-    <OpportunityPage className="flex w-full bg-background">
+    <OpportunityPage className="flex w-full">
         <div className="min-w-0 flex-1 border-r bg-card">
           <header className="flex min-h-16 items-center gap-3 border-b bg-card px-4 py-3 sm:px-6">
             <Button asChild variant="ghost" size="icon" aria-label="Voltar para oportunidades">
@@ -366,23 +350,25 @@ function Metric({
   }[tone];
 
   return (
-    <div className={className}>
-      <div className="flex items-center gap-2">
-        <span className={`eyebrow ${toneClass}`}>{label}</span>
-        {badge && <Badge className="bg-success text-background hover:bg-success">{badge}</Badge>}
-      </div>
-      <p className={`metric mt-1 text-lg font-semibold ${tone === 'primary' ? 'text-foreground' : toneClass}`}>
+    <div className={`min-w-0 ${className}`}>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className={`mt-1 flex flex-wrap items-center gap-2 text-sm font-semibold ${toneClass}`}>
         {value}
-      </p>
+        {badge && <Badge variant="outline">{badge}</Badge>}
+      </dd>
     </div>
   );
 }
 
 function Detail({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border bg-muted/40 p-3">
-      <dt className="eyebrow text-[10px] text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-sm font-medium text-foreground">{value}</dd>
+    <div className="rounded-lg border p-3">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-1 text-sm font-medium">{value}</dd>
     </div>
   );
+}
+
+function SaveOpportunityButton({ opportunity }: { opportunity: Opportunity }) {
+  return <SaveMatchButton procurementId={opportunity.id} opportunity={opportunity} />;
 }

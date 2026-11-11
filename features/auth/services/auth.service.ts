@@ -1,6 +1,7 @@
 // services/api.service.ts
 
 import { getBackendApiUrl } from '../../../lib/http/service-urls.server';
+import { SessionTokensSchema, type LoginRequestDto, type RefreshRequestDto } from '../types';
 
 const API_BASE_URL = getBackendApiUrl();
 
@@ -117,18 +118,20 @@ export const apiService = {
     }),
 
   /** POST /sessions/login - Autentica conta e cria sessão */
-  login: (credentials: { email: string; password: string }) =>
-    fetcher<{ accessToken: string; refreshToken: string }>("/sessions/login", {
+  login: (credentials: LoginRequestDto) =>
+    fetcher<unknown>("/sessions/login", {
       method: "POST",
       body: credentials,
-    }),
+    }).then((tokens) => SessionTokensSchema.parse(tokens)),
 
   /** POST /sessions/refresh - Rotaciona o token de renovação */
-  refreshSession: (refreshToken: string) =>
-    fetcher<{ accessToken: string; refreshToken: string }>("/sessions/refresh", {
+  refreshSession: (refreshToken: string) => {
+    const body: RefreshRequestDto = { refreshToken };
+    return fetcher<unknown>("/sessions/refresh", {
       method: "POST",
-      body: { refreshToken },
-    }),
+      body,
+    }).then((tokens) => SessionTokensSchema.parse(tokens));
+  },
 
   /** DELETE /sessions/current - Revoga sessão atual */
   logoutCurrent: (token: string) =>

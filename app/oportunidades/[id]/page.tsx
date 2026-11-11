@@ -1,31 +1,10 @@
-import { Suspense } from 'react';
-import { notFound } from 'next/navigation';
-import { OpportunityDetails } from '@/features/opportunities/components/opportunity-details';
-import { opportunitiesMock } from '@/features/opportunities/mocks';
+import { OpportunityDetailPage } from '@/features/opportunities/opportunity-detail-page';
 
 export const instant = false;
 
-type OpportunityDetailsPageProps = {
-  params: Promise<{
-    id: string;
-  }>;
-};
-export default function OpportunityDetailsPage(props: OpportunityDetailsPageProps) {
-  return <Suspense fallback={null}><OpportunityDetailsContent {...props} /></Suspense>;
-}
+type OpportunityDetailsPageProps = { params: Promise<{ id: string }> };
 
-async function OpportunityDetailsContent({
-  params,
-}: OpportunityDetailsPageProps) {
+export default async function OpportunityDetailsPage({ params }: OpportunityDetailsPageProps) {
   const { id } = await params;
-
-  const opportunity = opportunitiesMock.find(
-    (item) => item.id === id,
-  );
-
-  if (!opportunity) {
-    notFound();
-  }
-
-  return <OpportunityDetails opportunity={opportunity} />;
+  return <OpportunityDetailPage procurementId={id} />;
 }
