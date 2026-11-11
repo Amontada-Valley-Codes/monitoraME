@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import type { CSSProperties } from "react"
 import { Command as CommandPrimitive } from "cmdk"
 import { cn } from "cn"
 
@@ -73,11 +74,14 @@ function CommandDialog({
 
 function CommandInput({
   className,
+  wrapperClassName,
+  outerClassName,
+  wrapperStyle,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+}: React.ComponentProps<typeof CommandPrimitive.Input> & { wrapperClassName?: string; outerClassName?: string; wrapperStyle?: CSSProperties }) {
   return (
-    <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:pl-2!">
+    <div data-slot="command-input-wrapper" className={cn('p-1 pb-0', outerClassName)}>
+      <InputGroup style={wrapperStyle} className={cn('h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:pl-2!', wrapperClassName)}>
         <CommandPrimitive.Input
           data-slot="command-input"
           className={cn(
@@ -102,7 +106,7 @@ function CommandList({
     <CommandPrimitive.List
       data-slot="command-list"
       className={cn(
-        "no-scrollbar max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
+        "no-scrollbar max-h-72 min-h-0 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
         className
       )}
       {...props}

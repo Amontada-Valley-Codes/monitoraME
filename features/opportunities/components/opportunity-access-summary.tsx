@@ -1,10 +1,12 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { AlertCircle, BadgeCheck, Building2, LockKeyhole, RefreshCw, ShieldAlert } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ApiClientError } from '@/lib/http/api-client';
 import { useSession } from '@/shared/auth/session-context';
@@ -21,6 +23,8 @@ const visiblePermissions: Array<{ permission: OpportunityPermission; label: stri
   { permission: 'MATCHING_MANAGE', label: 'Editar matching' },
 ];
 
+const subscribeToHydration = () => () => undefined;
+
 function errorCode(error: unknown) {
   if (!(error instanceof ApiClientError) || !error.details || typeof error.details !== 'object') return null;
   const code = (error.details as Record<string, unknown>).code;
@@ -30,13 +34,14 @@ function errorCode(error: unknown) {
 export function OpportunityAccessSummary() {
   const session = useSession();
   const query = useOpportunityAccess(session.status === 'authenticated');
+  const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
 
-  if (session.status === 'loading' || (session.status === 'authenticated' && query.isLoading)) {
-    return <div className="space-y-2 rounded-xl border p-3" aria-label="Carregando acesso"><Skeleton className="h-4 w-28" /><Skeleton className="h-5 w-full" /></div>;
+  if (!hydrated || session.status === 'loading' || (session.status === 'authenticated' && query.isLoading)) {
+    return <Card variant="inset" className="space-y-2 p-3" aria-label="Carregando acesso"><Skeleton className="h-4 w-28" /><Skeleton className="h-5 w-full" /></Card>;
   }
 
   if (session.status === 'anonymous') {
-    return <div className="rounded-xl border border-dashed p-3 text-xs text-muted-foreground"><p className="font-semibold text-foreground">Acesso de visitante</p><p className="mt-1">Entre para consultar o plano e as permissões da empresa.</p><Button asChild size="sm" variant="outline" className="mt-2 h-8 w-full"><Link href={`/login?returnTo=${encodeURIComponent('/oportunidades')}`}>Entrar</Link></Button></div>;
+    return <Card variant="inset" className="p-3 text-xs text-muted-foreground" aria-label="Acesso de visitante"><p className="font-semibold text-foreground">Acesso de visitante</p><p className="mt-1">Entre para consultar o plano e as permissões da empresa.</p><Button asChild size="sm" variant="outline" className="mt-2 h-8 w-full"><Link href={`/login?returnTo=${encodeURIComponent('/oportunidades')}`}>Entrar</Link></Button></Card>;
   }
 
   if (query.isError) {
@@ -57,7 +62,7 @@ export function OpportunityAccessSummary() {
   const planLabel = access.plan === 'TEAMS' ? 'Teams' : access.plan === 'INDIVIDUAL' ? 'Individual' : 'Sem plano';
 
   return (
-    <div className="space-y-2 rounded-xl border border-sidebar-border bg-sidebar p-3" aria-label="Plano e permissões da empresa">
+    <Card variant="inset" className="space-y-2 p-3" aria-label="Plano e permissões da empresa">
       <div className="flex items-center justify-between gap-2">
         <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Acesso a oportunidades</p>
         {entitled ? <Badge className="gap-1 px-2 py-0.5 text-[10px]"><BadgeCheck className="size-3" />Disponível</Badge> : <Badge variant="outline" className="gap-1 px-2 py-0.5 text-[10px]"><LockKeyhole className="size-3" />Bloqueado</Badge>}
@@ -88,6 +93,6 @@ export function OpportunityAccessSummary() {
         </div>
       )}
       <button type="button" className="text-[10px] text-muted-foreground underline underline-offset-2" onClick={() => void query.refetch()}>Atualizar dados de acesso</button>
-    </div>
+    </Card>
   );
 }

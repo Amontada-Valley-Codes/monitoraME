@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { applyPortfolioChange, PortfolioRuleError, stageLabel, type PortfolioChange, type PortfolioEntry } from './portfolio';
 import {
@@ -28,6 +29,7 @@ const successMessage = (change: PortfolioChange) => {
 };
 
 export function usePortfolio(repository: PortfolioRepository, actorId: string) {
+  const queryClient = useQueryClient();
   const [state, setState] = useState<State>({ status: 'loading' });
   const [conflict, setConflict] = useState<PortfolioConflict | null>(null);
   const [pendingIds, setPendingIds] = useState<Set<string>>(() => new Set());
@@ -77,6 +79,12 @@ export function usePortfolio(repository: PortfolioRepository, actorId: string) {
     try {
       replaceEntry(await repository.update(entry.id, entry.version, change, actorId));
       setConflict((current) => (current?.entry.id === entry.id ? null : current));
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['opportunities', 'board'] }),
+        queryClient.invalidateQueries({ queryKey: ['opportunities', 'list'] }),
+        queryClient.invalidateQueries({ queryKey: ['opportunities', 'calendar'] }),
+        queryClient.invalidateQueries({ queryKey: ['opportunities', 'history'] }),
+      ]);
       toast.success(successMessage(change));
       return true;
     } catch (error) {
@@ -108,6 +116,12 @@ export function usePortfolio(repository: PortfolioRepository, actorId: string) {
               usage: { ...current.usage, used: current.usage.used + 1 },
             },
       );
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['opportunities', 'board'] }),
+        queryClient.invalidateQueries({ queryKey: ['opportunities', 'list'] }),
+        queryClient.invalidateQueries({ queryKey: ['opportunities', 'calendar'] }),
+        queryClient.invalidateQueries({ queryKey: ['opportunities', 'history'] }),
+      ]);
       toast.success('Oportunidade adicionada à carteira.');
       return true;
     } catch (error) {

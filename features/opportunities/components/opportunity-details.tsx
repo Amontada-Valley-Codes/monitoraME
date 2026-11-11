@@ -111,7 +111,7 @@ export function OpportunityDetails({
   }).format(new Date(opportunity.openingDate));
 
   return (
-    <OpportunityPage className="flex w-full bg-background">
+    <OpportunityPage className="flex w-full">
         <div className="min-w-0 flex-1 border-r bg-card">
           <header className="flex min-h-16 items-center gap-3 border-b bg-card px-4 py-3 sm:px-6">
             <Button asChild variant="ghost" size="icon" aria-label="Voltar para oportunidades">

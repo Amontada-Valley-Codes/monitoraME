@@ -64,7 +64,7 @@ export default function OpportunityHelpCenter() {
               <h2 id={`help-${topic.title}`} className="mb-3 text-lg font-semibold">{topic.title}</h2>
               <div className="space-y-2">
                 {topic.questions.map(([question, answer]) => (
-                  <Card key={question} className="gap-0 overflow-hidden bg-background p-0 shadow-none">
+                  <Card key={question} variant="surface" className="px-0">
                     <details className="group px-4 sm:px-5">
                       <summary className="cursor-pointer list-none py-4 pr-8 text-sm font-medium marker:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                         {question}
@@ -77,7 +77,7 @@ export default function OpportunityHelpCenter() {
               </div>
             </section>
           ))}
-          {filteredTopics.length === 0 && <p role="status" className="rounded-lg border bg-background p-6 text-sm text-muted-foreground">Nenhuma pergunta encontrada. Tente outros termos ou entre em contato com a equipe.</p>}
+          {filteredTopics.length === 0 && <Card variant="surface" role="status" className="p-6 text-sm text-muted-foreground">Nenhuma pergunta encontrada. Tente outros termos ou entre em contato com a equipe.</Card>}
         </div>
 
         <Card className="mt-10 flex flex-col gap-4 border-primary/15 bg-primary/[0.04] p-5 sm:flex-row sm:items-center sm:justify-between">
