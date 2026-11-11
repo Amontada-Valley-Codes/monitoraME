@@ -147,4 +147,76 @@ Na listagem, acione “Ver detalhes” em um card. A rota pública mostra skeleton du
 
 - `npx.cmd tsc --noEmit` passou.
 - ESLint direcionado passou sem erros após remover uma variável obsoleta (a primeira execução apontou apenas esse aviso).
-- Não foi feita chamada ao Backend para validar um ID real ou resposta 404. Itens, anexos e histórico aparecem como indicadores de disponibilidade; suas consultas próprias não foram incluídas nesta tela.
+- Não foi feita chamada ao Backend para validar um ID real ou resposta 404. Itens, anexos e histórico aparecem como indicadores de disponibilidade; suas consultas próprias não foram incluídas nesta tela.## 2026-11-11 — Limite de duas linhas para títulos de editais
+
+### Contexto e problema
+
+Títulos extensos nos cards da listagem pública ocupavam espaço excessivo e dificultavam a leitura dos demais dados.
+
+### Solução e decisões técnicas
+
+- Reduzido de três para duas linhas o limite visual do título nos cards; maiúsculas e dica com o título integral permanecem.
+
+### Arquivos afetados
+
+- `features/editais/edital-card.tsx`
+- `docs/branch-updates/bypass-opportunities.md`
+
+### Comportamento esperado e demonstração
+
+Na listagem pública, títulos longos são exibidos em no máximo duas linhas.
+
+### Validações e limitações
+
+- Não foram executados lint, TypeScript, testes ou build.
+## 2026-11-11 — Completar campos do detalhe público de edital
+
+### Contexto e problema
+
+O contrato real do detalhe PNCP usa nomes distintos do resumo simplificado para órgão e unidade. Também pode retornar data de publicação em `dados_semanticos`, e ano de compra pode estar ausente no campo direto, embora esteja no identificador do edital.
+
+### Solução e decisões técnicas
+
+- A tela agora usa `razaoSocial`, `nomeUnidade` e `codigoUnidade` como alternativas aos campos simplificados existentes.
+- A data de publicação usa `dados_semanticos.data_publicacao.valor` quando `data_publicacao` é nula.
+- O ano usa o ano presente no identificador PNCP quando `ano_compra` não foi enviado.
+- Os campos opcionais foram adicionados ao tipo compartilhado do edital.
+
+### Arquivos afetados
+
+- `features/editais/types.ts`
+- `features/editais/edital-detalhe.tsx`
+- `docs/branch-updates/bypass-opportunities.md`
+
+### Comportamento esperado e demonstração
+
+Para o identificador `12261228000114-1-000064/2024`, o detalhe apresenta órgão, unidade, código da unidade, data de publicação e ano 2024 conforme os campos disponíveis na resposta.
+
+### Validações e limitações
+
+- TypeScript e testes não foram executados nesta alteração.
+- Não foi feita uma nova chamada à API; a demonstração esperada usa o JSON fornecido na solicitação.
+## 2026-11-11 — Busca por voz na listagem pública de editais
+
+### Contexto e problema
+
+A barra de pesquisa da listagem pública de editais não oferecia mais o botão de busca por voz, embora o projeto já tivesse suporte de transcrição pelo navegador.
+
+### Solução e decisões técnicas
+
+- Reintegrado o botão de microfone na barra pública, reutilizando `useSpeechTranscription` e limitando a transcrição ao mesmo máximo de 200 caracteres da busca.
+- O botão informa o estado de escuta, desativa quando o navegador não suporta reconhecimento de voz e mostra erros de permissão/reconhecimento.
+
+### Arquivos afetados
+
+- `features/editais/editais-filtros.tsx`
+- `docs/branch-updates/bypass-opportunities.md`
+
+### Comportamento esperado e demonstração
+
+Na página pública de editais, acione “Buscar por voz”, permita o microfone e dite termos; a transcrição alimenta a busca. Acione novamente para parar.
+
+### Validações e limitações
+
+- Não foram executados lint, TypeScript, testes ou build.
+- O reconhecimento depende do suporte e das permissões do navegador.

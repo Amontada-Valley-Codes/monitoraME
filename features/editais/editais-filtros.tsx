@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { RefreshCw, Search, X } from 'lucide-react';
+import { Mic, RefreshCw, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { EditaisFiltros } from './types';
+import { useSpeechTranscription } from '../opportunities/use-speech-transcription';
 
 type Props = { onChange: (filters: EditaisFiltros) => void; onRefresh: () => void; isRefreshing: boolean };
 
@@ -12,6 +13,7 @@ export function EditaisFiltros({ onChange, onRefresh, isRefreshing }: Props) {
   const [busca, setBusca] = useState('');
   const [anoPublicacao, setAnoPublicacao] = useState('');
   const [anoCompra, setAnoCompra] = useState('');
+  const { supported, listening, error, start, stop, clearError } = useSpeechTranscription((transcript) => setBusca(transcript.slice(0, 200)));
 
   useEffect(() => {
     const timeout = window.setTimeout(() => onChange({
@@ -22,14 +24,25 @@ export function EditaisFiltros({ onChange, onRefresh, isRefreshing }: Props) {
     return () => window.clearTimeout(timeout);
   }, [anoCompra, anoPublicacao, busca, onChange]);
 
+  const handleMic = () => {
+    clearError();
+    if (listening) stop();
+    else start();
+  };
+
   return (
     <section className="flex flex-col gap-3 border-b bg-card p-4 sm:flex-row sm:items-end sm:p-6" aria-label="Filtros de editais">
       <div className="min-w-0 flex-1">
         <label htmlFor="editais-busca" className="mb-1.5 block text-xs font-medium">Buscar editais</label>
         <div className="relative">
           <Search aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input id="editais-busca" value={busca} onChange={(event) => setBusca(event.target.value.slice(0, 200))} placeholder="Busque por objeto ou identificador" className="pl-9 pr-9 focus-visible:ring-2" maxLength={200} />
-          {busca && <Button type="button" variant="ghost" size="icon-sm" className="absolute right-1 top-1/2 size-8 -translate-y-1/2" onClick={() => setBusca('')} aria-label="Limpar busca"><X /></Button>}
+          <Input id="editais-busca" value={busca} onChange={(event) => setBusca(event.target.value.slice(0, 200))} placeholder="Busque por objeto ou identificador" className="pl-9 pr-20 focus-visible:ring-2" maxLength={200} />
+          <div className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center">
+            {busca && <Button type="button" variant="ghost" size="icon-sm" className="size-8" onClick={() => setBusca('')} aria-label="Limpar busca"><X /></Button>}
+            <Button type="button" variant={listening ? 'secondary' : 'ghost'} size="icon-sm" className="size-8" onClick={handleMic} disabled={supported === false} aria-label={listening ? 'Parar busca por voz' : 'Buscar por voz'} aria-pressed={listening} title={supported === false ? 'Busca por voz indisponível neste navegador' : undefined}><Mic className={listening ? 'animate-pulse' : ''} /></Button>
+          </div>
+          {error && <p role="status" className="absolute right-0 top-full z-30 mt-1 rounded-md border border-destructive/20 bg-background px-2 py-1.5 text-xs text-destructive shadow-sm">{error}</p>}
+          {listening && <p role="status" aria-live="polite" className="absolute right-0 top-full z-30 mt-1 rounded-md border bg-background px-2 py-1.5 text-xs text-brand shadow-sm">Ouvindo…</p>}
         </div>
       </div>
       <YearFilter id="ano-publicacao" label="Ano de publicação" value={anoPublicacao} onChange={setAnoPublicacao} />

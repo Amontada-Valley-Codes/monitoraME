@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CalendarDays, FileCheck2, Paperclip } from 'lucide-react';
+import { FileCheck2, Paperclip } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -22,7 +22,7 @@ export function EditalCard({ edital }: { edital: EditalResumo }) {
         </div>
         <span className="text-xs text-muted-foreground">Fonte: {edital.source || 'PNCP'}</span>
       </div>
-      <h2 id={`edital-${encodeURIComponent(edital.id)}`} className="line-clamp-3 text-base font-semibold leading-6">{edital.objeto || 'Objeto não informado'}</h2>
+      <h2 id={`edital-${encodeURIComponent(edital.id)}`} className="line-clamp-2 text-base font-semibold uppercase leading-6" title={edital.objeto || undefined}>{edital.objeto || 'Objeto não informado'}</h2>
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
         <div><dt className="text-xs text-muted-foreground">Órgão</dt><dd className="font-medium">{edital.orgao?.nome || 'Órgão não informado'}</dd></div>
         <div><dt className="text-xs text-muted-foreground">Unidade</dt><dd>{edital.unidade?.nome || 'Unidade não informada'}</dd></div>
@@ -33,7 +33,7 @@ export function EditalCard({ edital }: { edital: EditalResumo }) {
         <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5"><FileCheck2 aria-hidden="true" className="size-4" />{edital.itens_disponiveis ? 'Itens disponíveis' : 'Sem itens disponíveis'}</span>
           <span className="inline-flex items-center gap-1.5"><Paperclip aria-hidden="true" className="size-4" />{edital.anexos_disponiveis ? 'Anexos disponíveis' : 'Sem anexos disponíveis'}</span>
-          <span className="inline-flex items-center gap-1.5"><CalendarDays aria-hidden="true" className="size-4" />Ano da compra: {edital.ano_compra ?? 'Não informado'}</span>
+          {edital.ano_compra != null && <span>Ano da compra: {edital.ano_compra}</span>}
         </div>
         <Button asChild variant="outline" size="sm"><Link href={`/oportunidades/edital/${edital.id.split('/').map(encodeURIComponent).join('/')}`}>Ver detalhes</Link></Button>
       </div>

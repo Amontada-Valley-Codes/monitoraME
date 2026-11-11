@@ -2,8 +2,9 @@ export type EditalResumo = {
   id: string;
   source: string;
   url_oficial: string | null;
-  orgao: { cnpj: string | null; nome: string | null } | null;
-  unidade: { codigo: string | null; nome: string | null } | null;
+  orgao: { cnpj: string | null; nome: string | null; razaoSocial?: string | null } | null;
+  unidade: { codigo: string | null; nome: string | null; codigoUnidade?: string | null; nomeUnidade?: string | null } | null;
+  dados_semanticos?: { data_publicacao?: { valor?: string | null } | null } | null;
   objeto: string | null;
   modalidade: string | null;
   situacao: string | null;

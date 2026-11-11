@@ -28,6 +28,7 @@ export function EditalDetalhe({ externalId }: { externalId: string[] }) {
   const query = useQuery({ queryKey: ['edital-publico', id], queryFn: ({ signal }) => buscarDetalhe(externalId, signal), retry: false });
   const edital = query.data;
   const officialUrl = edital?.url_oficial && /^https:\/\//i.test(edital.url_oficial) ? edital.url_oficial : null;
+  const anoCompra = edital?.ano_compra ?? (Number(id.match(/\/(\d{4})(?:\/|$)/)?.[1]) || null);
 
   return <main className="mx-auto min-h-[calc(100svh-var(--header-height))] w-full max-w-5xl space-y-5 p-4 sm:p-8">
     <Button asChild variant="ghost" className="-ml-3"><Link href="/oportunidades"><ArrowLeft /> Voltar aos editais</Link></Button>
@@ -41,15 +42,15 @@ export function EditalDetalhe({ externalId }: { externalId: string[] }) {
         {officialUrl && <Button asChild><a href={officialUrl} target="_blank" rel="noopener noreferrer">Abrir publicação oficial no PNCP <ExternalLink /></a></Button>}
       </header>
       <Card className="p-5 sm:p-6"><h2 className="font-semibold">Dados do edital</h2><dl className="mt-5 grid gap-5 sm:grid-cols-2">
-        <Fact label="Órgão" value={edital.orgao?.nome || 'Órgão não informado'} />
+        <Fact label="Órgão" value={edital.orgao?.nome || edital.orgao?.razaoSocial || 'Órgão não informado'} />
         <Fact label="CNPJ do órgão" value={edital.orgao?.cnpj || 'Não informado'} />
-        <Fact label="Unidade" value={edital.unidade?.nome || 'Unidade não informada'} />
-        <Fact label="Código da unidade" value={edital.unidade?.codigo || 'Não informado'} />
+        <Fact label="Unidade" value={edital.unidade?.nome || edital.unidade?.nomeUnidade || 'Unidade não informada'} />
+        <Fact label="Código da unidade" value={edital.unidade?.codigo || edital.unidade?.codigoUnidade || 'Não informado'} />
         <Fact label="Situação oficial" value={edital.official_status || edital.situacao || 'Não informada'} />
         <Fact label="Situação derivada" value={edital.derived_status || 'Não informada'} />
-        <Fact label="Data de publicação" value={date(edital.data_publicacao)} />
+        <Fact label="Data de publicação" value={date(edital.data_publicacao || edital.dados_semanticos?.data_publicacao?.valor || null)} />
         <Fact label="Prazo para proposta" value={date(edital.prazo_proposta_final)} />
-        <Fact label="Ano da compra" value={edital.ano_compra?.toString() || 'Não informado'} />
+        <Fact label="Ano da compra" value={anoCompra?.toString() || 'Não informado'} />
         <Fact label="Última atualização" value={date(edital.atualizado_em)} />
       </dl></Card>
       <Card className="p-5 sm:p-6"><h2 className="font-semibold">Informações disponíveis</h2><div className="mt-4 flex flex-wrap gap-5 text-sm text-muted-foreground"><span className="inline-flex items-center gap-2"><FileCheck2 aria-hidden="true" />{edital.itens_disponiveis ? 'Itens disponíveis para consulta' : 'Itens não disponíveis'}</span><span className="inline-flex items-center gap-2"><Paperclip aria-hidden="true" />{edital.anexos_disponiveis ? 'Anexos disponíveis para consulta' : 'Anexos não disponíveis'}</span><span className="inline-flex items-center gap-2"><CalendarDays aria-hidden="true" />Dados sincronizados da fonte {edital.source || 'PNCP'}</span></div></Card>
