@@ -63,3 +63,88 @@ Não há bypass de frontend para remover. Para encerrar esta anotação temporária, 
 ### Como demonstrar
 
 Com o contrato atual, testar `/oportunidades/carteira` em sessão ADMIN com e sem empresa não demonstra corretamente a feature: a consulta `/api/opportunities/access` depende do perfil empresarial e da resposta correspondente do backend. Para concluir o ajuste, o backend precisa disponibilizar no endpoint de acesso um contexto confiável de ADMIN vinculado, acompanhado das permissões/entitlements efetivos e atualizado após troca ou remoção da empresa; o frontend então poderá renderizar o mesmo estado autorizado sem regra de billing paralela.
+
+## 2026-11-11 — Listagem pública de editais do PNCP com carregamento infinito
+
+### Contexto e problema
+
+A rota `/oportunidades` ainda apresentava fixtures locais de demonstração, enquanto o Backend oferece a consulta pública `GET /editais`. Isso impedia explorar registros sincronizados e não atendia à paginação numérica.
+
+### Solução e decisões técnicas
+
+- A página principal consulta same-origin `/api/editais`. O Route Handler encaminha a consulta para `${BACKEND_API_URL}/editais` no servidor, sem Bearer e sem chamar a rota interna `/pncp/editais`; assim a URL privada não precisa estar exposta ao navegador.
+- Serviço tipado valida a paginação e os filtros permitidos (busca, ano de publicação e ano da compra), e preserva status HTTP e `X-Request-ID` nos erros.
+- TanStack Query, já instalado no app, mantém as páginas, cancela consultas obsoletas ao trocar filtros e mantém os itens existentes quando uma página posterior falha. IDs duplicados são removidos sem reordenar dados.
+- A ação explícita “Atualizar” força somente a primeira página com `X-Refresh-Force: true`; a sequência carregada é reiniciada com essa resposta.
+- Cards tratam valores ausentes, formatam datas para `America/Fortaleza`, indicam itens/anexos e só mostram link oficial HTTPS quando disponível. Não há envio de propostas.
+
+### Arquivos afetados
+
+- `app/oportunidades/page.tsx` aponta para a listagem pública.\n- `app/api/editais/route.ts` encaminha no servidor somente os parâmetros permitidos e repassa status e `X-Request-ID`.
+- `features/editais/types.ts`, `api/listarEditais.ts`, `use-editais-infinitos.ts`, `use-intersection-observer.ts`, `editais-lista.tsx`, `editais-filtros.tsx` e `edital-card.tsx` implementam contrato, consulta, paginação e apresentação.
+- `docs/branch-updates/bypass-opportunities.md` registra a atualização da branch.
+
+### Comportamento esperado e demonstração
+
+Abra `/oportunidades` com `BACKEND_API_URL` configurada para o Backend (o helper existente usa `http://localhost:3333` como fallback local). A página carrega 20 registros; a sentinela a cerca de 300 px do fim consulta as próximas páginas, com “Carregar mais” como alternativa acessível. Busca aplica debounce de 400 ms. Filtros reiniciam a consulta; “Atualizar” força apenas a leitura da página 1. Loading, vazio, erro inicial, erro de página posterior e fim da lista aparecem em estados distintos.
+
+### Validações e limitações
+
+- `npx.cmd tsc --noEmit` passou.
+- `npx.cmd eslint app/oportunidades/page.tsx features/editais` passou.\n- Não houve consulta ao Backend nem inspeção do Swagger em execução. A demonstração depende da variável de ambiente e da API disponível.
+## 2026-11-11 — Proxy server-side para listagem de editais
+
+### Contexto e problema
+
+A tela tentou ler `BACKEND_API_URL` no bundle do navegador e falhou porque essa variável é server-only, conforme a configuração existente do frontend.
+
+### Solução e decisões técnicas
+
+- O serviço do navegador chama same-origin `/api/editais`.
+- O Route Handler usa `getBackendApiUrl()` no servidor, encaminha exclusivamente `pagina`, `tamanho_pagina`, `busca`, `ano_publicacao` e `ano_compra`, preserva `X-Refresh-Force: true` quando solicitado e repassa status, `X-Request-ID` e `X-Cache`.
+- A URL do Backend não é exposta ao cliente. Falha de conexão upstream retorna HTTP 503 e `Cache-Control: private, no-store`.
+
+### Arquivos afetados
+
+- `app/api/editais/route.ts` adiciona o proxy same-origin.
+- `features/editais/api/listarEditais.ts` consulta `/api/editais`.
+- `docs/branch-updates/bypass-opportunities.md` registra a correção.
+
+### Comportamento esperado e demonstração
+
+Com `BACKEND_API_URL` configurada no servidor (ou o fallback local existente), abra `/oportunidades`. O navegador consulta `/api/editais`; o proxy fala com `${BACKEND_API_URL}/editais` e mantém a ação de atualização forçada.
+
+### Validações e limitações
+
+- `npx.cmd tsc --noEmit` passou.
+- `npx.cmd eslint app/api/editais/route.ts app/oportunidades/page.tsx features/editais` passou.
+- Não foi feita consulta à API Backend durante esta correção.
+## 2026-11-11 — Navegação pública para detalhes do edital
+
+### Contexto e problema
+
+Os cards da listagem pública precisavam abrir detalhes do edital no MonitoraME. A rota `/oportunidades/[id]` existente pertence ao fluxo autenticado de matching, portanto não podia servir como destino de uma consulta pública PNCP.
+
+### Solução e decisões técnicas
+
+- O botão de cada card agora é “Ver detalhes” e navega a `/oportunidades/edital/{external_id}`.
+- Foi criada a rota catch-all pública `/oportunidades/edital/[...externalId]`, capaz de reconstruir identificadores com `/` como segmento, preservando a rota de matching existente.
+- O detalhe usa React Query para consultar o Backend pelo proxy same-origin `/api/editais/{external_id}`. O proxy catch-all mantém a URL do Backend no servidor, repassa erros/status e `X-Request-ID`, e impede segmentos vazios ou `..`.
+- A página apresenta objeto, órgão/unidade, situações, datas, ano, origem e disponibilidade de itens/anexos; o link oficial é exibido no detalhe apenas quando houver URL HTTPS. Participação e propostas continuam na plataforma oficial.
+
+### Arquivos afetados
+
+- `features/editais/edital-card.tsx`: botão interno “Ver detalhes”.
+- `app/oportunidades/edital/[...externalId]/page.tsx` e `features/editais/edital-detalhe.tsx`: rota e tela de detalhe público.
+- `app/api/editais/[...externalId]/route.ts`: proxy server-side para detalhe e futuras rotas de consulta por sufixo.
+- `docs/branch-updates/bypass-opportunities.md`: histórico cumulativo da branch.
+
+### Comportamento esperado e demonstração
+
+Na listagem, acione “Ver detalhes” em um card. A rota pública mostra skeleton durante a consulta e trata edital não encontrado e indisponibilidade com mensagens próprias. “Voltar aos editais” retorna à listagem. Quando a API fornece `url_oficial` HTTPS, a página inclui “Abrir publicação oficial no PNCP”.
+
+### Validações e limitações
+
+- `npx.cmd tsc --noEmit` passou.
+- ESLint direcionado passou sem erros após remover uma variável obsoleta (a primeira execução apontou apenas esse aviso).
+- Não foi feita chamada ao Backend para validar um ID real ou resposta 404. Itens, anexos e histórico aparecem como indicadores de disponibilidade; suas consultas próprias não foram incluídas nesta tela.

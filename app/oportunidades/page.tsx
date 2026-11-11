@@ -1,5 +1,5 @@
-import OpportunitiesApp from '@/features/opportunities/app';
+import { EditaisLista } from '@/features/editais/editais-lista';
 
 export default function OpportunitiesPage() {
-  return <OpportunitiesApp />;
+  return <EditaisLista />;
 }
