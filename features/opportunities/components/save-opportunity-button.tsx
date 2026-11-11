@@ -11,6 +11,7 @@ import { saveMatch } from '../opportunities-api';
 import { hasOpportunityPermission } from '../access-policy';
 import { useOpportunityAccess } from '../use-opportunity-access';
 import { cn } from '@/lib/utils';
+import { useSession } from '@/shared/auth/session-context';
 
 export function SaveOpportunityButton({ procurementId, opportunity, compact = false, className, onSavedChange }: {
   procurementId?: string;
@@ -21,7 +22,8 @@ export function SaveOpportunityButton({ procurementId, opportunity, compact = fa
 }) {
   const [saving, setSaving] = useState(false);
   const queryClient = useQueryClient();
-  const { access, isLoading } = useOpportunityAccess();
+  const { status } = useSession();
+  const { access, isLoading } = useOpportunityAccess(status === 'authenticated');
   const canSave = hasOpportunityPermission(access, 'OPPORTUNITIES_SAVE');
   const id = procurementId ?? opportunity?.id;
 
