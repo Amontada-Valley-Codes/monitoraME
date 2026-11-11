@@ -220,3 +220,28 @@ Na página pública de editais, acione “Buscar por voz”, permita o microfone e dit
 
 - Não foram executados lint, TypeScript, testes ou build.
 - O reconhecimento depende do suporte e das permissões do navegador.
+## 2026-11-11 — Reorganização do header de oportunidades
+
+### Contexto e problema
+
+A tela `/oportunidades` mantinha busca e filtros em uma faixa horizontal rolável, e os cards ficavam próximos demais para a leitura solicitada.
+
+### Solução e decisões técnicas
+
+- Busca, filtro e cenário de demonstração foram organizados em um header responsivo, em uma linha em telas médias e maiores e empilhados em telas estreitas.
+- Reduzida a altura dos controles e o tamanho dos botões de ícone sem remover a área de toque acessível.
+- Aumentado para 2rem o espaço vertical entre os cards de oportunidade.
+
+### Arquivos afetados
+
+- `features/opportunities/components/opportunity-search.tsx`
+- `features/opportunities/app.tsx`
+- `docs/branch-updates/bypass-opportunities.md`
+
+### Comportamento esperado e demonstração
+
+Abra `/oportunidades` em desktop e mobile: a busca e filtros aparecem no header sem rolagem horizontal; a listagem separa os cards por 2rem.
+
+### Validações e limitações
+
+- TypeScript, testes, detector visual e screenshots ainda não foram executados.
