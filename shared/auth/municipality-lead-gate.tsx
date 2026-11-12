@@ -12,13 +12,15 @@ import { Button } from '@/components/ui/button';
 import { TCE_MUNICIPALITIES } from '@/features/analytics/pipeline/municipalities';
 import { LOGIN_PATH } from './config';
 import { LeadCaptureFormCard } from './lead-capture-form-card';
-import { isValidBrazilianPhone, normalizeBrazilianPhone } from './phone';
+import { LEAD_FORM_DEFAULTS, toOnboardingRequest } from './lead-form';
+import { isValidBrazilianPhone } from './phone';
 import { peekReturnTo } from './return-to';
 
 const leadSchema = z.object({
   name: z.string().trim().min(1, 'Informe seu nome.'),
   email: z.string().trim().email('Informe um e-mail válido.'),
   phone: z.string().refine(isValidBrazilianPhone, 'Informe DDD e telefone com 10 ou 11 dígitos.'),
+  emailContactConsent: z.boolean(),
 });
 
 type LeadForm = z.infer<typeof leadSchema>;
@@ -38,7 +40,7 @@ export function MunicipalityLeadGate() {
   const [existingAccount, setExistingAccount] = useState(false);
   const { register, handleSubmit, control, setError, formState: { errors, isSubmitting } } = useForm<LeadForm>({
     resolver: zodResolver(leadSchema),
-    defaultValues: { name: '', email: '', phone: '' },
+    defaultValues: LEAD_FORM_DEFAULTS,
   });
 
   useEffect(() => {
@@ -54,7 +56,7 @@ export function MunicipalityLeadGate() {
       const response = await fetch('/api/auth/onboarding', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...data, phone: normalizeBrazilianPhone(data.phone) }),
+        body: JSON.stringify(toOnboardingRequest(data)),
       });
       const body = await response.json().catch(() => ({})) as ApiProblem;
       if (response.ok) {

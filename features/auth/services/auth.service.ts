@@ -70,7 +70,7 @@ export const apiService = {
   // ==================== CONTAS ====================
 
   /** POST /accounts/onboarding - Inicia cadastro ou solicita novo link */
-  startOnboarding: (data: { name: string; email: string; phone: string }) =>
+  startOnboarding: (data: { name: string; email: string; phone: string; emailContactConsent?: boolean }) =>
     fetcher<{ status: "ONBOARDING" }>("/accounts/onboarding", {
       method: "POST",
       body: data,

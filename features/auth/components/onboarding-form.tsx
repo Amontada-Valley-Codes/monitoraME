@@ -5,7 +5,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LeadCaptureFormCard } from "@/shared/auth/lead-capture-form-card";
-import { isValidBrazilianPhone, normalizeBrazilianPhone } from "@/shared/auth/phone";
+import { LEAD_FORM_DEFAULTS, toOnboardingRequest, type OnboardingRequest } from "@/shared/auth/lead-form";
+import { isValidBrazilianPhone } from "@/shared/auth/phone";
 import Link from "next/link";
 import { toast } from "sonner";
 
@@ -13,12 +14,13 @@ const onboardingSchema = z.object({
   name: z.string().min(3, "O nome deve ter pelo menos 3 caracteres"),
   email: z.string().email("E-mail inválido"),
   phone: z.string().refine(isValidBrazilianPhone, "Informe telefone com DDD (10 ou 11 numeros)."),
+  emailContactConsent: z.boolean(),
 });
 
 type OnboardingFormData = z.infer<typeof onboardingSchema>;
 
 interface OnboardingFormProps {
-  onSubmitAction: (data: OnboardingFormData) => Promise<void>;
+  onSubmitAction: (data: OnboardingRequest) => Promise<void>;
 }
 
 export function OnboardingForm({ onSubmitAction }: OnboardingFormProps) {
@@ -31,13 +33,13 @@ export function OnboardingForm({ onSubmitAction }: OnboardingFormProps) {
     formState: { errors },
   } = useForm<OnboardingFormData>({
     resolver: zodResolver(onboardingSchema),
-    defaultValues: { name: "", email: "", phone: "" },
+    defaultValues: LEAD_FORM_DEFAULTS,
   });
 
   const handleFormSubmit = async (data: OnboardingFormData) => {
     try {
       setLoading(true);
-      await onSubmitAction({ ...data, phone: normalizeBrazilianPhone(data.phone) });
+      await onSubmitAction(toOnboardingRequest(data));
       toast.success("Link de ativação enviado! Verifique o seu e-mail.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Ocorreu um erro ao iniciar o onboarding.");
