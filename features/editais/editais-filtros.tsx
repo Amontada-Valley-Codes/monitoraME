@@ -35,11 +35,11 @@ export function EditaisFiltros({ onChange, onRefresh, isRefreshing }: Props) {
       <div className="min-w-0 flex-1">
         <label htmlFor="editais-busca" className="mb-1.5 block text-xs font-medium">Buscar editais</label>
         <div className="relative">
-          <Search aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--icon-accent)]" />
           <Input id="editais-busca" value={busca} onChange={(event) => setBusca(event.target.value.slice(0, 200))} placeholder="Busque por objeto ou identificador" className="pl-9 pr-20 focus-visible:ring-2" maxLength={200} />
           <div className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center">
-            {busca && <Button type="button" variant="ghost" size="icon-sm" className="size-8" onClick={() => setBusca('')} aria-label="Limpar busca"><X /></Button>}
-            <Button type="button" variant={listening ? 'secondary' : 'ghost'} size="icon-sm" className="size-8" onClick={handleMic} disabled={supported === false} aria-label={listening ? 'Parar busca por voz' : 'Buscar por voz'} aria-pressed={listening} title={supported === false ? 'Busca por voz indisponível neste navegador' : undefined}><Mic className={listening ? 'animate-pulse' : ''} /></Button>
+            {busca && <Button type="button" variant="ghost" size="icon-sm" className="size-8" onClick={() => setBusca('')} aria-label="Limpar busca"><X className="text-[var(--icon-accent)]" /></Button>}
+            <Button type="button" variant={listening ? 'secondary' : 'ghost'} size="icon-sm" className="size-8" onClick={handleMic} disabled={supported === false} aria-label={listening ? 'Parar busca por voz' : 'Buscar por voz'} aria-pressed={listening} title={supported === false ? 'Busca por voz indisponível neste navegador' : undefined}><Mic className={`text-[var(--icon-accent)] ${listening ? 'animate-pulse' : ''}`} /></Button>
           </div>
           {error && <p role="status" className="absolute right-0 top-full z-30 mt-1 rounded-md border border-destructive/20 bg-background px-2 py-1.5 text-xs text-destructive shadow-sm">{error}</p>}
           {listening && <p role="status" aria-live="polite" className="absolute right-0 top-full z-30 mt-1 rounded-md border bg-background px-2 py-1.5 text-xs text-brand shadow-sm">Ouvindo…</p>}
@@ -48,7 +48,7 @@ export function EditaisFiltros({ onChange, onRefresh, isRefreshing }: Props) {
       <YearFilter id="ano-publicacao" label="Ano de publicação" value={anoPublicacao} onChange={setAnoPublicacao} />
       <YearFilter id="ano-compra" label="Ano da compra" value={anoCompra} onChange={setAnoCompra} />
       <Button type="button" variant="outline" onClick={onRefresh} disabled={isRefreshing} className="focus-visible:ring-2">
-        <RefreshCw aria-hidden="true" className={isRefreshing ? 'animate-spin' : ''} /> Atualizar
+        <RefreshCw aria-hidden="true" className={`text-[var(--icon-accent)] ${isRefreshing ? 'animate-spin' : ''}`} /> Atualizar
       </Button>
     </section>
   );
