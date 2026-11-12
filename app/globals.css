@@ -1147,6 +1147,20 @@
   min-height: var(--chart-height, 18rem);
 }
 
+.analytics-window .analytics-overview .analytics-overview-donut-stacked > div:last-child > [role="group"] > div.analytics-donut-stacked {
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 0;
+  max-width: 28rem;
+  margin-inline: auto;
+  gap: 1rem;
+}
+
+.analytics-window .analytics-overview .analytics-overview-donut-stacked > div:last-child > [role="group"] > div.analytics-donut-stacked > div:last-child {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
 .analytics-window .analytics-overview .analytics-overview-donut > div:last-child > [role="group"] > div > div:first-child {
   width: clamp(11rem, 22vw, 14rem);
   height: auto;
@@ -1429,6 +1443,22 @@
 }
 
 @media (max-width: 767px) {
+  .analytics-window .analytics-topbar {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    row-gap: .75rem;
+    min-height: auto;
+  }
+  .analytics-window .analytics-topbar > .analytics-breadcrumb { min-width: 0; }
+  .analytics-window .analytics-topbar-actions {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+    gap: .625rem;
+  }
   .analytics-window .analytics-overview { gap: 1rem; }
   .analytics-overview-heading {
     align-items: flex-start;
@@ -1445,11 +1475,6 @@
   .analytics-window .analytics-overview .analytics-overview-panel > div:last-child { padding: .75rem; }
   .analytics-overview-ranking th,
   .analytics-overview-ranking td { padding-inline: .625rem; }
-  .analytics-topbar-overview .analytics-topbar-actions {
-    width: 100%;
-    margin-left: 0;
-    justify-content: space-between;
-  }
 }
 
 @media (max-width: 380px) {

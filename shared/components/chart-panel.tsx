@@ -32,6 +32,10 @@ export function ChartPanel({
   belowTitleAction,
   className = '',
   contentClassName = '',
+  onViewChange,
+  tableCategoryLabel = 'Categoria / período',
+  tableValueLabels,
+  hideLegendInTable = false,
 }: {
   title: string;
   description?: string;
@@ -46,6 +50,10 @@ export function ChartPanel({
   belowTitleAction?: ReactNode;
   className?: string;
   contentClassName?: string;
+  onViewChange?: (view: 'chart' | 'table') => void;
+  tableCategoryLabel?: string;
+  tableValueLabels?: string[];
+  hideLegendInTable?: boolean;
 }) {
   const [view, setView] = useState('chart');
   const chartContainerRef = useRef<HTMLDivElement>(null);
@@ -73,7 +81,11 @@ export function ChartPanel({
           {action}
           {belowTitleAction}
           {view === 'chart' && <CopyChartButton title={title} target={() => chartContainerRef.current} dataset={{ title, columns: ['Categoria / período', ...(legend?.map((item) => item.label) ?? ['Valor'])], rows: rows.map((row) => [row.label, ...row.values]) }} />}
-          <Tabs value={view} onValueChange={setView}>
+          <Tabs value={view} onValueChange={(nextView) => {
+            if (nextView !== 'chart' && nextView !== 'table') return;
+            setView(nextView);
+            onViewChange?.(nextView);
+          }}>
             <TabsList className="h-9">
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -104,7 +116,7 @@ export function ChartPanel({
         </div>
       </div>
 
-      {legend && (
+      {legend && !(view === 'table' && hideLegendInTable) && (
         <div role="list" aria-label={`Legenda: ${title}`} className="border-t bg-muted/20 px-5 py-3 sm:px-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
           {legend.map((item) => (
             <span role="listitem" key={item.label} className="flex items-center gap-2">
@@ -130,8 +142,8 @@ export function ChartPanel({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Categoria / período</TableHead>
-                {(legend?.map((item) => item.label) ?? ['Valor']).map(
+                <TableHead>{tableCategoryLabel}</TableHead>
+                {(tableValueLabels ?? legend?.map((item) => item.label) ?? ['Valor']).map(
                   (label) => (
                     <TableHead key={label} className="text-right">
                       {label}

@@ -48,6 +48,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarFooter,
   SidebarInset,
   SidebarTrigger,
   useSidebar,
@@ -97,7 +98,7 @@ const PLANS_PAGE = {
   label: 'Planos',
 };
 
-function Navigation() {
+function Navigation({ profileHref, userName }: { profileHref: string; userName: string }) {
   const path = usePathname();
   const { navigate, state: loadState } = useAnalytics();
   const { state, isMobile, setOpenMobile } = useSidebar();
@@ -166,8 +167,38 @@ function Navigation() {
             ))}
           </SidebarMenu>
         </SidebarGroup>
-
+        <SidebarGroup className="pt-2 md:hidden">
+          <SidebarGroupLabel>Início</SidebarGroupLabel>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip="Início"
+                aria-label="Ir para o início"
+                onClick={() => {
+                  navigate('/');
+                  setOpenMobile(false);
+                }}
+                className="analytics-navigation-link min-h-12 gap-3 rounded-xl px-3 text-base"
+              >
+                <House className="size-5" />
+                <span>Início</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter className="px-2 pb-3 md:hidden">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild className="analytics-navigation-link min-h-12 gap-3 rounded-xl px-3 text-base">
+              <Link href={profileHref} onClick={() => setOpenMobile(false)} aria-label={`Abrir perfil de ${userName}`}>
+                <User className="size-5" />
+                <span className="truncate">{userName}</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }
@@ -297,7 +328,7 @@ function ShellContent({
 
   return (
     <>
-      <Navigation />
+      <Navigation profileHref={isVisitor ? loginHref : profileHref} userName={resolvedName} />
       <SidebarInset className="analytics-main-panel min-w-0 overflow-clip">
         <header className={`analytics-topbar ${isOverview ? 'analytics-topbar-overview' : ''} sticky top-0 z-20 flex min-h-(--header-height) flex-wrap items-center gap-3 px-4 py-3 sm:px-6`}>
           <SidebarTrigger
@@ -338,7 +369,7 @@ function ShellContent({
                 </Button>
               </>
             )}
-            <Button asChild variant="outline" size="icon" className="analytics-home-action size-11">
+            <Button asChild variant="outline" size="icon" className="analytics-home-action hidden size-11 md:inline-flex">
               <Link href="/" aria-label="Voltar ao início" title="Voltar ao início">
                 <House className="size-4 text-muted-foreground" aria-hidden="true" />
               </Link>
@@ -360,7 +391,7 @@ function ShellContent({
                 <button
                   type="button"
                   aria-label="Abrir menu do perfil do usuário"
-                  className="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:outline-none data-[state=open]:bg-slate-100 dark:hover:bg-white/10 dark:focus-visible:ring-blue-400 dark:focus-visible:ring-offset-background dark:data-[state=open]:bg-white/10"
+                  className="hidden items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:outline-none data-[state=open]:bg-slate-100 dark:hover:bg-white/10 dark:focus-visible:ring-blue-400 dark:focus-visible:ring-offset-background dark:data-[state=open]:bg-white/10 md:flex"
                 >
                   <Avatar className="size-9 border border-slate-200 dark:border-white/15">
                     {userAvatarUrl && <AvatarImage src={userAvatarUrl} alt={resolvedName} />}
