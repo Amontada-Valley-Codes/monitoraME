@@ -60,13 +60,6 @@ async function upstreamGet(path: string, accessToken?: string) {
   });
 }
 
-async function upstreamPost(path: string, body: unknown, accessToken?: string) {
-  return axios.post(`${API_BASE_URL}${path}`, body, {
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
-    timeout: 35_000,
-  });
-}
-
 function backendResponse(
   upstream: Awaited<ReturnType<typeof upstreamGet>>,
 ): BackendAnalyticsResponse {
@@ -129,22 +122,6 @@ export async function proxyAnalyticsGet(request: NextRequest, path: string, forw
     const refreshToken = cookieStore.get('refresh_token')?.value;
     if (status !== 401 || !refreshToken || !allowRefresh) return errorResponse(error);
     return retryWithRenewedSession(refreshToken, (renewed) => upstreamGet(upstreamPath, renewed));
-  }
-}
-
-export async function proxyAnalyticsPost(path: string, body: unknown) {
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get('access_token')?.value;
-  try {
-    if (!accessToken || isExpiredJwt(accessToken)) {
-      return successResponse(backendResponse(await upstreamPost(path, body, accessToken)));
-    }
-    return successResponse(backendResponse(await upstreamPost(path, body, accessToken)));
-  } catch (error) {
-    const status = axios.isAxiosError(error) ? error.response?.status : undefined;
-    const refreshToken = cookieStore.get('refresh_token')?.value;
-    if (status !== 401 || !refreshToken) return errorResponse(error);
-    return retryWithRenewedSession(refreshToken, (renewed) => upstreamPost(path, body, renewed));
   }
 }
 

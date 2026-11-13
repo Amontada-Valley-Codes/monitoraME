@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+export const MIN_COMPARISON_MUNICIPALITIES = 2;
+export const MAX_COMPARISON_MUNICIPALITIES = 4;
+
 function validCivilDate(value: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return false;
@@ -9,21 +12,14 @@ function validCivilDate(value: string): boolean {
     && date.getUTCDate() === Number(match[3]);
 }
 
-const sideSchema = z.object({
-  label: z.string().trim().min(1).max(120),
-  filters: z.object({
-    uf: z.literal('CE'),
-    municipality_ibge_code: z.string().regex(/^\d{7}$/),
-    start_date: z.string().refine(validCivilDate),
-    end_date: z.string().refine(validCivilDate),
-    company_sizes: z.array(z.enum(['ME', 'MEI', 'EPP', 'OTHER', 'UNKNOWN'])),
-    supplier_origins: z.array(z.enum(['NO_MUNICIPIO_COMPRADOR', 'EM_OUTRO_MUNICIPIO', 'FORA_DO_CEARA', 'ORIGEM_NAO_IDENTIFICADA'])),
-    expense_element_codes: z.array(z.enum(['30', '32', '35', '39', '40', '51', '52'])),
-  }),
-});
-
-export const comparisonRequestSchema = z.object({
-  comparison_mode: z.enum(['PERIODS', 'MUNICIPALITIES', 'MIXED']),
-  left: sideSchema,
-  right: sideSchema,
-});
+export const comparisonQuerySchema = z
+  .object({
+    codigo_municipio_tce: z
+      .array(z.string().regex(/^\d{3}$/))
+      .min(MIN_COMPARISON_MUNICIPALITIES)
+      .max(MAX_COMPARISON_MUNICIPALITIES)
+      .refine((codes) => new Set(codes).size === codes.length),
+    data_inicial: z.string().refine(validCivilDate),
+    data_final: z.string().refine(validCivilDate),
+  })
+  .refine((query) => query.data_inicial <= query.data_final);

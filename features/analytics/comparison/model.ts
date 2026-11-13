@@ -1,118 +1,132 @@
-import type { ComparisonMode, ComparisonRequest, ComparisonSideDraft, SideResult, ValueComparison } from './types';
+import type { ComparisonMunicipality, ComparisonQuery, ComparisonResponse, Unit } from './types';
 
 export const COMPARISON_EXERCISES = ['2025', '2024', '2023', '2022', '2021'] as const;
+
+/** Uma cor fixa por posição; a ordem da seleção define a cor de cada município. */
+export const MUNICIPALITY_COLORS = [
+  'var(--chart-1)',
+  'var(--chart-2)',
+  'var(--chart-3)',
+  'var(--chart-4)',
+] as const;
+
+export type ComparisonSeries = { key: string; code: string; label: string; color: string };
 
 export function comparisonExerciseFilters(exercise: string) {
   const normalized = /^\d{4}$/.test(exercise) ? exercise : '2025';
   return {
-    start_date: `${normalized}-01-01`,
-    end_date: `${normalized}-12-31`,
+    data_inicial: `${normalized}-01-01`,
+    data_final: `${normalized}-12-31`,
   };
 }
 
-export function comparisonLocationLabel(side: SideResult): string {
-  const municipality = side.overview.municipio;
-  const databaseName = side.overview.base_analitica?.municipio_comprador;
-  const municipalityName = municipality?.nome ?? (
-    databaseName
-      ? databaseName.toLocaleLowerCase('pt-BR').replace(/(^|\s)\p{L}/gu, (letter) => letter.toLocaleUpperCase('pt-BR'))
-      : side.label
-  );
+/** Monta a consulta na ordem escolhida, sem códigos vazios ou repetidos. */
+export function buildComparisonQuery(codes: readonly string[], exercise: string): ComparisonQuery {
+  const unique = [...new Set(codes.filter((code) => /^\d{3}$/.test(code)))];
+  return { codigo_municipio_tce: unique, ...comparisonExerciseFilters(exercise) };
+}
 
-  return [municipalityName, municipality?.uf ?? side.filters.uf]
+export function titleCaseMunicipality(name: string): string {
+  const lowerWords = new Set(['da', 'de', 'do', 'das', 'dos', 'e']);
+  return name
+    .toLocaleLowerCase('pt-BR')
+    .split(/\s+/)
     .filter(Boolean)
-    .join(' / ');
+    .map((word, index) =>
+      index > 0 && lowerWords.has(word)
+        ? word
+        : word.charAt(0).toLocaleUpperCase('pt-BR') + word.slice(1),
+    )
+    .join(' ');
 }
 
-export function comparisonSideSummary(side: SideResult) {
-  const requested = side.overview.competencias_solicitadas.length;
-  const published = side.overview.competencias_publicadas.length;
-  const failures = side.overview.falhas_competencias.length;
-  const missing = side.overview.competencias_ausentes.length;
-  const publishedPercentage = requested > 0 ? (published / requested) * 100 : null;
-
-  return {
-    location: comparisonLocationLabel(side),
-    status:
-      side.overview.status_exercicio ??
-      (failures > 0 || missing > 0 ? 'Cobertura parcial' : 'Dados publicados'),
-    commitments:
-      side.overview.totais_filtrados?.empenhos ?? side.overview.totais_brutos.empenhos,
-    coverageLabel: side.overview.cobertura_cadastral
-      ? 'Cobertura cadastral'
-      : 'Competências publicadas',
-    coverage:
-      side.overview.cobertura_cadastral?.percentual ?? publishedPercentage,
-  };
+export function seriesKey(code: string) {
+  return `m${code}`;
 }
 
-export function deriveComparisonMode(left: ComparisonSideDraft, right: ComparisonSideDraft): ComparisonMode | null {
-  const sameMunicipality = left.filters.municipality_ibge_code === right.filters.municipality_ibge_code;
-  const samePeriod = left.filters.start_date === right.filters.start_date && left.filters.end_date === right.filters.end_date;
-  if (sameMunicipality && samePeriod) return null;
-  if (sameMunicipality) return 'PERIODS';
-  if (samePeriod) return 'MUNICIPALITIES';
-  return 'MIXED';
-}
-
-function cleanSide(side: ComparisonSideDraft) {
-  return {
-    label: side.label.slice(0, 120),
-    filters: {
-      uf: 'CE' as const,
-      municipality_ibge_code: side.filters.municipality_ibge_code,
-      start_date: side.filters.start_date,
-      end_date: side.filters.end_date,
-      company_sizes: [...side.filters.company_sizes],
-      supplier_origins: [...side.filters.supplier_origins],
-      expense_element_codes: [...side.filters.expense_element_codes],
-    },
-  };
-}
-
-export function buildComparisonRequest(left: ComparisonSideDraft, right: ComparisonSideDraft): ComparisonRequest | null {
-  const comparison_mode = deriveComparisonMode(left, right);
-  if (!comparison_mode) return null;
-  return { comparison_mode, left: cleanSide(left), right: cleanSide(right) };
-}
-
-export function evolutionRows(items: Array<{
-  position: number;
-  left_period: string | null;
-  right_period: string | null;
-  left_published: boolean;
-  right_published: boolean;
-  compras_consideradas_centavos: ValueComparison;
-}>) {
-  return items.map((item) => ({
-    position: item.position,
-    date: comparisonPeriodDate(item.left_period ?? item.right_period, item.position),
-    label: item.left_period === item.right_period
-      ? periodLabel(item.left_period)
-      : `${periodLabel(item.left_period)} × ${periodLabel(item.right_period)}`,
-    left: item.left_published ? item.compras_consideradas_centavos.left.value : null,
-    right: item.right_published ? item.compras_consideradas_centavos.right.value : null,
+export function comparisonSeries(data: Pick<ComparisonResponse, 'municipios'>): ComparisonSeries[] {
+  return data.municipios.map((municipality, index) => ({
+    key: seriesKey(municipality.codigo_municipio_tce),
+    code: municipality.codigo_municipio_tce,
+    label: municipalityLabel(municipality),
+    color: MUNICIPALITY_COLORS[index % MUNICIPALITY_COLORS.length],
   }));
 }
 
-function comparisonPeriodDate(value: string | null, position: number): Date {
-  const match = value ? /^(\d{4})-(\d{2})$/.exec(value) : null;
+export function municipalityLabel(municipality: ComparisonMunicipality): string {
+  return municipality.overview.municipio?.nome ?? municipality.nome ?? municipality.codigo_municipio_tce;
+}
+
+export function municipalitySummary(municipality: ComparisonMunicipality) {
+  const overview = municipality.overview;
+  const requested = overview.competencias_solicitadas.length;
+  const published = overview.competencias_publicadas.length;
+  const missing = overview.competencias_ausentes.length;
+  return {
+    location: [municipalityLabel(municipality), overview.municipio?.uf ?? 'CE'].join(' / '),
+    status: overview.status_exercicio ?? (missing > 0 ? 'Cobertura parcial' : 'Dados publicados'),
+    payments: overview.totais_filtrados?.pagamentos ?? overview.totais_brutos?.pagamentos ?? null,
+    coverageLabel: overview.cobertura_cadastral ? 'Cobertura cadastral' : 'Competências publicadas',
+    coverage:
+      overview.cobertura_cadastral?.percentual ?? (requested > 0 ? (published / requested) * 100 : null),
+  };
+}
+
+/**
+ * Uma linha por mês, com uma coluna por município. Competência ausente vira `null`
+ * para o gráfico mostrar lacuna em vez de zero.
+ */
+export function evolutionRows(data: Pick<ComparisonResponse, 'comparacao' | 'municipios'>) {
+  const missing = new Map(
+    data.municipios.map((municipality) => [
+      municipality.codigo_municipio_tce,
+      new Set(municipality.overview.competencias_ausentes),
+    ]),
+  );
+  return data.comparacao.evolucao_compras_consideradas.map((item, index) => {
+    const row: Record<string, unknown> = {
+      date: periodDate(item.periodo, index + 1),
+      label: periodLabel(item.periodo),
+    };
+    for (const value of item.valores) {
+      row[seriesKey(value.codigo_municipio_tce)] = missing.get(value.codigo_municipio_tce)?.has(item.periodo)
+        ? null
+        : value.compras_consideradas_centavos;
+    }
+    return row;
+  });
+}
+
+/** Códigos dos municípios com o maior valor (mais de um em caso de empate). */
+export function leadingCodes(values: ReadonlyArray<{ codigo_municipio_tce: string; valor: number | null }>): string[] {
+  const available = values.filter((item): item is { codigo_municipio_tce: string; valor: number } => item.valor !== null);
+  if (available.length < 2) return [];
+  const max = Math.max(...available.map((item) => item.valor));
+  const leaders = available.filter((item) => item.valor === max).map((item) => item.codigo_municipio_tce);
+  return leaders.length === available.length ? [] : leaders;
+}
+
+/** Diferença entre o maior e o menor valor disponível. */
+export function valueSpread(values: ReadonlyArray<{ valor: number | null }>): number | null {
+  const available = values.map((item) => item.valor).filter((value): value is number => value !== null);
+  if (available.length < 2) return null;
+  return Math.max(...available) - Math.min(...available);
+}
+
+export function isMoneyUnit(unit: Unit) {
+  return unit === 'CENTAVOS';
+}
+
+function periodDate(value: string, position: number): Date {
+  const match = /^(\d{4})-(\d{2})$/.exec(value);
   return match
     ? new Date(Number(match[1]), Number(match[2]) - 1, 15, 12)
     : new Date(2000, Math.max(0, position - 1), 15, 12);
 }
 
-function periodLabel(value: string | null): string {
-  if (!value) return '—';
+function periodLabel(value: string): string {
   const match = /^(\d{4})-(\d{2})$/.exec(value);
   if (!match) return value;
   const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
   return `${months[Number(match[2]) - 1] ?? match[2]}/${match[1]}`;
 }
-
-export function comparisonState(value: ValueComparison): 'tie' | 'unavailable' | 'left' | 'right' {
-  if (value.ordering === 'UNAVAILABLE' || value.left.value === null || value.right.value === null) return 'unavailable';
-  if (value.ordering === 'TIE') return 'tie';
-  return value.ordering === 'LEFT_HIGHER' ? 'left' : 'right';
-}
-
