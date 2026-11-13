@@ -51,3 +51,16 @@
 **Arquivos:** `features/opportunities/components/notification-bell.tsx`.
 
 **Validação e demonstração:** ESLint e `git diff --check` passaram. Conferir o contador nos modos claro e escuro.
+# Atualização de 13 de novembro de 2026 — Prerender da página de perfil
+
+**Contexto:** O build de produção falhava em `/perfil` porque a leitura assíncrona de `searchParams` ocorria antes de qualquer limite de Suspense, impedindo o Next.js 16 com Cache Components de concluir o prerender.
+
+**Alteração:** A leitura dos parâmetros foi movida para um componente assíncrono renderizado dentro de `<Suspense>`. O valor `returnTo` continua sendo encaminhado à tela de perfil, e o fallback mantém um espaço acessível enquanto o conteúdo dinâmico é resolvido.
+
+**Arquivos:** `app/perfil/page.tsx`, `docs/branch-updates/ajustes-graficos-modo-analitico.md`.
+
+**Comportamento esperado:** `/perfil` pode gerar o shell estático e completar o conteúdo dependente de query string em streaming, mantendo o destino de retorno quando fornecido.
+
+**Validação:** `npm.cmd run build` passou (exit code 0); `/perfil` foi gerada como rota de prerender parcial (`◐`).
+
+**Limitações e demonstração:** A validação cobre o build; a navegação com `returnTo` deve ser conferida abrindo `/perfil?returnTo=%2Fanalytics` e usando o retorno da tela.
