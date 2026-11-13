@@ -203,6 +203,13 @@ export function OverviewDistribution({ params, stackedLayout = false }: { params
       info={info}
       empty={status === 'ready' && rows.length === 0}
       onRetry={retry}
+      imageDetails={rows.map((item) => ({
+        label: item.name,
+        color: item.color,
+        percentage: item.percentage === undefined ? '—' : percent(item.percentage),
+        value: money(item.value),
+      }))}
+      imageCenter={{ value: compactMoney(total), label: 'do valor considerado' }}
       rows={rows.map((item) => ({ label: item.name, values: [money(item.value)] }))}
       state={status}
       title={title}

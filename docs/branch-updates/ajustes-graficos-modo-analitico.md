@@ -1,130 +1,53 @@
-# Atualizações da branch `ajustes-graficos-modo-analitico`
+﻿# Atualizações da branch `ajustes-graficos-modo-analitico`
 
-## 12 de novembro de 2026 — Ações de início e perfil na sidebar móvel
+## 12 de novembro de 2026 — Navegação móvel e retorno ao analítico
 
-### Contexto e problema
+**Contexto:** Em telas pequenas, os atalhos da navbar e as opções do perfil ficavam inacessíveis ou pouco organizados. Ao abrir o perfil pelo analítico, também faltava um caminho de volta.
 
-No celular, a navbar ficava carregada com atalhos de início, perfil, compartilhamento e pesquisa. O pedido foi reservar a barra principal para compartilhar e pesquisar, deixando início e perfil na navegação lateral.
+**Alterações:** A navbar e a sidebar distribuem início, pesquisa, compartilhamento e perfil conforme o tamanho da tela. O menu de perfil móvel exibe temas e acesso administrativo conforme a conta. Ao abrir o perfil pelo analítico, a URL atual é preservada e há um botão para retornar à análise.
 
-### Solução e decisões técnicas
+**Arquivos:** `shared/layout/app-shell.tsx`, `app/globals.css`, `app/perfil/page.tsx`, `features/profile/app.tsx`, `features/profile/company-matching-app.tsx`.
 
-Até o breakpoint `md`, a navbar oculta os atalhos de início e perfil. A sidebar móvel recebe uma seção “Início” com acesso à página inicial e um link de perfil no rodapé. O destino do perfil usa a configuração do shell ou leva ao login para visitantes. A partir de `md`, início e perfil permanecem na navbar, e os itens extras da sidebar móvel ficam ocultos.
+**Validação e demonstração:** ESLint, TypeScript e `git diff --check` passaram para o fluxo de retorno ao analítico. Conferir navbar e menu em tela móvel; pelo analítico, abrir o perfil e usar “Voltar para a análise”.
 
-### Arquivos afetados
+## 12 de novembro de 2026 — Layout e exportação dos gráficos analíticos
 
-- `shared/layout/app-shell.tsx`
-- `docs/branch-updates/ajustes-graficos-modo-analitico.md`
+**Contexto:** A apresentação em tabela e as imagens PNG precisavam preservar os dados úteis e corresponder à visualização escolhida.
 
-### Comportamento esperado
+**Alterações:** A pizza fica centralizada acima dos indicadores quando o gráfico vizinho está em tabela. A tabela de elementos de despesas mostra categoria e valor total sem legenda duplicada. A cópia PNG respeita o modo gráfico ou tabela; no modo gráfico preserva o gráfico original, eixos e legenda. A exportação de participação por porte inclui cores, nomes, percentuais, valores e total, com os indicadores distribuídos ao lado do donut.
 
-Em celular, compartilhar e pesquisar ficam na navbar; início aparece na seção própria da sidebar e perfil no final dela. Em telas maiores, início e perfil voltam à navbar.
+**Arquivos:** `shared/components/chart-panel.tsx`, `shared/components/copy-chart-button.tsx`, `features/analytics/components/overview-sections.tsx`, `features/analytics/components/charts.tsx`, `features/analytics/pages/dashboard.tsx`, `app/globals.css`.
 
-### Validações executadas
+**Validação e demonstração:** ESLint e `tsc --noEmit` passaram na revisão da exportação. Alternar os cards entre gráfico e tabela e copiar PNG da evolução e da participação por porte.
 
-Nenhuma validação automatizada ou visual foi executada nesta alteração.
+## 12 de novembro de 2026 — Navegação lateral de oportunidades
 
-### Limitações
+**Contexto:** Os links e grupos da sidebar de oportunidades estavam visualmente apertados em comparação com o modo analítico.
 
-O acesso do rodapé móvel é um link direto para o perfil; as opções adicionais do menu de conta continuam no menu de perfil da navbar em telas maiores.
+**Alterações:** Aumentado o espaçamento interno horizontal e vertical, a distância entre links e as margens entre seções. As regras são limitadas à sidebar de oportunidades e preservam os estados móvel e recolhido.
 
-### Como demonstrar
+**Arquivos:** `features/opportunities/components/opportunity-sidebar.tsx`, `app/globals.css`.
 
-Abrir a visão geral analítica em viewport menor que 768 px, abrir a sidebar e conferir a seção “Início” e o link de perfil no rodapé. Aumentar para 768 px ou mais e verificar os atalhos de início e perfil na navbar.
+**Validação e demonstração:** ESLint e `git diff --check` passaram. Conferir a sidebar em telas móveis e desktop, aberta e recolhida.
 
-## 12 de novembro de 2026 — Navbar analítica responsiva em telas estreitas
+## 12 de novembro de 2026 — Agenda pessoal e cores do tema
 
-### Contexto e problema
+**Contexto:** O resumo da agenda lançava erro ao formatar o intervalo; anotações locais não eram separadas por perfil e suas cores tinham contraste inadequado.
 
-Em larguras móveis, o cabeçalho flexível quebrava as ações para uma segunda linha sem reservar corretamente o espaço vertical. Os botões podiam ultrapassar a borda inferior da navbar e sobrepor o título do conteúdo.
+**Alterações:** Corrigida a combinação inválida de opções de `Intl.DateTimeFormat`. As anotações são separadas por perfil autenticado neste navegador e exibem o nome da conta. O cartão usa a cor temática dos ícones e texto `primary-foreground` para contraste nos temas claro e escuro.
 
-### Solução e decisões técnicas
+**Arquivos:** `features/opportunities/saved-opportunities-workspace.tsx`.
 
-Até 767 px, o cabeçalho passa a usar uma grade explícita: controle lateral e breadcrumb na primeira linha; ações de compartilhar, início, busca e perfil na segunda. A altura passa a acompanhar o conteúdo e os controles mantêm espaçamento consistente. O layout desktop permanece igual.
+**Validação e demonstração:** ESLint, TypeScript e `git diff --check` passaram nas revisões correspondentes. Abrir Editais salvos → Agenda, criar uma anotação e alternar o modo e a cor do tema.
 
-### Arquivos afetados
+**Limitação:** As tarefas continuam salvas no `localStorage`; não existe endpoint de backend para sincronizá-las entre dispositivos.
 
-- `app/globals.css`
-- `docs/branch-updates/ajustes-graficos-modo-analitico.md`
+## 12 de novembro de 2026 — Contraste do contador de notificações
 
-### Comportamento esperado
+**Contexto:** O número do badge de notificações ficava escuro demais sobre o fundo colorido no tema claro.
 
-Em telas estreitas, a navbar cresce para conter as duas linhas e o conteúdo começa abaixo dela, sem sobreposição. Ações continuam visíveis e acessíveis.
+**Alterações:** Mantido o fundo `brand`; o número agora usa `primary-foreground`, igual ao texto da anotação da agenda.
 
-### Validações executadas
+**Arquivos:** `features/opportunities/components/notification-bell.tsx`.
 
-`git diff --check` executado com sucesso. Não foram executados testes automatizados nem verificação visual em navegador.
-
-### Limitações
-
-A confirmação em diferentes larguras de viewport depende de abrir o dashboard no navegador.
-
-### Como demonstrar
-
-Reduzir a largura para menos de 768 px e conferir que breadcrumb e ações ocupam linhas separadas, com o título da página abaixo da navbar.
-
-## 12 de novembro de 2026 — Tabela de elementos de despesas sem legenda duplicada
-
-### Contexto e problema
-
-Na tabela do card “Elementos de despesas”, os nomes da legenda do gráfico apareciam acima e novamente como cabeçalhos de colunas. Além de repetir categorias como “Material de consumo”, a tabela tinha uma coluna por categoria apesar de cada linha conter apenas um valor.
-
-### Solução e decisões técnicas
-
-O `ChartPanel` ganhou rótulos específicos e uma opção para ocultar a legenda na visualização de tabela. No card de despesas, a tabela agora tem as colunas “Elemento de despesa” e “Valor total”; cada categoria, incluindo “Material de consumo”, aparece uma vez como linha. A legenda original continua no modo gráfico, e os registros/valores não foram filtrados.
-
-### Arquivos afetados
-
-- `shared/components/chart-panel.tsx`
-- `features/analytics/components/overview-sections.tsx`
-- `docs/branch-updates/ajustes-graficos-modo-analitico.md`
-
-### Comportamento esperado
-
-Ao alternar “Elementos de despesas” para tabela, não há legenda duplicada. “Material de consumo” aparece como categoria na linha correspondente e os valores ficam sob “Valor total”.
-
-### Validações executadas
-
-`git diff --check` executado com sucesso. Não foram executados testes automatizados nem verificação visual em navegador.
-
-### Limitações
-
-A confirmação visual depende de abrir o card no navegador e alternar para tabela.
-
-### Como demonstrar
-
-Na visão geral analítica, abrir a tabela do card “Elementos de despesas” e confirmar as duas colunas e a ausência da linha de legenda repetida.
-
-## 12 de novembro de 2026 — Layout da pizza quando a evolução está em tabela
-
-### Contexto e problema
-
-Na visão geral analítica, a tabela de evolução mensal pode ficar ao lado do card de participação por porte. Quando a tabela ocupa a área alta à esquerda, o gráfico de pizza e sua lista de valores permaneciam em uma linha lateral, deixando a composição do card da direita desequilibrada.
-
-### Solução e decisões técnicas
-
-O `ChartPanel` agora pode notificar a troca entre gráfico e tabela. O dashboard acompanha o modo do card de evolução e passa essa condição ao card de distribuição. Nesse estado, a pizza usa layout vertical: centralizada no topo, com os valores listados abaixo. No modo gráfico, o layout original permanece. Os dados, filtros e cálculos não mudam.
-
-### Arquivos afetados
-
-- `shared/components/chart-panel.tsx`
-- `features/analytics/components/overview-sections.tsx`
-- `features/analytics/components/charts.tsx`
-- `features/analytics/pages/dashboard.tsx`
-- `app/globals.css`
-- `docs/branch-updates/ajustes-graficos-modo-analitico.md`
-
-### Comportamento esperado
-
-Ao selecionar “Ver tabela” no card de evolução, a pizza no card vizinho fica centralizada na parte superior e seus valores aparecem abaixo. Ao voltar para “Ver gráfico”, a disposição horizontal original retorna.
-
-### Validações executadas
-
-`git diff --check` executado com sucesso. Não foram executados testes automatizados nem verificação visual em navegador.
-
-### Limitações
-
-A confirmação visual dos dois estados depende de abrir a visão geral analítica no navegador.
-
-### Como demonstrar
-
-Na visão geral analítica, alternar o card “Evolução do total de compras” para tabela e observar o card de “Participação por porte empresarial”; alternar de volta para conferir a restauração do layout original.
+**Validação e demonstração:** ESLint e `git diff --check` passaram. Conferir o contador nos modos claro e escuro.

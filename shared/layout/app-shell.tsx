@@ -98,13 +98,54 @@ const PLANS_PAGE = {
   label: 'Planos',
 };
 
-function Navigation({ profileHref, userName }: { profileHref: string; userName: string }) {
+function Navigation({
+  profileHref,
+  settingsHref,
+  userName,
+  userEmail,
+  userAvatarUrl,
+  userInitials,
+  isAdmin,
+  isVisitor,
+  loginHref,
+  isLoggingOut,
+  onOpenThemes,
+  onLogout,
+  onLogoutAll,
+}: {
+  profileHref: string;
+  settingsHref: string;
+  userName: string;
+  userEmail: string;
+  userAvatarUrl?: string;
+  userInitials: string;
+  isAdmin: boolean;
+  isVisitor: boolean;
+  loginHref: string;
+  isLoggingOut: boolean;
+  onOpenThemes: () => void;
+  onLogout: (scope: 'current' | 'all') => void;
+  onLogoutAll: () => void;
+}) {
   const path = usePathname();
+  const router = useRouter();
   const { navigate, state: loadState } = useAnalytics();
   const { state, isMobile, setOpenMobile } = useSidebar();
   const protectedNavigate = useProtectedNavigate();
   const isCommitmentDetail = path.startsWith('/analytics/empenhos/');
   const isSupplierDetail = path.startsWith('/analytics/fornecedores/');
+
+  const openProfile = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    if (isVisitor) {
+      router.push(profileHref);
+    } else {
+      const destination = new URL(profileHref, window.location.origin);
+      destination.searchParams.set('returnTo', `${window.location.pathname}${window.location.search}`);
+      router.push(`${destination.pathname}${destination.search}`);
+    }
+    setOpenMobile(false);
+  };
 
   return (
     <Sidebar collapsible="icon" className="analytics-navigation">
@@ -190,12 +231,58 @@ function Navigation({ profileHref, userName }: { profileHref: string; userName: 
       <SidebarFooter className="px-2 pb-3 md:hidden">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild className="analytics-navigation-link min-h-12 gap-3 rounded-xl px-3 text-base">
-              <Link href={profileHref} onClick={() => setOpenMobile(false)} aria-label={`Abrir perfil de ${userName}`}>
-                <User className="size-5" />
-                <span className="truncate">{userName}</span>
-              </Link>
-            </SidebarMenuButton>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <SidebarMenuButton className="analytics-navigation-link min-h-12 gap-3 rounded-xl px-3 text-base" aria-label={`Abrir opções do perfil de ${userName}`}>
+                  <Avatar className="size-8 shrink-0 border border-slate-200 dark:border-white/15">
+                    {userAvatarUrl && <AvatarImage src={userAvatarUrl} alt={userName} />}
+                    <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">{userInitials}</AvatarFallback>
+                  </Avatar>
+                  <span className="truncate">{userName}</span>
+                </SidebarMenuButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top" align="start" sideOffset={8} className="w-64 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-md dark:border-white/10 dark:bg-popover dark:text-slate-100">
+                <DropdownMenuLabel className="px-3 py-2 font-normal">
+                  <span className="block truncate text-sm font-bold">{userName}</span>
+                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">{userEmail}</span>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator className="my-1 bg-slate-200/80 dark:bg-white/10" />
+                {isVisitor ? (
+                  <DropdownMenuGroup>
+                    <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-3 py-2">
+                      <Link href={loginHref} onClick={() => setOpenMobile(false)}><LogIn className="size-4" /><span>Entrar</span></Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-3 py-2">
+                      <Link href="/register" onClick={() => setOpenMobile(false)}><UserPlus className="size-4" /><span>Criar conta</span></Link>
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
+                ) : (
+                  <DropdownMenuGroup>
+                    <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-3 py-2">
+                      <Link href={profileHref} onClick={openProfile}><User className="size-4" /><span>Meu Perfil</span></Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={onOpenThemes} className="cursor-pointer rounded-lg px-3 py-2">
+                      <Palette className="size-4" /><span>Temas</span>
+                    </DropdownMenuItem>
+                    {isAdmin && (
+                      <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-3 py-2 text-blue-600 dark:text-blue-300">
+                        <Link href="/admin" onClick={() => setOpenMobile(false)}><Shield className="size-4" /><span>Painel Administrativo</span></Link>
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-3 py-2">
+                      <Link href={settingsHref} onClick={() => setOpenMobile(false)}><Settings className="size-4" /><span>Configurações</span></Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator className="my-1 bg-slate-200/80 dark:bg-white/10" />
+                    <DropdownMenuItem disabled={isLoggingOut} onSelect={() => onLogout('current')} className="cursor-pointer rounded-lg px-3 py-2 text-red-600">
+                      <LogOut className="size-4" /><span>{isLoggingOut ? 'Saindo...' : 'Sair'}</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem disabled={isLoggingOut} onSelect={onLogoutAll} className="cursor-pointer rounded-lg px-3 py-2 text-red-600">
+                      <LogOut className="size-4" /><span>Sair de todos os dispositivos</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
@@ -243,7 +330,7 @@ function ShellContent({
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [revokeAllDialogOpen, setRevokeAllDialogOpen] = useState(false);
   const [accountProfile, setAccountProfile] = useState<AccountProfileState>({ status: 'loading' });
-  const { state: sidebarState, isMobile, openMobile } = useSidebar();
+  const { state: sidebarState, isMobile, openMobile, setOpenMobile } = useSidebar();
   const isOverview = path === '/analitico';
 
   useEffect(() => {
@@ -272,6 +359,12 @@ function ShellContent({
   // Sem sessão, o menu oferece entrar ou criar conta em vez de opções de quem está logado.
   const isVisitor = !userName && accountProfile.status === 'visitor';
   const loginHref = `/login?returnTo=${encodeURIComponent(path)}`;
+  const openProfileFromShell = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    const destination = new URL(profileHref, window.location.origin);
+    destination.searchParams.set('returnTo', `${window.location.pathname}${window.location.search}`);
+    router.push(`${destination.pathname}${destination.search}`);
+  };
 
   const handleLogout = async (scope: 'current' | 'all') => {
     setIsLoggingOut(true);
@@ -328,7 +421,21 @@ function ShellContent({
 
   return (
     <>
-      <Navigation profileHref={isVisitor ? loginHref : profileHref} userName={resolvedName} />
+      <Navigation
+        profileHref={isVisitor ? loginHref : profileHref}
+        settingsHref={settingsHref}
+        userName={resolvedName}
+        userEmail={resolvedEmail}
+        userAvatarUrl={userAvatarUrl}
+        userInitials={userInitials}
+        isAdmin={isAdmin}
+        isVisitor={isVisitor}
+        loginHref={loginHref}
+        isLoggingOut={isLoggingOut}
+        onOpenThemes={() => { setOpenMobile(false); setThemeDialogOpen(true); }}
+        onLogout={(scope) => { setOpenMobile(false); void handleLogout(scope); }}
+        onLogoutAll={() => { setOpenMobile(false); setRevokeAllDialogOpen(true); }}
+      />
       <SidebarInset className="analytics-main-panel min-w-0 overflow-clip">
         <header className={`analytics-topbar ${isOverview ? 'analytics-topbar-overview' : ''} sticky top-0 z-20 flex min-h-(--header-height) flex-wrap items-center gap-3 px-4 py-3 sm:px-6`}>
           <SidebarTrigger
@@ -457,7 +564,7 @@ function ShellContent({
                     asChild
                     className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 focus:bg-slate-100 focus:text-slate-900 dark:text-slate-200 dark:focus:bg-white/10 dark:focus:text-slate-50"
                   >
-                    <Link href={profileHref}>
+                    <Link href={profileHref} onClick={openProfileFromShell}>
                       <User className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                       <span>Meu Perfil</span>
                     </Link>

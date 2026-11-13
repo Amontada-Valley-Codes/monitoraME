@@ -797,6 +797,22 @@
   --sidebar-accent-foreground: var(--brand);
 }
 
+.opportunity-navigation-content [data-slot="sidebar-group"] {
+  padding: .875rem .5rem .5rem;
+}
+
+.opportunity-navigation-content [data-slot="sidebar-content"] {
+  padding-inline: .625rem;
+}
+
+.opportunity-navigation-content [data-slot="sidebar-menu"] {
+  gap: .375rem;
+}
+
+.opportunity-navigation-content [data-slot="sidebar-separator"] {
+  margin-block: .375rem;
+}
+
 .opportunity-navigation svg {
   color: var(--brand);
   transition: color var(--transition-fast);

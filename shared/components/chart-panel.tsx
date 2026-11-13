@@ -13,7 +13,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { EmptyState, ErrorState } from './states';
-import { CopyChartButton } from './copy-chart-button';
+import { CopyChartButton, type ChartImageDetail } from './copy-chart-button';
 import type { LoadState } from '@/features/analytics/data/types';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -36,6 +36,8 @@ export function ChartPanel({
   tableCategoryLabel = 'Categoria / período',
   tableValueLabels,
   hideLegendInTable = false,
+  imageDetails,
+  imageCenter,
 }: {
   title: string;
   description?: string;
@@ -54,6 +56,8 @@ export function ChartPanel({
   tableCategoryLabel?: string;
   tableValueLabels?: string[];
   hideLegendInTable?: boolean;
+  imageDetails?: ChartImageDetail[];
+  imageCenter?: { value: string; label: string };
 }) {
   const [view, setView] = useState('chart');
   const chartContainerRef = useRef<HTMLDivElement>(null);
@@ -80,7 +84,21 @@ export function ChartPanel({
         <div className="flex items-center gap-2">
           {action}
           {belowTitleAction}
-          {view === 'chart' && <CopyChartButton title={title} target={() => chartContainerRef.current} dataset={{ title, columns: ['Categoria / período', ...(legend?.map((item) => item.label) ?? ['Valor'])], rows: rows.map((row) => [row.label, ...row.values]) }} />}
+          <CopyChartButton
+            title={title}
+            target={() => chartContainerRef.current}
+            view={view === 'table' ? 'table' : 'chart'}
+            legend={legend}
+            imageDetails={imageDetails}
+            imageCenter={imageCenter}
+            dataset={{
+              title,
+              columns: view === 'table'
+                ? [tableCategoryLabel, ...(tableValueLabels ?? legend?.map((item) => item.label) ?? ['Valor'])]
+                : ['Categoria / período', ...(legend?.map((item) => item.label) ?? ['Valor'])],
+              rows: rows.map((row) => [row.label, ...row.values]),
+            }}
+          />
           <Tabs value={view} onValueChange={(nextView) => {
             if (nextView !== 'chart' && nextView !== 'table') return;
             setView(nextView);
