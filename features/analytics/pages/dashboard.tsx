@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { CalendarDays, Clock3, Database, Info, TriangleAlert } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { EmptyState, ErrorState, LoadingState } from '@/shared/components/states';
@@ -26,6 +27,7 @@ function updatedAtLabel(value: string | null): string | null {
 }
 
 export default function Dashboard() {
+  const [evolutionView, setEvolutionView] = useState<'chart' | 'table'>('chart');
   const { params, year } = useOverviewSelection();
   const { status, error, view, retry } = usePipelineOverview(params);
   const currentExercise = Number(year) === new Date().getFullYear();
@@ -102,8 +104,8 @@ export default function Dashboard() {
           <OverviewKpis params={params} />
 
           <div className="analytics-overview-grid analytics-overview-grid-featured analytics-overview-primary-grid">
-            <OverviewEvolution params={params} />
-            <OverviewDistribution params={params} />
+            <OverviewEvolution params={params} onViewChange={setEvolutionView} />
+            <OverviewDistribution params={params} stackedLayout={evolutionView === 'table'} />
           </div>
 
           <div className={`analytics-overview-grid analytics-overview-grid-featured analytics-overview-secondary-grid${view.municipalityRanking.length === 0 ? ' analytics-overview-secondary-grid-full' : ''}`}>

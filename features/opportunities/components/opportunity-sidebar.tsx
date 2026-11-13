@@ -237,7 +237,7 @@ function OpportunityNavigation({
         </div>
       </SidebarHeader>
 
-      <SidebarContent data-native-scroll data-lenis-prevent className="scrollbar-none gap-0 overflow-x-hidden overflow-y-auto px-2 py-2">
+      <SidebarContent data-native-scroll data-lenis-prevent className="opportunity-navigation-content scrollbar-none gap-0 overflow-x-hidden overflow-y-auto px-2 py-2">
         <SidebarGroup className="pb-1 pt-0 group-data-[collapsible=icon]:px-0">
           <Button
             type="button"

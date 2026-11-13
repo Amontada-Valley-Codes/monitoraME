@@ -52,6 +52,7 @@
 .landing #consulta { grid-column: 1 / -1; transform: translateY(var(--consult-overlap)); margin-bottom: calc(-1 * var(--consult-overlap)); }
 .landing #consulta > div { border-radius: 28px; max-width: none; }
 .landing #consulta form { align-items: center; gap: 8px; }
+.landing #consulta form > div { align-self: flex-start; }
 .landing #consulta form > button { margin-top: 24px; }
 .landing #plataforma { padding-block: calc(var(--section-space-md) + var(--consult-overlap)) var(--section-space-md); padding-inline: var(--container-pad-x); }
 .landing #plataforma > div > .grid { gap: var(--section-gap-inner); }

@@ -532,15 +532,14 @@ export function LandingPage() {
                     </Command>
                   </PopoverContent>
                 </Popover>
-                {error && (
-                  <p
-                    id="municipality-error"
-                    role="alert"
-                    className="mt-2 text-xs text-destructive"
-                  >
-                    {error}
-                  </p>
-                )}
+                <p
+                  id="municipality-error"
+                  role="alert"
+                  aria-live="polite"
+                  className="mt-2 min-h-4 text-xs text-destructive"
+                >
+                  {error}
+                </p>
               </div>
               <Button
                 type="submit"
