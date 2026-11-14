@@ -44,3 +44,14 @@
 - Validações executadas: `git diff --check` e lint direcionado.
 - Limitações: Não foi realizada conferência visual em navegador.
 - Como demonstrar: Alternar o tema em cada página e verificar painel, título, links e navegação por teclado.
+## 2026-11-14 — Página pública de metodologia
+
+- Contexto: Explicar publicamente os critérios gerais dos indicadores e do matching de editais a partir do conteúdo fornecido.
+- Problema: Usuários não tinham uma página dedicada para entender fontes, preparação, compatibilidade e limitações das análises.
+- Solução: Criada `/metodologia` com o texto anexo, sumário navegável, listas numeradas e marcadores, subtítulos, links para PNCP e canais de contato.
+- Decisões técnicas: Conteúdo mantido em módulo tipado; visual alinhado às páginas legais e aos tokens do tema. A página explica critérios de forma geral sem acrescentar fórmulas não fornecidas.
+- Arquivos afetados: `app/metodologia/page.tsx`, `app/metodologia/methodology.ts`, `docs/branch-updates/feat-terms-of-use.md`.
+- Comportamento esperado: Visitantes podem ler a metodologia, navegar pelas oito seções e abrir referências públicas e contatos.
+- Validações executadas: Lint direcionado e `git diff --check`.
+- Limitações: Não foi realizada conferência visual em navegador; o documento não define fórmulas exatas por indicador.
+- Como demonstrar: Abrir `/metodologia` e usar o sumário para consultar as seções e links.
