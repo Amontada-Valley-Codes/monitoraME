@@ -24,7 +24,7 @@ export function Header() {
 				className={cn(
 					"mx-auto flex h-16 w-full items-center justify-between px-4 transition-[max-width,height,border-radius,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:px-6",
 					scrolled
-							? "max-w-7xl md:h-14 md:max-w-272 md:rounded-full md:border md:border-border md:bg-[var(--landing-header-bg)] md:shadow-sm md:backdrop-blur-sm"
+							? "max-w-7xl md:h-14 md:max-w-272 md:rounded-full md:border md:border-border md:bg-(--landing-header-bg) md:shadow-sm md:backdrop-blur-sm"
 						: "max-w-7xl md:rounded-none md:border-transparent md:bg-transparent md:shadow-none"
 				)}
 			>

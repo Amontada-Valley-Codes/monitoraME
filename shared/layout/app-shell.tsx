@@ -13,7 +13,6 @@ import {
   Search,
   ChevronRight,
   Share2,
-  MessageCircle,
   House,
   User,
   Settings,
