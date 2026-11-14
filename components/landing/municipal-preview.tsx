@@ -61,11 +61,11 @@ export function MunicipalPreviewSection() {
           <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <span className="landing-eyebrow">O que o MonitoraME mostra</span>
-              <h2 id="municipal-preview-title" className="mt-2 text-3xl font-bold tracking-tight text-[var(--landing-ink)] sm:text-4xl">
+              <h2 id="municipal-preview-title" className="mt-2 text-3xl font-bold tracking-tight text-landing-ink sm:text-4xl">
                 Três perguntas sobre {label}
               </h2>
             </div>
-            <Button asChild size="lg" className="w-full bg-[var(--landing-strong-bg)] text-white hover:bg-[var(--landing-strong-bg)]/90 sm:w-auto">
+            <Button asChild size="lg" className="w-full bg-(--landing-strong-bg) text-white hover:bg-(--landing-strong-bg)/90 sm:w-auto">
               <Link href={analyticsHref} prefetch={false}>
                 Ver todos os gráficos de {label}
                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -77,7 +77,7 @@ export function MunicipalPreviewSection() {
             {state.status === 'loading' || state.status === 'idle' ? <PreviewSkeleton /> : null}
             {state.status === 'error' ? (
               <PreviewNotice tone="error" title="Não foi possível carregar a prévia" description={state.message}>
-                <Button type="button" variant="outline" size="sm" onClick={retry} className="border-[var(--landing-line)] bg-[var(--landing-surface)] text-[var(--landing-ink)] hover:bg-[var(--landing-soft)]">
+                <Button type="button" variant="outline" size="sm" onClick={retry} className="border-(--landing-line) bg-(--landing-surface) text-landing-ink hover:bg-(--landing-soft)">
                   <RotateCcw className="size-4" aria-hidden="true" /> Tentar novamente
                 </Button>
               </PreviewNotice>
@@ -92,9 +92,8 @@ export function MunicipalPreviewSection() {
             {state.status === 'ready' ? <PreviewAnswers preview={state.preview} label={label} /> : null}
           </div>
 
-          <p className="mt-6 text-xs leading-5 text-[var(--landing-muted)]">
-            Prévia pública com dados de pagamentos publicados pelo TCE-CE. Os gráficos completos, filtros e detalhamentos
-            ficam disponíveis após o cadastro gratuito.
+          <p className="mt-6 text-xs leading-5 text-(--landing-muted)">
+            Prévia pública com dados de pagamentos publicados.
           </p>
         </div>
       </div>
@@ -116,24 +115,24 @@ function PreviewAnswers({ preview, label }: { preview: MunicipalPreview; label: 
           Ainda não há pagamentos de {preview.fallback_from_year} publicados para {label}. Mostrando o exercício de {preview.year}.
         </p>
       ) : null}
-      <ol className="divide-y divide-[var(--landing-line)] border-y border-[var(--landing-line)]">
+      <ol className="divide-y divide-(--landing-line) border-y border-(--landing-line)">
         <PreviewRow index="01" question="Quanto a prefeitura compra?" answer={
           <>
             Em {preview.year}{preview.partial && lastMonth ? ` (até ${lastMonth})` : ''}, foram{' '}
-            <strong className="text-[var(--landing-ink)]">{formatCompactCents(preview.total_paid_cents)}</strong> em despesas pagas.
+            <strong className="text-landing-ink">{formatCompactCents(preview.total_paid_cents)}</strong> em despesas pagas.
           </>
         }>
           <div className="flex flex-col items-start gap-1">
-            <span className="text-3xl font-bold tabular-nums text-[var(--landing-ink)]">{formatCompactCents(preview.total_paid_cents)}</span>
-            <span className="text-xs text-[var(--landing-muted)]">{periodLabel}</span>
+            <span className="text-3xl font-bold tabular-nums text-landing-ink">{formatCompactCents(preview.total_paid_cents)}</span>
+            <span className="text-xs text-(--landing-muted)">{periodLabel}</span>
           </div>
         </PreviewRow>
 
         <PreviewRow index="02" question="De quem ela compra?" answer={
           micro && small ? (
             <>
-              <strong className="text-[var(--landing-ink)]">{formatPercent(micro.percent)}</strong> do valor foi para microempresas e{' '}
-              <strong className="text-[var(--landing-ink)]">{formatPercent(small.percent)}</strong> para empresas de pequeno porte.
+              <strong className="text-landing-ink">{formatPercent(micro.percent)}</strong> do valor foi para microempresas e{' '}
+              <strong className="text-landing-ink">{formatPercent(small.percent)}</strong> para empresas de pequeno porte.
             </>
           ) : 'A distribuição por porte não está disponível para este período.'
         }>
@@ -143,7 +142,7 @@ function PreviewAnswers({ preview, label }: { preview: MunicipalPreview; label: 
         <PreviewRow index="03" question="Quanto fica na cidade?" answer={
           preview.local_share_percent !== null ? (
             <>
-              <strong className="text-[var(--landing-ink)]">{formatPercent(preview.local_share_percent)}</strong> foi pago a fornecedores do próprio município.
+              <strong className="text-landing-ink">{formatPercent(preview.local_share_percent)}</strong> foi pago a fornecedores do próprio município.
             </>
           ) : 'A origem dos fornecedores não está disponível para este período.'
         }>
@@ -157,10 +156,10 @@ function PreviewAnswers({ preview, label }: { preview: MunicipalPreview; label: 
 function PreviewRow({ index, question, answer, children }: { index: string; question: string; answer: ReactNode; children: ReactNode }) {
   return (
     <li className="grid gap-4 py-6 md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1.1fr)] md:items-center md:gap-8">
-      <span className="font-mono text-sm text-[var(--landing-muted)]" aria-hidden="true">{index}</span>
+      <span className="font-mono text-sm text-(--landing-muted)" aria-hidden="true">{index}</span>
       <div>
-        <h3 className="text-base font-semibold text-[var(--landing-ink)]">{question}</h3>
-        <p className="mt-1 text-sm leading-6 text-[var(--landing-muted)]">{answer}</p>
+        <h3 className="text-base font-semibold text-landing-ink">{question}</h3>
+        <p className="mt-1 text-sm leading-6 text-(--landing-muted)">{answer}</p>
       </div>
       <div>{children}</div>
     </li>
@@ -172,7 +171,7 @@ function SizeShareBar({ sizes }: { sizes: MunicipalPreview['sizes'] }) {
   const summary = sizes.map((item) => `${segmentStyle[item.segment].label} ${formatPercent(item.percent)}`).join(', ');
   return (
     <div>
-      <div className="flex h-4 w-full gap-[2px] overflow-hidden rounded" role="img" aria-label={`Participação por porte: ${summary}`}>
+      <div className="flex h-4 w-full gap-0.5 overflow-hidden rounded" role="img" aria-label={`Participação por porte: ${summary}`}>
         {visible.map((item) => (
           <span
             key={item.segment}
@@ -182,11 +181,11 @@ function SizeShareBar({ sizes }: { sizes: MunicipalPreview['sizes'] }) {
           />
         ))}
       </div>
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--landing-muted)]">
+      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-(--landing-muted)">
         {sizes.map((item) => (
           <li key={item.segment} className="flex items-center gap-1.5">
             <span className="size-2 rounded-full" style={{ backgroundColor: segmentStyle[item.segment].color }} aria-hidden="true" />
-            {segmentStyle[item.segment].label} <span className="tabular-nums text-[var(--landing-ink)]">{formatPercent(item.percent)}</span>
+            {segmentStyle[item.segment].label} <span className="tabular-nums text-landing-ink">{formatPercent(item.percent)}</span>
           </li>
         ))}
       </ul>
@@ -199,13 +198,13 @@ function LocalShareBar({ percent }: { percent: number }) {
   return (
     <div>
       <div
-        className="h-4 w-full overflow-hidden rounded bg-[var(--landing-line)]"
+        className="h-4 w-full overflow-hidden rounded bg-(--landing-line)"
         role="img"
         aria-label={`${formatPercent(percent)} pago a fornecedores do próprio município`}
       >
         <span className="block h-full rounded" style={{ width: `${width}%`, backgroundColor: 'var(--origin-local)' }} title={`No município: ${formatPercent(percent)}`} />
       </div>
-      <p className="mt-3 text-xs text-[var(--landing-muted)]">
+      <p className="mt-3 text-xs text-(--landing-muted)">
         O restante foi para fornecedores de outras cidades, de fora do Ceará ou sem origem identificada.
       </p>
     </div>
@@ -232,10 +231,10 @@ function PreviewNotice({ tone, title, description, children }: { tone: 'error' |
   return (
     <div role={tone === 'error' ? 'alert' : undefined} className="landing-preview-notice flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-3">
-        <Icon className={`mt-0.5 size-5 shrink-0 ${tone === 'error' ? 'text-[var(--landing-danger)]' : 'text-[var(--landing-eyebrow)]'}`} aria-hidden="true" />
+        <Icon className={`mt-0.5 size-5 shrink-0 ${tone === 'error' ? 'text-(--landing-danger)' : 'text-(--landing-eyebrow)'}`} aria-hidden="true" />
         <div>
-          <p className="font-semibold text-[var(--landing-ink)]">{title}</p>
-          <p className="mt-1 text-sm text-[var(--landing-muted)]">{description}</p>
+          <p className="font-semibold text-landing-ink">{title}</p>
+          <p className="mt-1 text-sm text-(--landing-muted)">{description}</p>
         </div>
       </div>
       {children}
