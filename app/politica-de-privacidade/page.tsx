@@ -138,9 +138,9 @@ export default function PrivacyPolicyPage() {
 
         <nav
           aria-label="Sumário da política"
-          className="rounded-3xl border border-slate-200 bg-white/70 p-5 sm:p-6"
+          className="rounded-3xl border border-border bg-card p-5 sm:p-6"
         >
-          <h2 className="mb-3 text-sm font-medium uppercase text-slate-700">
+          <h2 className="mb-3 text-sm font-medium uppercase text-foreground">
             Sumário
           </h2>
           <ol className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
@@ -148,7 +148,7 @@ export default function PrivacyPolicyPage() {
               <li key={id}>
                 <a
                   href={`#${id}`}
-                  className="text-[15px] leading-6 text-sky-700 hover:underline hover:underline-offset-4"
+                  className="text-[15px] leading-6 text-primary underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                 >
                   {number}. {heading}
                 </a>
