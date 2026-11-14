@@ -39,7 +39,7 @@ export function Landing() {
               <div className="landing-orange-disc" aria-hidden="true" />
               <Image
                 className="landing-hero-person"
-                src="/persons/xdavid.png"
+                src="/persons/juanzin.webp"
                 alt="Profissional com computador"
                 fill
                 sizes="(max-width: 700px) 85vw, 47vw"
@@ -105,7 +105,6 @@ export function Landing() {
         <section className="landing-section landing-services" id="solucoes" aria-labelledby="landing-services-title">
           <div className="landing-container">
             <div className="landing-section-heading">
-              <span className="landing-eyebrow">{c.services.eyebrow}</span>
               <h2 id="landing-services-title">{c.services.title}</h2>
             </div>
 
@@ -133,9 +132,7 @@ export function Landing() {
         <section className="landing-analytics" id="analitico" aria-labelledby="landing-analytics-title">
           <div className="landing-container landing-analytics-grid">
             <div className="landing-analytics-copy">
-              <span className="landing-eyebrow">{c.analytics.eyebrow}</span>
               <h2 id="landing-analytics-title">{c.analytics.title}</h2>
-              <p>{c.analytics.description}</p>
 
               <div className="landing-analytics-highlights">
                 {c.analytics.highlights.map((highlight) => (
@@ -161,8 +158,8 @@ export function Landing() {
               <div className="landing-analytics-halo" aria-hidden="true" />
               <Image
                 className="landing-analytics-people"
-                src="/persons/mario-adriano.png"
-                alt="Profissionais que representam a análise de dados para decisões públicas"
+                src="/persons/trio-corporativo.webp"
+                alt="Profissionais analisando dados em um notebook"
                 fill
                 sizes="(max-width: 700px) 92vw, 48vw"
               />
@@ -176,7 +173,6 @@ export function Landing() {
         <section className="landing-register" id="criar-conta" aria-labelledby="landing-register-title">
           <div className="landing-container landing-register-grid">
             <div className="landing-register-copy">
-              <span className="landing-eyebrow">COMECE GRATUITAMENTE</span>
               <h2 id="landing-register-title">Crie sua conta e acompanhe novas oportunidades.</h2>
               <p>Tenha acesso às análises e descubra compras públicas relevantes para o seu negócio.</p>
               <div className="landing-register-note"><span aria-hidden="true">✓</span> Seus dados são usados para criar seu acesso ao MonitoraME.</div>

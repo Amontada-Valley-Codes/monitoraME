@@ -21,8 +21,8 @@ export const productLinks: LinkItemType[] = [
 		icon: <MapPinnedIcon />,
 	},
 	{
-		label: "Análise territorial",
-		href: "/analitico/analise-territorial",
+		label: "Metodologia",
+		href: "/",
 		description: "Entenda a distribuição das compras no território",
 		icon: <Building2Icon />,
 	},
@@ -42,11 +42,18 @@ export const companyLinks: LinkItemType[] = [
 		icon: <Building2Icon />,
 	},
 	{
+		label: "Planos e preços",
+		href: "/planos",
+		icon: <UsersIcon />,
+		description: "Conheça os planos e recursos disponíveis",
+	},
+];
+
+export const companyLinks2: LinkItemType[] = [
+	{
 		label: "Como funciona",
 		href: "#sobre",
 		icon: <UsersIcon />,
 		description: "Conheça a plataforma e suas fontes de dados",
 	},
 ];
-
-export const companyLinks2: LinkItemType[] = [];

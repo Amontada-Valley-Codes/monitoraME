@@ -48,7 +48,6 @@ export const testeContent = {
   analytics: {
     eyebrow: "MÓDULO ANALÍTICO",
     title: "Entenda como o dinheiro público movimenta o seu território.",
-    description: "Explore indicadores de compras governamentais por município, período e perfil de fornecedor. Compare cenários e acompanhe despesas públicas com origem e atualização dos dados sempre visíveis.",
     cta: "Explorar poder público",
     source: "Dados públicos consolidados · Consulte a fonte oficial",
     highlights: [
