@@ -46,26 +46,25 @@
   box-sizing: border-box;
 }
 
-/* Modo escuro: o ThemeProvider aplica .dark no <html>. As seções que já são
-   azul-escuras (analítico, cadastro, resultados, rodapé) não mudam. */
+/* Tema escuro alinhado às superfícies neutras usadas no restante do sistema. */
 .dark .landing-page {
-  --landing-bg: #0b1220;
-  --landing-card: #121c30;
-  --landing-surface: #131e33;
-  --landing-ink: #e6edf8;
-  --landing-muted: #9fb0c8;
-  --landing-line: #26344d;
-  --landing-soft: #1b2a45;
+  --landing-bg: #0a0a0a;
+  --landing-card: #171717;
+  --landing-surface: #171717;
+  --landing-ink: #f5f5f5;
+  --landing-muted: #a3a3a3;
+  --landing-line: #333333;
+  --landing-soft: #262626;
   --landing-warm: #3a2814;
   --landing-warm-2: #3a2814;
   --landing-glow: #2b2014;
   --landing-header-bg: rgba(11, 18, 32, 0.9);
   --landing-eyebrow: #ffae52;
   --landing-logo-muted: #9fb0c8;
-  --landing-blob: #1b2a45;
-  --landing-faq-open-line: #34507d;
-  --landing-faq-open-bg: #16233b;
-  --landing-strong-bg: #2058b7;
+  --landing-blob: #262626;
+  --landing-faq-open-line: #525252;
+  --landing-faq-open-bg: #1c1c1c;
+  --landing-strong-bg: #262626;
   --landing-danger: #ff8a80;
   --landing-shadow: #00000059;
   --landing-size-micro: #4f86e6;
@@ -76,10 +75,26 @@
 
 .dark .landing-municipality-popover,
 .dark .landing-municipality-popover [cmdk-root] {
-  border-color: #26344d;
-  background: #121c30;
-  color: #e6edf8;
+  border-color: #404040;
+  background: #171717;
+  color: #f5f5f5;
 }
+
+.dark .landing-analytics {
+  background: linear-gradient(145deg, #171717 0%, #202020 68%, #292929 100%);
+}
+
+.dark .landing-analytics-copy > p { color: #d4d4d4; }
+.dark .landing-analytics-highlights p { color: #a3a3a3; }
+
+.dark .landing-register {
+  background: radial-gradient(ellipse at 16% 30%, #333333 0, transparent 44%), #171717;
+}
+
+.dark .landing-results,
+.dark .landing-results-overlay { background: #171717e8; }
+
+.dark .landing-footer { background: #0a0a0a; }
 
 .landing-action-theme {
   --primary: #2058b7;
@@ -553,6 +568,8 @@
   background: linear-gradient(145deg, #0d2c64 0%, #164b9c 68%, #2058b7 100%);
 }
 
+.dark .landing-analytics { color: #f5f5f5; }
+
 .landing-analytics::before {
   content: "";
   position: absolute;
@@ -824,6 +841,8 @@
   background: radial-gradient(ellipse at 16% 30%, #204582 0, transparent 44%), #102b62;
 }
 
+.dark .landing-register { color: #f5f5f5; }
+
 .landing-register::after {
   position: absolute;
   top: -10rem;
@@ -903,6 +922,8 @@
   color: #f4f7fd;
   text-align: center;
 }
+
+.dark .landing-results { color: #f5f5f5; }
 
 .landing-mosaic,
 .landing-results-overlay {

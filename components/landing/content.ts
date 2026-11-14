@@ -58,7 +58,8 @@ export const testeContent = {
   footer: {
     groups: [
       { title: "Plataforma", links: [{ label: "Início", href: "#inicio" }, { label: "Soluções", href: "#solucoes" }] },
-      { title: "Conheça", links: [{ label: "Sobre", href: "#sobre" }, { label: "Criar conta", href: "#criar-conta" }] },
+      { title: "Conheça", links: [{ label: "Sobre", href: "#sobre" }, { label: "Criar conta", href: "#criar-conta" }, { label: "Política de Privacidade", href: "/politica-de-privacidade" }] },
+      { title: "Contato", links: [{ label: "contato@monitorame.tech", href: "mailto:contato@monitorame.tech" }] },
       { title: "Acessar", links: [{ label: "Entrar", href: "/login" }, { label: "Criar conta", href: "#criar-conta" }] },
     ],
     copyright: "© MonitoraME. Página conceitual de demonstração.",
