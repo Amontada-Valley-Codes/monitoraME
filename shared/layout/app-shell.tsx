@@ -13,7 +13,6 @@ import {
   Search,
   ChevronRight,
   Share2,
-  MessageCircle,
   House,
   User,
   Settings,
@@ -22,6 +21,7 @@ import {
   Shield,
   UserPlus,
   Palette,
+  MailIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -639,7 +639,7 @@ function ShellContent({
                 <a href="https://pncp.gov.br/app/" target="_blank" rel="noreferrer" className="transition-colors hover:text-primary">PNCP</a>
                 <a href="https://www.gov.br/receitafederal/pt-br" target="_blank" rel="noreferrer" className="transition-colors hover:text-primary">Receita Federal</a>
                 <span className="hidden h-4 w-px bg-border sm:block" aria-hidden />
-                <a href="https://wa.me/5588999513204?text=Ol%C3%A1%2C%20gostaria%20de%20conhecer%20melhor%20a%20MonitoraME." target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-primary"><MessageCircle className="size-3.5" />Contato</a>
+                <a href="mailto:contato@monitorame.tech" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-primary"><MailIcon className="size-3.5" />Contato</a>
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 border-t py-4 text-sm text-muted-foreground">

@@ -141,7 +141,7 @@ function BoardCard({ card, stages, overlay = false, onOpen, onBlock, onMove }: {
 
 function StageColumn({ stage, cards, stages, overlay = false, onOpen, onBlock, onMove }: { stage: CompanyStageDto; cards: SavedOpportunityCardDto[]; stages: CompanyStageDto[]; overlay?: boolean; onOpen?: (card: SavedOpportunityCardDto) => void; onBlock?: (card: SavedOpportunityCardDto) => void; onMove?: (card: SavedOpportunityCardDto, stageId: string) => void }) {
   return <KanbanColumn value={stage.id} className="min-w-0 snap-start">
-    <section className="flex min-h-[28rem] flex-col rounded-xl border bg-muted/35 p-2">
+    <section className="flex min-h-112 flex-col rounded-xl border bg-muted/35 p-2">
       <header className="rounded-lg bg-card p-3 shadow-xs"><div className="flex items-center justify-between gap-2"><h2 className="truncate text-sm font-semibold" title={stage.name}>{stage.name}</h2><Badge variant="secondary" className="tabular-nums">{cards.length}</Badge></div><p className="mt-1 text-[11px] text-muted-foreground">Etapa interna Â· {stage.category}</p></header>
       <KanbanColumnContent value={stage.id} className="mt-2 flex flex-1 flex-col gap-2">
         {cards.map((card) => <BoardCard key={card.id} card={card} stages={stages} overlay={overlay} onOpen={onOpen} onBlock={onBlock} onMove={onMove} />)}
