@@ -350,7 +350,7 @@ function PortfolioKpi({ icon: Icon, label, status, value, unit, progress, leftLa
           {value} {unit && <span className="text-sm font-normal tracking-normal text-muted-foreground">{unit}</span>}
         </strong>
       </div>
-      <Progress value={progress} aria-label={`${label}: ${Math.round(progress)}%`} className={cn('mt-3 h-1.5 rounded-sm bg-muted', tone === 'warning' && '[&_[data-slot=progress-indicator]]:bg-warning')} />
+      <Progress value={progress} aria-label={`${label}: ${Math.round(progress)}%`} className={cn('mt-3 h-1.5 rounded-sm bg-muted', tone === 'warning' && '**:data-[slot=progress-indicator]:bg-warning')} />
       <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground">
         <span>{leftLabel}</span>
         <span className="text-right">{rightLabel}</span>

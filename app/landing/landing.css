@@ -75,9 +75,19 @@
 
 .dark .landing-municipality-popover,
 .dark .landing-municipality-popover [cmdk-root] {
-  border-color: #404040;
-  background: #171717;
+  border-color: #525252;
+  background: #1c1c1c;
   color: #f5f5f5;
+}
+
+.dark .landing-municipality-command [data-slot="input-group"] {
+  border-color: #525252;
+  background: #262626;
+}
+
+.dark .landing-page .landing-municipality-trigger {
+  border-color: #525252;
+  background: #1c1c1c;
 }
 
 .dark .landing-analytics {
@@ -1470,7 +1480,7 @@
 
 .landing-municipality-form {
   display: flex;
-  align-items: end;
+  align-items: center;
   justify-content: center;
   gap: 1rem;
   max-width: 710px;
@@ -1488,17 +1498,62 @@
   font-weight: 700;
 }
 .landing-page .landing-municipality-trigger {
+  height: 3rem;
+  min-height: 3rem;
   cursor: pointer;
-  border-color: var(--landing-line);
-  background: var(--landing-bg);
+  border-color: #b9c8da;
+  background: #ffffff;
   color: var(--landing-ink);
   box-shadow: none;
+}
+.landing-municipality-form > [data-slot="button"] {
+  height: 3rem;
+  min-height: 3rem;
+  align-self: center;
+  justify-content: center;
 }
 .landing-page .landing-municipality-trigger svg:first-child { color: var(--landing-blue); }
 .landing-page .landing-municipality-trigger:hover { background: var(--landing-soft); }
 .landing-municipality-error { margin-top: .4rem; color: var(--landing-danger); font-size: .72rem; }
-.landing-municipality-popover { border-color: #dce5f2; background: #f2f6fc; color: #13294f; }
-.landing-municipality-popover [cmdk-root] { background: #f2f6fc; color: #13294f; }
+.landing-municipality-popover { border-color: #b9c8da; background: #ffffff; color: var(--landing-ink); }
+.landing-municipality-popover [cmdk-root] { background: #ffffff; color: var(--landing-ink); }
+.landing-municipality-command [data-slot="input-group"] {
+  border-color: #d5dfeb;
+  background: #f2f6fc;
+}
+.landing-municipality-command,
+.landing-municipality-command [cmdk-list],
+.landing-municipality-command [cmdk-group] {
+  width: 100%;
+  min-width: 0;
+}
+.landing-municipality-command [cmdk-item] {
+  width: 100%;
+  min-width: 0;
+}
+.landing-municipality-command [data-slot="command-input-wrapper"] {
+  width: 100%;
+}
+.landing-municipality-command [data-slot="input-group"]:focus-within {
+  border-color: #9aabc1;
+  outline: none;
+  box-shadow: none;
+}
+.landing-municipality-command [data-slot="command-input"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.landing-municipality-command [data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible) {
+  border-color: #9aabc1;
+  outline: none;
+  box-shadow: none;
+}
+.landing-municipality-command [data-slot="command-list"] {
+  max-height: 18rem;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
 @media (max-width: 600px) {
   .landing-actions .landing-municipality-form { flex-direction: column; align-items: stretch; }
   .landing-municipality-field { width: 100%; }

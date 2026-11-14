@@ -5,7 +5,7 @@ import { SessionProvider } from '@/shared/auth/session-context';
 
 import { Landing } from '@/components/landing/landing';
 
-import './teste/landing.css';
+import './landing/landing.css';
 
 export const metadata: Metadata = {
   title: 'MonitoraME',

@@ -1,5 +1,5 @@
 import type { LinkItemType } from "@/components/sheard";
-import { BarChart3Icon, BriefcaseBusinessIcon, Building2Icon, MapPinnedIcon, UsersIcon } from "lucide-react";
+import { BarChart3Icon, BrainCircuitIcon, BriefcaseBusinessIcon, Building2Icon, FileTextIcon, MailIcon, MapPinnedIcon, ShieldCheckIcon, UsersIcon } from "lucide-react";
 
 export const productLinks: LinkItemType[] = [
 	{
@@ -23,7 +23,7 @@ export const productLinks: LinkItemType[] = [
 	{
 		label: "Metodologia",
 		href: "/",
-		description: "Entenda a distribuição das compras no território",
+		description: "Saiba como buscamos oportunidades e dados públicos",
 		icon: <Building2Icon />,
 	},
 ];
@@ -51,9 +51,27 @@ export const companyLinks: LinkItemType[] = [
 
 export const companyLinks2: LinkItemType[] = [
 	{
-		label: "Como funciona",
-		href: "#sobre",
-		icon: <UsersIcon />,
-		description: "Conheça a plataforma e suas fontes de dados",
+		label: "Política de privacidade",
+		href: "/politica-de-privacidade",
+		icon: <ShieldCheckIcon />,
+		description: "Saiba como protegemos suas informações",
+	},
+	{
+		label: "Termos de uso",
+		href: "/termos-de-uso",
+		icon: <FileTextIcon />,
+		description: "Saiba como utilizamos e compartilhamos suas informações",
+	},
+	{
+		label: "Metodologia",
+		href: "/metodologia",
+		icon: <BrainCircuitIcon />,
+		description: "Saiba como buscamos oportunidades e dados públicos",
+	},
+	{
+		label: "contato@monitorame.tech",
+		href: "mailto:contato@monitorame.tech",
+		icon: <MailIcon />,
+		description: "Entre em contato com a nossa equipe",
 	},
 ];

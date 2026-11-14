@@ -48,9 +48,9 @@ export function MunicipalitySearch() {
             <ChevronsUpDown className="size-4 shrink-0" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="landing-municipality-popover w-(--radix-popover-trigger-width) overflow-hidden p-0" align="start">
-          <Command><CommandInput placeholder={labels.searchPlaceholder} /><CommandList className="max-h-72"><CommandEmpty>{labels.empty}</CommandEmpty><CommandGroup heading={labels.group}>
-            {municipalities.map((item) => <CommandItem key={item.code} value={`${item.label} ${item.code}`} onSelect={() => { setMunicipality(item.code); setOpen(false); setError(""); }} className="py-2.5">
+        <PopoverContent className="landing-municipality-popover w-(--anchor-width) max-w-(--available-width) min-w-0 overflow-hidden p-0" align="start">
+          <Command className="landing-municipality-command"><CommandInput placeholder={labels.searchPlaceholder} /><CommandList data-native-scroll className="landing-municipality-list max-h-72"><CommandEmpty>{labels.empty}</CommandEmpty><CommandGroup heading={labels.group}>
+            {municipalities.map((item) => <CommandItem key={item.code} value={`${item.label} ${item.code}`} onSelect={() => { setMunicipality(item.code); setOpen(false); setError(""); }} className="landing-municipality-option py-2.5">
               <Check className={`size-4 ${municipality === item.code ? "opacity-100" : "opacity-0"}`} /><span className="min-w-0 flex-1 truncate">{item.label}</span><span className="font-mono text-[10px] text-muted-foreground">{item.code}</span>
             </CommandItem>)}
           </CommandGroup></CommandList></Command>
