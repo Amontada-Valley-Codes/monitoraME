@@ -83,18 +83,18 @@ export function OfficialLinkQr({ url, title }: { url: string; title: string }) {
         side="top"
         sideOffset={10}
         anchor={actionsRef}
-        className="w-64 rounded-xl p-4"
+        className="w-56 rounded-xl p-3"
         aria-label="QR Code para abrir o edital no celular"
         onMouseEnter={cancelClose}
         onMouseLeave={finishHover}
         initialFocus={false}
         finalFocus={false}
       >
-        <div className="mx-auto w-fit rounded-lg bg-white p-3">
-          <QRCode value={url} size={176} bgColor="#ffffff" fgColor="#0f172a" level="M" />
+        <div className="mx-auto w-fit rounded-lg bg-white p-2">
+          <QRCode value={url} size={144} bgColor="#ffffff" fgColor="#0f172a" level="M" />
         </div>
-        <h3 className="mt-3 text-center text-sm font-semibold">Abra este edital no celular</h3>
-        <p className="mt-1 text-center text-xs leading-5 text-foreground/75">
+        <h3 className="mt-2 text-center text-sm font-semibold">Abra este edital no celular</h3>
+        <p className="mt-1 text-center text-xs leading-4 text-foreground/75">
           Aponte a câmera para o QR Code. O endereço leva à publicação oficial no PNCP.
         </p>
         <p className="sr-only">QR Code de {title}</p>

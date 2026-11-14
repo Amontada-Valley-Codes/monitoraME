@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
-import { proxyAnalyticsPost } from '../_proxy';
+import { proxyAnalyticsGet } from '../_proxy';
 
-export async function POST(request: NextRequest) {
-  return proxyAnalyticsPost('/analytics/tce/comparisons', await request.json());
+export async function GET(request: NextRequest) {
+  return proxyAnalyticsGet(request, '/analytics/tce/comparisons', true);
 }

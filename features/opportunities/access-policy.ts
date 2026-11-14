@@ -30,9 +30,10 @@ export function permissionsForAccess(
   return [...collaboratorPermissions];
 }
 
-export function toOpportunityAccessDto(profile: OpportunityAccessProfileDto): OpportunityAccessDto {
+export function toOpportunityAccessDto(profile: OpportunityAccessProfileDto, developmentBypass = false): OpportunityAccessDto {
   const { role, memberRole } = profile.currentUser;
   return {
+    developmentBypass,
     accountRole: role,
     memberRole,
     plan: profile.subscription.plan,

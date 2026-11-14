@@ -74,65 +74,45 @@ export function OpportunitySearch({ value, onValueChange, onSearch, filters, onF
   };
 
   return (
-    <section className="border-b bg-card p-4 sm:p-6" aria-label="Buscar editais">
-      <div className="mx-auto w-full max-w-[1480px] overflow-x-auto scrollbar-none">
-        <div className="ml-auto flex w-max min-w-full flex-nowrap items-center justify-end gap-2">
-          <OpportunityDemoControl label="Cenário" value={scenario} onValueChange={(next) => onScenarioChange(next as DemoScenario)} options={[["success", "Com dados"], ["loading", "Carregando"], ["empty", "Vazio"], ["error", "Erro"], ["blocked", "Plano bloqueado"]]} className="h-10 min-w-32 shrink-0" />
-          <OpportunityFilterDropdown filters={filters} onFiltersChange={onFiltersChange} cities={cities} modalities={modalities} activeFilterCount={activeFilterCount} />
-          <div className="relative w-[min(25rem,38vw)] min-w-48 shrink-0 mr-1">
-            <label htmlFor="opportunity-search" className="sr-only">Buscar por objeto, CNAE ou município</label>
-            <div className="relative">
-              <Input
-                id="opportunity-search"
-                type="text"
-                autoComplete="off"
-                placeholder="O que sua empresa quer fornecer ? Busque por objeto, CNAE, órgão ou município..."
-                className="h-10 w-full bg-background pl-9 pr-20 text-xs"
-                value={value}
-                onChange={(event) => onValueChange(event.target.value)}
-                onFocus={() => setFocused(true)}
-                onBlur={() => window.setTimeout(() => setFocused(false), 150)}
-                onKeyDown={(event) => { if (event.key === 'Enter') onSearch(); if (event.key === 'Escape') setFocused(false); }}
-                aria-describedby={error ? 'opportunity-search-error' : undefined}
-                aria-expanded={showSuggestions}
-                aria-controls="opportunity-search-suggestions"
-                role="combobox"
-                aria-autocomplete="list"
-              />
-              <Button type="button" variant="ghost" size="icon-sm" className="absolute left-1 top-1/2 -translate-y-1/2 text-brand hover:bg-brand/10 hover:text-brand" onClick={onSearch} aria-label="Buscar editais"><Search /></Button>
-              <div className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
-                {value && <Button type="button" variant="ghost" size="icon-sm" className="size-9 rounded-lg" onClick={() => onValueChange('')} aria-label="Limpar pesquisa"><X /></Button>}
-                <Button
-                  type="button"
-                  variant={listening ? 'secondary' : 'ghost'}
-                  size="icon-sm"
-                  onClick={handleMic}
-                  disabled={supported === false}
-                  aria-label={listening ? 'Parar busca por voz' : 'Buscar por voz'}
-                  aria-pressed={listening}
-                  title={supported === false ? 'Busca por voz indisponível neste navegador' : undefined}
-                  className={cn('size-8 shrink-0 rounded-full w-9 text-brand hover:bg-brand/5 hover:text-brand', listening && 'bg-brand/5')}
-                ><Mic className={cn(listening && 'animate-pulse')} /></Button>
-              </div>
-
-              {showSuggestions && (
-                <ul id="opportunity-search-suggestions" role="listbox" className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg">
-                  {suggestions.map((suggestion) => (
-                    <li key={`${suggestion.detail}-${suggestion.label}`} role="option" aria-selected="false">
-                      <button type="button" className="flex w-full flex-col items-start rounded-md px-3 py-2 text-left hover:bg-accent" onMouseDown={(event) => event.preventDefault()} onClick={() => { onValueChange(suggestion.value); onSearch(); setFocused(false); }}>
-                        <span className="w-full truncate text-sm font-medium">{suggestion.label}</span>
-                        <span className="w-full truncate text-xs text-muted-foreground">{suggestion.detail}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+    <section className="border-b bg-card px-4 py-3 sm:px-6" aria-label="Buscar editais">
+      <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 md:flex-row md:items-center">
+        <div className="relative min-w-0 flex-1">
+          <label htmlFor="opportunity-search" className="sr-only">Buscar por objeto, CNAE ou município</label>
+          <div className="relative">
+            <Input
+              id="opportunity-search"
+              type="text"
+              autoComplete="off"
+              placeholder="Buscar por objeto, CNAE, órgão ou município…"
+              className="h-9 w-full bg-background pl-9 pr-20 text-sm"
+              value={value}
+              onChange={(event) => onValueChange(event.target.value)}
+              onFocus={() => setFocused(true)}
+              onBlur={() => window.setTimeout(() => setFocused(false), 150)}
+              onKeyDown={(event) => { if (event.key === 'Enter') onSearch(); if (event.key === 'Escape') setFocused(false); }}
+              aria-describedby={error ? 'opportunity-search-error' : undefined}
+              aria-expanded={showSuggestions}
+              aria-controls="opportunity-search-suggestions"
+              role="combobox"
+              aria-autocomplete="list"
+            />
+            <Button type="button" variant="ghost" size="icon-sm" className="absolute left-1 top-1/2 size-8 -translate-y-1/2 text-brand hover:bg-brand/10 hover:text-brand" onClick={onSearch} aria-label="Buscar editais"><Search /></Button>
+            <div className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
+              {value && <Button type="button" variant="ghost" size="icon-sm" className="size-8 rounded-lg" onClick={() => onValueChange('')} aria-label="Limpar pesquisa"><X /></Button>}
+              <Button type="button" variant={listening ? 'secondary' : 'ghost'} size="icon-sm" onClick={handleMic} disabled={supported === false} aria-label={listening ? 'Parar busca por voz' : 'Buscar por voz'} aria-pressed={listening} title={supported === false ? 'Busca por voz indisponível neste navegador' : undefined} className={cn('size-8 shrink-0 rounded-full text-brand hover:bg-brand/5 hover:text-brand', listening && 'bg-brand/5')}><Mic className={cn(listening && 'animate-pulse')} /></Button>
             </div>
-
-            {error && <p id="opportunity-search-error" role="status" className="absolute right-0 top-full z-30 mt-1 w-max max-w-[min(24rem,calc(100vw-2rem))] rounded-md border border-destructive/20 bg-background px-2 py-1.5 text-xs text-destructive shadow-sm">{error}</p>}
-            {listening && <p role="status" aria-live="polite" className="absolute right-0 top-full z-30 mt-1 w-max max-w-[min(24rem,calc(100vw-2rem))] rounded-md border bg-background px-2 py-1.5 text-xs text-brand shadow-sm">Ouvindo… sua fala aparece aqui em tempo real.</p>}
+            {showSuggestions && (
+              <ul id="opportunity-search-suggestions" role="listbox" className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg">
+                {suggestions.map((suggestion) => <li key={`${suggestion.detail}-${suggestion.label}`} role="option" aria-selected="false"><button type="button" className="flex w-full flex-col items-start rounded-md px-3 py-2 text-left hover:bg-accent" onMouseDown={(event) => event.preventDefault()} onClick={() => { onValueChange(suggestion.value); onSearch(); setFocused(false); }}><span className="w-full truncate text-sm font-medium">{suggestion.label}</span><span className="w-full truncate text-xs text-muted-foreground">{suggestion.detail}</span></button></li>)}
+              </ul>
+            )}
+            {error && <p id="opportunity-search-error" role="status" className="absolute right-0 top-full z-30 mt-1 max-w-full rounded-md border border-destructive/20 bg-background px-2 py-1.5 text-xs text-destructive shadow-sm">{error}</p>}
+            {listening && <p role="status" aria-live="polite" className="absolute right-0 top-full z-30 mt-1 rounded-md border bg-background px-2 py-1.5 text-xs text-brand shadow-sm">Ouvindo… sua fala aparece aqui em tempo real.</p>}
           </div>
-
+        </div>
+        <div className="flex flex-wrap items-center gap-2 md:shrink-0">
+          <OpportunityDemoControl label="Cenário" value={scenario} onValueChange={(next) => onScenarioChange(next as DemoScenario)} options={[["success", "Com dados"], ["loading", "Carregando"], ["empty", "Vazio"], ["error", "Erro"], ["blocked", "Plano bloqueado"]]} className="h-9 min-w-28 shrink-0" />
+          <OpportunityFilterDropdown filters={filters} onFiltersChange={onFiltersChange} cities={cities} modalities={modalities} activeFilterCount={activeFilterCount} />
         </div>
       </div>
     </section>

@@ -53,17 +53,21 @@ export async function getOpportunityAccessHandler(request: NextRequest) {
 
   let tokens: SessionTokens | null = null;
   let profileData: unknown;
+  let accountRole: string | null = null;
   try {
     if (accessToken) {
+      accountRole = accountRoleFrom(accessToken);
       profileData = await loadProfile(accessToken, requestId);
     } else if (refreshToken) {
       tokens = await rotateSessionTokens(refreshToken);
+      accountRole = accountRoleFrom(tokens.accessToken);
       profileData = await loadProfile(tokens.accessToken, requestId);
     }
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 401 && accessToken && !tokens && refreshToken) {
       try {
         tokens = await rotateSessionTokens(refreshToken);
+        accountRole = accountRoleFrom(tokens.accessToken);
         profileData = await loadProfile(tokens.accessToken, requestId);
       } catch (retryError) {
         if (isSessionRejected(retryError)) {
@@ -94,11 +98,25 @@ export async function getOpportunityAccessHandler(request: NextRequest) {
     return response;
   }
 
-  const response = NextResponse.json(toOpportunityAccessDto(profile), {
+  const developmentBypass = accountRole === 'ADMIN' && profile.currentUser.role === 'COMPANY_OWNER'
+    && profile.subscription.plan === null && profile.subscription.status === null
+    && !profile.subscription.features.includes('OPPORTUNITIES');
+  const response = NextResponse.json(toOpportunityAccessDto(profile, developmentBypass), {
     headers: { ...PRIVATE_HEADERS, 'X-Request-ID': requestId },
   });
   if (tokens) setSessionCookies(response.cookies, tokens);
   return response;
+}
+
+function accountRoleFrom(token: string): string | null {
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) return null;
+    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { role?: unknown };
+    return typeof claims.role === 'string' ? claims.role : null;
+  } catch {
+    return null;
+  }
 }
 
 function apiErrorResponse(error: unknown, requestId: string) {

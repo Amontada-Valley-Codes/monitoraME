@@ -12,6 +12,8 @@ export type OpportunityPermission =
   | 'ACTIVITY_READ';
 
 export type OpportunityAccessDto = {
+  /** Bypass temporário de integração, validado pela sessão ADMIN e pelo perfil empresarial ativo no Backend. */
+  developmentBypass: boolean;
   accountRole: 'COMPANY_OWNER' | 'COMPANY_MEMBER';
   memberRole: 'COLABORADOR' | 'GERENTE' | null;
   plan: 'INDIVIDUAL' | 'TEAMS' | null;

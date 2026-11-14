@@ -8,6 +8,7 @@ import {
   type UseFormRegister,
 } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Card,
   CardContent,
@@ -23,12 +24,9 @@ import {
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { PhoneInput } from '@/components/phone-input';
+import type { LeadFormValues } from './lead-form';
 
-export type LeadFormValues = {
-  name: string;
-  email: string;
-  phone: string;
-};
+export type { LeadFormValues } from './lead-form';
 
 type LeadCaptureFormCardProps = {
   control: Control<LeadFormValues>;
@@ -59,6 +57,7 @@ export function LeadCaptureFormCard({
   const nameId = `${id}-name`;
   const phoneId = `${id}-phone`;
   const emailId = `${id}-email`;
+  const consentId = `${id}-email-contact-consent`;
 
   return (
     <Card className="mx-auto w-full max-w-2xl gap-0 overflow-hidden rounded-2xl border-border bg-card p-0 text-card-foreground shadow-sm">
@@ -130,6 +129,27 @@ export function LeadCaptureFormCard({
                 </Field>
               </div>
 
+              <Controller
+                name="emailContactConsent"
+                control={control}
+                render={({ field }) => (
+                  <Field orientation="horizontal" className="items-start gap-3">
+                    <Checkbox
+                      id={consentId}
+                      name={field.name}
+                      checked={field.value === true}
+                      onCheckedChange={(checked) => field.onChange(checked === true)}
+                      onBlur={field.onBlur}
+                      disabled={isSubmitting}
+                      className="mt-0.5"
+                    />
+                    <FieldLabel htmlFor={consentId} className="text-sm font-normal leading-5 text-muted-foreground">
+                      Aceito receber contatos do MonitoraME por e-mail, como novidades e oportunidades. Opcional.
+                    </FieldLabel>
+                  </Field>
+                )}
+              />
+
               {serverError && (
                 <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive">
                   {serverError}
@@ -147,7 +167,7 @@ export function LeadCaptureFormCard({
                   {isSubmitting ? 'Enviando...' : 'Receber link de acesso'}
                 </Button>
                 <p className="max-w-md text-xs leading-5 text-muted-foreground">
-                  Seus dados serão usados para viabilizar seu acesso e a comunicação sobre a plataforma.
+                  Usamos seus dados para enviar o link de acesso. Outros contatos por e-mail só acontecem se você marcar a opção acima.
                 </p>
               </div>
             </FieldGroup>

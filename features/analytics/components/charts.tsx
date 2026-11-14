@@ -172,11 +172,13 @@ export function DonutChart({
   total,
   onSelect,
   fillVerticalSpace = false,
+  stacked = false,
 }: {
   data: { name: string; key: string; value: number; percentage?: number; color: string }[];
   total: number;
   onSelect?: (key: string) => void;
   fillVerticalSpace?: boolean;
+  stacked?: boolean;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const values = data.map((item) => ({
@@ -187,7 +189,7 @@ export function DonutChart({
 
   return (
     <div
-      className={`flex flex-col items-center gap-5 sm:flex-row ${
+      className={`flex flex-col items-center gap-5 ${stacked ? 'analytics-donut-stacked' : 'sm:flex-row'} ${
         fillVerticalSpace ? 'min-h-(--chart-height)' : ''
       }`}
     >
