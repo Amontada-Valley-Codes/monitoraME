@@ -74,7 +74,7 @@ export function OpportunitySearch({ value, onValueChange, onSearch, filters, onF
   };
 
   return (
-    <section className="border-b bg-card px-4 py-3 sm:px-6" aria-label="Buscar editais">
+    <section className="px-4 py-3 sm:px-6" aria-label="Buscar editais">
       <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 md:flex-row md:items-center">
         <div className="relative min-w-0 flex-1">
           <label htmlFor="opportunity-search" className="sr-only">Buscar por objeto, CNAE ou município</label>
