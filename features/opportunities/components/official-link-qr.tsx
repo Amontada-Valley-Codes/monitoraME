@@ -10,7 +10,7 @@ import { Popover, PopoverContent } from "@/components/ui/popover";
 const QR_HOVER_DELAY_MS = 2_000;
 const QR_CLOSE_DELAY_MS = 180;
 
-export function OfficialLinkQr({ url, title }: { url: string; title: string }) {
+export function OfficialLinkQr({ url, title, visible = false }: { url: string; title: string; visible?: boolean }) {
   const [open, setOpen] = useState(false);
   const hintId = useId();
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -44,6 +44,23 @@ export function OfficialLinkQr({ url, title }: { url: string; title: string }) {
     if (openTimerRef.current) clearTimeout(openTimerRef.current);
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
   }, []);
+
+  if (visible) {
+    return (
+      <div className="flex flex-col items-center gap-2.5">
+        <figure className="rounded-lg border border-border/70 bg-white p-2.5" aria-label="QR Code para abrir o edital no celular">
+          <QRCode value={url} size={144} bgColor="#ffffff" fgColor="#0f172a" level="M" />
+          <figcaption className="sr-only">QR Code de {title} para abrir a publicação oficial no PNCP.</figcaption>
+        </figure>
+        <Button asChild size="sm" className="h-11 w-full gap-2">
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            <ExternalLink className="size-4" aria-hidden="true" />
+            Abrir no PNCP
+          </a>
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

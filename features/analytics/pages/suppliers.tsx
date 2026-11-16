@@ -147,15 +147,15 @@ export default function Suppliers() {
 
   return <>
     <PageHeader eyebrow="Ecossistema empresarial" title="Fornecedores" description="Consulte os fornecedores presentes nas compras públicas do exercício selecionado." />
-    <section className="panel no-print mb-6 p-4 sm:p-5 bg-white" aria-label="Filtros de fornecedores">
+    <section className="panel no-print mb-6 bg-card p-4 sm:p-5" aria-label="Filtros de fornecedores">
       <div className="grid gap-3 lg:grid-cols-[0.7fr_1.3fr_auto]">
-        <div><Label className="filter-label">Exercício</Label><SelectField label="Selecionar exercício" value={filters.start_date.slice(0, 4)} onChange={(exercise) => updateFilters(supplierExerciseFilters(exercise))} options={SUPPLIER_EXERCISES.map((exercise) => ({ value: exercise, label: `Exercício ${exercise}` }))} className="h-11 bg-gray-100" /></div>
-        <div><Label className="filter-label">Município comprador</Label><TceMunicipalitySelect value={filters.municipality_tce_code} onValueChange={(municipality_tce_code) => updateFilters({ municipality_tce_code })} className="h-11 bg-gray-100" /></div>
+        <div><Label className="filter-label">Exercício</Label><SelectField label="Selecionar exercício" value={filters.start_date.slice(0, 4)} onChange={(exercise) => updateFilters(supplierExerciseFilters(exercise))} options={SUPPLIER_EXERCISES.map((exercise) => ({ value: exercise, label: `Exercício ${exercise}` }))} className="h-11 bg-background" /></div>
+        <div><Label className="filter-label">Município comprador</Label><TceMunicipalitySelect value={filters.municipality_tce_code} onValueChange={(municipality_tce_code) => updateFilters({ municipality_tce_code })} className="h-11 bg-background" /></div>
         <div className="flex items-end"><Button type="button" variant="outline" className="w-full" onClick={() => { setDraft(filters); setFilterPanelOpen(true); }}><SlidersHorizontal className="analytics-section-icon" />Mais filtros{activeExtendedFilters > 0 && <Badge>{activeExtendedFilters}</Badge>}</Button></div>
       </div>
       <div className="mt-3 flex flex-col gap-3 sm:flex-row">
         <SupplierSearch key={filters.search ?? ''} currentValue={filters.search ?? ''} onSearch={(search) => updateFilters({ search: search || undefined })} />
-        <div className="flex items-center gap-2"><Label className="whitespace-nowrap text-sm text-muted-foreground">Itens por página</Label><SelectField label="Itens por página" value={String(filters.page_size)} onChange={(value) => updateFilters({ page_size: Number(value) as 20 | 50 | 100 })} options={[20, 50, 100].map((value) => ({ value: String(value), label: String(value) }))} className="w-20 bg-gray-100" /></div>
+        <div className="flex items-center gap-2"><Label className="whitespace-nowrap text-sm text-muted-foreground">Itens por página</Label><SelectField label="Itens por página" value={String(filters.page_size)} onChange={(value) => updateFilters({ page_size: Number(value) as 20 | 50 | 100 })} options={[20, 50, 100].map((value) => ({ value: String(value), label: String(value) }))} className="w-20 bg-background" /></div>
       </div>
       {activeFilterChips.length > 0 && <div className="mt-4 border-t pt-4" aria-label="Filtros ativos">
         <div className="flex items-center justify-between gap-3">
@@ -267,7 +267,7 @@ function SupplierSearch({
   }
 
   return <form onSubmit={submit} className="flex min-w-0 flex-1 gap-2">
-    <div className="relative min-w-0 flex-1"><Search className="analytics-section-icon pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2" /><Input name="search" aria-label="Buscar fornecedor" className="pl-9 bg-gray-100" maxLength={200} placeholder="Nome ou documento" value={value} onChange={(event) => setValue(event.target.value)} /></div>
+    <div className="relative min-w-0 flex-1"><Search className="analytics-section-icon pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2" /><Input name="search" aria-label="Buscar fornecedor" className="bg-background pl-9" maxLength={200} placeholder="Nome ou documento" value={value} onChange={(event) => setValue(event.target.value)} /></div>
     <Button type="submit">Buscar</Button>
   </form>;
 }
