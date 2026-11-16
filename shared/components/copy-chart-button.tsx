@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
+import { toBlob, toPng } from "html-to-image";
 import { Copy, Download, FileSpreadsheet, FileText, ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -8,140 +9,198 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { downloadBlob, makeExport, type ExportDataset } from "@/shared/lib/export";
 
-export function CopyChartButton({ title, target, dataset }: { title: string; target: () => HTMLElement | null; dataset: ExportDataset }) {
+export function CopyChartButton({ title, target, dataset, view }: {
+  title: string;
+  target: () => HTMLElement | null;
+  dataset: ExportDataset;
+  view: "chart" | "table";
+}) {
   const [busy, setBusy] = useState(false);
 
-  async function copyChart() {
-    const container = target();
-    const source = container?.querySelector("svg");
-    if (!source) {
-      toast.error("Não foi possível localizar o gráfico para copiar.");
-      return;
-    }
-    if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
-      toast.error("Seu navegador não permite copiar gráficos como imagem.");
+  async function copyImage() {
+    const itemName = view === "chart" ? "gráfico" : "tabela";
+    const copiedMessage = view === "chart"
+      ? "Gráfico copiado com a marca MonitoraME."
+      : "Tabela copiada com a marca MonitoraME.";
+    const card = target();
+    if (!card) {
+      toast.error(`Não foi possível localizar o ${itemName} para copiar.`);
       return;
     }
 
     setBusy(true);
+    let exportHost: HTMLDivElement | null = null;
     try {
-      const rootStyle = getComputedStyle(document.documentElement);
-      const themeColor = (token: string) => rootStyle.getPropertyValue(token).trim();
-      const colors = {
-        background: themeColor('--card'),
-        foreground: themeColor('--foreground'),
-        secondary: themeColor('--muted-foreground'),
-        muted: themeColor('--muted'),
-      };
-      const svg = source.cloneNode(true) as SVGSVGElement;
-      const bounds = source.getBoundingClientRect();
-      const chartWidth = Math.max(1, Math.round(bounds.width));
-      const chartHeight = Math.max(1, Math.round(bounds.height));
-      const width = Math.max(1100, chartWidth * 2);
-      const scale = width / chartWidth;
-      const height = Math.round(chartHeight * scale);
-      const rowHeight = 42;
-      const tableTop = height + 132;
-      const footerTop = tableTop + 54 + dataset.rows.length * rowHeight;
-      svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-      svg.setAttribute("width", String(width));
-      svg.setAttribute("height", String(footerTop + 52));
-      svg.setAttribute("viewBox", `0 0 ${width} ${footerTop + 52}`);
-      const originals = Array.from(source.querySelectorAll<SVGElement>("*"));
-      svg.querySelectorAll<SVGElement>("*").forEach((element, index) => {
-        const original = originals[index] ?? element;
-        const computed = getComputedStyle(original);
-        for (const property of ["fill", "stroke", "stroke-width", "opacity", "font-family", "font-size", "font-weight", "color"]) {
-          const value = computed.getPropertyValue(property);
-          if (value) element.style.setProperty(property, value);
-        }
-      });
-      const background = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      background.setAttribute("width", String(width));
-      background.setAttribute("height", String(footerTop + 52));
-      background.setAttribute("fill", colors.background);
-      svg.insertBefore(background, svg.firstChild);
-      const chart = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      chart.setAttribute("x", "0");
-      chart.setAttribute("y", "0");
-      chart.setAttribute("width", String(width));
-      chart.setAttribute("height", String(height));
-      chart.setAttribute("viewBox", source.getAttribute("viewBox") ?? `0 0 ${width} ${height}`);
-      while (svg.childNodes.length > 1) chart.appendChild(svg.childNodes[1]);
-      svg.appendChild(chart);
-      const text = (value: string, x: number, y: number, size = 17, weight = "400", color = colors.foreground, anchor = "start") => {
-        const node = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        node.setAttribute("x", String(x)); node.setAttribute("y", String(y)); node.setAttribute("fill", color);
-        node.setAttribute("font-family", "Arial, sans-serif"); node.setAttribute("font-size", String(size));
-        node.setAttribute("font-weight", weight); node.setAttribute("text-anchor", anchor); node.textContent = value;
-        svg.appendChild(node);
-      };
-      const header = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      header.setAttribute("x", "32"); header.setAttribute("y", String(height + 48)); header.setAttribute("fill", colors.foreground);
-      header.setAttribute("font-family", "Arial, sans-serif"); header.setAttribute("font-size", "28"); header.setAttribute("font-weight", "700"); header.textContent = title;
-      svg.appendChild(header);
-      const columnWidths = dataset.columns.map(() => (width - 64) / dataset.columns.length);
-      const columnX = (index: number) => 32 + columnWidths.slice(0, index).reduce((sum, item) => sum + item, 0);
-      const tableHeader = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      tableHeader.setAttribute("x", "32"); tableHeader.setAttribute("y", String(tableTop)); tableHeader.setAttribute("width", String(width - 64)); tableHeader.setAttribute("height", "44"); tableHeader.setAttribute("rx", "6"); tableHeader.setAttribute("fill", colors.muted); svg.appendChild(tableHeader);
-      dataset.columns.forEach((column, index) => text(column, columnX(index) + 10, tableTop + 28, 15, "700"));
-      dataset.rows.forEach((row, rowIndex) => {
-        const y = tableTop + 44 + rowIndex * rowHeight;
-        if (rowIndex % 2 === 1) { const stripe = document.createElementNS("http://www.w3.org/2000/svg", "rect"); stripe.setAttribute("x", "32"); stripe.setAttribute("y", String(y)); stripe.setAttribute("width", String(width - 64)); stripe.setAttribute("height", String(rowHeight)); stripe.setAttribute("fill", colors.background); svg.appendChild(stripe); }
-        row.forEach((value, index) => text(String(value), columnX(index) + 10, y + 26, 14, "400", colors.secondary));
-      });
-      text(`Fonte: MonitoraME · ${new Date().toLocaleDateString("pt-BR")}`, 32, footerTop + 32, 14, "600", colors.secondary);
+      const cardBounds = card.getBoundingClientRect();
+      if (cardBounds.width <= 0 || cardBounds.height <= 0) {
+        throw new Error("O card não possui dimensões válidas.");
+      }
+      await document.fonts?.ready;
+      const clone = card.cloneNode(true) as HTMLElement;
+      clone.querySelectorAll<HTMLElement>('[data-export-ignore="true"]').forEach((element) => element.remove());
 
-      const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml;charset=utf-8" });
-      const image = new Image();
-      image.src = URL.createObjectURL(blob);
-      await image.decode();
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = footerTop + 52;
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("Canvas indisponível");
-      context.drawImage(image, 0, 0, width, footerTop + 52);
-      URL.revokeObjectURL(image.src);
-      const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("PNG indisponível")), "image/png"));
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
-      toast.success("Gráfico copiado com a marca MonitoraME.");
-    } catch {
-      toast.error("Não foi possível copiar o gráfico. Tente novamente.");
+      if (view === "chart") {
+        const originalChart = card.querySelector<HTMLElement>('[role="group"]');
+        const clonedChart = clone.querySelector<HTMLElement>('[role="group"]');
+        const findPlotSvg = (root: HTMLElement | null) => root
+          ? Array.from(root.querySelectorAll<SVGSVGElement>("svg")).find((svg) =>
+              svg.querySelector('g[transform^="translate("]')
+            ) ?? null
+          : null;
+        const originalSvg = findPlotSvg(originalChart);
+        const clonedSvg = findPlotSvg(clonedChart);
+        if (!originalSvg || !clonedSvg) throw new Error("Não foi possível localizar o SVG do gráfico na composição.");
+        const bounds = originalSvg.getBoundingClientRect();
+        if (bounds.width <= 0 || bounds.height <= 0) throw new Error("O SVG ainda não terminou de renderizar.");
+        const sourceParent = originalSvg.parentElement;
+        const cloneParent = clonedSvg.parentElement;
+        if (!sourceParent || !cloneParent) throw new Error("Não foi possível localizar o container do SVG.");
+        const parentBounds = sourceParent.getBoundingClientRect();
+        const svgOffsetX = bounds.left - parentBounds.left;
+        const svgOffsetY = bounds.top - parentBounds.top;
+        const pngDataUrl = await toPng(originalSvg as unknown as HTMLElement, {
+          width: bounds.width,
+          height: bounds.height,
+          pixelRatio: Math.min(3, Math.max(2, window.devicePixelRatio || 1)),
+          cacheBust: true,
+        });
+        if (!pngDataUrl.startsWith("data:image/png;base64,")) throw new Error("O SVG não foi convertido em PNG.");
+        const image = document.createElement("img");
+        image.src = pngDataUrl;
+        image.alt = "Gráfico";
+        image.style.cssText = `display:block;width:${bounds.width}px;height:${bounds.height}px;max-width:none;pointer-events:none`;
+
+        // Keep the SVG tree (viewBox/defs/paths) for structural fidelity, but
+        // render its PNG in the same layout slot so HTML overlays such as the
+        // donut center remain above the slices as they do in the live chart.
+        clonedSvg.style.setProperty("opacity", "0", "important");
+        if (clonedSvg.style.gridArea) {
+          image.style.gridArea = clonedSvg.style.gridArea;
+        } else {
+          image.style.position = "absolute";
+          image.style.left = `${svgOffsetX}px`;
+          image.style.top = `${svgOffsetY}px`;
+        }
+        clonedSvg.insertAdjacentElement("afterend", image);
+      }
+
+      const originalWidth = view === "table"
+        ? Math.max(card.scrollWidth, card.clientWidth, cardBounds.width)
+        : cardBounds.width;
+      clone.style.setProperty("width", `${originalWidth}px`, "important");
+      clone.style.setProperty("min-width", `${originalWidth}px`, "important");
+      clone.style.setProperty("height", "auto", "important");
+      clone.style.setProperty("max-height", "none", "important");
+      clone.style.setProperty("overflow", "visible", "important");
+      clone.style.setProperty("contain", "none", "important");
+
+      if (view === "table") {
+        clone.querySelectorAll<HTMLElement>("*").forEach((element) => {
+          element.style.setProperty("max-height", "none", "important");
+          element.style.setProperty("max-width", "none", "important");
+        });
+        clone.querySelectorAll<HTMLElement>('[data-slot="table-container"]').forEach((container) => {
+          const table = container.querySelector("table");
+          if (!table) return;
+          const tableWidth = Math.max(table.scrollWidth, table.clientWidth, table.getBoundingClientRect().width);
+          container.style.setProperty("width", `${tableWidth}px`, "important");
+          container.style.setProperty("min-width", `${tableWidth}px`, "important");
+          container.style.setProperty("max-width", "none", "important");
+          container.style.setProperty("height", "auto", "important");
+          container.style.setProperty("max-height", "none", "important");
+          container.style.setProperty("overflow", "visible", "important");
+        });
+      }
+
+      const brandFooter = document.createElement("footer");
+      brandFooter.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px 24px 0;padding:12px 0 4px;border-top:1px solid rgba(148,163,184,.25);color:#94a3b8;font:500 12px/1.4 Arial,sans-serif";
+      const brandLogo = document.createElement("img");
+      brandLogo.src = "/brand/light-horizontal-logo.svg";
+      brandLogo.alt = "MonitoraME";
+      brandLogo.style.cssText = "display:block;width:112px;height:auto;max-width:none";
+      const brandSource = document.createElement("span");
+      brandSource.textContent = `Fonte: MonitoraME · ${new Date().toLocaleDateString("pt-BR")}`;
+      brandFooter.append(brandLogo, brandSource);
+      clone.appendChild(brandFooter);
+
+      exportHost = document.createElement("div");
+      Object.assign(exportHost.style, {
+        position: "fixed", left: "0", top: "0", width: `${originalWidth}px`, height: "auto",
+        overflow: "visible", pointerEvents: "none", opacity: "0", zIndex: "-1",
+      });
+      clone.style.setProperty("visibility", "visible", "important");
+      clone.style.setProperty("opacity", "1", "important");
+      exportHost.appendChild(clone);
+      document.body.appendChild(exportHost);
+      await brandLogo.decode();
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+
+      const width = Math.max(clone.scrollWidth, clone.clientWidth, clone.getBoundingClientRect().width);
+      const height = Math.max(clone.scrollHeight, clone.clientHeight, clone.getBoundingClientRect().height);
+      if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+        throw new Error("A composição temporária não possui dimensões válidas.");
+      }
+      const pixelRatio = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+      const png = await toBlob(clone, {
+        pixelRatio, width, height, canvasWidth: width * pixelRatio, canvasHeight: height * pixelRatio,
+        backgroundColor: getComputedStyle(card).backgroundColor || "#ffffff", cacheBust: true,
+      });
+      if (!png || png.size === 0 || png.type !== "image/png") throw new Error("A captura não gerou um PNG válido.");
+      const signature = new Uint8Array(await png.slice(0, 8).arrayBuffer());
+      if (signature.join(",") !== "137,80,78,71,13,10,26,10") throw new Error("O arquivo gerado não tem assinatura PNG válida.");
+
+      if (navigator.clipboard?.write && typeof ClipboardItem !== "undefined") {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+          toast.success(copiedMessage);
+          return;
+        } catch {
+          downloadBlob(png, `MonitoraME_${title.trim().replaceAll(/\s+/g, "_")}.png`);
+          toast.warning(`Não foi possível copiar o ${itemName}. O PNG foi baixado.`);
+          return;
+        }
+      }
+      downloadBlob(png, `MonitoraME_${title.trim().replaceAll(/\s+/g, "_")}.png`);
+      toast.warning(`Seu navegador não permite copiar ${itemName} como imagem. O PNG foi baixado.`);
+    } catch (error) {
+      console.error("Falha ao exportar card como PNG", error);
+      toast.error(`Não foi possível copiar o ${itemName}. Tente novamente.`);
     } finally {
+      exportHost?.remove();
       setBusy(false);
     }
   }
-
   async function download(format: "csv" | "xlsx" | "pdf") {
     setBusy(true);
     try {
       const blob = await makeExport(format, dataset);
       downloadBlob(blob, `MonitoraME_${title.trim().replaceAll(/\s+/g, "_")}.${format}`);
-      toast.success(`Dados do gráfico baixados em ${format.toUpperCase()}.`);
+      toast.success(`Dados do ${view === "chart" ? "gráfico" : "tabela"} baixados em ${format.toUpperCase()}.`);
     } catch {
-      toast.error("Não foi possível exportar os dados do gráfico.");
+      toast.error(`Não foi possível exportar os dados do ${view === "chart" ? "gráfico" : "tabela"}.`);
     } finally {
       setBusy(false);
     }
   }
 
+  const subject = view === "chart" ? "gráfico" : "tabela";
+
   return <Tooltip>
     <DropdownMenu>
       <TooltipTrigger asChild>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="outline" size="icon" className="size-9" disabled={busy} aria-label={`Exportar gráfico: ${title}`}>
+          <Button data-export-ignore="true" type="button" variant="outline" size="icon" className="size-9" disabled={busy} aria-label={`Exportar ${subject}: ${title}`}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
           </Button>
         </DropdownMenuTrigger>
       </TooltipTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onSelect={() => void copyChart()}><Copy className="size-4" />Copiar imagem PNG</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void copyImage()}><Copy className="size-4" />Copiar imagem PNG</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => void download("csv")}><FileText className="size-4" />Baixar dados CSV</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => void download("xlsx")}><FileSpreadsheet className="size-4" />Baixar dados Excel</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => void download("pdf")}><ImageDown className="size-4" />Baixar tabela em PDF</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-    <TooltipContent>Exportar gráfico</TooltipContent>
+    <TooltipContent>Exportar {subject}</TooltipContent>
   </Tooltip>;
 }

@@ -724,3 +724,83 @@ Ao alternar claro/escuro e a cor de destaque, títulos, ícones, filtros, indica
 ### Como demonstrar
 
 Abrir o menu do usuário e alternar modo e cor de destaque. Conferir títulos, filtros, indicadores e gráficos no Analítico; testar a rolagem dos filtros de despesas; navegar entre seções de Oportunidades e observar o item ativo; criar/abrir uma anotação na Agenda e conferir fundo, texto e ícones.
+
+## 2026-11-12 — Exportação da visualização ativa dos gráficos e tabelas
+
+- **Contexto e problema:** os painéis analíticos permitiam exportar apenas no modo gráfico. A cópia PNG anterior reconstruía somente o SVG e acrescentava uma tabela sintética, sem capturar o título e o restante do card.
+- **Solução:** o `ChartPanel` mantém o botão de exportação nos modos gráfico e tabela e fornece como alvo de captura somente o próprio card. `html-to-image` gera PNG em resolução ampliada; controles de interação são filtrados durante a captura. O PNG é copiado com `ClipboardItem` quando permitido e baixado como alternativa se a Clipboard API estiver indisponível ou bloquear a operação.
+- **Decisões técnicas:** o mecanismo fica no componente compartilhado e cobre os painéis que já usam `ChartPanel`, preservando o estado de alternância e os dados/formatadores existentes. CSV, Excel e PDF seguem recebendo as mesmas linhas do painel. A biblioteca visx não foi alterada.
+- **Arquivos afetados:** `package.json`, `bun.lock`, `shared/components/chart-panel.tsx`, `shared/components/copy-chart-button.tsx`.
+- **Comportamento esperado:** a imagem inclui título, legenda e somente o gráfico ou tabela ativo, sem botões de interação nem conteúdo externo ao card. Em falha de permissão da área de transferência, o PNG é baixado e uma mensagem informa a alternativa.
+- **Validações executadas:** `bunx eslint shared/components/chart-panel.tsx shared/components/copy-chart-button.tsx` e `bunx tsc --noEmit` passaram. A colagem em outro aplicativo não foi validada nesta sessão porque não havia navegador interativo disponível.
+- **Limitações:** o PNG representa o conteúdo renderizado no momento; dados além da área com rolagem horizontal podem exigir ajuste do viewport do card. A Clipboard API exige contexto seguro e permissão do navegador.
+- **Como demonstrar:** abrir `/analitico`, copiar imagem no modo gráfico; alternar para tabela e repetir. Em navegador que bloquear a clipboard, confirmar o download do arquivo PNG.
+
+## 2026-11-12 — Captura integral da tabela em PNG
+
+- **Contexto e problema:** a primeira captura do card respeitava as dimensões visíveis do wrapper de tabela (`overflow-x-auto`), mostrando barras de rolagem e cortando colunas/linhas.
+- **Solução:** antes de gerar o PNG, o componente clona temporariamente o card para um host fora da tela. Na cópia, remove controles de interação, expande wrappers de tabela, remove overflow e limites de tamanho, mede `scrollWidth`, `scrollHeight`, `clientWidth` e `clientHeight`, e passa largura/altura integrais para `html-to-image`. A cópia é removida após a geração, inclusive em caso de erro; a interface original não é modificada.
+- **Dados:** a tabela compartilhada renderiza todas as linhas recebidas via `.map()`, sem virtualização. O card mantém os dados originais e formatados, sem gerar linhas paralelas.
+- **Arquivos afetados:** `shared/components/copy-chart-button.tsx` e este registro.
+- **Validações executadas:** ESLint, `tsc --noEmit` e `git diff --check` passaram.
+- **Validação manual pendente:** não foi possível abrir `/analitico` nem colar no Paint nesta sessão. Portanto, a contagem visual de 12 linhas, a ausência de barras no PNG e a exportação comparativa do gráfico ainda precisam ser confirmadas em navegador.
+- **Como demonstrar:** em `/analitico`, escolha tabela e copie PNG; confira todas as 12 linhas, todas as colunas e ausência de barras no Paint. Repita no modo gráfico para confirmar que os eixos e séries continuam visíveis.
+
+## 2026-11-12 — Regressão de SVG na exportação PNG
+
+- **Causa identificada:** a preparação anterior aplicava `position: static` e `height: auto` a todos os elementos clonados. O `ParentSize` baseado em `@visx/responsive` mede o gráfico dentro de um filho absolutamente posicionado; alterar essas propriedades quebra a geometria responsiva na cópia e pode produzir SVG sem as formas, embora os textos HTML do card continuem visíveis.
+- **Correção:** a cópia temporária preserva posição, altura e layout dos descendentes do gráfico. O SVG clonado recebe largura e altura medidas no SVG original e mantém seu `viewBox`. A expansão de overflow e largura fica restrita aos wrappers da tabela. Fontes e dois frames de layout são aguardados antes da captura; o DOM original não é alterado.
+- **Validações executadas:** ESLint, `tsc --noEmit` e `git diff --check` passaram.
+- **Validação visual pendente:** não foi possível abrir `/analitico` e colar no Paint neste ambiente. A presença das curvas, pontos e eixos e a integridade da tabela precisam ser verificadas manualmente em browser.
+
+## 2026-11-12 — Corrigir PNG escuro e preservar SVG
+
+- **Evidência e causa:** a imagem enviada nesta revisão aparece inteiramente escura. A versão temporária estava usando `visibility: hidden` no host, propriedade herdada pelos descendentes; por isso o `html-to-image` rasterizava conteúdo oculto. A correção anterior também precisava manter dimensões do SVG responsivo.
+- **Correção:** o host usa `opacity: 0` para não aparecer na página, enquanto o card clonado define explicitamente `visibility: visible` e `opacity: 1`. O clone mantém a geometria de layout dos descendentes do visx, dimensões medidas e `viewBox` dos SVGs e recebe estilos computados relevantes para traços, preenchimentos, opacidade, gradientes e texto. A expansão de overflow continua restrita aos wrappers da tabela.
+- **Validações automatizadas:** ESLint, `tsc --noEmit` e `git diff --check` passaram.
+- **Validação visual:** a captura e colagem em Paint ainda não foram executadas neste ambiente; o resultado visual precisa ser confirmado no navegador.
+
+## 2026-11-12 — Diagnóstico e estratégia de captura PNG
+
+- **Causas anteriores identificadas:** a expansão genérica alterava o layout dos descendentes responsivos do visx; depois, a árvore SVG clonada não mantinha confiavelmente as referências a `clipPath`, `mask` e gradientes. A captura posterior também passou por host temporário, o que tornou difícil observar falhas de composição.
+- **Estratégia atual:** no modo gráfico, cada SVG original do card é convertido diretamente com `html-to-image.toPng`, usando sua largura/altura medidas, e inserido como imagem PNG no card temporário. Assim as definições SVG são rasterizadas antes da composição HTML. No modo tabela, a cópia temporária remove limites de overflow somente dos wrappers de tabela e mede as dimensões expandidas. O DOM original permanece intocado.
+- **Diagnósticos adicionados:** validação da referência e das dimensões; confirmação da existência e geometria dos SVGs; verificação do resultado `data:image/png`; dimensões finais da composição; MIME/tamanho do Blob e assinatura binária PNG antes de ClipboardItem. Erros detalhados vão ao console e uma mensagem compreensível é exibida ao usuário.
+- **Validações executadas:** ESLint, `tsc --noEmit` e `git diff --check` passaram.
+- **Teste visual não executado:** este workspace não tem navegador, Playwright ou Puppeteer instalados/disponíveis. Não foi possível abrir `/analitico` nem colar no Paint; a fidelidade final do gráfico/tabela ainda depende dessa validação visual.
+
+## 2026-11-12 — Remover artefatos do PNG do gráfico
+
+- **Evidência:** a imagem de revisão mostrava corretamente as curvas e os marcadores, mas também exibia ícones de interação sob os eixos e um grande espaço escuro abaixo da área do plot.
+- **Causa:** a composição conservava o wrapper clonado do gráfico com altura fixa e conteúdo interno e, em seguida, acrescentava a imagem rasterizada do SVG. Isso duplicava a estrutura e preservava espaço sem conteúdo útil.
+- **Correção:** a exportação gráfica limpa o wrapper clonado antes de inserir a rasterização do SVG original. O wrapper passa a usar a largura e a soma das alturas medidas dos SVGs. Os botões de informação, alternância e ação são filtrados da cópia. Tabela continua usando sua expansão isolada.
+- **Validações:** ESLint, `tsc --noEmit` e `git diff --check` passaram. Não foi possível repetir a captura visual no Paint neste ambiente, sem browser automatizável.
+
+## 2026-11-12 — Preservar eixos na composição gráfica
+
+- **Causa:** os eixos X/Y são portais HTML posicionados no container do gráfico, fora do SVG do visx. A limpeza de todos os filhos do host removia esses rótulos e indicadores junto com o espaço excedente.
+- **Correção:** agora cada SVG rasterizado substitui somente seu correspondente no mesmo ponto da cópia. Os wrappers responsivos e os overlays HTML dos eixos permanecem na composição, enquanto o DOM original não é alterado.
+- **Validações:** ESLint, TypeScript e `git diff --check` passaram. A revisão visual no Paint ainda requer navegador interativo.
+
+## 2026-11-12 — Manter estrutura SVG e rótulos dos eixos
+
+- **Causa da falha reportada:** o SVG do plot rasterizado contém linhas, marcadores, áreas e grade, mas os rótulos X/Y do visx são portais HTML irmãos do SVG. A captura isolada explicava o gráfico com curvas sem os textos dos eixos.
+- **Correção:** a composição temporária mantém a árvore SVG clonada com `viewBox` e definições, preserva os portais HTML do card e posiciona sobre ela uma rasterização do SVG original, usando suas dimensões e coordenadas medidas. O clone é alterado somente para exportação; o card visível permanece igual.
+- **Validações:** ESLint, TypeScript e `git diff --check` passaram. Não há navegador automatizável disponível neste ambiente, então colar no Paint não pôde ser validado aqui.
+
+## 2026-11-12 — Manter o centro do gráfico de rosca acima do SVG
+
+- **Causa:** a imagem rasterizada do SVG era anexada no nível do card, acima de todas as camadas. No `PieChart`, o valor central é HTML em uma camada posterior ao SVG; a imagem cobria parcialmente o valor e seu rótulo.
+- **Correção:** a rasterização agora fica junto ao SVG no seu contexto de layout: mesma célula CSS Grid nos gráficos de rosca e posição absoluta relativa ao container do plot nos gráficos responsivos. O SVG clonado permanece na árvore com `viewBox` e definições, e a camada HTML central volta a ser pintada sobre a imagem, preservando a ordem visual original.
+- **Validações:** ESLint, `tsc --noEmit` e `git diff --check` passaram. O Paint não está disponível para validar a colagem neste ambiente.
+
+## 2026-11-16 — Restaurar marca nos PNGs exportados
+
+- **Correção:** o rodapé exportado voltou a identificar a fonte como “MonitoraME” com a data da captura e agora inclui o logotipo oficial claro, apropriado ao fundo escuro dos cards. A marca é inserida somente no clone temporário, em ambos os modos; não altera o painel na página.
+- **Validações:** ESLint, `tsc --noEmit` e `git diff --check` passaram.
+
+## 2026-11-12 — Localizar o SVG do plot sem contar ícones
+
+- **Falha observada:** a exportação retornava “A composição não preservou a estrutura SVG do gráfico”.
+- **Causa:** a validação comparava a quantidade de todos os SVGs no card. A cópia remove intencionalmente controles `data-export-ignore`, incluindo seus SVGs Lucide, enquanto o SVG do gráfico permanece; portanto, as contagens totais diferiam.
+- **Correção:** a captura encontra especificamente o SVG do plot dentro do grupo do gráfico, identificando-o pelo grupo SVG transformado usado pelo visx. A rasterização substitui somente esse SVG correspondente; ícones excluídos não participam da comparação.
+- **Validações:** ESLint, TypeScript e `git diff --check` passaram. A captura visual requer o teste manual no navegador.

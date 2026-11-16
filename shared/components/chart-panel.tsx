@@ -47,63 +47,40 @@ export function ChartPanel({
   className?: string;
   contentClassName?: string;
 }) {
-  const [view, setView] = useState('chart');
-  const chartContainerRef = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState<'chart' | 'table'>('chart');
+  const cardContentRef = useRef<HTMLElement>(null);
 
   return (
-    <section className={`panel min-w-0 overflow-visible ${className}`}>
+    <section ref={cardContentRef} data-chart-card className={`panel min-w-0 overflow-visible bg-card ${className}`}>
       <div className="flex flex-wrap justify-between gap-3 bg-muted/20 px-5 py-4 sm:px-6">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <h2 className="text-base font-semibold">{title}</h2>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button type="button" variant="ghost" size="icon-sm" className="size-8 text-muted-foreground" aria-label={`Sobre o gráfico: ${title}`}>
+                <Button data-export-ignore="true" type="button" variant="ghost" size="icon-sm" className="size-8 text-muted-foreground" aria-label={`Sobre o gráfico: ${title}`}>
                   <Info aria-hidden="true" />
                 </Button>
               </TooltipTrigger>
               <ChartInfoTooltip title={title} description={info ?? description ?? 'Visualização dos dados deste recorte.'} />
             </Tooltip>
           </div>
-          {description && (
-            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-          )}
+          {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
         </div>
         <div className="flex items-center gap-2">
-          {action}
-          {belowTitleAction}
-          {view === 'chart' && <CopyChartButton title={title} target={() => chartContainerRef.current} dataset={{ title, columns: ['Categoria / período', ...(legend?.map((item) => item.label) ?? ['Valor'])], rows: rows.map((row) => [row.label, ...row.values]) }} />}
-          <Tabs value={view} onValueChange={setView}>
-            <TabsList className="h-9">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <TabsTrigger
-                    value="chart"
-                    aria-label={`Ver gráfico: ${title}`}
-                    className="h-8"
-                  >
-                    <ChartNoAxesCombined className="size-4" />
-                  </TabsTrigger>
-                </TooltipTrigger>
-                <TooltipContent>Ver gráfico</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <TabsTrigger
-                    value="table"
-                    aria-label={`Ver tabela: ${title}`}
-                    className="h-8"
-                  >
-                    <Table2 className="size-4" />
-                  </TabsTrigger>
-                </TooltipTrigger>
-                <TooltipContent>Ver tabela</TooltipContent>
-              </Tooltip>
-            </TabsList>
-          </Tabs>
+          {action && <div data-export-ignore="true">{action}</div>}
+          {belowTitleAction && <div data-export-ignore="true">{belowTitleAction}</div>}
+          <CopyChartButton title={title} target={() => cardContentRef.current} view={view} dataset={{ title, columns: ['Categoria / período', ...(legend?.map((item) => item.label) ?? ['Valor'])], rows: rows.map((row) => [row.label, ...row.values]) }} />
+          <div data-export-ignore="true">
+            <Tabs value={view} onValueChange={(value) => { if (value === 'chart' || value === 'table') setView(value); }}>
+              <TabsList className="h-9">
+                <Tooltip><TooltipTrigger asChild><TabsTrigger value="chart" aria-label={`Ver gráfico: ${title}`} className="h-8"><ChartNoAxesCombined className="size-4" /></TabsTrigger></TooltipTrigger><TooltipContent>Ver gráfico</TooltipContent></Tooltip>
+                <Tooltip><TooltipTrigger asChild><TabsTrigger value="table" aria-label={`Ver tabela: ${title}`} className="h-8"><Table2 className="size-4" /></TabsTrigger></TooltipTrigger><TooltipContent>Ver tabela</TooltipContent></Tooltip>
+              </TabsList>
+            </Tabs>
+          </div>
         </div>
       </div>
-
       {legend && (
         <div role="list" aria-label={`Legenda: ${title}`} className="border-t bg-muted/20 px-5 py-3 sm:px-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
           {legend.map((item) => (
@@ -158,7 +135,6 @@ export function ChartPanel({
           </Table>
         ) : (
           <div
-            ref={chartContainerRef}
             className="h-full"
             role="group"
             aria-label={`${title}. ${description ?? ''} Use Ver tabela para acessar todos os valores.`}
