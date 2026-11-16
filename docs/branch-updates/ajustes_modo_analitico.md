@@ -160,3 +160,41 @@
 - **Comportamento esperado:** layout retorna à distribuição anterior aos últimos ajustes de alinhamento.
 - **Validações executadas:** `git diff --check`; sem inspeção visual.
 - **Como demonstrar:** recarregar os detalhes de um edital.
+
+## 2026-11-16 — Auditoria de cores do modo analítico
+
+- **Contexto:** foi solicitada uma revisão seção por seção para confirmar que as cores do modo analítico seguem o tema e não herdam cores estáticas da landing page.
+- **Escopo revisado:** shell analítico, Visão Geral, Municípios e detalhe municipal, Análise territorial, Comparar resultados, Despesas empenhadas e detalhes, Fornecedores e detalhes, Metas, Relatórios, Metodologia e Qualidade da base.
+- **Problema encontrado:** filtros da seção de Fornecedores usavam `bg-white`, uma superfície fixa que ignorava o tema escuro.
+- **Solução:** substituído por `bg-card`, que acompanha os tokens de superfície do tema.
+- **Resultado da revisão:** não foi encontrado uso ativo de cores da landing page nem literais de laranja em páginas analíticas. Gráficos usam `--chart-*`, `--expense-*` e tokens de categoria; alertas usam tokens semânticos. `--secondary` e `--chart-2` podem aparecer laranja no tema claro por definição da paleta global, e mudam conforme o tema; não são estilos fixos copiados da landing. Classes com cor literal encontradas em `overview-sections.tsx` estão apenas em trechos comentados e não são renderizadas.
+- **Arquivos afetados:** `features/analytics/pages/suppliers.tsx`; `docs/branch-updates/ajustes_modo_analitico.md`.
+- **Comportamento esperado:** o painel de filtros de fornecedores usa a superfície do tema em claro e escuro.
+- **Validações executadas:** buscas por hex/RGB, cores Tailwind específicas, classes `bg-white` e referências `landing-*` no escopo analítico; `git diff --check`. Sem testes ou inspeção visual.
+- **Limitações:** auditoria estática; não foram capturadas telas de cada seção.
+- **Como demonstrar:** alternar o tema claro/escuro e visitar a seção de Fornecedores; conferir também gráficos comparativos e a Visão Geral.
+- **Complemento da revisão:** a seção de Fornecedores também tinha quatro controles com `bg-gray-100`; eles agora usam `bg-background`. A busca e os seletores preservam contraste conforme o tema claro/escuro.
+
+## 2026-11-16 — Ícones e textos claros na navegação analítica escura
+
+- **Contexto:** foi solicitado aplicar à navegação do modo analítico escuro o mesmo tratamento de cor clara já usado em Oportunidades.
+- **Problema:** rótulos e ícones da navegação analítica usavam tons neutros com pouco destaque no tema escuro.
+- **Solução:** no modo escuro, rótulos, ícones e estado ativo da navegação usam `--brand`, seguindo a cor de marca clara definida pelo tema e o padrão de Oportunidades.
+- **Decisões técnicas:** regra escopada à navegação analítica em `.dark`; não altera cores de texto ou ícones de outras áreas nem força uma cor literal.
+- **Arquivos afetados:** `app/globals.css`; `docs/branch-updates/ajustes_modo_analitico.md`.
+- **Comportamento esperado:** itens e ícones da sidebar ficam mais claros no modo escuro, mantendo a cor de marca configurada.
+- **Validações executadas:** revisão do escopo CSS e `git diff --check`; sem inspeção visual ou testes.
+- **Limitações:** contraste visual deve ser confirmado na aplicação com os acentos de tema disponíveis.
+- **Como demonstrar:** ativar tema escuro e abrir qualquer página de `/analitico`; comparar textos e ícones da sidebar.
+
+## 2026-11-16 — Ajuste de contraste do modo analítico escuro
+
+- **Contexto:** solicitado aproximar a sidebar do tratamento de Oportunidades, clareando seu fundo com moderação, reduzindo o brilho excessivo dos rótulos e melhorando o contraste dos conteúdos das seções.
+- **Problema:** a mudança anterior usava `--brand` diretamente em todos os textos da navegação; isso deixou os rótulos muito claros, enquanto textos secundários do conteúdo mantinham o tom padrão mais escuro.
+- **Solução:** no escopo escuro analítico, fundo e superfície da sidebar recebem mistura sutil com branco; rótulos usam tom intermediário, ícones usam acento suavizado e textos secundários/ícones de conteúdo ficam mais claros via tokens locais.
+- **Decisões técnicas:** todas as cores usam `color-mix` com tokens `--card`, `--brand`, `--muted-foreground` e `--foreground`; estado ativo conserva ênfase temática. Fora do modo escuro analítico, as cores não mudam.
+- **Arquivos afetados:** `app/globals.css`; `docs/branch-updates/ajustes_modo_analitico.md`.
+- **Comportamento esperado:** sidebar ligeiramente mais clara; textos de navegação menos brilhantes; ícones e informações secundárias das seções com contraste maior em tema escuro.
+- **Validações executadas:** revisão das regras CSS escopadas e `git diff --check`; sem inspeção visual ou testes.
+- **Limitações:** a mistura de cores precisa de confirmação visual com os acentos de tema suportados.
+- **Como demonstrar:** ativar tema escuro e percorrer Visão Geral, Municípios, Análise territorial, Comparar, Despesas e Fornecedores, conferindo sidebar, rótulos e ícones.
