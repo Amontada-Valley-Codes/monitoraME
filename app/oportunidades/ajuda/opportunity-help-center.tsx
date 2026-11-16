@@ -80,13 +80,13 @@ export default function OpportunityHelpCenter() {
           {filteredTopics.length === 0 && <Card variant="surface" role="status" className="p-6 text-sm text-muted-foreground">Nenhuma pergunta encontrada. Tente outros termos ou entre em contato com a equipe.</Card>}
         </div>
 
-        <Card className="mt-10 flex flex-col gap-4 border-primary/15 bg-primary/[0.04] p-5 sm:flex-row sm:items-center sm:justify-between">
+        <Card className="mt-10 flex flex-col gap-4 border-primary/15 bg-primary/4 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-semibold">Ainda precisa de ajuda?</h2>
             <p className="mt-1 text-sm text-muted-foreground">Fale com a equipe pelos canais de atendimento disponíveis.</p>
           </div>
           <Button asChild variant="outline" className="shrink-0">
-            <Link href="/#contato"><Mail />Ir para contato<ArrowUpRight /></Link>
+            <Link href="mailto:contato@monitorame.tech"><Mail />Ir para contato<ArrowUpRight /></Link>
           </Button>
         </Card>
       </OpportunityPageContent>

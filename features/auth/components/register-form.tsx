@@ -126,7 +126,7 @@ export function RegisterForm(props: RegisterFormProps) {
         <div>
           <label htmlFor="register-terms" className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-muted-foreground">
             <input id="register-terms" type="checkbox" {...register("termos")} className="mt-0.5 size-4 rounded border-input accent-primary" />
-            <span>Li e concordo com os <span className="font-semibold text-foreground underline underline-offset-2">Termos de Uso</span> e a Política de Privacidade.</span>
+            <span>Li e concordo com os <Link href="/termos-de-uso" className="font-semibold text-foreground underline underline-offset-2">Termos de Uso</Link> e a <Link href="/politica-de-privacidade" className="font-semibold text-foreground underline underline-offset-2">Pol?tica de Privacidade</Link>.</span>
           </label>
           {errors.termos && <p role="alert" className="mt-1 text-xs text-destructive">{errors.termos.message}</p>}
         </div>

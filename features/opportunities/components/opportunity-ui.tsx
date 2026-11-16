@@ -9,7 +9,7 @@ function OpportunityPage({ className, ...props }: ComponentProps<'main'>) {
   return (
     <main
       data-slot="opportunity-page"
-      className={cn('min-h-[calc(100svh-var(--header-height))] min-w-0 flex-1 bg-muted/20', className)}
+      className={cn('min-h-[calc(100svh-var(--header-height))] min-w-0 flex-1 bg-[#0b234f]', className)}
       {...props}
     />
   );
