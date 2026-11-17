@@ -107,3 +107,57 @@
 **Validações executadas:** `npx.cmd tsc --noEmit`, ESLint direcionado e `npm.cmd run build` passaram. `npm.cmd test -- features/opportunities/board-proxy.server.test.ts features/opportunities/board-move.test.ts features/opportunities/board-view.test.ts` passou com 17 testes. Os testes verificam corpos de bloqueio e desbloqueio, validação do motivo, e a URL `%2F` enviada pelo proxy no arquivamento.
 
 **Limitações:** Não houve validação com sessão e gateway reais. A posição após falha de arquivamento depende da ordem da resposta já carregada no quadro; arquivamento remoto com `%2F` permanece pendente de validação em ambiente integrado.
+
+## 17/11/2026 — Destino do link do cartão
+
+**Contexto:** A tela dedicada de detalhes do edital do PNCP já está disponível em `/oportunidades/edital/[...externalId]`.
+
+**Problema:** O título do cartão abria `/oportunidades/{id}`, uma rota que não é a tela de detalhes do edital.
+
+**Solução:** O link do cartão agora abre `/oportunidades/edital/{noticeId}`, preservando o identificador PNCP completo.
+
+**Decisões técnicas:** Reutilizada a página existente, sem criar tela ou alterar contrato.
+
+**Arquivos afetados:** `features/opportunities/saved-opportunities-board.tsx`.
+
+**Comportamento esperado e demonstração:** Clique no título de um cartão; a página de detalhes do PNCP abre pela rota `/oportunidades/edital/[...externalId]`.
+
+**Validações executadas:** ESLint direcionado e `git diff --check`.
+
+**Limitações:** A navegação não foi exercitada em navegador autenticado.
+
+## 17/11/2026 — Preservar barra do identificador PNCP na rota de detalhes
+
+**Contexto:** A rota de detalhes PNCP recebe o identificador em segmentos, por exemplo `/oportunidades/edital/07954480000179-1-027246/2026`.
+
+**Problema:** O link codificava o identificador inteiro com `encodeURIComponent`, convertendo a barra anterior ao ano em `%2F`.
+
+**Solução:** O identificador agora é dividido em segmentos, cada segmento é codificado separadamente e os segmentos são unidos novamente com `/`.
+
+**Decisões técnicas:** Mantém-se o `noticeId` original do cartão e a rota existente de detalhes.
+
+**Arquivos afetados:** `features/opportunities/saved-opportunities-board.tsx`.
+
+**Comportamento esperado e demonstração:** Um identificador `07954480000179-1-027246/2026` gera a URL `/oportunidades/edital/07954480000179-1-027246/2026`.
+
+**Validações executadas:** ESLint direcionado e `git diff --check`.
+
+**Limitações:** A navegação final não foi testada em navegador.
+
+## 17/11/2026 — Retorno de detalhes conforme a origem
+
+**Contexto:** Os detalhes PNCP são reutilizados pelo Kanban e pela listagem de editais.
+
+**Problema:** O botão de retorno não distinguia a origem: ao abrir pelo Kanban, o usuário não voltava ao quadro; para acessos pela listagem, era necessário retornar à navegação anterior.
+
+**Solução:** Links de cards do Kanban passam `retorno=kanban` e a página de detalhes retorna ao Kanban de editais salvos. Nas demais entradas, o botão usa o histórico do navegador (`router.back()`).
+
+**Decisões técnicas:** A rota de detalhes e os segmentos do identificador PNCP permanecem iguais. O marcador de origem é uma query string; não adiciona dados ou capacidades de backend.
+
+**Arquivos afetados:** `app/oportunidades/edital/[...externalId]/page.tsx`, `features/editais/edital-detalhe.tsx`, `features/opportunities/saved-opportunities-board.tsx`.
+
+**Comportamento esperado e demonstração:** Abrir um card pelo Kanban e clicar em “Voltar ao Kanban” retorna a `/oportunidades/salvos?visualizacao=kanban`. Abrir detalhes a partir de editais e clicar em “Voltar aos editais” retorna à página anterior.
+
+**Validações executadas:** ESLint direcionado e `git diff --check` passaram.
+
+**Limitações:** O retorno à listagem depende da existência de uma página anterior no histórico do navegador.
