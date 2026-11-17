@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { motion, useReducedMotion } from 'motion/react';
@@ -127,7 +128,8 @@ function sectionErrorMessage(error: Error) {
   return error instanceof ListarEditaisError ? error.message : 'Não foi possível carregar esta seção.';
 }
 
-export function EditalDetalhe({ externalId }: { externalId: string[] }) {
+export function EditalDetalhe({ externalId, returnToKanban = false }: { externalId: string[]; returnToKanban?: boolean }) {
+  const router = useRouter();
   const id = externalId.join('/');
   const [activeTab, setActiveTab] = useState('itens');
   const reduceMotion = useReducedMotion();
@@ -158,9 +160,15 @@ export function EditalDetalhe({ externalId }: { externalId: string[] }) {
   return <main className="mx-auto min-h-[calc(100svh-var(--header-height))] w-full max-w-[1600px] p-0 sm:px-4 sm:py-5 lg:px-6">
     <div className="min-h-[calc(100svh-var(--header-height))] overflow-hidden rounded-none border-0 bg-white shadow-none dark:bg-card sm:min-h-0 sm:rounded-xl sm:border sm:border-border sm:shadow-sm">
       <div className="flex min-h-14 items-center border-b px-4 sm:px-7">
-        <Button asChild variant="ghost" className="-ml-2 h-10 gap-2 px-2 text-muted-foreground hover:text-foreground">
-          <Link href="/oportunidades"><ArrowLeft className="size-4 text-[var(--icon-accent)]" aria-hidden="true" /> Voltar aos editais</Link>
-        </Button>
+        {returnToKanban ? (
+          <Button asChild variant="ghost" className="-ml-2 h-10 gap-2 px-2 text-muted-foreground hover:text-foreground">
+            <Link href="/oportunidades/salvos?visualizacao=kanban"><ArrowLeft className="size-4 text-(--icon-accent)" aria-hidden="true" /> Voltar ao Kanban</Link>
+          </Button>
+        ) : (
+          <Button variant="ghost" className="-ml-2 h-10 gap-2 px-2 text-muted-foreground hover:text-foreground" onClick={() => router.back()}>
+            <ArrowLeft className="size-4 text-(--icon-accent)" aria-hidden="true" /> Voltar
+          </Button>
+        )}
         <span className="ml-auto hidden text-xs text-muted-foreground sm:block">Detalhes da contratação</span>
       </div>
 
@@ -168,11 +176,11 @@ export function EditalDetalhe({ externalId }: { externalId: string[] }) {
       {query.isError && <div className="p-4 sm:p-6 lg:p-8"><Alert variant="destructive"><AlertCircle /><AlertTitle>Detalhes indisponíveis</AlertTitle><AlertDescription className="space-y-3">{query.error.message}{query.error instanceof ListarEditaisError && query.error.requestId && <p className="text-xs">Identificador da solicitação: {query.error.requestId}</p>}{query.error instanceof ListarEditaisError && query.error.status !== 404 && <Button variant="outline" size="sm" onClick={() => void query.refetch()}>Tentar novamente</Button>}</AlertDescription></Alert></div>}
       {edital && <div className="px-4 pb-5 sm:px-6 sm:pb-6 lg:px-8">
         <header className="border-b py-4 sm:py-6">
-          <h1 className="break-words text-md font-semibold leading-tight tracking-tight text-foreground sm:text-2xl">{edital.objeto || 'Objeto não informado'}</h1>
+          <h1 className="wrap-break-word text-md font-semibold leading-tight tracking-tight text-foreground sm:text-2xl">{edital.objeto || 'Objeto não informado'}</h1>
           <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-5">
             <dl className="grid min-w-0 flex-1 grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
               <dt className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-                <CircleDotDashed className="size-4 shrink-0 text-[var(--icon-accent)]" aria-hidden="true" />
+                <CircleDotDashed className="size-4 shrink-0 text-(--icon-accent)" aria-hidden="true" />
                 Situação
               </dt>
               <dd className="flex min-w-0 flex-wrap items-center gap-1">
@@ -180,9 +188,9 @@ export function EditalDetalhe({ externalId }: { externalId: string[] }) {
                 {edital.official_status && edital.official_status !== edital.derived_status && <Badge variant="outline" className="whitespace-nowrap border-primary/35 bg-primary/10 px-2 py-0.5 text-[10px] text-primary sm:text-xs">{edital.official_status}</Badge>}
                 {!edital.derived_status && !edital.official_status && <span className="text-xs text-muted-foreground">{edital.situacao || 'Não informada'}</span>}
               </dd>
-              <dt className="inline-flex items-center gap-2 text-sm text-muted-foreground"><Tag className="size-4 shrink-0 text-[var(--icon-accent)]" aria-hidden="true" />Modalidade</dt>
-              <dd className="min-w-0 break-words text-sm font-medium leading-relaxed text-foreground">{edital.modalidade || 'Não informada'}</dd>
-              <dt className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ClipboardList className="size-4 shrink-0 text-[var(--icon-accent)]" aria-hidden="true" />Identificador</dt>
+              <dt className="inline-flex items-center gap-2 text-sm text-muted-foreground"><Tag className="size-4 shrink-0 text-(--icon-accent)" aria-hidden="true" />Modalidade</dt>
+              <dd className="min-w-0 wrap-break-word text-sm font-medium leading-relaxed text-foreground">{edital.modalidade || 'Não informada'}</dd>
+              <dt className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ClipboardList className="size-4 shrink-0 text-(--icon-accent)" aria-hidden="true" />Identificador</dt>
               <dd className="min-w-0 break-all font-mono text-xs leading-relaxed text-foreground">{id}</dd>
             </dl>
             <aside className="w-full shrink-0 sm:w-48" aria-label="Acesso ao edital pelo celular">
@@ -213,24 +221,24 @@ export function EditalDetalhe({ externalId }: { externalId: string[] }) {
         <section aria-labelledby="edital-sections-heading" className="py-5 sm:py-2">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-3 gap-3 sm:mt-4">
             <TabsList variant="line" aria-label="Seções do edital" className="gap-1 grid grid-cols-3 overflow-visible rounded-none p-0 group-data-[orientation=horizontal]/tabs:h-12">
-              <TabsTrigger value="itens" className="h-12 min-w-0 flex-1 whitespace-normal rounded-none px-1 text-center text-xs leading-tight after:!hidden data-[state=active]:text-primary sm:text-sm">
+              <TabsTrigger value="itens" className="h-12 min-w-0 flex-1 whitespace-normal rounded-none px-1 text-center text-xs leading-tight after:hidden! data-[state=active]:text-primary sm:text-sm">
                 <FileCheck2 className="size-4 shrink-0" aria-hidden="true" />Itens
-                {activeTab === 'itens' && <motion.span layoutId="edital-active-tab-indicator" transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 38 }} className="pointer-events-none absolute inset-x-0 bottom-[-1px] z-10 h-0.5 rounded-full bg-primary" aria-hidden="true" />}
+                {activeTab === 'itens' && <motion.span layoutId="edital-active-tab-indicator" transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 38 }} className="pointer-events-none absolute inset-x-0 -bottom-px z-10 h-0.5 rounded-full bg-primary" aria-hidden="true" />}
               </TabsTrigger>
-              <TabsTrigger value="anexos" className="h-12 min-w-0 flex-1 whitespace-normal rounded-none px-1 text-center text-xs leading-tight after:!hidden data-[state=active]:text-primary sm:text-sm">
+              <TabsTrigger value="anexos" className="h-12 min-w-0 flex-1 whitespace-normal rounded-none px-1 text-center text-xs leading-tight after:hidden! data-[state=active]:text-primary sm:text-sm">
                 <Paperclip className="size-4 shrink-0" aria-hidden="true" />Anexos
-                {activeTab === 'anexos' && <motion.span layoutId="edital-active-tab-indicator" transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 38 }} className="pointer-events-none absolute inset-x-0 bottom-[-1px] z-10 h-0.5 rounded-full bg-primary" aria-hidden="true" />}
+                {activeTab === 'anexos' && <motion.span layoutId="edital-active-tab-indicator" transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 38 }} className="pointer-events-none absolute inset-x-0 -bottom-px z-10 h-0.5 rounded-full bg-primary" aria-hidden="true" />}
               </TabsTrigger>
-              <TabsTrigger value="historico" className="h-12 min-w-0 flex-1 whitespace-normal rounded-none px-1 text-center text-xs leading-tight after:!hidden data-[state=active]:text-primary sm:text-sm">
+              <TabsTrigger value="historico" className="h-12 min-w-0 flex-1 whitespace-normal rounded-none px-1 text-center text-xs leading-tight after:hidden! data-[state=active]:text-primary sm:text-sm">
                 <History className="size-4 shrink-0" aria-hidden="true" />Histórico
-                {activeTab === 'historico' && <motion.span layoutId="edital-active-tab-indicator" transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 38 }} className="pointer-events-none absolute inset-x-0 bottom-[-1px] z-10 h-0.5 rounded-full bg-primary" aria-hidden="true" />}
+                {activeTab === 'historico' && <motion.span layoutId="edital-active-tab-indicator" transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 38 }} className="pointer-events-none absolute inset-x-0 -bottom-px z-10 h-0.5 rounded-full bg-primary" aria-hidden="true" />}
               </TabsTrigger>
             </TabsList>
 
             <TabsContent value="itens" className="flex min-w-0 flex-col pt-1">
               {!edital.itens_disponiveis ? <UnavailableSection message="A fonte oficial não disponibilizou itens para este edital." /> : itemsQuery.isPending ? <TableLoading label="Carregando itens do edital" /> : itemsQuery.isError ? <SectionError error={itemsQuery.error} onRetry={() => void itemsQuery.refetch()} /> : itemsQuery.data?.itens.length ? <>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>{items.length} {items.length === 1 ? 'item publicado' : 'itens publicados'} no PNCP · até {PAGE_SIZE} por página</span>{itemsQuery.data.cobertura?.lotes_identificados ? <span>{itemsQuery.data.cobertura.lotes_identificados} lotes identificados</span> : null}</div>
-                <Table className="min-w-[820px]">
+                <Table className="min-w-205">
                   <TableHeader><TableRow><TableHead className="w-20">Item</TableHead><TableHead>Descrição</TableHead><TableHead className="w-32 text-right">Quantidade</TableHead><TableHead className="w-36 text-right">Valor unitário</TableHead><TableHead className="w-36 text-right">Valor total</TableHead><TableHead className="w-16 text-center">Detalhar</TableHead></TableRow></TableHeader>
                   <TableBody>{visibleItems.map((item) => <TableRow key={`${item.numero_item}-${item.numero_lote ?? 'sem-lote'}-${item.revisao ?? 0}`}>
                     <TableCell className="font-medium">{item.numero_item}{item.numero_lote !== null && <span className="mt-1 block text-xs font-normal text-muted-foreground">Lote {item.numero_lote}</span>}</TableCell>
@@ -238,7 +246,7 @@ export function EditalDetalhe({ externalId }: { externalId: string[] }) {
                     <TableCell className="text-right tabular-nums">{quantity(item.quantidade)}<span className="mt-1 block text-xs text-muted-foreground">{item.unidade?.trim() || 'unidade não informada'}</span></TableCell>
                     <TableCell className="text-right tabular-nums">{currency(item.valor_unitario_estimado)}</TableCell>
                     <TableCell className="text-right font-medium tabular-nums">{currency(item.valor_total_estimado)}</TableCell>
-                    <TableCell className="text-center"><Button type="button" variant="ghost" size="icon-sm" className="text-primary" onClick={() => setSelectedItem(item)} aria-label={`Detalhar item nº ${item.numero_item}`} title={`Detalhar item nº ${item.numero_item}`}><Eye className="size-4 text-[var(--icon-accent)]" aria-hidden="true" /></Button></TableCell>
+                    <TableCell className="text-center"><Button type="button" variant="ghost" size="icon-sm" className="text-primary" onClick={() => setSelectedItem(item)} aria-label={`Detalhar item nº ${item.numero_item}`} title={`Detalhar item nº ${item.numero_item}`}><Eye className="size-4 text-(--icon-accent)" aria-hidden="true" /></Button></TableCell>
                   </TableRow>)}</TableBody>
                 </Table>
                 <Pagination page={visibleItemsPage} pageCount={itemsPageCount} total={items.length} onPageChange={setItemsPage} />
@@ -248,14 +256,14 @@ export function EditalDetalhe({ externalId }: { externalId: string[] }) {
             <TabsContent value="anexos" className="flex min-w-0 flex-col pt-1">
               {!edital.anexos_disponiveis ? <UnavailableSection message="A fonte oficial não disponibilizou anexos para este edital." /> : attachmentsQuery.isPending ? <TableLoading label="Carregando anexos do edital" /> : attachmentsQuery.isError ? <SectionError error={attachmentsQuery.error} onRetry={() => void attachmentsQuery.refetch()} /> : attachmentsQuery.data?.anexos.length ? <>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>{attachments.length} {attachments.length === 1 ? 'documento publicado' : 'documentos publicados'} no PNCP · até {PAGE_SIZE} por página</span>{attachmentsQuery.data.cobertura?.temporariamente_indisponiveis ? <span>{attachmentsQuery.data.cobertura.temporariamente_indisponiveis} temporariamente indisponíveis</span> : null}</div>
-                <Table className="min-w-[640px]">
+                <Table className="min-w-160">
                   <TableCaption>Documentos publicados e links oficiais fornecidos pelo PNCP.</TableCaption>
                   <TableHeader><TableRow><TableHead>Documento</TableHead><TableHead>Tipo</TableHead><TableHead>Publicado em</TableHead><TableHead className="w-36 text-right">Acesso</TableHead></TableRow></TableHeader>
                   <TableBody>{visibleAttachments.map((anexo) => <TableRow key={`${anexo.sequencial_documento}-${anexo.revisao ?? 0}`}>
                     <TableCell className="min-w-64 whitespace-normal"><span className="font-medium leading-relaxed">{anexo.titulo || 'Documento sem título'}</span></TableCell>
                     <TableCell className="text-muted-foreground">{anexo.tipo || 'Tipo não informado'}</TableCell>
                     <TableCell className="tabular-nums">{formatDay(anexo.publicado_em)}</TableCell>
-                    <TableCell className="text-right">{anexo.url_oficial && anexo.disponibilidade === 'DISPONIVEL' ? <Button asChild variant="ghost" size="sm" className="gap-1.5 text-primary"><a href={anexo.url_oficial} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${anexo.titulo} na fonte oficial`}><Download className="size-4 text-[var(--icon-accent)]" aria-hidden="true" />Abrir<ExternalLink className="size-3.5 text-[var(--icon-accent)]" aria-hidden="true" /></a></Button> : <span className="text-xs text-muted-foreground">{anexo.disponibilidade || 'Indisponível'}</span>}</TableCell>
+                    <TableCell className="text-right">{anexo.url_oficial && anexo.disponibilidade === 'DISPONIVEL' ? <Button asChild variant="ghost" size="sm" className="gap-1.5 text-primary"><a href={anexo.url_oficial} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${anexo.titulo} na fonte oficial`}><Download className="size-4 text-(--icon-accent)" aria-hidden="true" />Abrir<ExternalLink className="size-3.5 text-(--icon-accent)" aria-hidden="true" /></a></Button> : <span className="text-xs text-muted-foreground">{anexo.disponibilidade || 'Indisponível'}</span>}</TableCell>
                   </TableRow>)}</TableBody>
                 </Table>
                 <Pagination page={visibleAttachmentsPage} pageCount={attachmentsPageCount} total={attachments.length} onPageChange={setAttachmentsPage} />
@@ -265,7 +273,7 @@ export function EditalDetalhe({ externalId }: { externalId: string[] }) {
             <TabsContent value="historico" className="flex min-w-0 flex-col pt-1">
               {historyQuery.isPending ? <TableLoading label="Carregando histórico do edital" /> : historyQuery.isError ? <SectionError error={historyQuery.error} onRetry={() => void historyQuery.refetch()} /> : !historyQuery.data?.disponivel || historyQuery.data.historico === null ? <UnavailableSection message="A fonte não disponibilizou o histórico desta contratação neste momento. Isso não significa que não existam alterações oficiais." /> : history.length === 0 ? <UnavailableSection message="A fonte disponibilizou a consulta, mas não retornou eventos para esta contratação." /> : <>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>{history.length} {history.length === 1 ? 'evento registrado' : 'eventos registrados'} na fonte oficial · mais recentes primeiro · até {PAGE_SIZE} por página</span></div>
-                <Table className="min-w-[760px]">
+                <Table className="min-w-190">
                   <TableCaption className='mb-3 text-xs'>Eventos de manutenção publicados pela fonte oficial.</TableCaption>
                   <TableHeader><TableRow><TableHead>Data</TableHead><TableHead>Ação</TableHead><TableHead>Categoria</TableHead><TableHead>Registro relacionado</TableHead><TableHead>Responsável</TableHead></TableRow></TableHeader>
                   <TableBody>{visibleHistory.map((evento, index) => {
@@ -300,7 +308,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="relative mt-1 pl-3 text-sm font-medium leading-relaxed text-foreground break-words before:absolute before:inset-y-0 before:left-0 before:w-1 before:rounded-full before:bg-[var(--icon-accent)]">
+      <dd className="relative mt-1 pl-3 text-sm font-medium leading-relaxed text-foreground wrap-break-word before:absolute before:inset-y-0 before:left-0 before:w-1 before:rounded-full before:bg-(--icon-accent)">
         {value}
       </dd>
     </div>
@@ -325,9 +333,9 @@ function Pagination({ page, pageCount, total, onPageChange }: { page: number; pa
   return <nav aria-label="Paginação da tabela" className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
     <p className="text-xs text-muted-foreground">Mostrando {first}–{last} de {total}</p>
     <div className="flex items-center gap-2">
-      <Button type="button" variant="outline" size="sm" onClick={() => onPageChange(page - 1)} disabled={page <= 1} aria-label="Página anterior"><ChevronLeft className="size-4 text-[var(--icon-accent)]" aria-hidden="true" /><span className="hidden sm:inline">Anterior</span></Button>
+      <Button type="button" variant="outline" size="sm" onClick={() => onPageChange(page - 1)} disabled={page <= 1} aria-label="Página anterior"><ChevronLeft className="size-4 text-(--icon-accent)" aria-hidden="true" /><span className="hidden sm:inline">Anterior</span></Button>
       <span className="min-w-20 text-center text-xs tabular-nums text-muted-foreground" aria-live="polite">Página {page} de {pageCount}</span>
-      <Button type="button" variant="outline" size="sm" onClick={() => onPageChange(page + 1)} disabled={page >= pageCount} aria-label="Próxima página"><span className="hidden sm:inline">Próxima</span><ChevronRight className="size-4 text-[var(--icon-accent)]" aria-hidden="true" /></Button>
+      <Button type="button" variant="outline" size="sm" onClick={() => onPageChange(page + 1)} disabled={page >= pageCount} aria-label="Próxima página"><span className="hidden sm:inline">Próxima</span><ChevronRight className="size-4 text-(--icon-accent)" aria-hidden="true" /></Button>
     </div>
   </nav>;
 }
