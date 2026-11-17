@@ -60,13 +60,16 @@ export function ComparisonResults({ data }: { data: ComparisonResponse }) {
       (municipality.overview.elementos_despesa ?? []).map((item) => [item.codigo, item.nome] as const),
     ),
   );
-  const expenseData = data.comparacao.elementos_despesa.map((item) => ({
-    name: item.codigo,
-    label: expenseShortLabel(item.codigo, expenseNames.get(item.codigo) ?? item.codigo),
-    ...Object.fromEntries(
-      item.valores.map((value) => [seriesKey(value.codigo_municipio_tce), value.valor_final_centavos]),
-    ),
-  }));
+  const expenseData = data.comparacao.elementos_despesa.map((item) => {
+    const label = expenseShortLabel(item.codigo, expenseNames.get(item.codigo) ?? item.codigo);
+    return {
+      name: label,
+      label,
+      ...Object.fromEntries(
+        item.valores.map((value) => [seriesKey(value.codigo_municipio_tce), value.valor_final_centavos]),
+      ),
+    };
+  });
 
   return (
     <section
@@ -183,6 +186,7 @@ export function ComparisonResults({ data }: { data: ComparisonResponse }) {
         description="Valores por classificação da despesa"
         info="Compara o valor de cada elemento de despesa entre os municípios."
         legend={series}
+        hideLegend
         rows={data.comparacao.elementos_despesa.map((item) => ({
           label: `${item.codigo} · ${expenseNames.get(item.codigo) ?? item.codigo}`,
           values: series.map((serie) => {
@@ -193,7 +197,7 @@ export function ComparisonResults({ data }: { data: ComparisonResponse }) {
         empty={expenseData.length === 0}
       >
         <div className="h-(--chart-height) min-h-(--chart-height)">
-          <BarsChart data={expenseData} series={series} />
+          <BarsChart data={expenseData} series={series} orientation="horizontal" />
         </div>
       </ChartPanel>
     </section>

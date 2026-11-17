@@ -87,7 +87,7 @@ const BarXAxisInner = memo(function BarXAxisInner({
   maxLabels = 12,
   container,
 }: BarXAxisProps & { container: HTMLDivElement }) {
-  const { margin, tooltipData, barScale, bandWidth, barXAccessor, data } =
+  const { margin, tooltipData, barScale, bandWidth, barXAccessor, data, orientation } =
     useChart();
 
   // Generate labels for each bar
@@ -100,8 +100,8 @@ const BarXAxisInner = memo(function BarXAxisInner({
       const label = barXAccessor(d);
       const bandX = barScale(label) ?? 0;
       // Center the label under the bar group
-      const x = bandX + bandWidth / 2 + margin.left;
-      return { label, x };
+      const position = bandX + bandWidth / 2 + (orientation === 'horizontal' ? margin.top : margin.left);
+      return { label, position };
     });
 
     // If showAllLabels is true or we have fewer than maxLabels, show all
@@ -117,7 +117,9 @@ const BarXAxisInner = memo(function BarXAxisInner({
     bandWidth,
     barXAccessor,
     data,
+    orientation,
     margin.left,
+    margin.top,
     showAllLabels,
     maxLabels,
   ]);
@@ -125,16 +127,34 @@ const BarXAxisInner = memo(function BarXAxisInner({
   const isHovering = tooltipData !== null;
   const crosshairX = tooltipData ? tooltipData.x + margin.left : null;
 
+  if (orientation === 'horizontal') {
+    return createPortal(
+      <div className="pointer-events-none absolute inset-0">
+        {labelsToShow.map((item) => (
+          <span
+            key={`${item.label}-${item.position}`}
+            className="absolute left-0 -translate-y-1/2 whitespace-normal pr-2 text-right text-chart-label text-xs leading-tight"
+            style={{ top: item.position, width: margin.left - 8 }}
+            title={item.label}
+          >
+            {item.label}
+          </span>
+        ))}
+      </div>,
+      container
+    );
+  }
+
   return createPortal(
     <div className="pointer-events-none absolute inset-0">
       {labelsToShow.map((item) => (
         <BarXAxisLabel
           crosshairX={crosshairX}
           isHovering={isHovering}
-          key={`${item.label}-${item.x}`}
+          key={`${item.label}-${item.position}`}
           label={item.label}
           tickerHalfWidth={tickerHalfWidth}
-          x={item.x}
+          x={item.position}
         />
       ))}
     </div>,

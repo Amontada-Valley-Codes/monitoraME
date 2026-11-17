@@ -94,7 +94,7 @@ const YAxisInner = memo(function YAxisInner({
   formatValue,
   container,
 }: YAxisProps & { container: HTMLDivElement }) {
-  const { margin, referenceAreas } = useChartStable();
+  const { margin, referenceAreas, orientation: chartOrientation, height } = useChartStable();
   const yScale = useYScale(yAxisId);
   const isLeft = orientation === "left";
   const axisId = normalizeYAxisId(yAxisId);
@@ -102,13 +102,13 @@ const YAxisInner = memo(function YAxisInner({
   const ticks = useMemo(() => {
     const tickValues = yScale.ticks(resolveYAxisTickCount(numTicks));
     return tickValues.map((value) => {
-      const y = (yScale(value) ?? 0) + margin.top;
+      const pixel = yScale(value) ?? 0;
       return {
         value,
-        y,
+        position: chartOrientation === 'horizontal' ? pixel + margin.left : pixel + margin.top,
         label: formatLabel(value, formatLargeNumbers, formatValue),
         labelColor: resolveTickLabelColor(
-          y - margin.top,
+          pixel,
           axisId,
           yScale,
           referenceAreas
@@ -118,6 +118,10 @@ const YAxisInner = memo(function YAxisInner({
   }, [
     yScale,
     margin.top,
+    margin.left,
+    margin.bottom,
+    chartOrientation,
+    height,
     numTicks,
     formatLargeNumbers,
     formatValue,
@@ -137,22 +141,28 @@ const YAxisInner = memo(function YAxisInner({
       >
         {ticks.map((tick) => (
           <div
-            className="absolute flex items-center"
+            className={`absolute flex items-center${chartOrientation === 'horizontal' ? ' -translate-x-1/2' : ''}`}
             key={tick.value}
             style={{
-              top: tick.y,
-              transform: "translateY(-50%)",
-              transition: `top ${Y_AXIS_POSITION_TWEEN_MS}ms cubic-bezier(${LINE_LOADING_PULSE_EASE.join(", ")})`,
-              ...(isLeft
-                ? { right: 0, justifyContent: "flex-end", paddingRight: 8 }
-                : { left: 0, justifyContent: "flex-start", paddingLeft: 8 }),
+              ...(chartOrientation === 'horizontal'
+                ? { left: tick.position, top: height - margin.bottom + 8, justifyContent: 'center' }
+                : {
+                    top: tick.position,
+                    transform: 'translateY(-50%)',
+                    transition: `top ${Y_AXIS_POSITION_TWEEN_MS}ms cubic-bezier(${LINE_LOADING_PULSE_EASE.join(", ")})`,
+                    ...(isLeft
+                      ? { right: 0, justifyContent: 'flex-end', paddingRight: 8 }
+                      : { left: 0, justifyContent: 'flex-start', paddingLeft: 8 }),
+                  }),
             }}
           >
             <span
-              className="text-chart-label text-xs"
+              className={`${chartOrientation === 'horizontal' ? 'inline-flex flex-nowrap items-baseline gap-1 whitespace-nowrap' : ''} text-chart-label text-xs`}
               style={tick.labelColor ? { color: tick.labelColor } : undefined}
             >
-              {tick.label}
+              {chartOrientation === 'horizontal' && /[\s\u00a0](?:mil|mi|bi|tri)$/i.test(tick.label)
+                ? <><span>{tick.label.replace(/[\s\u00a0](?:mil|mi|bi|tri)$/i, '')}</span><span>{tick.label.match(/(?:mil|mi|bi|tri)$/i)?.[0]}</span></>
+                : tick.label}
             </span>
           </div>
         ))}

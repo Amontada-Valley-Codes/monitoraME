@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Building2, ChartPie, Info, MapPin, RefreshCw, RotateCcw, Share2, TriangleAlert, Wallet, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Building2, ChartPie, Info, MapPin, RefreshCw, RotateCcw, Share2, TriangleAlert, Wallet, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -175,7 +175,7 @@ function OverviewPanels({ data, input }: { data: MunicipalOverview; input: Munic
     </div>
 
     <div className="mb-3">
-      <ChartPanel className="analytics-fixed-chart" title="Elementos de despesas" description="Valores líquidos consolidados" info="Mostra o valor líquido por elemento de despesa no município e período selecionados." legend={expenses.map((item) => ({ label: item.shortLabel, color: item.color }))} rows={expenses.map((item) => ({ label: item.name, values: [money(item.value)] }))} empty={!expenses.length}><div className="h-(--chart-height) min-h-(--chart-height) w-full"><BarsChart data={expenses.map((item) => ({ name: item.key.slice(-2), label: item.shortLabel, color: item.color, value: item.value }))} series={[{ key: 'value', label: 'Valor líquido', color: 'var(--chart-1)' }]} colorKey="color" /></div></ChartPanel>
+      <ChartPanel className="analytics-fixed-chart" title="Elementos de despesas" description="Valores líquidos consolidados" info="Mostra o valor líquido por elemento de despesa no município e período selecionados." legend={expenses.map((item) => ({ label: item.shortLabel, color: item.color }))} hideLegend rows={expenses.map((item) => ({ label: item.name, values: [money(item.value)] }))} empty={!expenses.length}><div className="h-(--chart-height) min-h-(--chart-height) w-full"><BarsChart data={expenses.map((item) => ({ name: item.shortLabel, label: item.shortLabel, color: item.color, value: item.value }))} series={[{ key: 'value', label: 'Valor líquido', color: 'var(--chart-1)' }]} colorKey="color" orientation="horizontal" /></div></ChartPanel>
     </div>
   </div>;
 }
@@ -206,7 +206,6 @@ export default function MunicipalityDetail({ id }: { id?: string }) {
   }, [clear, error?.status, pathname, queryClient, router, searchParams]);
 
   return <>
-    <Button variant="ghost" className="mb-3 h-auto self-start bg-transparent px-0 py-1 text-muted-foreground shadow-none hover:bg-transparent hover:text-foreground" onClick={() => router.push('/analitico')}><ArrowLeft />Voltar à visão geral</Button>
     <PageHeader title={visibleMunicipalityName ?? 'Detalhes municipais'} description={input ? `${query.isPlaceholderData ? 'CE' : query.data?.municipio?.uf ?? 'CE'} · ${civilDate(input.start_date)} a ${civilDate(input.end_date)}` : 'Selecione um município para consultar os indicadores de compras públicas.'} actions={<Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(window.location.href); toast.success('Link com o recorte copiado.'); } catch { toast.error('Não foi possível copiar o link.'); } }}><Share2 className="analytics-section-icon" /><span className="hidden sm:inline">Compartilhar</span></Button>} />
     <MunicipalFilters key={`${candidate.municipality_tce_code}:${candidate.start_date}:${candidate.end_date}`} input={input} initialCode={initialCode} />
     <div aria-busy={query.isFetching} aria-live="polite">{!initialCode ? <EmptyState title="Selecione um município" description="Escolha um município e um período para visualizar o panorama detalhado." /> : !parsed.success ? <Alert variant="destructive"><TriangleAlert /><AlertTitle>Parâmetros inválidos</AlertTitle><AlertDescription>Revise o município e o período informados.</AlertDescription></Alert> : query.isPending || updating ? <LoadingState /> : error && error.status !== 401 ? <div className="space-y-3"><ErrorState onRetry={() => void query.refetch()} /><Alert variant={error.status === 403 ? 'destructive' : 'default'}><TriangleAlert /><AlertTitle>{error.status === 403 ? 'Sua conta não tem autorização para acessar este recurso.' : error.status === 422 ? 'Consulta rejeitada. Revise o período e o município.' : error.status === 503 ? 'O serviço analítico está temporariamente indisponível.' : error.status === 400 ? 'Os parâmetros da consulta são inválidos.' : 'Não foi possível carregar o panorama.'}</AlertTitle>{error.requestId && <AlertDescription>Código de suporte: {error.requestId}</AlertDescription>}<Button size="sm" className="mt-2" onClick={() => void query.refetch()}><RefreshCw />Tentar novamente</Button></Alert></div> : query.data && input ? <OverviewPanels data={query.data} input={input} /> : null}</div>
