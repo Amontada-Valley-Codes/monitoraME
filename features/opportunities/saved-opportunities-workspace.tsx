@@ -48,7 +48,7 @@ import { apiRequest } from '@/lib/http/api-client';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/shared/auth/session-context';
 
-import SavedOpportunitiesKanban from '@/components/shadcn-studio/kanban/kanban-04';
+import SavedOpportunitiesKanban from './saved-opportunities-board';
 
 import { removeSavedOpportunity } from './saved-opportunities';
 import { useSavedOpportunitiesStore } from './use-saved-opportunities-store';
@@ -56,7 +56,8 @@ import { companyDemoFixture } from './demo-fixture';
 import { CalendarDaySidebar } from './components/calendar-day-sidebar';
 import { useOpportunityCalendar } from './use-opportunity-calendar';
 import type { CalendarEventDto, CalendarEventType, CalendarQueryDto, CalendarResponseDto, CalendarView } from './calendar-types';
-import type { OpportunityBoardDto } from './board-types';
+import type { CompanyStageDto } from './board-types';
+import type { BoardResponse } from './saved-opportunities-board';
 
 import type { Opportunity } from './types';
 
@@ -185,7 +186,7 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
   const [calendarFilters, setCalendarFilters] = useState<CalendarFilters>(emptyCalendarFilters);
   const boardQuery = useQuery({
     queryKey: ['opportunities', 'board'],
-    queryFn: () => apiRequest<OpportunityBoardDto>('/api/opportunities/board', { query: { limit: 30 } }),
+    queryFn: () => apiRequest<BoardResponse>('/api/opportunities/board', { query: { limit: 30 } }),
     staleTime: 0,
   });
   const calendarQuery = useOpportunityCalendar(
@@ -302,15 +303,15 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
     );
   }
 
+  if (view === 'kanban') {
+    return <div className="h-full min-h-0 min-w-0"><SavedOpportunitiesKanban /></div>;
+  }
+
   return (
     <div className={view === 'calendar' ? 'h-full min-h-0 p-4' : 'space-y-4'}>
       <Card variant="surface" className={view === 'calendar' ? 'h-full min-h-0 rounded-xl' : ''}>
-        {view === 'kanban' ? (
-          <div className="p-1 sm:p-4">
-            <SavedOpportunitiesKanban />
-          </div>
-        ) : view === 'agenda' ? (
-          <PersonalAgenda filters={calendarFilters} onFiltersChange={setCalendarFilters} stages={boardQuery.data?.stages ?? []} />
+        {view === 'agenda' ? (
+          <PersonalAgenda filters={calendarFilters} onFiltersChange={setCalendarFilters} stages={boardQuery.data?.columns.map((column) => column.stage) ?? []} />
         ) : (
           <div className="relative h-full min-h-0 min-w-0">
             <div className="flex h-full min-h-0 min-w-0 flex-col gap-3 p-3 sm:p-4">
@@ -337,7 +338,7 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
                       </Popover>
                     </div>
                   </div>
-                  <CalendarFilterControls filters={calendarFilters} onChange={setCalendarFilters} stages={boardQuery.data?.stages ?? []} />
+                  <CalendarFilterControls filters={calendarFilters} onChange={setCalendarFilters} stages={boardQuery.data?.columns.map((column) => column.stage) ?? []} />
                   {calendarQuery.data && <CalendarSummary summary={calendarQuery.data.summary} range={calendarQuery.data.range} />}
                   {calendarQuery.isLoading && <p role="status" className="text-xs text-muted-foreground">Carregando prazos da carteira…</p>}
                   {calendarQuery.data && calendarQuery.data.events.length === 0 && <p className="rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">Nenhum prazo ou evento de oportunidade salva neste intervalo com os filtros atuais.</p>}
@@ -437,7 +438,7 @@ function CalendarEventContent({ event, timeText }: EventContentArg) {
   );
 }
 
-function CalendarFilterControls({ filters, onChange, stages }: { filters: CalendarFilters; onChange: (filters: CalendarFilters) => void; stages: OpportunityBoardDto['stages'] }) {
+function CalendarFilterControls({ filters, onChange, stages }: { filters: CalendarFilters; onChange: (filters: CalendarFilters) => void; stages: CompanyStageDto[] }) {
   const set = (key: keyof CalendarFilters, value: string) => onChange({ ...filters, [key]: value });
   return <Card variant="inset" className="flex-row flex-wrap items-center gap-2 px-2 py-2" aria-label="Filtros do calendário">
     <Select value={filters.stageId} onValueChange={(value) => value && set('stageId', value)}>
@@ -479,7 +480,7 @@ function CalendarSummary({ summary, range }: { summary: CalendarResponseDto['sum
   </div>;
 }
 
-function PersonalAgenda({ filters, onFiltersChange, stages }: { filters: CalendarFilters; onFiltersChange: (filters: CalendarFilters) => void; stages: OpportunityBoardDto['stages'] }) {
+function PersonalAgenda({ filters, onFiltersChange, stages }: { filters: CalendarFilters; onFiltersChange: (filters: CalendarFilters) => void; stages: CompanyStageDto[] }) {
   const { account } = useSession();
   const ownerKey = account?.email?.trim().toLocaleLowerCase('pt-BR') ?? null;
   const storageKey = ownerKey ? `${AGENDA_STORAGE_KEY}:${encodeURIComponent(ownerKey)}` : null;

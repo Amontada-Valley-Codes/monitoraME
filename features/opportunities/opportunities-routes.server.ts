@@ -1,8 +1,8 @@
 import axios from 'axios';
 import { NextResponse, type NextRequest } from 'next/server';
-import { clearSessionCookies, rotateSessionTokens, setSessionCookies, type SessionTokens } from '@/lib/http/session-tokens.server';
-import { getBackendApiUrl } from '@/lib/http/service-urls.server';
-import { isSessionRejected } from '@/shared/auth/refresh-failure';
+import { clearSessionCookies, rotateSessionTokens, setSessionCookies, type SessionTokens } from '../../lib/http/session-tokens.server';
+import { getBackendApiUrl } from '../../lib/http/service-urls.server';
+import { isSessionRejected } from '../../shared/auth/refresh-failure';
 
 const backendUrl = getBackendApiUrl();
 const privateHeaders = { 'cache-control': 'private, no-store' };
