@@ -19,7 +19,7 @@ export interface CommitmentListFilters {
   expense_element_codes: string[];
   search?: string;
   page: number;
-  page_size: 20;
+  page_size: 10;
   sort_by: CommitmentSortField;
   sort_order: SortOrder;
 }

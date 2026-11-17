@@ -106,15 +106,16 @@ export function OverviewExpenses({ params }: { params: PipelineOverviewParams })
       rows={rows.map((item) => ({ label: item.name, values: [money(item.value)] }))}
       tableCategoryLabel="Elemento de despesa"
       tableValueLabels={['Valor total']}
+      hideLegend
       hideLegendInTable
       state={status}
       onRetry={retry}
       empty={status === 'ready' && rows.length === 0}
     >
-      <div className="h-(--chart-height) min-h-(--chart-height) w-full">
+      <div className="h-[24rem] min-h-[24rem] w-full">
         <BarsChart
           data={rows.map((item) => ({
-            name: item.key.slice(-2),
+            name: item.shortLabel,
             label: item.shortLabel,
             color: item.color,
             value: item.value,
@@ -122,6 +123,7 @@ export function OverviewExpenses({ params }: { params: PipelineOverviewParams })
           series={[{ key: 'value', label: 'Valor líquido', color: 'var(--chart-1)' }]}
           fullWidth
           colorKey="color"
+          orientation="horizontal"
         />
       </div>
     </ChartPanel>

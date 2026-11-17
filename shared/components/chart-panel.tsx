@@ -35,6 +35,7 @@ export function ChartPanel({
   onViewChange,
   tableCategoryLabel = 'Categoria / período',
   tableValueLabels,
+  hideLegend = false,
   hideLegendInTable = false,
   imageDetails,
   imageCenter,
@@ -55,6 +56,7 @@ export function ChartPanel({
   onViewChange?: (view: 'chart' | 'table') => void;
   tableCategoryLabel?: string;
   tableValueLabels?: string[];
+  hideLegend?: boolean;
   hideLegendInTable?: boolean;
   imageDetails?: ChartImageDetail[];
   imageCenter?: { value: string; label: string };
@@ -134,7 +136,7 @@ export function ChartPanel({
         </div>
       </div>
 
-      {legend && !(view === 'table' && hideLegendInTable) && (
+      {legend && !hideLegend && !(view === 'table' && hideLegendInTable) && (
         <div role="list" aria-label={`Legenda: ${title}`} className="border-t bg-muted/20 px-5 py-3 sm:px-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
           {legend.map((item) => (
             <span role="listitem" key={item.label} className="flex items-center gap-2">

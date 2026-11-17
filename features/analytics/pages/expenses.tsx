@@ -16,7 +16,7 @@ import { EmptyState, LoadingState } from '@/shared/components/states';
 import { SelectField } from '@/shared/components/select-field';
 import { number } from '@/shared/lib/format';
 import { fetchCommitments } from '../commitments/api';
-import { COMMITMENT_EXERCISES, commitmentExerciseFilters, DEFAULT_COMMITMENT_FILTERS, nextCommitmentSort, normalizeExpenseElementCode, parseCommitmentFilters, patchCommitmentFilters, serializeCommitmentFilters } from '../commitments/query';
+import { COMMITMENT_EXERCISES, commitmentExerciseFilters, COMMITMENT_PAGE_SIZE, DEFAULT_COMMITMENT_FILTERS, nextCommitmentSort, normalizeExpenseElementCode, parseCommitmentFilters, patchCommitmentFilters, serializeCommitmentFilters } from '../commitments/query';
 import type { CommitmentListFilters, CommitmentListResponse, CommitmentSortField } from '../commitments/types';
 import { buildCommitmentDetailHref } from '../commitments/navigation';
 import { CommitmentTable } from '../commitments/table';
@@ -102,7 +102,7 @@ export default function Expenses() {
   const loading = requestState.key !== requestKey;
   const data = loading ? null : requestState.data;
   const error = loading ? null : requestState.error;
-  const totalPages = data ? Math.max(1, Math.ceil(data.pagination.total_items / 20)) : 1;
+  const totalPages = data ? Math.max(1, Math.ceil(data.pagination.total_items / COMMITMENT_PAGE_SIZE)) : 1;
   useEffect(() => {
     if (data && filters.page > totalPages) updateFilters({ page: 1 }, false);
   }, [data, filters.page, totalPages, updateFilters]);
@@ -121,9 +121,9 @@ export default function Expenses() {
   }
 
   const activeExtendedFilters = filters.company_sizes.length + filters.supplier_origins.length + filters.expense_element_codes.length;
-  const firstItem = data && data.pagination.total_items ? (filters.page - 1) * 20 + 1 : 0;
-  const lastItem = data ? Math.min(filters.page * 20, data.pagination.total_items) : 0;
-  const visibleItems = data?.items.slice(0, 20) ?? [];
+  const firstItem = data && data.pagination.total_items ? (filters.page - 1) * COMMITMENT_PAGE_SIZE + 1 : 0;
+  const lastItem = data ? Math.min(filters.page * COMMITMENT_PAGE_SIZE, data.pagination.total_items) : 0;
+  const visibleItems = data?.items.slice(0, COMMITMENT_PAGE_SIZE) ?? [];
   const visiblePages = data
     ? [...new Set([1, filters.page - 1, filters.page, filters.page + 1, totalPages])]
       .filter((page) => page >= 1 && page <= totalPages)
@@ -133,20 +133,18 @@ export default function Expenses() {
 
   return <>
     <PageHeader eyebrow="Exploração dos dados" title="Despesas" description="Consulte despesas públicas por exercício, município, fornecedor e elemento de despesa." />
-    <section className="panel no-print mb-6 p-4" aria-label="Filtros de despesas">
-      <div className="grid gap-3 lg:grid-cols-[0.7fr_1.3fr_auto]">
+    <section className="panel no-print p-4" aria-label="Filtros de despesas">
+      <div className="grid gap-3 xl:grid-cols-[minmax(9rem,0.7fr)_minmax(10rem,0.85fr)_auto_minmax(16rem,1.5fr)] xl:items-end">
         <div><Label className="filter-label">Exercício</Label><SelectField label="Selecionar exercício" value={filters.start_date.slice(0, 4)} onChange={(exercise) => updateFilters(commitmentExerciseFilters(exercise))} options={COMMITMENT_EXERCISES.map((exercise) => ({ value: exercise, label: `Exercício ${exercise}` }))} className="h-11" /></div>
         <div><Label className="filter-label">Município comprador</Label><TceMunicipalitySelect value={filters.municipality_tce_code} onValueChange={(municipality_tce_code) => updateFilters({ municipality_tce_code })} className="h-11" /></div>
-        <div className="flex items-end"><Button type="button" variant="outline" className="w-full" onClick={() => { setDraft(filters); setFilterPanelOpen(true); }}><SlidersHorizontal className="analytics-section-icon" />Mais filtros{activeExtendedFilters > 0 && <Badge>{activeExtendedFilters}</Badge>}</Button></div>
-      </div>
-      <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-        <form onSubmit={submitSearch} className="flex min-w-0 flex-1 gap-2">
+        <div className="flex items-end"><Button type="button" variant="outline" className="w-full whitespace-nowrap" onClick={() => { setDraft(filters); setFilterPanelOpen(true); }}><SlidersHorizontal className="analytics-section-icon" />Mais filtros{activeExtendedFilters > 0 && <Badge>{activeExtendedFilters}</Badge>}</Button></div>
+        <form onSubmit={submitSearch} className="flex min-w-0 gap-2">
           <div className="relative min-w-0 flex-1"><Search className="analytics-section-icon pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2" /><Input key={filters.search ?? ''} name="search" aria-label="Buscar despesa ou fornecedor" className="pl-9" maxLength={200} placeholder="Identificação da despesa ou fornecedor" defaultValue={filters.search ?? ''} /></div>
-          <Button type="submit">Buscar</Button>
+          <Button type="submit" className="shrink-0">Buscar</Button>
         </form>
-        <p className="self-center text-xs text-muted-foreground sm:pl-2">Até 20 despesas por página</p>
       </div>
     </section>
+    <p className="mb-6 mt-2 text-xs text-muted-foreground">Até {COMMITMENT_PAGE_SIZE} despesas por página</p>
 
     <Sheet open={filterPanelOpen} onOpenChange={setFilterPanelOpen}><SheetContent className="h-dvh max-h-dvh overflow-hidden"><SheetHeader className="shrink-0 pr-12"><SheetTitle>Refinar despesas</SheetTitle><SheetDescription>Selecione uma ou mais opções em cada grupo.</SheetDescription></SheetHeader>
       <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-y-contain px-6 py-6">
@@ -167,7 +165,7 @@ export default function Expenses() {
             <h2 className="font-semibold text-foreground">Despesas encontradas</h2>
             <p className="mt-1 text-sm text-muted-foreground">{number(data.pagination.total_items)} registros no recorte selecionado</p>
           </div>
-          <p className="text-xs text-muted-foreground">Até 20 despesas por página · selecione uma linha para ver os detalhes</p>
+          <p className="text-xs text-muted-foreground">Até {COMMITMENT_PAGE_SIZE} despesas por página · selecione uma linha para ver os detalhes</p>
         </div>
         <CommitmentTable items={visibleItems} sortBy={filters.sort_by} sortOrder={filters.sort_order} onSort={changeSort} onOpen={openDetail} />
         <nav className="flex flex-col items-center justify-between gap-3 border-t bg-muted/20 px-4 py-3 sm:flex-row sm:px-5" aria-label="Paginação das despesas">

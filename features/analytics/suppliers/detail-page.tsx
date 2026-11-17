@@ -15,7 +15,7 @@ import { PieCenter } from '@/components/charts/pie-center';
 import { PieChart } from '@/components/charts/pie-chart';
 import { PieSlice } from '@/components/charts/pie-slice';
 import { ChartSwitchButton } from '../components/chart-switch-button';
-import { BarsChart } from '../components/charts';
+import { BarsChart, expenseShortLabel } from '../components/charts';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
@@ -214,9 +214,10 @@ function ExpenseElementsPie({ elements }: { elements: SupplierExpenseElement[] }
     </div>
     {showBars ? <div className="h-72 min-w-0">
       <BarsChart
-        data={elements.map((item, index) => ({ name: item.codigo, label: item.nome, value: item.valor_final_centavos, color: EXPENSE_ELEMENT_COLORS[index % EXPENSE_ELEMENT_COLORS.length] }))}
+        data={elements.map((item, index) => ({ name: expenseShortLabel(item.codigo, item.nome), label: expenseShortLabel(item.codigo, item.nome), value: item.valor_final_centavos, color: EXPENSE_ELEMENT_COLORS[index % EXPENSE_ELEMENT_COLORS.length] }))}
         series={[{ key: 'value', label: 'Valor final', color: 'var(--chart-1)' }]}
         colorKey="color"
+        orientation="horizontal"
       />
     </div> : <div className="grid items-center gap-6 lg:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.2fr)]">
     <div className="mx-auto size-56 shrink-0">

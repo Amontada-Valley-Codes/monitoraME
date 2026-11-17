@@ -6,6 +6,8 @@ import {
 } from './types';
 import type { SupplierDetailFilters } from './types';
 
+export const SUPPLIER_PAGE_SIZE = 10;
+
 export const DEFAULT_SUPPLIER_FILTERS: SupplierListFilters = {
   uf: 'CE',
   start_date: '2025-01-01',
@@ -14,7 +16,7 @@ export const DEFAULT_SUPPLIER_FILTERS: SupplierListFilters = {
   supplier_origins: [],
   expense_element_codes: [],
   page: 1,
-  page_size: 50,
+  page_size: SUPPLIER_PAGE_SIZE,
   sort_by: 'final_value',
   sort_order: 'desc',
 };
@@ -97,7 +99,6 @@ export function serializeSupplierDetailFilters(filters: SupplierDetailFilters): 
 
 export function parseSupplierFilters(params: URLSearchParams): SupplierListFilters {
   const page = Number(params.get('page'));
-  const pageSize = Number(params.get('page_size'));
   const sortBy = params.get('sort_by');
   const normalizedSortBy = sortBy
     ? SUPPLIER_SORT_FIELDS_FROM_API[sortBy] ?? sortBy
@@ -122,7 +123,7 @@ export function parseSupplierFilters(params: URLSearchParams): SupplierListFilte
     expense_element_codes: params.getAll('expense_element_codes').filter((value) => EXPENSE_ELEMENT_VALUES.has(value)),
     ...(search ? { search: search.slice(0, 200) } : {}),
     page: Number.isInteger(page) && page > 0 ? page : 1,
-    page_size: pageSize === 20 || pageSize === 100 ? pageSize : 50,
+    page_size: SUPPLIER_PAGE_SIZE,
     sort_by: SUPPLIER_SORT_FIELDS.includes(normalizedSortBy as SupplierSortField)
       ? (normalizedSortBy as SupplierSortField)
       : 'final_value',

@@ -5,6 +5,8 @@ import {
   type SortOrder,
 } from './types';
 
+export const COMMITMENT_PAGE_SIZE = 10;
+
 export const DEFAULT_COMMITMENT_FILTERS: CommitmentListFilters = {
   uf: 'CE',
   start_date: '2025-01-01',
@@ -13,7 +15,7 @@ export const DEFAULT_COMMITMENT_FILTERS: CommitmentListFilters = {
   supplier_origins: [],
   expense_element_codes: [],
   page: 1,
-  page_size: 20,
+  page_size: COMMITMENT_PAGE_SIZE,
   sort_by: 'final_value',
   sort_order: 'desc',
 };
@@ -66,7 +68,7 @@ export function parseCommitmentFilters(params: URLSearchParams): CommitmentListF
       .filter((value): value is string => value !== null))],
     ...(search ? { search: search.slice(0, 200) } : {}),
     page: Number.isInteger(page) && page > 0 ? page : 1,
-    page_size: 20,
+    page_size: COMMITMENT_PAGE_SIZE,
     sort_by: COMMITMENT_SORT_FIELDS.includes(normalizedSortBy as CommitmentSortField)
       ? (normalizedSortBy as CommitmentSortField)
       : 'final_value',

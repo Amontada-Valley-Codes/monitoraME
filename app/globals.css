@@ -924,6 +924,28 @@
   color: color-mix(in srgb, var(--muted-foreground) 60%, var(--foreground) 40%);
 }
 
+.dark .analytics-window .analytics-overview {
+  --chart-1: var(--brand);
+  --chart-label: var(--aw-ink-muted);
+  --chart-foreground-muted: var(--aw-ink-muted);
+  --chart-tooltip-muted: var(--aw-ink-muted);
+  --title-chart: var(--brand);
+  --chart-title: var(--brand);
+  --kpi-title: var(--aw-ink-muted);
+}
+
+.dark .analytics-window .analytics-overview .text-primary {
+  color: var(--brand);
+}
+
+.dark .analytics-window .analytics-overview .analytics-overview-provenance {
+  color: var(--aw-ink-muted);
+}
+
+.dark .analytics-window .analytics-overview .analytics-overview-provenance svg {
+  color: var(--icon-accent);
+}
+
 .dark .analytics-window .analytics-navigation-link,
 .dark .analytics-window .analytics-navigation-link > svg {
   color: var(--analytics-sidebar-text);
