@@ -6,6 +6,7 @@ import { Area } from '@/components/charts/area';
 import { AreaChart } from '@/components/charts/area-chart';
 import { Bar } from '@/components/charts/bar';
 import { BarChart } from '@/components/charts/bar-chart';
+import type { BarOrientation } from '@/components/charts/bar-chart';
 import { BarXAxis } from '@/components/charts/bar-x-axis';
 import { Grid } from '@/components/charts/grid';
 import { PieCenter } from '@/components/charts/pie-center';
@@ -42,13 +43,13 @@ const EXPENSE_COLOR_BY_CODE: Record<string, (typeof EXPENSE_COLORS)[number]> = {
   '52': EXPENSE_COLORS[6],
 };
 const EXPENSE_SHORT_LABEL_BY_CODE: Record<string, string> = {
-  '30': 'Material de consumo',
-  '32': 'Distribuição gratuita',
-  '35': 'Consultoria',
-  '39': 'Serviços de terceiros',
+  '30': 'Material de Consumo',
+  '32': 'Distribuição Gratuita',
+  '35': 'Serviços Consultivos',
+  '39': 'Serviços Terceirizados',
   '40': 'Serviços de TI',
-  '51': 'Obras e instalações',
-  '52': 'Equipamentos',
+  '51': 'Obras e Instalações',
+  '52': 'Equipamentos Permanentes',
 };
 
 export function expenseColor(code: string, fallbackIndex = 0) {
@@ -111,16 +112,20 @@ export function BarsChart({
   percentage = false,
   fullWidth = true,
   colorKey,
+  orientation = 'vertical',
 }: {
   data: Record<string, unknown>[];
   series: Series[];
   percentage?: boolean;
   fullWidth?: boolean;
   colorKey?: string;
+  orientation?: BarOrientation;
 }) {
-  const margin = fullWidth
-    ? { top: 24, right: 28, bottom: 48, left: 72 }
-    : { top: 16, right: 16, bottom: 44, left: percentage ? 48 : 72 };
+  const margin = orientation === 'horizontal'
+    ? { top: 0, right: 24, bottom: 44, left: 180 }
+    : fullWidth
+      ? { top: 24, right: 28, bottom: 48, left: 72 }
+      : { top: 16, right: 16, bottom: 44, left: percentage ? 48 : 72 };
 
   return (
     <div className={fullWidth ? 'chart-box h-full w-full min-w-0' : 'chart-box'}>
@@ -129,11 +134,12 @@ export function BarsChart({
         xDataKey="name"
         className="h-full w-full"
         aspectRatio={fullWidth ? 'auto' : undefined}
+        orientation={orientation}
         margin={margin}
         animationDuration={450}
-        barGap={fullWidth ? 0.42 : 0.4}
+        barGap={orientation === 'horizontal' ? 0.18 : fullWidth ? 0.42 : 0.4}
       >
-        <Grid horizontal numTicksRows={4} />
+        <Grid horizontal={orientation !== 'horizontal'} vertical={orientation === 'horizontal'} numTicksRows={4} numTicksColumns={4} />
         {series.map((seriesItem) => (
           <Bar
             key={seriesItem.key}
@@ -143,7 +149,7 @@ export function BarsChart({
             colorKey={colorKey}
           />
         ))}
-        <BarXAxis />
+        <BarXAxis showAllLabels={orientation === 'horizontal'} />
         <YAxis
           formatValue={(value) =>
             percentage ? percent(value) : compactMoney(value)

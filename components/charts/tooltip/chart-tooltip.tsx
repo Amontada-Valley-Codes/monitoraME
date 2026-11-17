@@ -302,8 +302,8 @@ const ChartTooltipInner = memo(function ChartTooltipInner({
         </svg>
       )}
 
-      {/* Dots on bars/lines - show for vertical charts only */}
-      {showDots && visible && !isHorizontal && (
+      {/* Dots on bars/lines follow their computed value position in either orientation. */}
+      {showDots && visible && (
         <svg
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-visible"

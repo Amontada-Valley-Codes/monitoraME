@@ -25,6 +25,7 @@ import { getCommitmentViewState } from '../commitments/error-state';
 import { PageHeader } from '../components/page-header';
 import { TceMunicipalitySelect } from '../components/tce-municipality-select';
 import { fetchSuppliers } from '../suppliers/api';
+import { SUPPLIER_PAGE_SIZE } from '../suppliers/query';
 import { buildSupplierDetailHref, canOpenSupplierDetail, formatSupplierDocument } from '../suppliers/navigation';
 import { DEFAULT_SUPPLIER_FILTERS, nextSupplierSort, parseSupplierFilters, patchSupplierFilters, serializeSupplierFilters, SUPPLIER_EXERCISES, supplierExerciseFilters } from '../suppliers/query';
 import type { SupplierListFilters, SupplierListResponse, SupplierSortField } from '../suppliers/types';
@@ -121,11 +122,12 @@ export default function Suppliers() {
   const loading = requestState.key !== requestKey;
   const data = requestState.data;
   const error = loading ? null : requestState.error;
+  const totalPages = data ? Math.max(1, Math.ceil(data.pagination.total_items / SUPPLIER_PAGE_SIZE)) : 1;
   useEffect(() => {
-    if (!loading && data && filters.page > Math.max(1, data.pagination.total_pages)) {
+    if (!loading && data && filters.page > totalPages) {
       updateFilters({ page: 1 }, false);
     }
-  }, [data, filters.page, loading, updateFilters]);
+  }, [data, filters.page, loading, totalPages, updateFilters]);
 
   function changeSort(field: SupplierSortField) {
     updateFilters(nextSupplierSort(filters.sort_by, filters.sort_order, field));
@@ -141,21 +143,19 @@ export default function Suppliers() {
       label: `${value} · ${EXPENSE_ELEMENTS.find(([code]) => code === value)?.[1] ?? 'Elemento de despesa'}`,
     })),
   ];
-  const firstItem = data && data.pagination.total_items ? (data.pagination.page - 1) * data.pagination.page_size + 1 : 0;
-  const lastItem = data ? Math.min(data.pagination.page * data.pagination.page_size, data.pagination.total_items) : 0;
+  const firstItem = data && data.pagination.total_items ? (filters.page - 1) * SUPPLIER_PAGE_SIZE + 1 : 0;
+  const lastItem = data ? Math.min(filters.page * SUPPLIER_PAGE_SIZE, data.pagination.total_items) : 0;
+  const visibleItems = data?.items.slice(0, SUPPLIER_PAGE_SIZE) ?? [];
   const viewState = getCommitmentViewState(loading && !data, Boolean(error), data?.items.length ?? 0);
 
   return <>
     <PageHeader eyebrow="Ecossistema empresarial" title="Fornecedores" description="Consulte os fornecedores presentes nas compras públicas do exercício selecionado." />
-    <section className="panel no-print mb-6 bg-card p-4 sm:p-5" aria-label="Filtros de fornecedores">
-      <div className="grid gap-3 lg:grid-cols-[0.7fr_1.3fr_auto]">
+    <section className="panel no-print bg-card p-4 sm:p-5" aria-label="Filtros de fornecedores">
+      <div className="grid gap-3 xl:grid-cols-[minmax(9rem,0.7fr)_minmax(10rem,0.85fr)_auto_minmax(16rem,1.5fr)] xl:items-end">
         <div><Label className="filter-label">Exercício</Label><SelectField label="Selecionar exercício" value={filters.start_date.slice(0, 4)} onChange={(exercise) => updateFilters(supplierExerciseFilters(exercise))} options={SUPPLIER_EXERCISES.map((exercise) => ({ value: exercise, label: `Exercício ${exercise}` }))} className="h-11 bg-background" /></div>
         <div><Label className="filter-label">Município comprador</Label><TceMunicipalitySelect value={filters.municipality_tce_code} onValueChange={(municipality_tce_code) => updateFilters({ municipality_tce_code })} className="h-11 bg-background" /></div>
-        <div className="flex items-end"><Button type="button" variant="outline" className="w-full" onClick={() => { setDraft(filters); setFilterPanelOpen(true); }}><SlidersHorizontal className="analytics-section-icon" />Mais filtros{activeExtendedFilters > 0 && <Badge>{activeExtendedFilters}</Badge>}</Button></div>
-      </div>
-      <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-        <SupplierSearch key={filters.search ?? ''} currentValue={filters.search ?? ''} onSearch={(search) => updateFilters({ search: search || undefined })} />
-        <div className="flex items-center gap-2"><Label className="whitespace-nowrap text-sm text-muted-foreground">Itens por página</Label><SelectField label="Itens por página" value={String(filters.page_size)} onChange={(value) => updateFilters({ page_size: Number(value) as 20 | 50 | 100 })} options={[20, 50, 100].map((value) => ({ value: String(value), label: String(value) }))} className="w-20 bg-background" /></div>
+        <div className="flex items-end"><Button type="button" variant="outline" className="w-full whitespace-nowrap" onClick={() => { setDraft(filters); setFilterPanelOpen(true); }}><SlidersHorizontal className="analytics-section-icon" />Mais filtros{activeExtendedFilters > 0 && <Badge>{activeExtendedFilters}</Badge>}</Button></div>
+        <div className="min-w-0"><SupplierSearch key={filters.search ?? ''} currentValue={filters.search ?? ''} onSearch={(search) => updateFilters({ search: search || undefined })} /></div>
       </div>
       {activeFilterChips.length > 0 && <div className="mt-4 border-t pt-4" aria-label="Filtros ativos">
         <div className="flex items-center justify-between gap-3">
@@ -173,6 +173,7 @@ export default function Suppliers() {
         ><span className="truncate">{chip.label}</span><X className="analytics-section-icon size-3.5 shrink-0" aria-hidden /></Button>)}</div>
       </div>}
     </section>
+    <p className="mb-6 mt-2 text-xs text-muted-foreground">Até {SUPPLIER_PAGE_SIZE} fornecedores por página</p>
 
     <Sheet open={filterPanelOpen} onOpenChange={setFilterPanelOpen}><SheetContent className="overflow-y-auto"><SheetHeader><SheetTitle>Refinar fornecedores</SheetTitle><SheetDescription>Selecione uma ou mais opções em cada grupo.</SheetDescription></SheetHeader>
       <div className="space-y-7 p-6">
@@ -187,14 +188,14 @@ export default function Suppliers() {
       <EmptyState title="Nenhum fornecedor encontrado" description="Ajuste o período ou os filtros para consultar outros fornecedores." onReset={() => replaceFilters(DEFAULT_SUPPLIER_FILTERS)} /> :
       data && <section className="panel overflow-hidden" aria-label="Lista de fornecedores" aria-busy={loading}>
         {loading && <div className="border-b bg-muted/40 px-4 py-2 text-xs text-muted-foreground" role="status">Atualizando resultados…</div>}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-card px-5 py-4"><div><h2 className="font-semibold text-foreground">Fornecedores encontrados</h2><p className="mt-0.5 text-sm text-muted-foreground">{number(data.pagination.total_items)} fornecedores no recorte selecionado</p></div><p className="text-xs text-muted-foreground">Selecione uma linha para consultar o perfil</p></div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-card px-5 py-4"><div><h2 className="font-semibold text-foreground">Fornecedores encontrados</h2><p className="mt-0.5 text-sm text-muted-foreground">{number(data.pagination.total_items)} fornecedores no recorte selecionado</p></div><p className="text-xs text-muted-foreground">Até {SUPPLIER_PAGE_SIZE} fornecedores por página · selecione uma linha para consultar o perfil</p></div>
         <div className="hidden lg:block"><Table className="w-full table-fixed"><TableHeader className="bg-muted/55"><TableRow className="hover:bg-muted/55">
           <SortableHead column={SORT_COLUMNS[0]} filters={filters} onSort={changeSort} />
           <TableHead className="h-12 w-[23%] px-3 text-xs font-semibold tracking-wide text-muted-foreground">Atuação no recorte</TableHead>
           <SortableHead column={SORT_COLUMNS[1]} filters={filters} onSort={changeSort} />
           {SORT_COLUMNS.slice(4).map((column) => <SortableHead key={column.field} column={column} filters={filters} onSort={changeSort} />)}
           <TableHead className="w-12 px-3"><span className="sr-only">Abrir perfil</span></TableHead>
-        </TableRow></TableHeader><TableBody>{data.items.map((item) => {
+        </TableRow></TableHeader><TableBody>{visibleItems.map((item) => {
           const detailHref = buildSupplierDetailHref(item, queryString);
           const navigable = canOpenSupplierDetail(item.documento) && Boolean(detailHref);
           const openDetail = () => { if (detailHref) router.push(detailHref); };
@@ -206,8 +207,8 @@ export default function Suppliers() {
             <TableCell className="px-3 py-3 text-right">{navigable && <ChevronRight className="analytics-section-icon ml-auto size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />}</TableCell>
           </TableRow>;
         })}</TableBody></Table></div>
-        <div className="divide-y lg:hidden">{data.items.map((item) => <SupplierMobileCard key={`${item.tipo_documento}:${item.documento}`} item={item} queryString={queryString} />)}</div>
-        <nav className="flex flex-col items-center justify-between gap-3 border-t bg-muted/20 px-4 py-3 sm:flex-row sm:px-5" aria-label="Paginação de fornecedores"><p className="text-sm text-muted-foreground" aria-live="polite">Exibindo <span className="font-medium tabular-nums text-foreground">{number(firstItem)}–{number(lastItem)}</span> de {number(data.pagination.total_items)}</p><div className="flex items-center gap-2"><span className="mr-1 text-sm text-muted-foreground">Página {number(data.pagination.page)} de {number(Math.max(1, data.pagination.total_pages))}</span><Button variant="outline" size="icon" aria-label="Página anterior" disabled={!data.pagination.has_previous || loading} onClick={() => updateFilters({ page: filters.page - 1 }, false)}><ChevronLeft className="analytics-section-icon" /></Button><Button variant="outline" size="icon" aria-label="Próxima página" disabled={!data.pagination.has_next || loading} onClick={() => updateFilters({ page: filters.page + 1 }, false)}><ChevronRight className="analytics-section-icon" /></Button></div></nav>
+        <div className="divide-y lg:hidden">{visibleItems.map((item) => <SupplierMobileCard key={`${item.tipo_documento}:${item.documento}`} item={item} queryString={queryString} />)}</div>
+        <nav className="flex flex-col items-center justify-between gap-3 border-t bg-muted/20 px-4 py-3 sm:flex-row sm:px-5" aria-label="Paginação de fornecedores"><p className="text-sm text-muted-foreground" aria-live="polite">Exibindo <span className="font-medium tabular-nums text-foreground">{number(firstItem)}–{number(lastItem)}</span> de {number(data.pagination.total_items)}</p><div className="flex items-center gap-2"><span className="mr-1 text-sm text-muted-foreground">Página {number(filters.page)} de {number(totalPages)}</span><Button variant="outline" size="icon" aria-label="Página anterior" disabled={filters.page <= 1 || loading} onClick={() => updateFilters({ page: filters.page - 1 }, false)}><ChevronLeft className="analytics-section-icon" /></Button><Button variant="outline" size="icon" aria-label="Próxima página" disabled={filters.page >= totalPages || loading} onClick={() => updateFilters({ page: filters.page + 1 }, false)}><ChevronRight className="analytics-section-icon" /></Button></div></nav>
       </section>}
   </>;
 }

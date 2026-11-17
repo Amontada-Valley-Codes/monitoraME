@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import SavedOpportunitiesWorkspace from '@/features/opportunities/saved-opportunities-workspace';
+import { SavedOpportunitiesList } from '@/features/opportunities/components/saved-opportunities-list';
 import { OpportunityPage, OpportunityPageContent } from '@/features/opportunities/components/opportunity-ui';
 
 export const instant = false;
@@ -20,6 +21,9 @@ export default function SavedOpportunitiesPage(props: SavedOpportunitiesPageProp
 async function SavedOpportunitiesContent({ searchParams }: SavedOpportunitiesPageProps) {
   const params = await searchParams;
   const requestedView = Array.isArray(params.visualizacao) ? params.visualizacao[0] : params.visualizacao;
+  if (requestedView === 'list') {
+    return <OpportunityPage><OpportunityPageContent className="space-y-4 p-4 sm:p-6"><header><h1 className="text-2xl font-bold tracking-tight">Editais salvos</h1><p className="mt-1 text-sm text-muted-foreground">Sua carteira sincronizada com a conta da empresa.</p></header><SavedOpportunitiesList /></OpportunityPageContent></OpportunityPage>;
+  }
   const initialView = requestedView === 'agenda' || requestedView === 'kanban' ? requestedView : 'calendar';
 
   if (initialView === 'calendar') {
