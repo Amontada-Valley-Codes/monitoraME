@@ -109,6 +109,12 @@ const supportNavigation = [
 
 const savedOpportunityViews = [
   {
+    href: '/oportunidades/salvos?visualizacao=list',
+    view: 'list',
+    label: 'Lista',
+    icon: Bookmark,
+  },
+  {
     href: '/oportunidades/salvos?visualizacao=agenda',
     view: 'agenda',
     label: 'Agenda',
@@ -686,6 +692,15 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
           <CommandSeparator />
 
           <CommandGroup heading="Organização">
+            <CommandItem
+              keywords={['editais salvos', 'carteira']}
+              onSelect={() => goTo('/oportunidades/salvos?visualizacao=list')}
+            >
+              <Bookmark />
+              <span>Editais salvos</span>
+              <CommandShortcut>Salvos</CommandShortcut>
+            </CommandItem>
+
             <CommandItem
               keywords={['calendário', 'prazos', 'datas']}
               onSelect={() =>

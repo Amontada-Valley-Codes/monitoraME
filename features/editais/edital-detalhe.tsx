@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { OfficialLinkQr } from '@/features/opportunities/components/official-link-qr';
+import { SaveOpportunityButton } from '@/features/opportunities/components/save-opportunity-button';
 import { ListarEditaisError } from './api/listarEditais';
 import type { EditalResumo } from './types';
 
@@ -198,7 +199,10 @@ export function EditalDetalhe({ externalId }: { externalId: string[] }) {
             <span className="inline-flex items-center gap-2 pt-1 text-sm text-muted-foreground"><ClipboardList className="size-4 shrink-0 text-[var(--icon-accent)]" aria-hidden="true" />Identificador</span>
             <p className="min-w-0 break-all font-mono text-xs leading-relaxed text-foreground">{id}</p>
           </div>
-          {officialUrl && <div className="mt-4 w-full sm:mt-5 sm:w-auto sm:min-w-72"><OfficialLinkQr url={officialUrl} title={edital.objeto || 'Edital público'} /></div>}
+          <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-5">
+            {officialUrl && <div className="w-full sm:w-auto sm:min-w-72"><OfficialLinkQr url={officialUrl} title={edital.objeto || 'Edital público'} /></div>}
+            <SaveOpportunityButton procurementId={id} />
+          </div>
         </header>
 
         <section aria-labelledby="edital-data-heading" className="border-b py-5 sm:py-6">

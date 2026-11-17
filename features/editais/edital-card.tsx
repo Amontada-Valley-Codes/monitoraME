@@ -3,6 +3,7 @@ import { ArrowRight, CalendarDays, FileCheck2, MapPin, Paperclip } from 'lucide-
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { SaveOpportunityButton } from '@/features/opportunities/components/save-opportunity-button';
 import type { EditalResumo } from './types';
 
 function formatDate(value: string | null) {
@@ -65,9 +66,12 @@ export function EditalCard({ edital }: { edital: EditalResumo }) {
           <span className="inline-flex items-center gap-1.5"><Paperclip aria-hidden="true" className="size-4 text-[var(--icon-accent)]" />{edital.anexos_disponiveis ? 'Anexos disponíveis' : 'Sem anexos disponíveis'}</span>
           <span className="inline-flex items-center gap-1.5"><CalendarDays aria-hidden="true" className="size-4 text-[var(--icon-accent)]" />{edital.source || 'PNCP'}</span>
         </div>
-        <Button asChild size="sm" className="h-9 px-4">
-          <Link href={detalhesHref}>Ver detalhes <ArrowRight aria-hidden="true" className="text-primary-foreground" /></Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <SaveOpportunityButton procurementId={edital.id} />
+          <Button asChild size="sm" className="h-9 px-4">
+            <Link href={detalhesHref}>Ver detalhes <ArrowRight aria-hidden="true" className="text-primary-foreground" /></Link>
+          </Button>
+        </div>
       </footer>
     </article>
   </Card>;
