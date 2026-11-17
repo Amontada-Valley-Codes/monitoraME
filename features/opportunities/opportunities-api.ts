@@ -89,9 +89,20 @@ export function getRecommendations(page: number, perPage = 20) {
 }
 
 export function saveMatch(procurementId: string) {
-  return apiRequest<{ created: boolean; opportunity: unknown }>(
-    `/api/opportunities/opportunities/${encodeURIComponent(procurementId)}/save`,
+  const yearMatch = procurementId.match(/^(.+)\/(\d{4})$/);
+  const path = yearMatch
+    ? `/api/opportunities/pncp/${encodeURIComponent(yearMatch[1])}/${yearMatch[2]}/save`
+    : `/api/opportunities/pncp/${encodeURIComponent(procurementId)}/save`;
+  return apiRequest<{ created: boolean; restored?: boolean; opportunity: unknown }>(
+    path,
     { method: 'POST' },
+  );
+}
+
+export function removeMatch(procurementId: string) {
+  return apiRequest<void>(
+    `/api/opportunities/opportunities/${encodeURIComponent(procurementId)}/save`,
+    { method: 'DELETE' },
   );
 }
 
@@ -99,6 +110,17 @@ export function getSavedOpportunities(query: { status?: 'ACTIVE' | 'ARCHIVED'; c
   return apiRequest<unknown>('/api/opportunities/opportunities/saved', {
     query: { status: query.status ?? 'ACTIVE', limit: query.limit ?? 50, ...(query.cursor ? { cursor: query.cursor } : {}) },
   }).then((value) => savedListSchema.parse(value));
+}
+
+export async function getAllActiveSavedOpportunityIds() {
+  const ids = new Set<string>();
+  let cursor: string | undefined;
+  do {
+    const page = await getSavedOpportunities({ status: 'ACTIVE', limit: 100, cursor });
+    page.items.forEach((item) => ids.add(item.procurementId));
+    cursor = page.nextCursor ?? undefined;
+  } while (cursor);
+  return [...ids];
 }
 
 export function toOpportunity(match: OpportunityMatchDto) {

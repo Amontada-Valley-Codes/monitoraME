@@ -19,3 +19,8 @@ export async function POST(request: NextRequest, { params }: Context) {
   const path = await routePath({ params });
   return opportunitiesRequest(request, path, 'POST');
 }
+
+export async function DELETE(request: NextRequest, { params }: Context) {
+  const path = await routePath({ params });
+  return opportunitiesRequest(request, path, 'DELETE');
+}

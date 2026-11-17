@@ -12,16 +12,25 @@ function errorResponse(status: number, message: string, requestId: string) {
 }
 
 function backendPath(parts: string[]) {
+  if (parts[0] === 'pncp' && parts.at(-1) === 'save' && (parts.length === 3 || parts.length === 4)) {
+    const externalId = parts[1];
+    const year = parts.length === 4 ? parts[2] : undefined;
+    if (!externalId || (year !== undefined && !/^\d{4}$/.test(year))) return null;
+    return `/companies/me/opportunities/pncp/${encodeURIComponent(externalId)}${year ? `/${year}` : ''}/save`;
+  }
   if (parts[0] === 'opportunities' && parts[1] === 'saved' && parts.length === 2) return '/companies/me/opportunities/saved';
   if (parts[0] === 'matching-profile' && parts[1] === 'submit' && parts.length === 2) return '/companies/me/matching-profile/submit';
   if (parts[0] === 'matching-recommendations' && parts.length === 1) return '/companies/me/matching-recommendations';
   if (parts[0] === 'matches' && parts.length === 1) return '/companies/me/matches';
   if (parts[0] === 'matches' && parts.length === 2) return `/companies/me/matches/${encodeURIComponent(parts[1])}`;
-  if (parts[0] === 'opportunities' && parts[1] && parts[2] === 'save' && parts.length === 3) return `/companies/me/opportunities/${encodeURIComponent(parts[1])}/save`;
+  if (parts[0] === 'opportunities' && parts.length >= 3 && parts.at(-1) === 'save') {
+    const procurementId = parts.slice(1, -1).join('/');
+    if (procurementId) return `/companies/me/opportunities/${encodeURIComponent(procurementId)}/save`;
+  }
   return null;
 }
 
-export async function opportunitiesRequest(request: NextRequest, parts: string[], method: 'GET' | 'POST') {
+export async function opportunitiesRequest(request: NextRequest, parts: string[], method: 'GET' | 'POST' | 'DELETE') {
   const path = backendPath(parts);
   const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
   if (!path) return errorResponse(404, 'Rota de oportunidades não encontrada.', requestId);

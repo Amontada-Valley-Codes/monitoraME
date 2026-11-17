@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { OfficialLinkQr } from '@/features/opportunities/components/official-link-qr';
+import { SaveOpportunityButton } from '@/features/opportunities/components/save-opportunity-button';
 import { ListarEditaisError } from './api/listarEditais';
 import type { EditalResumo } from './types';
 
@@ -188,6 +189,7 @@ export function EditalDetalhe({ externalId }: { externalId: string[] }) {
               {officialUrl
                 ? <OfficialLinkQr url={officialUrl} title={edital.objeto || 'Edital público'} visible />
                 : <p className="rounded-lg border border-dashed border-border p-3 text-center text-xs leading-relaxed text-muted-foreground">QR indisponível: a fonte não retornou um link oficial válido.</p>}
+              <SaveOpportunityButton procurementId={id} compact className="mt-3" />
             </aside>
           </div>
         </header>
