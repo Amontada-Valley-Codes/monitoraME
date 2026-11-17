@@ -34,7 +34,15 @@ async function SavedOpportunitiesContent({ searchParams }: SavedOpportunitiesPag
     );
   }
 
-  return <OpportunityPage><OpportunityPageContent className={initialView === 'agenda' || initialView === 'kanban' ? 'p-0 sm:p-6' : 'p-4 sm:p-6'}><SavedOpportunitiesWorkspace initialView={initialView} /></OpportunityPageContent></OpportunityPage>;
+  if (initialView === 'kanban') {
+    return (
+      <OpportunityPage className="h-full min-h-0 overflow-hidden bg-background text-foreground">
+        <SavedOpportunitiesWorkspace initialView="kanban" />
+      </OpportunityPage>
+    );
+  }
+
+  return <OpportunityPage><OpportunityPageContent className="p-0 sm:p-6"><SavedOpportunitiesWorkspace initialView={initialView} /></OpportunityPageContent></OpportunityPage>;
 }
 
 function SavedOpportunitiesLoading() {
