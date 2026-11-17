@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { visibleBoardCards } from './board-view';
 import type { BoardCard, BoardColumn } from './saved-opportunities-board';
 
-const card = (id: string, stageId: string): BoardCard => ({ savedOpportunityId: id, noticeId: `${id}/2026`, title: id, officialStatus: null, stageId, deadline: null, overdue: false, lastActivityAt: '2026-11-17T12:00:00.000Z' });
+const card = (id: string, stageId: string): BoardCard => ({ savedOpportunityId: id, noticeId: `${id}/2026`, title: id, officialStatus: null, stageId, deadline: null, overdue: false, blocked: false, blockReason: null, lastActivityAt: '2026-11-17T12:00:00.000Z' });
 const columns: BoardColumn[] = [
   { stage: { id: 'nova', name: 'Novas', order: 0, category: 'OPEN', isActive: true }, cards: [card('um', 'nova')], nextCursor: 'cursor' },
   { stage: { id: 'preparo', name: 'Preparando', order: 1, category: 'OPEN', isActive: true }, cards: [card('dois', 'preparo')], nextCursor: null },

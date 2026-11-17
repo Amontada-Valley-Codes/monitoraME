@@ -38,18 +38,18 @@ function listQueryString(query: OpportunityListQueryDto) {
 function displayListValue(column: OpportunityListColumn, item: OpportunityListItemDto) {
   switch (column) {
     case 'name': return item.name;
-    case 'assignee': return item.assignee?.name ?? 'Sem responsÃ¡vel';
+    case 'assignee': return item.assignee?.name ?? 'Sem responsável';
     case 'stage': return item.stage.name;
-    case 'organizationName': return item.organizationName ?? 'NÃ£o informado';
-    case 'municipality': return item.municipality ?? 'NÃ£o informado';
+    case 'organizationName': return item.organizationName ?? 'Não informado';
+    case 'municipality': return item.municipality ?? 'Não informado';
     case 'publishedAt': return dateLabel(item.publishedAt);
     case 'deadline': return dateLabel(item.deadline);
     case 'internalDeadline': return dateLabel(item.internalDeadline);
-    case 'priority': return item.priority ?? 'NÃ£o definida';
-    case 'officialStatus': return item.officialStatus ?? 'NÃ£o informada';
-    case 'compatibility': return item.compatibility ?? 'NÃ£o informada';
-    case 'instruction': return item.instruction ?? 'â€”';
-    case 'attention': return [item.attention.overdue && 'Prazo vencido', item.attention.unassigned && 'Sem responsÃ¡vel', item.attention.blocked && 'Bloqueada', item.attention.stalled && 'Parada'].filter(Boolean).join(' Â· ') || 'Sem alertas';
+    case 'priority': return item.priority ?? 'Não definida';
+    case 'officialStatus': return item.officialStatus ?? 'Não informada';
+    case 'compatibility': return item.compatibility ?? 'Não informada';
+    case 'instruction': return item.instruction ?? '—';
+    case 'attention': return [item.attention.overdue && 'Prazo vencido', item.attention.unassigned && 'Sem responsável', item.attention.blocked && 'Bloqueada', item.attention.stalled && 'Parada'].filter(Boolean).join(' · ') || 'Sem alertas';
   }
 }
 

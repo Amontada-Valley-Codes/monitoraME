@@ -19,7 +19,7 @@ describe('confirmação de movimentação', () => {
   });
 
   it('usa a última confirmação depois de duas movimentações, mesmo se a segunda falhar', () => {
-    const card: BoardCard = { savedOpportunityId: id, noticeId: 'pncp/2026', title: 'Edital', officialStatus: null, stageId: 'novas', deadline: null, overdue: false, lastActivityAt: '2026-11-17T12:00:00.000Z' };
+    const card: BoardCard = { savedOpportunityId: id, noticeId: 'pncp/2026', title: 'Edital', officialStatus: null, stageId: 'novas', deadline: null, overdue: false, blocked: false, blockReason: null, lastActivityAt: '2026-11-17T12:00:00.000Z' };
     const columns: BoardColumn[] = [
       { stage: { id: 'novas', name: 'Novas', order: 0, category: 'OPEN', isActive: true }, cards: [card], nextCursor: null },
       { stage: { id: destination, name: 'Preparando', order: 1, category: 'OPEN', isActive: true }, cards: [], nextCursor: null },

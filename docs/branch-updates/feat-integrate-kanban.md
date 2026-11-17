@@ -89,3 +89,21 @@
 **Validações executadas:** ESLint direcionado e checagem TypeScript.
 
 **Limitações:** Não houve verificação interativa em navegador autenticado nesta execução.
+
+## 17/11/2026 — Bloqueio e arquivamento no menu do Kanban
+
+**Contexto:** O quadro e a movimentação já usavam o Backend. A rota local de bloqueio ainda usava fixture e o arquivamento não estava disponível no cartão.
+
+**Problema:** Faltavam as ações de bloquear, desbloquear e arquivar no fluxo do Kanban.
+
+**Solução:** O menu de contexto e o botão de opções apresentam movimentação, bloqueio/desbloqueio e arquivamento conforme as permissões. Bloquear solicita motivo de 1 a 500 caracteres; arquivar solicita confirmação. As duas ações atualizam o cartão imediatamente e revertem em erro. O bloqueio usa o PATCH real e o arquivamento usa o DELETE autenticado existente.
+
+**Decisões técnicas:** `noticeId` do cartão corresponde ao `procurementId` no serviço do Backend. O proxy codifica a barra com `%2F`; o teste local verifica a URL enviada por Axios, mas não comprova o comportamento de um gateway de produção. O bloqueio recebe `savedOpportunityId`, `blocked`, `reason` e `updatedAt`; o arquivamento retorna 204. Sem `companyId` no cliente. Nenhuma rota fora do escopo foi integrada.
+
+**Arquivos afetados:** `features/opportunities/saved-opportunities-board.tsx`, `features/opportunities/board-view.ts`, `features/opportunities/board-move.test.ts`, `features/opportunities/board-view.test.ts`, `features/opportunities/board-proxy.server.test.ts`, `features/opportunities/opportunities-routes.server.ts` e `app/api/opportunities/saved/[savedOpportunityId]/block/route.ts`.
+
+**Comportamento esperado e demonstração:** Na rota `/oportunidades/salvos?visualizacao=kanban`, abra o menu do cartão. Com permissão de bloqueio, informe um motivo ou desbloqueie; com permissão de arquivamento, confirme a retirada do quadro. O botão de opções abre o mesmo menu do clique direito.
+
+**Validações executadas:** `npx.cmd tsc --noEmit`, ESLint direcionado e `npm.cmd run build` passaram. `npm.cmd test -- features/opportunities/board-proxy.server.test.ts features/opportunities/board-move.test.ts features/opportunities/board-view.test.ts` passou com 17 testes. Os testes verificam corpos de bloqueio e desbloqueio, validação do motivo, e a URL `%2F` enviada pelo proxy no arquivamento.
+
+**Limitações:** Não houve validação com sessão e gateway reais. A posição após falha de arquivamento depende da ordem da resposta já carregada no quadro; arquivamento remoto com `%2F` permanece pendente de validação em ambiente integrado.

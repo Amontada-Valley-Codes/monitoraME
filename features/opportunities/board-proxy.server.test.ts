@@ -4,6 +4,8 @@ import { NextRequest } from 'next/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { GET } from '../../app/api/opportunities/board/route';
 import { PATCH } from '../../app/api/opportunities/saved/[savedOpportunityId]/stage/route';
+import { PATCH as BLOCK } from '../../app/api/opportunities/saved/[savedOpportunityId]/block/route';
+import { opportunitiesRequest } from './opportunities-routes.server';
 import { getBackendApiUrl } from '../../lib/http/service-urls.server';
 
 const mock = new MockAdapter(axios);
@@ -61,5 +63,28 @@ describe('proxy autenticado do Kanban', () => {
     const conflict = await PATCH(request(), context);
     expect(conflict.status).toBe(409);
     expect(await conflict.json()).toMatchObject({ code: 'OPPORTUNITY_VERSION_CONFLICT' });
+  });
+
+  it('envia bloqueio com motivo e desbloqueio sem motivo', async () => {
+    const path = `${backend}/companies/me/opportunities/saved/salvo-1/block`;
+    mock.onPatch(path).reply(200, { savedOpportunityId: 'salvo-1', blocked: true, updatedAt: '2026-11-17T15:00:00.000Z' });
+    const request = (body: unknown) => new NextRequest('http://localhost/api/opportunities/saved/salvo-1/block', { method: 'PATCH', headers: { cookie, 'content-type': 'application/json', 'idempotency-key': 'bloqueio-1' }, body: JSON.stringify(body) });
+    const context = { params: Promise.resolve({ savedOpportunityId: 'salvo-1' }) };
+    expect((await BLOCK(request({ blocked: true, reason: 'Aguardando órgão' }), context)).status).toBe(200);
+    expect(JSON.parse(mock.history.patch[0].data)).toEqual({ blocked: true, reason: 'Aguardando órgão' });
+    mock.onPatch(path).reply(200, { savedOpportunityId: 'salvo-1', blocked: false, updatedAt: '2026-11-17T15:00:00.000Z' });
+    expect((await BLOCK(request({ blocked: false }), context)).status).toBe(200);
+    expect(JSON.parse(mock.history.patch[1].data)).toEqual({ blocked: false });
+    expect((await BLOCK(request({ blocked: true, reason: ' ' }), context)).status).toBe(400);
+  });
+
+  it('preserva o identificador PNCP com barra codificada ao arquivar', async () => {
+    const procurementId = '80881915000192-1-000105/2026';
+    const url = `${backend}/companies/me/opportunities/80881915000192-1-000105%2F2026/save`;
+    mock.onDelete(url).reply(204);
+    const request = new NextRequest(`http://localhost/api/opportunities/opportunities/${encodeURIComponent(procurementId)}/save`, { method: 'DELETE', headers: { cookie } });
+    const response = await opportunitiesRequest(request, ['opportunities', procurementId, 'save'], 'DELETE');
+    expect(response.status).toBe(204);
+    expect(mock.history.delete[0].url).toBe(url);
   });
 });
