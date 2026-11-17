@@ -909,6 +909,35 @@
   color: var(--aw-accent);
 }
 
+.dark .analytics-window.analytics-shell-scale {
+  --analytics-sidebar-bg: color-mix(in srgb, var(--card) 88%, white 12%);
+  --analytics-sidebar-surface: color-mix(in srgb, var(--card) 82%, white 18%);
+  --analytics-sidebar-hover: color-mix(in srgb, var(--analytics-sidebar-bg) 82%, white 18%);
+  --analytics-sidebar-text: color-mix(in srgb, var(--muted-foreground) 82%, var(--foreground) 18%);
+  --analytics-sidebar-muted: color-mix(in srgb, var(--brand) 55%, var(--muted-foreground) 45%);
+  --analytics-sidebar-active-text: color-mix(in srgb, var(--brand) 68%, var(--muted-foreground) 32%);
+  --aw-ink-muted: color-mix(in srgb, var(--muted-foreground) 60%, var(--foreground) 40%);
+  --icon-accent: color-mix(in srgb, var(--brand) 72%, var(--foreground) 28%);
+}
+
+.dark .analytics-window .analytics-page-content .text-muted-foreground {
+  color: color-mix(in srgb, var(--muted-foreground) 60%, var(--foreground) 40%);
+}
+
+.dark .analytics-window .analytics-navigation-link,
+.dark .analytics-window .analytics-navigation-link > svg {
+  color: var(--analytics-sidebar-text);
+}
+
+.dark .analytics-window .analytics-navigation-link > svg {
+  color: var(--analytics-sidebar-muted);
+}
+
+.dark .analytics-window .analytics-navigation-link[data-active="true"],
+.dark .analytics-window .analytics-navigation-link[data-active="true"] > svg {
+  color: var(--analytics-sidebar-active-text);
+}
+
 .analytics-window .analytics-navigation-brand {
   min-height: 2.5rem;
   border-radius: .625rem;
