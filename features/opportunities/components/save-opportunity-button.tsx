@@ -79,7 +79,7 @@ export function SaveOpportunityButton({ procurementId, opportunity, compact = fa
       } else {
         const result = await saveMatch(id);
         await refreshPortfolio();
-        toast.success(result.created ? 'Edital salvo na carteira.' : 'Este edital já está na carteira.');
+        toast.success(result.created || result.restored ? 'Edital salvo na carteira.' : 'Este edital já está na carteira.');
         onSavedChange?.(true);
       }
     } catch (error) {

@@ -168,40 +168,29 @@ export function EditalDetalhe({ externalId }: { externalId: string[] }) {
       {query.isError && <div className="p-4 sm:p-6 lg:p-8"><Alert variant="destructive"><AlertCircle /><AlertTitle>Detalhes indisponíveis</AlertTitle><AlertDescription className="space-y-3">{query.error.message}{query.error instanceof ListarEditaisError && query.error.requestId && <p className="text-xs">Identificador da solicitação: {query.error.requestId}</p>}{query.error instanceof ListarEditaisError && query.error.status !== 404 && <Button variant="outline" size="sm" onClick={() => void query.refetch()}>Tentar novamente</Button>}</AlertDescription></Alert></div>}
       {edital && <div className="px-4 pb-5 sm:px-6 sm:pb-6 lg:px-8">
         <header className="border-b py-4 sm:py-6">
-          <h1 className="max-w-4xl break-words text-md font-semibold leading-tight tracking-tight text-foreground sm:text-2xl">{edital.objeto || 'Objeto não informado'}</h1>
-          <div className="mt-4 grid grid-cols-[minmax(6.5rem,7.5rem)_minmax(0,1fr)] items-start gap-y-3 sm:mt-5 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-6">
-            <span className="inline-flex items-center gap-2 pt-1 text-sm text-muted-foreground">
-              <CircleDotDashed
-                className="size-4 shrink-0 text-[var(--icon-accent)]"
-                aria-hidden="true"
-              />
-              Situação
-            </span>
-            <div className="flex flex-nowrap items-center gap-1">
-              {edital.derived_status && (
-                <Badge variant="default" className="whitespace-nowrap px-2 py-0.5 text-[10px] sm:text-xs">
-                  {edital.derived_status}
-                </Badge>
-              )}
-              {edital.official_status && edital.official_status !== edital.derived_status && (
-                <Badge variant="outline" className="whitespace-nowrap border-primary/35 bg-primary/10 px-2 py-0.5 text-[10px] text-primary sm:text-xs hidden sm:inline-flex">
-                  {edital.official_status}
-                </Badge>
-              )}
-              {!edital.derived_status && !edital.official_status && (
-                <span className="text-xs text-muted-foreground">
-                  {edital.situacao || 'Não informada'}
-                </span>
-              )}
-            </div>
-            <span className="inline-flex items-center gap-2 pt-1 text-sm text-muted-foreground"><Tag className="size-4 shrink-0 text-[var(--icon-accent)]" aria-hidden="true" />Modalidade</span>
-            <div className="min-w-0 text-sm font-medium leading-relaxed text-foreground">{edital.modalidade || 'Não informada'}</div>
-            <span className="inline-flex items-center gap-2 pt-1 text-sm text-muted-foreground"><ClipboardList className="size-4 shrink-0 text-[var(--icon-accent)]" aria-hidden="true" />Identificador</span>
-            <p className="min-w-0 break-all font-mono text-xs leading-relaxed text-foreground">{id}</p>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-5">
-            {officialUrl && <div className="w-full sm:w-auto sm:min-w-72"><OfficialLinkQr url={officialUrl} title={edital.objeto || 'Edital público'} /></div>}
-            <SaveOpportunityButton procurementId={id} />
+          <h1 className="break-words text-md font-semibold leading-tight tracking-tight text-foreground sm:text-2xl">{edital.objeto || 'Objeto não informado'}</h1>
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-5">
+            <dl className="grid min-w-0 flex-1 grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
+              <dt className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+                <CircleDotDashed className="size-4 shrink-0 text-[var(--icon-accent)]" aria-hidden="true" />
+                Situação
+              </dt>
+              <dd className="flex min-w-0 flex-wrap items-center gap-1">
+                {edital.derived_status && <Badge variant="default" className="whitespace-nowrap px-2 py-0.5 text-[10px] sm:text-xs">{edital.derived_status}</Badge>}
+                {edital.official_status && edital.official_status !== edital.derived_status && <Badge variant="outline" className="whitespace-nowrap border-primary/35 bg-primary/10 px-2 py-0.5 text-[10px] text-primary sm:text-xs">{edital.official_status}</Badge>}
+                {!edital.derived_status && !edital.official_status && <span className="text-xs text-muted-foreground">{edital.situacao || 'Não informada'}</span>}
+              </dd>
+              <dt className="inline-flex items-center gap-2 text-sm text-muted-foreground"><Tag className="size-4 shrink-0 text-[var(--icon-accent)]" aria-hidden="true" />Modalidade</dt>
+              <dd className="min-w-0 break-words text-sm font-medium leading-relaxed text-foreground">{edital.modalidade || 'Não informada'}</dd>
+              <dt className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ClipboardList className="size-4 shrink-0 text-[var(--icon-accent)]" aria-hidden="true" />Identificador</dt>
+              <dd className="min-w-0 break-all font-mono text-xs leading-relaxed text-foreground">{id}</dd>
+            </dl>
+            <aside className="w-full shrink-0 sm:w-48" aria-label="Acesso ao edital pelo celular">
+              {officialUrl
+                ? <OfficialLinkQr url={officialUrl} title={edital.objeto || 'Edital público'} visible />
+                : <p className="rounded-lg border border-dashed border-border p-3 text-center text-xs leading-relaxed text-muted-foreground">QR indisponível: a fonte não retornou um link oficial válido.</p>}
+              <SaveOpportunityButton procurementId={id} compact className="mt-3" />
+            </aside>
           </div>
         </header>
 
@@ -242,7 +231,6 @@ export function EditalDetalhe({ externalId }: { externalId: string[] }) {
               {!edital.itens_disponiveis ? <UnavailableSection message="A fonte oficial não disponibilizou itens para este edital." /> : itemsQuery.isPending ? <TableLoading label="Carregando itens do edital" /> : itemsQuery.isError ? <SectionError error={itemsQuery.error} onRetry={() => void itemsQuery.refetch()} /> : itemsQuery.data?.itens.length ? <>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>{items.length} {items.length === 1 ? 'item publicado' : 'itens publicados'} no PNCP · até {PAGE_SIZE} por página</span>{itemsQuery.data.cobertura?.lotes_identificados ? <span>{itemsQuery.data.cobertura.lotes_identificados} lotes identificados</span> : null}</div>
                 <Table className="min-w-[820px]">
-                  <TableCaption>Itens e valores conforme publicação sincronizada do PNCP.</TableCaption>
                   <TableHeader><TableRow><TableHead className="w-20">Item</TableHead><TableHead>Descrição</TableHead><TableHead className="w-32 text-right">Quantidade</TableHead><TableHead className="w-36 text-right">Valor unitário</TableHead><TableHead className="w-36 text-right">Valor total</TableHead><TableHead className="w-16 text-center">Detalhar</TableHead></TableRow></TableHeader>
                   <TableBody>{visibleItems.map((item) => <TableRow key={`${item.numero_item}-${item.numero_lote ?? 'sem-lote'}-${item.revisao ?? 0}`}>
                     <TableCell className="font-medium">{item.numero_item}{item.numero_lote !== null && <span className="mt-1 block text-xs font-normal text-muted-foreground">Lote {item.numero_lote}</span>}</TableCell>

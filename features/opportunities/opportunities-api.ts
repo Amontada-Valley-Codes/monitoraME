@@ -93,7 +93,7 @@ export function saveMatch(procurementId: string) {
   const path = yearMatch
     ? `/api/opportunities/pncp/${encodeURIComponent(yearMatch[1])}/${yearMatch[2]}/save`
     : `/api/opportunities/pncp/${encodeURIComponent(procurementId)}/save`;
-  return apiRequest<{ created: boolean; opportunity: unknown }>(
+  return apiRequest<{ created: boolean; restored?: boolean; opportunity: unknown }>(
     path,
     { method: 'POST' },
   );
