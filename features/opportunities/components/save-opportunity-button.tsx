@@ -1,17 +1,26 @@
 'use client';
 
-import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Opportunity } from '../types';
-import { Bookmark, Loader2 } from 'lucide-react';
+import { Bookmark, BookmarkCheck, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ApiClientError } from '@/lib/http/api-client';
-import { saveMatch } from '../opportunities-api';
+import { getAllActiveSavedOpportunityIds, removeMatch, saveMatch } from '../opportunities-api';
 import { hasOpportunityPermission } from '../access-policy';
 import { useOpportunityAccess } from '../use-opportunity-access';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/shared/auth/session-context';
+
+const SAVED_IDS_KEY = ['opportunities', 'saved', 'active-ids'] as const;
+const INVALIDATED_KEYS = [
+  ['opportunities', 'saved'],
+  ['opportunities', 'board'],
+  ['opportunities', 'list'],
+  ['opportunities', 'calendar'],
+  ['opportunities', 'history'],
+] as const;
 
 export function SaveOpportunityButton({ procurementId, opportunity, compact = false, className, onSavedChange }: {
   procurementId?: string;
@@ -24,29 +33,82 @@ export function SaveOpportunityButton({ procurementId, opportunity, compact = fa
   const queryClient = useQueryClient();
   const { status } = useSession();
   const { access, isLoading } = useOpportunityAccess(status === 'authenticated');
+  const canRead = hasOpportunityPermission(access, 'OPPORTUNITIES_READ');
   const canSave = hasOpportunityPermission(access, 'OPPORTUNITIES_SAVE');
+  const canArchive = hasOpportunityPermission(access, 'OPPORTUNITIES_ARCHIVE');
   const id = procurementId ?? opportunity?.id;
+  const savedQuery = useQuery({
+    queryKey: SAVED_IDS_KEY,
+    queryFn: getAllActiveSavedOpportunityIds,
+    enabled: status === 'authenticated' && canRead,
+    retry: false,
+    staleTime: 0,
+  });
+  const saved = Boolean(id && savedQuery.data?.includes(id));
 
-  const handleSave = async () => {
+  useEffect(() => {
+    if (savedQuery.isError) {
+      toast.error('Não foi possível carregar o estado da carteira. Tente novamente.', { id: 'saved-opportunity-load-error' });
+    }
+  }, [savedQuery.isError]);
+
+  const refreshPortfolio = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: SAVED_IDS_KEY }),
+      ...INVALIDATED_KEYS.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    ]);
+  };
+
+  const handleToggle = async () => {
+    if (status !== 'authenticated') {
+      toast.error('Entre na sua conta para salvar editais na carteira.');
+      return;
+    }
+    if (savedQuery.isError) {
+      await savedQuery.refetch();
+      return;
+    }
+    if (!id) return;
     setSaving(true);
     try {
-      if (!id) throw new Error('Oportunidade sem identificador.');
-      const result = await saveMatch(id);
-      await queryClient.invalidateQueries({ queryKey: ['opportunities', 'saved'] });
-      toast.success(result.created ? 'Oportunidade salva na carteira.' : 'Esta oportunidade já está na carteira.');
-      onSavedChange?.(true);
+      if (saved) {
+        await removeMatch(id);
+        await refreshPortfolio();
+        toast.success('Edital removido da carteira.');
+        onSavedChange?.(false);
+      } else {
+        const result = await saveMatch(id);
+        await refreshPortfolio();
+        toast.success(result.created || result.restored ? 'Edital salvo na carteira.' : 'Este edital já está na carteira.');
+        onSavedChange?.(true);
+      }
     } catch (error) {
-      if (error instanceof ApiClientError && error.status === 402) toast.error('A assinatura da empresa não inclui salvamento na carteira.');
-      else if (error instanceof ApiClientError && error.status === 403) toast.error('Seu perfil não tem permissão para salvar oportunidades.');
-      else if (error instanceof ApiClientError && error.status === 409) toast.error('O estado da oportunidade mudou. Atualize a tela e tente novamente.');
-      else toast.error('Não foi possível salvar a oportunidade. Tente novamente.');
+      if (error instanceof ApiClientError && error.status === 401) toast.error('Sua sessão expirou. Entre novamente.');
+      else if (error instanceof ApiClientError && error.status === 402) toast.error('A assinatura da empresa não inclui a carteira de oportunidades.');
+      else if (error instanceof ApiClientError && error.status === 403) toast.error(saved ? 'Seu perfil não tem permissão para remover editais.' : 'Seu perfil não tem permissão para salvar editais.');
+      else if (error instanceof ApiClientError && error.status === 404 && saved) toast.error('O edital não foi encontrado na carteira. Atualize a página.');
+      else if (error instanceof ApiClientError && error.status === 404) toast.error('O backend conectado não encontrou a rota ou o edital PNCP para salvar.');
+      else toast.error(saved ? 'Não foi possível remover o edital. Tente novamente.' : 'Não foi possível salvar o edital. Tente novamente.');
     } finally {
       setSaving(false);
     }
   };
 
-  return <Button type="button" variant={compact ? 'ghost' : 'outline'} size={compact ? 'icon-sm' : 'sm'} className={cn(compact && 'size-11', className)} aria-label={compact ? 'Salvar oportunidade na carteira' : undefined} onClick={() => void handleSave()} disabled={isLoading || !canSave || saving || !id} title={!canSave ? 'Seu perfil não pode salvar oportunidades.' : undefined}>
-    {saving ? <Loader2 className="animate-spin" /> : <Bookmark />}
-    {!compact && 'Salvar na carteira'}
+  const label = savedQuery.isError ? 'Tentar carregar carteira' : saved ? 'Edital salvo' : 'Salvar edital';
+  const permissionDenied = status === 'authenticated' && !isLoading && !(saved ? canArchive : canSave);
+  const disabled = status === 'loading' || isLoading || savedQuery.isLoading || saving || !id || permissionDenied;
+  return <Button
+    type="button"
+    variant={saved ? 'secondary' : compact ? 'ghost' : 'outline'}
+    size={compact ? 'icon-sm' : 'sm'}
+    className={cn(compact && 'size-11', className)}
+    aria-label={label}
+    aria-pressed={saved}
+    onClick={() => void handleToggle()}
+    disabled={disabled}
+    title={permissionDenied ? 'Seu perfil não tem permissão para esta ação.' : label}
+  >
+    {saving || savedQuery.isLoading ? <Loader2 className="animate-spin" /> : saved ? <BookmarkCheck /> : <Bookmark />}
+    {!compact && label}
   </Button>;
 }

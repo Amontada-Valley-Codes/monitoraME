@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays, FileCheck2, MapPin, Paperclip } from 'lucide-
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { SaveOpportunityButton } from '@/features/opportunities/components/save-opportunity-button';
 import type { EditalResumo } from './types';
 
 function formatDate(value: string | null) {
@@ -118,12 +119,15 @@ export function EditalCard({ edital }: { edital: EditalResumo }) {
             </span>
           </div>
 
-          <Button asChild size="sm" className="h-8 px-3 text-sm">
-            <Link href={detalhesHref}>
-              Ver detalhes
-              <ArrowRight aria-hidden="true" className="size-3.5 text-primary-foreground" />
-            </Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <SaveOpportunityButton procurementId={edital.id} compact />
+            <Button asChild size="sm" className="h-8 px-3 text-sm">
+              <Link href={detalhesHref}>
+                Ver detalhes
+                <ArrowRight aria-hidden="true" className="size-3.5 text-primary-foreground" />
+              </Link>
+            </Button>
+          </div>
         </footer>
       </article>
     </Card>
