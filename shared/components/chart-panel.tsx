@@ -13,7 +13,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { EmptyState, ErrorState } from './states';
-import { CopyChartButton } from './copy-chart-button';
+import { CopyChartButton, type ChartImageDetail } from './copy-chart-button';
 import type { LoadState } from '@/features/analytics/data/types';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -32,6 +32,10 @@ export function ChartPanel({
   belowTitleAction,
   className = '',
   contentClassName = '',
+  onViewChange,
+  tableCategoryLabel = 'Categoria / período',
+  tableValueLabels,
+  hideLegendInTable = false,
 }: {
   title: string;
   description?: string;
@@ -46,6 +50,12 @@ export function ChartPanel({
   belowTitleAction?: ReactNode;
   className?: string;
   contentClassName?: string;
+  onViewChange?: (view: 'chart' | 'table') => void;
+  tableCategoryLabel?: string;
+  tableValueLabels?: string[];
+  hideLegendInTable?: boolean;
+  imageDetails?: ChartImageDetail[];
+  imageCenter?: { value: string; label: string };
 }) {
   const [view, setView] = useState<'chart' | 'table'>('chart');
   const cardContentRef = useRef<HTMLElement>(null);
@@ -70,9 +80,24 @@ export function ChartPanel({
         <div className="flex items-center gap-2">
           {action && <div data-export-ignore="true">{action}</div>}
           {belowTitleAction && <div data-export-ignore="true">{belowTitleAction}</div>}
-          <CopyChartButton title={title} target={() => cardContentRef.current} view={view} dataset={{ title, columns: ['Categoria / período', ...(legend?.map((item) => item.label) ?? ['Valor'])], rows: rows.map((row) => [row.label, ...row.values]) }} />
+          <CopyChartButton
+            title={title}
+            target={() => cardContentRef.current}
+            view={view}
+            dataset={{
+              title,
+              columns: view === 'table'
+                ? [tableCategoryLabel, ...(tableValueLabels ?? legend?.map((item) => item.label) ?? ['Valor'])]
+                : ['Categoria / período', ...(legend?.map((item) => item.label) ?? ['Valor'])],
+              rows: rows.map((row) => [row.label, ...row.values]),
+            }}
+          />
           <div data-export-ignore="true">
-            <Tabs value={view} onValueChange={(value) => { if (value === 'chart' || value === 'table') setView(value); }}>
+            <Tabs value={view} onValueChange={(nextView) => {
+              if (nextView !== 'chart' && nextView !== 'table') return;
+              setView(nextView);
+              onViewChange?.(nextView);
+            }}>
               <TabsList className="h-9">
                 <Tooltip><TooltipTrigger asChild><TabsTrigger value="chart" aria-label={`Ver gráfico: ${title}`} className="h-8"><ChartNoAxesCombined className="size-4" /></TabsTrigger></TooltipTrigger><TooltipContent>Ver gráfico</TooltipContent></Tooltip>
                 <Tooltip><TooltipTrigger asChild><TabsTrigger value="table" aria-label={`Ver tabela: ${title}`} className="h-8"><Table2 className="size-4" /></TabsTrigger></TooltipTrigger><TooltipContent>Ver tabela</TooltipContent></Tooltip>
@@ -81,7 +106,7 @@ export function ChartPanel({
           </div>
         </div>
       </div>
-      {legend && (
+      {legend && !(view === 'table' && hideLegendInTable) && (
         <div role="list" aria-label={`Legenda: ${title}`} className="border-t bg-muted/20 px-5 py-3 sm:px-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
           {legend.map((item) => (
             <span role="listitem" key={item.label} className="flex items-center gap-2">
@@ -107,8 +132,8 @@ export function ChartPanel({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Categoria / período</TableHead>
-                {(legend?.map((item) => item.label) ?? ['Valor']).map(
+                <TableHead>{tableCategoryLabel}</TableHead>
+                {(tableValueLabels ?? legend?.map((item) => item.label) ?? ['Valor']).map(
                   (label) => (
                     <TableHead key={label} className="text-right">
                       {label}

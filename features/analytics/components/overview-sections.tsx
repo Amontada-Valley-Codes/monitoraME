@@ -104,6 +104,9 @@ export function OverviewExpenses({ params }: { params: PipelineOverviewParams })
       info="Mostra o valor líquido das despesas de ME por elemento, no exercício selecionado."
       legend={rows.map((item) => ({ label: item.shortLabel, color: item.color }))}
       rows={rows.map((item) => ({ label: item.name, values: [money(item.value)] }))}
+      tableCategoryLabel="Elemento de despesa"
+      tableValueLabels={['Valor total']}
+      hideLegendInTable
       state={status}
       onRetry={retry}
       empty={status === 'ready' && rows.length === 0}
@@ -125,7 +128,7 @@ export function OverviewExpenses({ params }: { params: PipelineOverviewParams })
   );
 }
 
-export function OverviewEvolution({ params }: { params: PipelineOverviewParams }) {
+export function OverviewEvolution({ params, onViewChange }: { params: PipelineOverviewParams; onViewChange?: (view: 'chart' | 'table') => void }) {
   const { data, status, retry } = useOverviewMonthlyEvolution(params);
   const rows = data ?? [];
   const series = [
@@ -135,6 +138,7 @@ export function OverviewEvolution({ params }: { params: PipelineOverviewParams }
   return (
     <ChartPanel
       className="analytics-fixed-chart dashboard-primary-chart analytics-overview-panel analytics-overview-evolution"
+      onViewChange={onViewChange}
       title="Evolução do total de compras"
       info="Compara, mês a mês, o total de compras e o valor de microempresas. Os valores não são acumulados."
       legend={series.map((item) => ({ label: item.label, color: item.color }))}
@@ -151,7 +155,7 @@ export function OverviewEvolution({ params }: { params: PipelineOverviewParams }
   );
 }
 
-export function OverviewDistribution({ params }: { params: PipelineOverviewParams }) {
+export function OverviewDistribution({ params, stackedLayout = false }: { params: PipelineOverviewParams; stackedLayout?: boolean }) {
   const [activeView, setActiveView] = useState<'businessSizes' | 'destinations'>('businessSizes');
   const [isSwitching, setIsSwitching] = useState(false);
   const businessSizes = useOverviewBusinessSizes(params);
@@ -195,15 +199,22 @@ export function OverviewDistribution({ params }: { params: PipelineOverviewParam
           }}
         />
       )}
-      className="analytics-overview-panel analytics-overview-donut"
+      className={`analytics-overview-panel analytics-overview-donut${stackedLayout ? ' analytics-overview-donut-stacked' : ''}`}
       info={info}
       empty={status === 'ready' && rows.length === 0}
       onRetry={retry}
+      imageDetails={rows.map((item) => ({
+        label: item.name,
+        color: item.color,
+        percentage: item.percentage === undefined ? '—' : percent(item.percentage),
+        value: money(item.value),
+      }))}
+      imageCenter={{ value: compactMoney(total), label: 'do valor considerado' }}
       rows={rows.map((item) => ({ label: item.name, values: [money(item.value)] }))}
       state={status}
       title={title}
     >
-      <DonutChart key={activeView} data={rows} total={total} />
+      <DonutChart key={activeView} data={rows} total={total} stacked={stackedLayout} />
     </ChartPanel>
   );
 }

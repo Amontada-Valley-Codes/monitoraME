@@ -41,7 +41,7 @@ export function EditaisLista() {
         {list.initialError && <Alert variant="destructive"><AlertCircle className="text-destructive" /><AlertTitle>Não foi possível carregar os editais</AlertTitle><AlertDescription className="space-y-3">{list.error?.message}{list.requestId && <p className="text-xs">Identificador da solicitação: {list.requestId}</p>}<Button variant="outline" size="sm" onClick={() => void list.refetch()}>Tentar novamente</Button></AlertDescription></Alert>}
         {!list.initialError && !list.isPending && list.items.length === 0 && <Card className="p-8 text-center"><h2 className="font-semibold">Nenhum edital encontrado</h2><p className="mt-2 text-sm text-muted-foreground">Tente outra busca ou limpe os filtros para ampliar os resultados.</p><Button variant="outline" className="mt-4" onClick={() => stableSetFilters(initialFilters)}>Limpar filtros</Button></Card>}
         {list.items.length > 0 && <>
-          <div className="space-y-3" aria-live="polite" aria-busy={list.isFetchingNextPage}>
+          <div className="space-y-6" aria-live="polite" aria-busy={list.isFetchingNextPage}>
             {list.items.map((edital) => <EditalCard key={edital.id} edital={edital} />)}
           </div>
           <div ref={(node) => sentinel.setTarget(node)} className="flex min-h-16 flex-col items-center justify-center gap-2 py-3" aria-live="polite">

@@ -46,6 +46,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { apiRequest } from '@/lib/http/api-client';
 import { cn } from '@/lib/utils';
+import { useSession } from '@/shared/auth/session-context';
 
 import SavedOpportunitiesKanban from '@/components/shadcn-studio/kanban/kanban-04';
 
@@ -69,7 +70,7 @@ type AgendaTask = {
   createdAt?: string;
 };
 
-const AGENDA_STORAGE_KEY = 'monitorame:demo-agenda-tasks';
+const AGENDA_STORAGE_KEY = 'monitorame:agenda-tasks';
 
 export type CalendarOpportunityEvent = {
   id: string;
@@ -460,7 +461,14 @@ function CalendarFilterControls({ filters, onChange, stages }: { filters: Calend
 }
 
 function CalendarSummary({ summary, range }: { summary: CalendarResponseDto['summary']; range: CalendarResponseDto['range'] }) {
-  const dateTime = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZoneName: 'short' });
+  const dateTime = new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  });
   const from = new Date(range.from);
   const to = new Date(range.to);
   return <div className="flex flex-wrap items-center justify-between gap-2">
@@ -472,13 +480,17 @@ function CalendarSummary({ summary, range }: { summary: CalendarResponseDto['sum
 }
 
 function PersonalAgenda({ filters, onFiltersChange, stages }: { filters: CalendarFilters; onFiltersChange: (filters: CalendarFilters) => void; stages: OpportunityBoardDto['stages'] }) {
-  const [tasks, setTasks] = useState<AgendaTask[]>([]);
+  const { account } = useSession();
+  const ownerKey = account?.email?.trim().toLocaleLowerCase('pt-BR') ?? null;
+  const storageKey = ownerKey ? `${AGENDA_STORAGE_KEY}:${encodeURIComponent(ownerKey)}` : null;
+  const taskOwnerName = account?.name?.trim() || 'seu perfil';
+  const [taskState, setTaskState] = useState<{ ownerKey: string | null; tasks: AgendaTask[] }>({ ownerKey: null, tasks: [] });
+  const tasks = taskState.ownerKey === ownerKey ? taskState.tasks : [];
   const [startDate, setStartDate] = useState<Date>(() => startOfWeek(new Date()));
   const [editingSlot, setEditingSlot] = useState<{ date: string; hour: number; time: string } | null>(null);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [draftTitle, setDraftTitle] = useState('');
   const [previewTaskId, setPreviewTaskId] = useState<string | null>(null);
-  const companyName = companyDemoFixture.company.tradeName;
   const agendaWeek = startOfWeek(startDate);
   const agendaCalendarQuery = useOpportunityCalendar(
     calendarQueryFor(agendaWeek.toISOString(), addDays(agendaWeek, 7).toISOString(), 'week', filters),
@@ -491,20 +503,25 @@ function PersonalAgenda({ filters, onFiltersChange, stages }: { filters: Calenda
   const hours = Array.from({ length: 23 }, (_, index) => index + 1);
 
   useEffect(() => {
+    if (!storageKey) {
+      setTaskState({ ownerKey, tasks: [] });
+      return;
+    }
     queueMicrotask(() => {
       try {
-        const saved = localStorage.getItem(AGENDA_STORAGE_KEY);
+        const saved = localStorage.getItem(storageKey);
         const parsed: unknown = saved ? JSON.parse(saved) : [];
-        setTasks(Array.isArray(parsed) ? parsed.filter(isAgendaTask) : []);
+        setTaskState({ ownerKey, tasks: Array.isArray(parsed) ? parsed.filter(isAgendaTask) : [] });
       } catch {
-        setTasks([]);
+        setTaskState({ ownerKey, tasks: [] });
       }
     });
-  }, []);
+  }, [ownerKey, storageKey]);
 
   const persist = (next: AgendaTask[]) => {
-    setTasks(next);
-    localStorage.setItem(AGENDA_STORAGE_KEY, JSON.stringify(next));
+    if (!storageKey) return;
+    setTaskState({ ownerKey, tasks: next });
+    localStorage.setItem(storageKey, JSON.stringify(next));
   };
 
   const saveTask = () => {
@@ -564,7 +581,7 @@ function PersonalAgenda({ filters, onFiltersChange, stages }: { filters: Calenda
     <section className="min-w-0" aria-labelledby="agenda-title">
       <div className="flex items-center border-b px-2 py-2 sm:gap-3 sm:px-4 sm:py-4">
         <div className="hidden min-w-0 flex-1 sm:block">
-          <h2 id="agenda-title" className="font-semibold">Agenda da {companyName}</h2>
+          <h2 id="agenda-title" className="font-semibold">Agenda de {taskOwnerName}</h2>
           <p className="mt-1 text-xs text-muted-foreground">
             {formatAgendaWeekRange(startDate)} · prazos oficiais e internos das oportunidades salvas, além das suas tarefas.
           </p>
@@ -628,11 +645,11 @@ function PersonalAgenda({ filters, onFiltersChange, stages }: { filters: Calenda
                           <Button
                             type="button"
                             variant="outline"
-                            className="mb-1 h-auto w-full cursor-pointer justify-start overflow-hidden whitespace-normal rounded border-brand/20 bg-brand p-1 text-left text-brand-ink shadow-sm hover:bg-brand/90 sm:rounded-lg sm:p-2.5"
+                            className="mb-1 h-auto w-full cursor-pointer justify-start overflow-hidden whitespace-normal rounded border-brand/30 bg-brand p-1 text-left text-primary-foreground shadow-sm hover:bg-brand/90 dark:border-brand/30 dark:bg-brand dark:text-primary-foreground dark:hover:bg-brand/90 sm:rounded-lg sm:p-2.5"
                             aria-label={`Ver detalhes da tarefa: ${task.description}`}
                           >
                             <p className="truncate text-[8px] font-semibold sm:text-xs" title={task.description}>{task.description}</p>
-                            <p className="mt-1 hidden items-center gap-1 text-[10px] opacity-75 sm:flex"><Clock3 className="size-3 text-brand-ink" />{task.time} · {companyName}</p>
+                            <p className="mt-1 hidden items-center gap-1 text-[10px] text-primary-foreground/85 sm:flex"><Clock3 className="size-3 text-primary-foreground" />{task.time} · {taskOwnerName}</p>
                           </Button>
                         </PopoverTrigger>
 
@@ -661,7 +678,7 @@ function PersonalAgenda({ filters, onFiltersChange, stages }: { filters: Calenda
                             </div>
 
                             <UserRound className="analytics-section-icon size-4" aria-hidden="true" />
-                            <p className="text-sm">Criado por {companyName}</p>
+                            <p className="text-sm">Criado por {taskOwnerName}</p>
 
                             <CalendarClock className="analytics-section-icon size-4" aria-hidden="true" />
                             <p className="text-sm text-muted-foreground">{formatAgendaCreatedAt(task.createdAt)}</p>
@@ -688,7 +705,7 @@ function PersonalAgenda({ filters, onFiltersChange, stages }: { filters: Calenda
           <DialogHeader>
             <DialogTitle>{editingTaskId ? 'Editar tarefa' : 'Adicionar tarefa'}</DialogTitle>
             <DialogDescription>
-              {editingTaskId ? 'Altere as informações do evento e salve novamente.' : `Novo evento para a agenda da ${companyName}.`}
+              {editingTaskId ? 'Altere as informações do evento e salve novamente.' : `Novo evento para a agenda de ${taskOwnerName}.`}
             </DialogDescription>
           </DialogHeader>
 
@@ -712,7 +729,7 @@ function PersonalAgenda({ filters, onFiltersChange, stages }: { filters: Calenda
                 onKeyDown={(event) => { if (event.key === 'Enter') saveTask(); }}
               />
               <div className="flex justify-between text-[11px] text-muted-foreground">
-                <span>{companyName}</span><span>{draftTitle.length}/48</span>
+                <span>{taskOwnerName}</span><span>{draftTitle.length}/48</span>
               </div>
             </div>
 

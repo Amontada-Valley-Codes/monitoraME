@@ -1,101 +1,58 @@
 'use client';
 
 import { type FormEvent, useEffect, useRef, useState } from 'react';
-import { ArrowLeftRight, LoaderCircle, Repeat2 } from 'lucide-react';
+import { ArrowLeftRight, Check, LoaderCircle, MapPin, Plus, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command';
 import { Label } from '@/components/ui/label';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
 import { SelectField } from '@/shared/components/select-field';
 import { PageHeader } from '../components/page-header';
-import { MunicipalityPicker } from '../components/global-filters';
-import { MUNICIPALITIES } from '../data/fixtures';
 import { AnalyticsApiError } from '../commitments/api';
 import { fetchComparison } from '../comparison/api';
-import { buildComparisonRequest, COMPARISON_EXERCISES, comparisonExerciseFilters, deriveComparisonMode } from '../comparison/model';
+import {
+  buildComparisonQuery,
+  COMPARISON_EXERCISES,
+  MUNICIPALITY_COLORS,
+  titleCaseMunicipality,
+} from '../comparison/model';
 import { ComparisonResults } from '../comparison/results';
-import type {
-  ComparisonMode,
-  ComparisonResponse,
-  ComparisonSideDraft,
-  ExpenseElementCode,
-} from '../comparison/types';
+import { MAX_COMPARISON_MUNICIPALITIES, MIN_COMPARISON_MUNICIPALITIES } from '../comparison/schema';
+import type { ComparisonResponse } from '../comparison/types';
+import { getTceMunicipality, TCE_MUNICIPALITIES } from '../pipeline/municipalities';
 
-const SIZE_OPTIONS = [
-  ['ME', 'Microempresa'],
-  ['MEI', 'Microempreendedor individual'],
-  ['EPP', 'Empresa de pequeno porte'],
-  ['OTHER', 'Outros'],
-  ['UNKNOWN', 'Não identificado'],
-] as const;
-const ORIGIN_OPTIONS = [
-  ['NO_MUNICIPIO_COMPRADOR', 'No município comprador'],
-  ['EM_OUTRO_MUNICIPIO', 'Em outro município'],
-  ['FORA_DO_CEARA', 'Fora do Ceará'],
-  ['ORIGEM_NAO_IDENTIFICADA', 'Origem não identificada'],
-] as const;
-const ELEMENT_OPTIONS = [
-  ['30', 'Material de consumo'],
-  ['32', 'Material, bem ou serviço para distribuição gratuita'],
-  ['35', 'Serviços de consultoria'],
-  ['39', 'Outros serviços de terceiros — pessoa jurídica'],
-  ['40', 'Serviços de TI e comunicação — pessoa jurídica'],
-  ['51', 'Obras e instalações'],
-  ['52', 'Equipamentos e material permanente'],
-] as const;
-const MODE_LABELS: Record<ComparisonMode, string> = {
-  PERIODS: 'Comparação entre períodos',
-  MUNICIPALITIES: 'Comparação entre municípios',
-  MIXED: 'Comparação combinada',
-};
-
-function cityName(code: string) {
-  return MUNICIPALITIES.find((item) => item.id === code)?.name ?? code;
+function codeByName(name: string) {
+  return TCE_MUNICIPALITIES.find((item) => item.name === name)?.code;
 }
 
-function suggestedLabel(side: ComparisonSideDraft) {
-  return `${cityName(side.filters.municipality_ibge_code)} ${side.filters.start_date.slice(0, 4)}`;
-}
+const DEFAULT_CODES = [codeByName('FORTALEZA'), codeByName('SOBRAL')].filter(
+  (code): code is string => Boolean(code),
+);
 
-function initialSide(city: string): ComparisonSideDraft {
-  const side: ComparisonSideDraft = {
-    label: '',
-    filters: {
-      uf: 'CE',
-      municipality_ibge_code: city,
-      start_date: '2025-01-01',
-      end_date: '2025-12-31',
-      company_sizes: [],
-      supplier_origins: [],
-      expense_element_codes: [],
-    },
-  };
-  return { ...side, label: suggestedLabel(side) };
+function municipalityName(code: string) {
+  const municipality = getTceMunicipality(code);
+  return municipality ? titleCaseMunicipality(municipality.name) : code;
 }
 
 export default function Compare() {
-  const [left, setLeft] = useState(() => initialSide('2304400'));
-  const [right, setRight] = useState(() => initialSide('2312908'));
+  const [codes, setCodes] = useState<string[]>(DEFAULT_CODES);
+  const [exercise, setExercise] = useState<string>(COMPARISON_EXERCISES[0]);
   const [result, setResult] = useState<ComparisonResponse | null>(null);
   const [error, setError] = useState<AnalyticsApiError | null>(null);
   const [loading, setLoading] = useState(false);
   const controller = useRef<AbortController | null>(null);
-  const mode = deriveComparisonMode(left, right);
-  const invalidDateRange =
-    left.filters.start_date > left.filters.end_date ||
-    right.filters.start_date > right.filters.end_date;
-  const valid =
-    mode !== null &&
-    !invalidDateRange &&
-    /^\d{7}$/.test(left.filters.municipality_ibge_code) &&
-    /^\d{7}$/.test(right.filters.municipality_ibge_code) &&
-    left.label.trim().length > 0 &&
-    right.label.trim().length > 0 &&
-    left.label.length <= 120 &&
-    right.label.length <= 120;
+  const valid = codes.length >= MIN_COMPARISON_MUNICIPALITIES && codes.length <= MAX_COMPARISON_MUNICIPALITIES;
+  const full = codes.length >= MAX_COMPARISON_MUNICIPALITIES;
 
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => {
@@ -107,26 +64,21 @@ export default function Compare() {
     }
   }, [loading, result]);
 
-  function changeSide(
-    setter: typeof setLeft,
-    side: ComparisonSideDraft,
-    filters: Partial<ComparisonSideDraft['filters']>,
-  ) {
-    const updated = { ...side, filters: { ...side.filters, ...filters } };
-    const changesIdentity =
-      'municipality_ibge_code' in filters ||
-      'start_date' in filters ||
-      'end_date' in filters;
-    setter({
-      ...updated,
-      label: changesIdentity ? suggestedLabel(updated) : side.label,
-    });
+  function addMunicipality(code: string) {
+    setCodes((current) =>
+      current.includes(code) || current.length >= MAX_COMPARISON_MUNICIPALITIES
+        ? current
+        : [...current, code],
+    );
+  }
+
+  function removeMunicipality(code: string) {
+    setCodes((current) => current.filter((item) => item !== code));
   }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const body = buildComparisonRequest(left, right);
-    if (!body || !valid || loading) return;
+    if (!valid || loading) return;
 
     controller.current?.abort();
     const requestController = new AbortController();
@@ -134,7 +86,9 @@ export default function Compare() {
     setLoading(true);
     setError(null);
     try {
-      setResult(await fetchComparison(body, requestController.signal));
+      setResult(
+        await fetchComparison(buildComparisonQuery(codes, exercise), requestController.signal),
+      );
     } catch (requestError) {
       if (!requestController.signal.aborted) {
         setError(
@@ -148,120 +102,92 @@ export default function Compare() {
     }
   }
 
-  function sameMunicipalityOtherYear() {
-    const year = Number(left.filters.start_date.slice(0, 4)) - 1;
-    const updated = {
-      ...right,
-      filters: {
-        ...right.filters,
-        municipality_ibge_code: left.filters.municipality_ibge_code,
-        start_date: `${year}-01-01`,
-        end_date: `${year}-12-31`,
-      },
-    };
-    setRight({ ...updated, label: suggestedLabel(updated) });
-  }
-
-  function samePeriodOtherMunicipality() {
-    const alternative =
-      left.filters.municipality_ibge_code === '2312908' ? '2300754' : '2312908';
-    const updated = {
-      ...right,
-      filters: {
-        ...right.filters,
-        municipality_ibge_code: alternative,
-        start_date: left.filters.start_date,
-        end_date: left.filters.end_date,
-      },
-    };
-    setRight({ ...updated, label: suggestedLabel(updated) });
-  }
-
-  function swapSides() {
-    setLeft(right);
-    setRight(left);
-  }
-
-  const validationMessage = invalidDateRange
-    ? 'A data inicial deve ser anterior à data final nos dois recortes.'
-    : !mode
-      ? 'Escolha municípios ou períodos diferentes.'
+  const validationMessage =
+    codes.length < MIN_COMPARISON_MUNICIPALITIES
+      ? `Escolha pelo menos ${MIN_COMPARISON_MUNICIPALITIES} municípios.`
       : null;
 
   return (
     <>
       <PageHeader
         eyebrow="Perspectiva comparativa"
-        title="Comparar resultados"
-        description="Compare municípios, exercícios ou ambos usando dados públicos consolidados."
+        title="Comparar municípios"
+        description={`Compare de ${MIN_COMPARISON_MUNICIPALITIES} a ${MAX_COMPARISON_MUNICIPALITIES} municípios no mesmo exercício usando dados públicos consolidados.`}
       />
-      <form id="comparison-form" onSubmit={submit} className="space-y-5">
-        <div className="grid gap-4 xl:grid-cols-[1fr_auto_1fr] xl:items-center">
-          <ComparisonSidePanel
-            title="Recorte A"
-            tone="left"
-            side={left}
-            setSide={setLeft}
-            onFilters={(patch) => changeSide(setLeft, left, patch)}
-          />
-          <Button
-            type="button"
-            variant="outline"
-            className="mx-auto gap-2 rounded-full xl:size-11 xl:px-0"
-            onClick={swapSides}
-            aria-label="Inverter os recortes A e B"
-          >
-            <Repeat2 className="analytics-section-icon size-4" aria-hidden="true" />
-            <span className="xl:sr-only">Inverter recortes</span>
-          </Button>
-          <ComparisonSidePanel
-            title="Recorte B"
-            tone="right"
-            side={right}
-            setSide={setRight}
-            onFilters={(patch) => changeSide(setRight, right, patch)}
-          />
-        </div>
-
-        <div className="panel flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline">
-                {mode ? MODE_LABELS[mode] : 'Defina recortes diferentes'}
-              </Badge>
-              <span className="text-xs text-muted-foreground">
-                Use um atalho para configurar o recorte B.
-              </span>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button type="button" variant="outline" onClick={sameMunicipalityOtherYear}>
-                Mesmo município, outro ano
-              </Button>
-              <Button type="button" variant="outline" onClick={samePeriodOtherMunicipality}>
-                Mesmo período, outro município
-              </Button>
-            </div>
-          </div>
-          <div className="flex flex-col items-stretch gap-2 sm:items-end">
-            {validationMessage && (
-              <p role="alert" className="text-sm text-destructive">
-                {validationMessage}
+      <form id="comparison-form" onSubmit={submit} className="panel space-y-5 p-5">
+        <div className="grid gap-5 lg:grid-cols-[1fr_16rem]">
+          <fieldset className="min-w-0">
+            <legend className="filter-label">
+              Municípios ({codes.length}/{MAX_COMPARISON_MUNICIPALITIES})
+            </legend>
+            <ul className="mt-2 flex flex-wrap gap-2" aria-label="Municípios selecionados">
+              {codes.map((code, index) => (
+                <li
+                  key={code}
+                  className="flex h-11 items-center gap-2 rounded-md border bg-card pl-3 pr-1 text-sm"
+                >
+                  <span
+                    className="size-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: MUNICIPALITY_COLORS[index] }}
+                    aria-hidden="true"
+                  />
+                  <span className="font-medium">{municipalityName(code)}</span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-8"
+                    aria-label={`Remover ${municipalityName(code)}`}
+                    onClick={() => removeMunicipality(code)}
+                  >
+                    <X className="size-4" aria-hidden="true" />
+                  </Button>
+                </li>
+              ))}
+              <li>
+                <AddMunicipality selected={codes} disabled={full} onSelect={addMunicipality} />
+              </li>
+            </ul>
+            {full && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Limite de {MAX_COMPARISON_MUNICIPALITIES} municípios. Remova um para trocar.
               </p>
             )}
-            <Button type="submit" size="lg" disabled={!valid || loading}>
-              {loading ? (
-                <>
-                  <LoaderCircle className="analytics-section-icon animate-spin" />
-                  Comparando dados...
-                </>
-              ) : (
-                <>
-                  <ArrowLeftRight className="analytics-section-icon" aria-hidden="true" />
-                  Comparar recortes
-                </>
-              )}
-            </Button>
+          </fieldset>
+          <div>
+            <Label className="filter-label">Exercício</Label>
+            <SelectField
+              label="Selecionar exercício da comparação"
+              value={exercise}
+              onChange={setExercise}
+              options={COMPARISON_EXERCISES.map((item) => ({
+                value: item,
+                label: `Exercício ${item}`,
+              }))}
+              className="h-11"
+            />
           </div>
+        </div>
+
+        <div className="flex flex-col items-stretch gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-end">
+          {validationMessage && (
+            <p role="alert" className="text-sm text-destructive sm:mr-auto">
+              {validationMessage}
+            </p>
+          )}
+          <Button type="submit" size="lg" disabled={!valid || loading}>
+            {loading ? (
+              <>
+                <LoaderCircle className="analytics-section-icon animate-spin" />
+                Comparando dados...
+              </>
+            ) : (
+              <>
+                <ArrowLeftRight className="analytics-section-icon" aria-hidden="true" />
+                Comparar municípios
+              </>
+            )}
+          </Button>
         </div>
       </form>
 
@@ -270,7 +196,7 @@ export default function Compare() {
           <LoaderCircle className="analytics-section-icon mx-auto mb-3 animate-spin" />
           <p className="font-medium">Comparando dados...</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Esta consulta reúne dois recortes e pode levar alguns segundos.
+            Esta consulta reúne vários municípios e pode levar alguns segundos.
           </p>
         </div>
       )}
@@ -287,152 +213,75 @@ export default function Compare() {
   );
 }
 
-function ComparisonSidePanel({
-  title,
-  tone,
-  side,
-  setSide,
-  onFilters,
-}: {
-  title: string;
-  tone: 'left' | 'right';
-  side: ComparisonSideDraft;
-  setSide: (side: ComparisonSideDraft) => void;
-  onFilters: (patch: Partial<ComparisonSideDraft['filters']>) => void;
-}) {
-  const activeFilters =
-    side.filters.company_sizes.length +
-    side.filters.supplier_origins.length +
-    side.filters.expense_element_codes.length;
-  const toneColor = tone === 'left' ? 'var(--chart-1)' : 'var(--chart-2)';
-
-  return (
-    <fieldset className="panel min-w-0 p-5">
-      <legend className="sr-only">{title}</legend>
-      <div className="flex items-center gap-2">
-        <span
-          className="size-2.5 rounded-full"
-          style={{ backgroundColor: toneColor }}
-          aria-hidden="true"
-        />
-        <h2 className="font-semibold">{title}</h2>
-      </div>
-      <div className="mt-4 space-y-4">
-        <div>
-          <Label className="filter-label">Município</Label>
-          <MunicipalityPicker
-            value={side.filters.municipality_ibge_code}
-            onChange={(municipality_ibge_code) => onFilters({ municipality_ibge_code })}
-            all={false}
-          />
-        </div>
-        <div>
-          <Label className="filter-label">Exercício</Label>
-          <SelectField
-            label={`Selecionar exercício do ${title}`}
-            value={side.filters.start_date.slice(0, 4)}
-            onChange={(exercise) => onFilters(comparisonExerciseFilters(exercise))}
-            options={COMPARISON_EXERCISES.map((exercise) => ({
-              value: exercise,
-              label: `Exercício ${exercise}`,
-            }))}
-            className="h-11"
-          />
-        </div>
-        <div>
-          <Label className="filter-label">Nome deste recorte</Label>
-          <Input
-            value={side.label}
-            maxLength={120}
-            onChange={(event) => setSide({ ...side, label: event.target.value })}
-          />
-        </div>
-        <details className="group rounded-md border p-3">
-          <summary className="cursor-pointer text-sm font-medium marker:text-muted-foreground">
-            Filtros avançados
-            {activeFilters > 0 && (
-              <Badge variant="secondary" className="ml-2">
-                {activeFilters} {activeFilters === 1 ? 'ativo' : 'ativos'}
-              </Badge>
-            )}
-          </summary>
-          <div className="mt-4 grid gap-5 border-t pt-4 sm:grid-cols-2 2xl:grid-cols-3">
-            <CheckGroup
-              title="Porte"
-              options={SIZE_OPTIONS}
-              selected={side.filters.company_sizes}
-              onChange={(company_sizes) =>
-                onFilters({
-                  company_sizes:
-                    company_sizes as ComparisonSideDraft['filters']['company_sizes'],
-                })
-              }
-            />
-            <CheckGroup
-              title="Origem"
-              options={ORIGIN_OPTIONS}
-              selected={side.filters.supplier_origins}
-              onChange={(supplier_origins) =>
-                onFilters({
-                  supplier_origins:
-                    supplier_origins as ComparisonSideDraft['filters']['supplier_origins'],
-                })
-              }
-            />
-            <CheckGroup
-              title="Elemento de despesa"
-              options={ELEMENT_OPTIONS}
-              selected={side.filters.expense_element_codes}
-              onChange={(expense_element_codes) =>
-                onFilters({ expense_element_codes: expense_element_codes as ExpenseElementCode[] })
-              }
-            />
-          </div>
-        </details>
-      </div>
-    </fieldset>
-  );
-}
-
-function CheckGroup({
-  title,
-  options,
+function AddMunicipality({
   selected,
-  onChange,
+  disabled,
+  onSelect,
 }: {
-  title: string;
-  options: ReadonlyArray<readonly [string, string]>;
   selected: readonly string[];
-  onChange: (values: string[]) => void;
+  disabled: boolean;
+  onSelect: (code: string) => void;
 }) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <fieldset>
-      <legend className="mb-2 text-xs font-medium text-muted-foreground">{title}</legend>
-      <div className="space-y-2">
-        {options.map(([value, label]) => (
-          <Label key={value} className="flex items-start gap-2 text-xs font-normal">
-            <Checkbox
-              checked={selected.includes(value)}
-              onCheckedChange={(checked) =>
-                onChange(
-                  checked === true
-                    ? [...selected, value]
-                    : selected.filter((item) => item !== value),
-                )
-              }
-            />
-            {label}
-          </Label>
-        ))}
-      </div>
-    </fieldset>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 gap-2"
+          disabled={disabled}
+          aria-expanded={open}
+        >
+          <Plus className="size-4" aria-hidden="true" />
+          Adicionar município
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-72 p-0" align="start">
+        <Command>
+          <CommandInput placeholder="Pesquisar por nome ou código..." />
+          <CommandList>
+            <CommandEmpty>Município não encontrado.</CommandEmpty>
+            <CommandGroup>
+              {TCE_MUNICIPALITIES.map((municipality) => {
+                const isSelected = selected.includes(municipality.code);
+                return (
+                  <CommandItem
+                    key={municipality.code}
+                    value={`${municipality.name} ${municipality.code}`}
+                    disabled={isSelected}
+                    onSelect={() => {
+                      onSelect(municipality.code);
+                      setOpen(false);
+                    }}
+                  >
+                    {isSelected ? (
+                      <Check className="size-4" aria-hidden="true" />
+                    ) : (
+                      <MapPin className={cn('size-4 text-muted-foreground')} aria-hidden="true" />
+                    )}
+                    <span className="min-w-0 flex-1 truncate">
+                      {titleCaseMunicipality(municipality.name)}
+                    </span>
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {municipality.code}
+                    </span>
+                  </CommandItem>
+                );
+              })}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }
 
 function ComparisonError({ error, onRetry }: { error: AnalyticsApiError; onRetry: () => void }) {
   const router = useRouter();
   const title =
-    error.status === 422
+    error.status === 422 || error.status === 400
       ? 'Combinação inválida'
       : error.status === 404
         ? 'Município não encontrado'
@@ -446,8 +295,8 @@ function ComparisonError({ error, onRetry }: { error: AnalyticsApiError; onRetry
                 ? 'Sem conexão'
                 : 'Erro inesperado';
   const description =
-    error.status === 422
-      ? 'Revise os municípios, períodos e filtros escolhidos.'
+    error.status === 422 || error.status === 400
+      ? 'Revise os municípios e o exercício escolhidos.'
       : error.status === 503
         ? 'O serviço analítico está temporariamente indisponível.'
         : error.message;
@@ -456,7 +305,7 @@ function ComparisonError({ error, onRetry }: { error: AnalyticsApiError; onRetry
       ? 'Entrar novamente'
       : error.status === 403
         ? 'Concluir cadastro'
-        : error.status === 422 || error.status === 404
+        : error.status === 422 || error.status === 404 || error.status === 400
           ? 'Revisar comparação'
           : 'Tentar novamente';
 
@@ -466,7 +315,7 @@ function ComparisonError({ error, onRetry }: { error: AnalyticsApiError; onRetry
       router.push(
         `${error.status === 401 ? '/login' : '/onboarding/complete'}?returnTo=${encodeURIComponent(returnTo)}`,
       );
-    } else if (error.status === 422 || error.status === 404) {
+    } else if (error.status === 422 || error.status === 404 || error.status === 400) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else onRetry();
   }

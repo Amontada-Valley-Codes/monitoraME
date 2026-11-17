@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { toBlob, toPng } from "html-to-image";
@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { downloadBlob, makeExport, type ExportDataset } from "@/shared/lib/export";
+
+export type ChartImageDetail = { label: string; color: string; percentage: string; value: string };
 
 export function CopyChartButton({ title, target, dataset, view }: {
   title: string;

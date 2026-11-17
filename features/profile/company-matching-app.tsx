@@ -1,10 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Building2, Check, LoaderCircle, Plus, Save, Trash2 } from 'lucide-react';
+import { ArrowLeft, Building2, Check, LoaderCircle, Plus, Save, Trash2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
@@ -15,6 +16,7 @@ import { BRAZILIAN_STATES, IBGE_UF_PREFIXES } from '@/features/company-access/do
 import { apiRequest, ApiClientError } from '@/lib/http/api-client';
 import type { OpportunityAccessDto } from '@/features/opportunities/access-types';
 import { companyMatchingService, type CompanyProfileDto, type MatchingProfileDto, type Offering, type PreferencesDto, type Region } from './services/company-matching.service';
+import { isValidReturnTo } from '@/shared/auth/return-to';
 
 const stateNames: Record<string, string> = { AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins' };
 const modalities = Array.from({ length: 18 }, (_, index) => String(index + 1));
@@ -23,7 +25,12 @@ const same = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.st
 
 type Loaded = { profile: CompanyProfileDto; matching: MatchingProfileDto; offerings: Offering[]; preferences: PreferencesDto; access: OpportunityAccessDto };
 
-export default function CompanyMatchingApp() {
+function AnalyticsReturnButton({ returnTo }: { returnTo?: string }) {
+  if (!isValidReturnTo(returnTo)) return null;
+  return <Button asChild variant="outline" className="mb-2"><Link href={returnTo}><ArrowLeft />Voltar para a análise</Link></Button>;
+}
+
+export default function CompanyMatchingApp({ returnTo }: { returnTo?: string }) {
   const [data, setData] = useState<Loaded | null>(null);
   const canManage = data?.access.permissions.includes('MATCHING_MANAGE') ?? false;
   const [loading, setLoading] = useState(true);
@@ -155,11 +162,12 @@ export default function CompanyMatchingApp() {
     setOfferings((current) => current.filter((_, itemIndex) => itemIndex !== index));
   };
 
-  if (loading) return <main className="mx-auto max-w-6xl space-y-5 p-4 sm:p-8"><Skeleton className="h-10 w-80" /><Skeleton className="h-44 w-full" /><Skeleton className="h-72 w-full" /></main>;
-  if (!data) return <main className="mx-auto max-w-3xl space-y-4 p-4 py-10 sm:p-8"><Alert variant="destructive"><AlertTitle>Não foi possível carregar o perfil</AlertTitle><AlertDescription>{error}</AlertDescription></Alert><Button variant="outline" onClick={() => void load()}>Tentar novamente</Button><p className="text-sm text-muted-foreground">Se sua conta ainda não estiver vinculada a uma empresa, inicie o cadastro em <a className="text-primary underline" href="/request-access/company">Cadastrar empresa</a>.</p></main>;
+  if (loading) return <main className="mx-auto max-w-6xl space-y-5 p-4 sm:p-8"><AnalyticsReturnButton returnTo={returnTo} /><Skeleton className="h-10 w-80" /><Skeleton className="h-44 w-full" /><Skeleton className="h-72 w-full" /></main>;
+  if (!data) return <main className="mx-auto max-w-3xl space-y-4 p-4 py-10 sm:p-8"><AnalyticsReturnButton returnTo={returnTo} /><Alert variant="destructive"><AlertTitle>Não foi possível carregar o perfil</AlertTitle><AlertDescription>{error}</AlertDescription></Alert><Button variant="outline" onClick={() => void load()}>Tentar novamente</Button><p className="text-sm text-muted-foreground">Se sua conta ainda não estiver vinculada a uma empresa, inicie o cadastro em <a className="text-primary underline" href="/request-access/company">Cadastrar empresa</a>.</p></main>;
 
   return <main className="min-h-[calc(100dvh-var(--header-height))] bg-muted/20 px-4 py-6 sm:px-7 lg:px-10">
     <div className="mx-auto max-w-6xl space-y-5">
+      <AnalyticsReturnButton returnTo={returnTo} />
       <header className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wider text-primary">Empresa autenticada</p><h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Perfil e matching</h1><p className="mt-1 text-sm text-muted-foreground">Dados legais e informações declaradas para encontrar oportunidades ficam em seções separadas.</p></div><Badge variant="outline">Versão {data.matching.version}</Badge></header>
       {error && <Alert variant="destructive"><AlertTitle>Não foi possível concluir</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
       {notice && <Alert><Check className="size-4" /><AlertTitle>{notice}</AlertTitle></Alert>}
