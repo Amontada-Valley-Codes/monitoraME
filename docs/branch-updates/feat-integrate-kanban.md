@@ -71,3 +71,21 @@
 **Validações executadas:** ESLint direcionado ao arquivo da rota e `git diff --check`.
 
 **Limitações:** A alternância visual não foi exercitada no navegador nesta execução.
+
+## 17/11/2026 — Menu de contexto dos cartões
+
+**Contexto:** O Kanban já permitia abrir o edital e mover o cartão pelo botão de opções.
+
+**Problema:** O clique direito não apresentava essas ações como na referência de interface fornecida.
+
+**Solução:** O clique direito no cartão abre um menu com “Abrir edital” e, quando a conta tem permissão, “Mover para...”. O segundo item abre um submenu com todas as etapas ativas retornadas pelo quadro; a etapa atual aparece identificada e indisponível para seleção.
+
+**Decisões técnicas:** O submenu reutiliza o componente de contexto do projeto e a mesma função de movimentação do botão existente. Nenhuma rota ou regra de negócio foi adicionada.
+
+**Arquivos afetados:** `features/opportunities/saved-opportunities-board.tsx`.
+
+**Comportamento esperado e demonstração:** Clique com o botão direito em um cartão na rota `/oportunidades/salvos?visualizacao=kanban`, abra “Mover para...” e escolha uma etapa. A ação usa o PATCH já integrado e mantém os estados de confirmação e erro existentes.
+
+**Validações executadas:** ESLint direcionado e checagem TypeScript.
+
+**Limitações:** Não houve verificação interativa em navegador autenticado nesta execução.
