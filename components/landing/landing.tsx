@@ -39,7 +39,7 @@ export function Landing() {
               <div className="landing-orange-disc" aria-hidden="true" />
               <Image
                 className="landing-hero-person"
-                src="/persons/juanzin.webp"
+                src="/persons/hero-section.webp"
                 alt="Profissional com computador"
                 fill
                 sizes="(max-width: 700px) 85vw, 47vw"
@@ -71,7 +71,7 @@ export function Landing() {
             <div className="landing-about-art">
               <div className="landing-about-blob">
                 <Image
-                  src="/persons/valley-team.png"
+                  src="/persons/two-founders.webp"
                   alt="Pessoas colaborando em equipe"
                   fill
                   sizes="(max-width: 700px) 90vw, 40vw"
