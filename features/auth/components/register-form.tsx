@@ -9,6 +9,8 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { CpfInput } from "@/components/cpf-input";
+import { normalizeCpf } from "@/shared/lib/cpf";
 import { authSchema, type AuthFormData, completeAuthSchema, type CompleteAuthFormData } from "../schemas/auth.schema";
 
 type SubmitResult = { error?: string } | void;
@@ -57,7 +59,7 @@ export function RegisterForm(props: RegisterFormProps) {
   const onSubmit = async (data: CompleteAuthFormData) => {
     try {
       setLoading(true);
-      const result = await props.onSubmitAction(data);
+      const result = await props.onSubmitAction({ ...data, cpf: normalizeCpf(data.cpf) });
       if (result?.error) return toast.error(result.error);
       toast.success(isCompletion ? "Cadastro concluído!" : "Conta criada com sucesso!");
     } catch (error: unknown) {
@@ -89,7 +91,7 @@ export function RegisterForm(props: RegisterFormProps) {
             <Input id="register-name" autoComplete="name" placeholder="Seu nome" aria-invalid={Boolean(errors.name)} className={fieldClass} {...register("name")} />
           </Field>
           <Field id="register-cpf" label="CPF" error={errors.cpf?.message} icon={<IdCard />}>
-            <Input id="register-cpf" inputMode="numeric" placeholder="000.000.000-00" aria-invalid={Boolean(errors.cpf)} className={fieldClass} {...register("cpf")} />
+            <CpfInput id="register-cpf" placeholder="000.000.000-00" aria-invalid={Boolean(errors.cpf)} className={fieldClass} {...register("cpf")} />
           </Field>
         </div>
 

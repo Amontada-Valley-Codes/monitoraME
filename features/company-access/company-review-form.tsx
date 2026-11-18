@@ -4,10 +4,12 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { CpfInput } from '@/components/cpf-input'
 import { companyReviewSchema } from '@/features/company-access/schemas'
 import { CompanyReviewFormData } from '@/features/company-access/types'
 import { useCompanyAccess } from '@/features/company-access/company-access-state'
 import { saveCompanyAccessDraft } from '@/features/company-access/company-access-api'
+import { formatCpf, normalizeCpf } from '@/shared/lib/cpf'
 
 export function CompanyReviewForm() {
   const router = useRouter()
@@ -15,16 +17,24 @@ export function CompanyReviewForm() {
   
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<CompanyReviewFormData>({
     resolver: zodResolver(companyReviewSchema),
-    defaultValues: formData as CompanyReviewFormData,
+    defaultValues: {
+      ...formData as CompanyReviewFormData,
+      legalRepresentativeCpf: formatCpf(formData.legalRepresentativeCpf ?? ''),
+    },
   })
 
   const onSubmit = (data: CompanyReviewFormData) => {
-    updateFormData(data)
+    updateFormData({ ...data, legalRepresentativeCpf: normalizeCpf(data.legalRepresentativeCpf) })
     router.push('/request-access/company/documents')
   }
 
   const handleSaveDraft = async () => {
-    await saveCompanyAccessDraft(formData)
+    await saveCompanyAccessDraft({
+      ...formData,
+      legalRepresentativeCpf: formData.legalRepresentativeCpf
+        ? normalizeCpf(formData.legalRepresentativeCpf)
+        : undefined,
+    })
     alert('Rascunho salvo com sucesso!')
   }
 
@@ -54,7 +64,7 @@ export function CompanyReviewForm() {
           </div>
           <div>
             <label className="block text-sm font-medium text-foreground mb-1">CPF do Representante</label>
-            <Input {...register('legalRepresentativeCpf')} placeholder="000.000.000-00" aria-invalid={!!errors.legalRepresentativeCpf} />
+            <CpfInput {...register('legalRepresentativeCpf')} placeholder="000.000.000-00" aria-invalid={!!errors.legalRepresentativeCpf} />
             {errors.legalRepresentativeCpf && <p className="text-xs text-destructive mt-1">{errors.legalRepresentativeCpf.message}</p>}
           </div>
           <div>

@@ -98,8 +98,8 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.22 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --primary: #6f9df4;
+  --primary-foreground: #071a3b;
   --brand: #6f9df4;
   --brand-ink: #f4f7fd;
   --landing-ink: #f4f7fd;
@@ -116,12 +116,12 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --ring: #f7931e;
   --success: #8ddb80;
   --success-soft: #14331a;
   --warning: #ffbd70;
   --warning-soft: #4a2d0b;
-  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-1: #6f9df4;
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
@@ -150,12 +150,12 @@
   --shadow-dialog: 0 24px 48px -12px rgb(0 0 0 / 58%);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-primary: #6f9df4;
+  --sidebar-primary-foreground: #071a3b;
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-ring: #f7931e;
 }
 
 :root {
@@ -174,11 +174,11 @@
 :root[data-accent='bronze'] { --primary: #9a5b35; --brand: #9a5b35; --ring: #9a5b35; --sidebar-primary: #9a5b35; --chart-1: #9a5b35; }
 :root[data-accent='graphite'] { --primary: #475569; --brand: #475569; --ring: #475569; --sidebar-primary: #475569; --chart-1: #475569; }
 
-.dark[data-accent='violet'] { --primary: #7c3aed; --primary-foreground: #fff; --brand: #a78bfa; --ring: #a78bfa; --sidebar-primary: #7c3aed; --chart-1: #a78bfa; }
-.dark[data-accent='teal'] { --primary: #0f766e; --primary-foreground: #fff; --brand: #5eead4; --ring: #2dd4bf; --sidebar-primary: #0f766e; --chart-1: #2dd4bf; }
-.dark[data-accent='pink'] { --primary: #be185d; --primary-foreground: #fff; --brand: #f472b6; --ring: #f472b6; --sidebar-primary: #be185d; --chart-1: #f472b6; }
-.dark[data-accent='orange'] { --primary: #c2410c; --primary-foreground: #fff; --brand: #fb923c; --ring: #fb923c; --sidebar-primary: #c2410c; --chart-1: #fb923c; }
-.dark[data-accent='indigo'] { --primary: #4f46e5; --primary-foreground: #fff; --brand: #818cf8; --ring: #818cf8; --sidebar-primary: #4f46e5; --chart-1: #818cf8; }
-.dark[data-accent='mint'] { --primary: #047857; --primary-foreground: #fff; --brand: #34d399; --ring: #34d399; --sidebar-primary: #047857; --chart-1: #34d399; }
-.dark[data-accent='bronze'] { --primary: #8a4f2d; --primary-foreground: #fff; --brand: #d6a27d; --ring: #d6a27d; --sidebar-primary: #8a4f2d; --chart-1: #d6a27d; }
-.dark[data-accent='graphite'] { --primary: #475569; --primary-foreground: #fff; --brand: #cbd5e1; --ring: #94a3b8; --sidebar-primary: #475569; --chart-1: #94a3b8; }
+.dark[data-accent='violet'] { --primary: #a78bfa; --primary-foreground: #21113e; --brand: #a78bfa; --ring: #a78bfa; --sidebar-primary: #a78bfa; --sidebar-primary-foreground: #21113e; --chart-1: #a78bfa; }
+.dark[data-accent='teal'] { --primary: #5eead4; --primary-foreground: #062b27; --brand: #5eead4; --ring: #2dd4bf; --sidebar-primary: #5eead4; --sidebar-primary-foreground: #062b27; --chart-1: #2dd4bf; }
+.dark[data-accent='pink'] { --primary: #f472b6; --primary-foreground: #3e1028; --brand: #f472b6; --ring: #f472b6; --sidebar-primary: #f472b6; --sidebar-primary-foreground: #3e1028; --chart-1: #f472b6; }
+.dark[data-accent='orange'] { --primary: #fb923c; --primary-foreground: #401c05; --brand: #fb923c; --ring: #fb923c; --sidebar-primary: #fb923c; --sidebar-primary-foreground: #401c05; --chart-1: #fb923c; }
+.dark[data-accent='indigo'] { --primary: #818cf8; --primary-foreground: #171747; --brand: #818cf8; --ring: #818cf8; --sidebar-primary: #818cf8; --sidebar-primary-foreground: #171747; --chart-1: #818cf8; }
+.dark[data-accent='mint'] { --primary: #34d399; --primary-foreground: #062a1d; --brand: #34d399; --ring: #34d399; --sidebar-primary: #34d399; --sidebar-primary-foreground: #062a1d; --chart-1: #34d399; }
+.dark[data-accent='bronze'] { --primary: #d6a27d; --primary-foreground: #311a0d; --brand: #d6a27d; --ring: #d6a27d; --sidebar-primary: #d6a27d; --sidebar-primary-foreground: #311a0d; --chart-1: #d6a27d; }
+.dark[data-accent='graphite'] { --primary: #cbd5e1; --primary-foreground: #1e293b; --brand: #cbd5e1; --ring: #94a3b8; --sidebar-primary: #cbd5e1; --sidebar-primary-foreground: #1e293b; --chart-1: #94a3b8; }

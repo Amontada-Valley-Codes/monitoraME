@@ -15,6 +15,7 @@ type InputSearchIconDemoProps = {
   placeholder?: string;
   voiceDisabled?: boolean;
   voiceActive?: boolean;
+  ariaDescribedBy?: string;
   className?: string;
 };
 
@@ -26,6 +27,7 @@ export function InputSearchIconDemo({
   placeholder = 'Buscar…',
   voiceDisabled = false,
   voiceActive = false,
+  ariaDescribedBy,
   className,
 }: InputSearchIconDemoProps) {
   const id = useId();
@@ -33,7 +35,7 @@ export function InputSearchIconDemo({
   return (
     <div className={cn('w-full space-y-2', className)}>
       <Label htmlFor={id} className="sr-only">Pesquisa rápida</Label>
-      <InputGroup className="h-10 rounded-lg border-0 bg-transparent shadow-none focus-within:border-0 focus-within:ring-0 has-[[data-slot=input-group-control]:focus-visible]:border-0 has-[[data-slot=input-group-control]:focus-visible]:ring-0">
+      <InputGroup className="h-10 rounded-lg border border-input bg-background shadow-none">
         <InputGroupAddon className="pl-3">
           <SearchIcon className="size-4 text-[color:var(--icon-accent,var(--primary))]" aria-hidden="true" />
           <span className="sr-only">Pesquisar</span>
@@ -45,6 +47,7 @@ export function InputSearchIconDemo({
           onChange={(event) => onValueChange(event.target.value)}
           placeholder={placeholder}
           autoComplete="off"
+          aria-describedby={ariaDescribedBy}
           aria-label="Pesquisar páginas e funcionalidades"
           className="h-10 border-0 bg-transparent text-sm shadow-none outline-none ring-0 focus-visible:border-0 focus-visible:ring-0 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none [&::-webkit-search-results-button]:appearance-none [&::-webkit-search-results-decoration]:appearance-none"
         />
