@@ -1,14 +1,26 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  BookmarkX,
   CalendarX2,
   FileClock,
+  LoaderCircle,
   PanelRightClose,
   PlayCircle,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 
 import type { CalendarOpportunityEvent } from '../saved-opportunities-workspace';
@@ -17,8 +29,10 @@ type Props = {
   open: boolean;
   date: Date | undefined;
   events: CalendarOpportunityEvent[];
+  canArchive: boolean;
   onClose: () => void;
   onOpenOpportunity: (noticeId: string) => void;
+  onUnsaveOpportunity: (noticeId: string) => Promise<boolean>;
 };
 
 const dateHeading = (date: Date) =>
@@ -39,9 +53,11 @@ const minutesFromMidnight = (value: string) => {
 };
 
 export function CalendarDaySidebar({
-  open, date, events, onClose, onOpenOpportunity,
+  open, date, events, canArchive, onClose, onOpenOpportunity, onUnsaveOpportunity,
 }: Props) {
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const [archiveTarget, setArchiveTarget] = useState<CalendarOpportunityEvent | null>(null);
+  const [archiving, setArchiving] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -58,6 +74,14 @@ export function CalendarDaySidebar({
     const rightTime = hasExplicitTime(right.start) ? new Date(right.start).getTime() : Number.MAX_SAFE_INTEGER;
     return leftTime - rightTime;
   });
+
+  const confirmUnsave = async () => {
+    if (!archiveTarget || archiving) return;
+    setArchiving(true);
+    const removed = await onUnsaveOpportunity(archiveTarget.noticeId);
+    setArchiving(false);
+    if (removed) setArchiveTarget(null);
+  };
 
   return (
     <>
@@ -100,7 +124,12 @@ export function CalendarDaySidebar({
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {sortedEvents.length > 0 ? (
-            <DayTimeline events={sortedEvents} onOpenOpportunity={onOpenOpportunity} />
+            <DayTimeline
+              events={sortedEvents}
+              canArchive={canArchive}
+              onOpenOpportunity={onOpenOpportunity}
+              onRequestUnsave={setArchiveTarget}
+            />
           ) : (
             <div className="grid min-h-full place-items-center px-8 py-16 text-center">
               <div className="max-w-64">
@@ -116,16 +145,47 @@ export function CalendarDaySidebar({
           )}
         </div>
       </aside>
+
+      <AlertDialog open={archiveTarget !== null} onOpenChange={(nextOpen) => {
+        if (!nextOpen && !archiving) setArchiveTarget(null);
+      }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Desalvar edital?</AlertDialogTitle>
+            <AlertDialogDescription>
+              “{archiveTarget?.extendedProps.opportunity.title}” será removido da carteira ativa. O histórico será preservado.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={archiving}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={archiving}
+              className="bg-destructive text-white hover:bg-destructive/90"
+              onClick={(event) => {
+                event.preventDefault();
+                void confirmUnsave();
+              }}
+            >
+              {archiving && <LoaderCircle className="animate-spin" aria-hidden />}
+              {archiving ? 'Removendo…' : 'Desalvar'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
 
 function DayTimeline({
   events,
+  canArchive,
   onOpenOpportunity,
+  onRequestUnsave,
 }: {
   events: CalendarOpportunityEvent[];
+  canArchive: boolean;
   onOpenOpportunity: (noticeId: string) => void;
+  onRequestUnsave: (event: CalendarOpportunityEvent) => void;
 }) {
   const timedEvents = events.filter((event) => hasExplicitTime(event.start));
   const untimedEvents = events.filter((event) => !hasExplicitTime(event.start));
@@ -164,7 +224,9 @@ function DayTimeline({
                         <EventCard
                           key={event.id}
                           event={event}
+                          canArchive={canArchive}
                           onOpen={() => onOpenOpportunity(event.noticeId)}
+                          onUnsave={() => onRequestUnsave(event)}
                         />
                       ))}
                     </div>
@@ -186,7 +248,9 @@ function DayTimeline({
               <EventCard
                 key={event.id}
                 event={event}
+                canArchive={canArchive}
                 onOpen={() => onOpenOpportunity(event.noticeId)}
+                onUnsave={() => onRequestUnsave(event)}
               />
             ))}
           </div>
@@ -196,7 +260,7 @@ function DayTimeline({
   );
 }
 
-function EventCard({ event, onOpen }: { event: CalendarOpportunityEvent; onOpen: () => void }) {
+function EventCard({ event, canArchive, onOpen, onUnsave }: { event: CalendarOpportunityEvent; canArchive: boolean; onOpen: () => void; onUnsave: () => void }) {
   const opportunity = event.extendedProps.opportunity;
   const isDeadline = event.extendedProps.kind === 'deadline' || event.extendedProps.kind === 'internal-deadline';
   const time = eventTime(event.start);
@@ -205,30 +269,49 @@ function EventCard({ event, onOpen }: { event: CalendarOpportunityEvent; onOpen:
       : event.extendedProps.kind === 'publication' ? 'Publicação oficial' : 'Tarefa';
   const isInternal = event.extendedProps.kind === 'internal-deadline';
   const isOfficial = event.extendedProps.kind === 'deadline' || event.extendedProps.kind === 'publication';
+  const urgencyLabel = event.deadlineStatus === 'overdue' ? 'Atrasado'
+    : event.deadlineStatus === 'closing' ? 'Encerrando em breve'
+      : event.deadlineStatus === 'on-track' ? 'No prazo' : null;
+  const cardTone = event.deadlineStatus === 'overdue'
+    ? 'border-destructive/25 bg-destructive/8 hover:bg-destructive/12'
+    : event.deadlineStatus === 'closing'
+      ? 'border-warning/30 bg-warning-soft hover:bg-warning/10'
+      : event.deadlineStatus === 'on-track'
+        ? 'border-success/30 bg-success-soft hover:bg-success/10'
+        : isOfficial && event.extendedProps.kind === 'deadline'
+          ? 'border-destructive/25 bg-destructive/8 hover:bg-destructive/12'
+          : isInternal
+            ? 'border-brand/25 bg-brand/8 hover:bg-brand/12'
+            : 'border-info/25 bg-info/8 hover:bg-info/12';
+  const iconTone = event.deadlineStatus === 'overdue'
+    ? 'bg-destructive/15 text-destructive'
+    : event.deadlineStatus === 'closing'
+      ? 'bg-warning/15 text-warning'
+      : event.deadlineStatus === 'on-track'
+        ? 'bg-success/15 text-success'
+        : isOfficial && event.extendedProps.kind === 'deadline'
+          ? 'bg-destructive/15 text-destructive'
+          : isInternal
+            ? 'bg-brand/15 text-brand'
+            : 'bg-info/15 text-info';
+  const labelTone = event.deadlineStatus === 'overdue' ? 'text-destructive'
+    : event.deadlineStatus === 'closing' ? 'text-warning'
+      : event.deadlineStatus === 'on-track' ? 'text-success'
+        : isOfficial && event.extendedProps.kind === 'deadline' ? 'text-destructive' : isInternal ? 'text-brand' : 'text-info';
 
   return (
+    <div className="flex items-stretch gap-1.5">
     <Button
       type="button"
       variant="outline"
       onClick={onOpen}
       aria-label={`${eventLabel}: ${opportunity.title}${time ? `, às ${time}` : ''}`}
       className={cn(
-        'calendar-event-card group h-auto w-full justify-start gap-2.5 whitespace-normal rounded-xl px-2.5 py-2 text-left transition-[border-color,background-color,transform,box-shadow] duration-150',
-        isOfficial && event.extendedProps.kind === 'deadline'
-          ? 'border-destructive/25 bg-destructive/8 hover:bg-destructive/12'
-          : isInternal
-            ? 'border-brand/25 bg-brand/8 hover:bg-brand/12'
-            : 'border-info/25 bg-info/8 hover:bg-info/12',
+        'calendar-event-card group h-auto min-w-0 flex-1 justify-start gap-2.5 whitespace-normal rounded-xl px-2.5 py-2 text-left transition-[border-color,background-color,transform,box-shadow] duration-150',
+        cardTone,
       )}
     >
-      <span className={cn(
-        'grid size-7 shrink-0 place-items-center rounded-full',
-        isOfficial && event.extendedProps.kind === 'deadline'
-          ? 'bg-destructive/15 text-destructive'
-          : isInternal
-            ? 'bg-brand/15 text-brand'
-            : 'bg-info/15 text-info',
-      )}>
+      <span className={cn('grid size-7 shrink-0 place-items-center rounded-full', iconTone)}>
         {isDeadline ? <FileClock className="size-3" aria-hidden /> : <PlayCircle className="size-3" aria-hidden />}
       </span>
       <span className="min-w-0 flex-1">
@@ -237,12 +320,27 @@ function EventCard({ event, onOpen }: { event: CalendarOpportunityEvent; onOpen:
         </span>
         <span className={cn(
           'mt-0.5 block truncate text-[11px] font-medium tabular-nums',
-          isOfficial && event.extendedProps.kind === 'deadline' ? 'text-destructive' : isInternal ? 'text-brand' : 'text-info',
+          labelTone,
         )}>
-          {time ? `${eventLabel} · ${time}` : eventLabel}
+          {time ? `${eventLabel} · ${time}` : eventLabel}{urgencyLabel ? ` · ${urgencyLabel}` : ''}
         </span>
         {(event.overdue || event.blocked || event.stalled || !event.assignee) && <span className="mt-1 block truncate text-[10px] text-muted-foreground">{event.overdue ? 'Vencido · ' : ''}{event.blocked ? 'Bloqueado · ' : ''}{!event.assignee ? 'Sem responsável · ' : ''}{event.stalled ? 'Parado · ' : ''}{event.stageName}</span>}
       </span>
     </Button>
+    {canArchive && (
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={onUnsave}
+        aria-label={`Desalvar ${opportunity.title}`}
+        title="Desalvar da carteira"
+        className="h-auto shrink-0 gap-1 px-2 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+      >
+        <BookmarkX className="size-3.5" aria-hidden />
+        Desalvar
+      </Button>
+    )}
+    </div>
   );
 }

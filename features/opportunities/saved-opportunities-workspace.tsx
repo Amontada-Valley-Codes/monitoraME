@@ -4,12 +4,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import ptBrLocale from '@fullcalendar/core/locales/pt-br';
-import type { DayCellContentArg, EventClickArg, EventContentArg } from '@fullcalendar/core';
+import type { DayCellContentArg } from '@fullcalendar/core';
 import { gsap } from 'gsap';
+import { toast } from 'sonner';
 import {
   CalendarClock,
   CalendarDays,
@@ -43,7 +44,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { apiRequest } from '@/lib/http/api-client';
+import { apiRequest, ApiClientError } from '@/lib/http/api-client';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/shared/auth/session-context';
 
@@ -51,14 +52,25 @@ import SavedOpportunitiesKanban from './saved-opportunities-board';
 
 import { CalendarDaySidebar } from './components/calendar-day-sidebar';
 import { useOpportunityCalendar } from './use-opportunity-calendar';
-import { calendarEventStart } from './calendar-date';
+import { calendarEventStart, countUniqueOpportunityDays, getCalendarDeadlineStatus } from './calendar-date';
 import { opportunityDetailsHref } from './opportunity-links';
+import { removeMatch } from './opportunities-api';
+import { useOpportunityAccess } from './use-opportunity-access';
+import { hasOpportunityPermission } from './access-policy';
 import type { CalendarEventDto, CalendarEventType, CalendarQueryDto, CalendarResponseDto, CalendarView } from './calendar-types';
+import type { CalendarDeadlineStatus } from './calendar-date';
 import type { CompanyStageDto } from './board-types';
 import type { BoardResponse } from './saved-opportunities-board';
 
 
 type View = 'calendar' | 'agenda' | 'kanban';
+
+const dayIndicatorTone: Record<CalendarDeadlineStatus, string> = {
+  overdue: 'border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/15',
+  closing: 'border-warning/30 bg-warning-soft text-warning hover:bg-warning/15',
+  'on-track': 'border-success/30 bg-success-soft text-success hover:bg-success/15',
+  neutral: 'border-border bg-muted text-muted-foreground hover:bg-muted/80',
+};
 
 type AgendaTask = {
   id: string;
@@ -82,6 +94,7 @@ export type CalendarOpportunityEvent = {
   blocked: boolean;
   stalled: boolean;
   allDay: boolean;
+  deadlineStatus: CalendarDeadlineStatus;
   blockReason: string | null;
   assignee: { id: string; name: string } | null;
   stageName: string;
@@ -89,6 +102,7 @@ export type CalendarOpportunityEvent = {
     opportunity: { id: string; title: string };
     kind: 'deadline' | 'opening' | 'internal-deadline' | 'publication';
     eventType: CalendarEventType;
+    deadlineStatus: CalendarDeadlineStatus;
     overdue: boolean;
     blocked: boolean;
     stalled: boolean;
@@ -117,6 +131,7 @@ function toCalendarEvent(event: CalendarEventDto): CalendarOpportunityEvent | nu
     id: event.noticeId,
     title: event.title.replace(/^(?:Prazo oficial|Prazo interno|Publicação(?: PNCP)?)\s*[—–-]\s*/i, ''),
   };
+  const deadlineStatus = getCalendarDeadlineStatus({ start, eventType: event.eventType, overdue: event.overdue });
   const kind = event.eventType === 'OFFICIAL_DEADLINE' ? 'deadline'
     : event.eventType === 'INTERNAL_DEADLINE' ? 'internal-deadline'
       : event.eventType === 'PUBLICATION' ? 'publication' : 'opening';
@@ -130,8 +145,9 @@ function toCalendarEvent(event: CalendarEventDto): CalendarOpportunityEvent | nu
     savedOpportunityId: event.savedOpportunityId, noticeId: event.noticeId, eventType: event.eventType,
     overdue: event.overdue, blocked: event.blocked, stalled: event.stalled,
     allDay: event.allDay,
+    deadlineStatus,
     blockReason: event.blockReason, assignee: event.assignee, stageName: event.stage.name,
-    extendedProps: { opportunity, kind, eventType: event.eventType, overdue: event.overdue, blocked: event.blocked, stalled: event.stalled, assignee: event.assignee },
+    extendedProps: { opportunity, kind, eventType: event.eventType, deadlineStatus, overdue: event.overdue, blocked: event.blocked, stalled: event.stalled, assignee: event.assignee },
   };
 }
 
@@ -154,6 +170,9 @@ function calendarEventDate(value: string) {
 
 export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }: { initialView?: View }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const { access } = useOpportunityAccess();
+  const canArchive = hasOpportunityPermission(access, 'OPPORTUNITIES_ARCHIVE');
   const calendarRef = useRef<InstanceType<typeof FullCalendar> | null>(null);
   const calendarContainerRef = useRef<HTMLDivElement | null>(null);
   const calendarTitleRef = useRef<HTMLHeadingElement | null>(null);
@@ -181,6 +200,14 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
   const events = useMemo(
     () => (calendarQuery.data?.events ?? []).map(toCalendarEvent).filter((event): event is CalendarOpportunityEvent => event !== null),
     [calendarQuery.data?.events],
+  );
+  const eventCountsByDate = useMemo(
+    () => countUniqueOpportunityDays(events.map((event) => ({
+      day: localDateValue(calendarEventDate(event.start)),
+      savedOpportunityId: event.savedOpportunityId,
+      status: event.deadlineStatus,
+    }))),
+    [events],
   );
 
   useEffect(() => {
@@ -264,6 +291,31 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
     setDaySidebarOpen(false);
   };
 
+  const unsaveOpportunity = async (noticeId: string) => {
+    if (!canArchive) {
+      toast.error('Seu perfil não tem permissão para remover editais da carteira.');
+      return false;
+    }
+    try {
+      await removeMatch(noticeId);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['opportunities', 'saved'] }),
+        queryClient.invalidateQueries({ queryKey: ['opportunities', 'board'] }),
+        queryClient.invalidateQueries({ queryKey: ['opportunities', 'list'] }),
+        queryClient.invalidateQueries({ queryKey: ['opportunities', 'calendar'] }),
+        queryClient.invalidateQueries({ queryKey: ['opportunities', 'history'] }),
+      ]);
+      toast.success('Edital removido da carteira.');
+      return true;
+    } catch (error) {
+      const message = error instanceof ApiClientError && error.status === 403
+        ? 'Seu perfil não tem permissão para remover este edital.'
+        : 'Não foi possível remover o edital da carteira. Tente novamente.';
+      toast.error(message);
+      return false;
+    }
+  };
+
   const selectedDayEvents = useMemo(
     () => events.filter((event) => isSameDay(calendarEventDate(event.start), pickedDate)),
     [events, pickedDate],
@@ -306,6 +358,11 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
                   </div>
                   <CalendarFilterControls filters={calendarFilters} onChange={setCalendarFilters} stages={boardQuery.data?.columns.map((column) => column.stage) ?? []} />
                   {calendarQuery.data && <CalendarSummary summary={calendarQuery.data.summary} range={calendarQuery.data.range} />}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[10px] text-muted-foreground" aria-label="Legenda de cores dos prazos">
+                    <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-destructive" aria-hidden />Atrasado</span>
+                    <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-warning" aria-hidden />Encerrando em até 7 dias</span>
+                    <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-success" aria-hidden />No prazo, mais de 7 dias</span>
+                  </div>
                   {calendarQuery.isLoading && <p role="status" className="text-xs text-muted-foreground">Carregando prazos da carteira…</p>}
                   {calendarQuery.data && calendarQuery.data.events.length === 0 && <p className="rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">{boardQuery.data?.summary.total === 0 ? 'Sua carteira ainda não tem editais salvos.' : 'Nenhum prazo ou evento de edital salvo neste intervalo com os filtros atuais.'}</p>}
                   {calendarQuery.isError && <div role="alert" className="flex items-center justify-between rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive"><span>Não foi possível carregar os eventos da carteira.</span><Button type="button" variant="ghost" size="sm" className="h-7" onClick={() => void calendarQuery.refetch()}>Tentar novamente</Button></div>}
@@ -325,21 +382,41 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
                       expandRows
                       fixedWeekCount
                       showNonCurrentDates
-                      dayMaxEvents={1}
-                      events={events}
                       dayCellClassNames={(info) => isSameDay(info.date, pickedDate) ? ['picked-date'] : []}
-                      dayCellContent={(info: DayCellContentArg) => (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          className="calendar-day-trigger"
-                          onClick={() => selectCalendarDay(info.date)}
-                          aria-label={`Ver eventos de ${new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' }).format(info.date)}`}
-                          aria-pressed={isSameDay(info.date, pickedDate) && daySidebarOpen}
-                        >
-                          {info.dayNumberText}
-                        </Button>
-                      )}
+                      dayCellContent={(info: DayCellContentArg) => {
+                        const indicator = eventCountsByDate.get(localDateValue(info.date));
+                        const count = indicator?.count ?? 0;
+                        const statusLabel = indicator?.status === 'overdue' ? 'com edital atrasado'
+                          : indicator?.status === 'closing' ? 'com prazo próximo'
+                            : indicator?.status === 'on-track' ? 'com prazo distante' : '';
+                        const dateLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' }).format(info.date);
+                        return (
+                          <div className="calendar-day-cell-content">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              className="calendar-day-trigger"
+                              onClick={() => selectCalendarDay(info.date)}
+                              aria-label={`Ver eventos de ${dateLabel}`}
+                              aria-pressed={isSameDay(info.date, pickedDate) && daySidebarOpen}
+                            >
+                              {info.dayNumberText}
+                            </Button>
+                            {count > 0 && (
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                className={cn('calendar-day-count', indicator && dayIndicatorTone[indicator.status])}
+                                onClick={() => selectCalendarDay(info.date)}
+                                aria-label={`Abrir ${count} ${count === 1 ? 'edital' : 'editais'} de ${dateLabel}${statusLabel ? `, ${statusLabel}` : ''}`}
+                              >
+                                {count} {count === 1 ? 'edital' : 'editais'}
+                              </Button>
+                            )}
+                          </div>
+                        );
+                      }}
                       datesSet={(info) => {
                         setTitle(info.view.title);
                         setPickerMonth(info.view.currentStart);
@@ -348,17 +425,6 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
                         const nextPeriod = info.view.type === 'dayGridDay' ? 'day' : info.view.type === 'dayGridWeek' ? 'week' : 'month';
                         setCalendarPeriod(nextPeriod);
                       }}
-                      eventClick={(info: EventClickArg) => {
-                        info.jsEvent.preventDefault();
-                        const eventDate = info.event.start;
-                        if (eventDate) {
-                          setPickedDate(eventDate);
-                          setPickerMonth(eventDate);
-                        }
-                        const noticeId = info.event.extendedProps.noticeId;
-                        if (typeof noticeId === 'string') router.push(opportunityDetailsHref(noticeId));
-                      }}
-                      eventContent={CalendarEventContent}
                     />
                   </div>
               </>
@@ -368,35 +434,14 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
               open={daySidebarOpen}
               date={pickedDate}
               events={selectedDayEvents}
+              canArchive={canArchive}
               onClose={closeDaySidebar}
               onOpenOpportunity={(noticeId) => router.push(opportunityDetailsHref(noticeId))}
+              onUnsaveOpportunity={unsaveOpportunity}
             />
           </div>
         )}
       </Card>
-    </div>
-  );
-}
-
-function CalendarEventContent({ event, timeText }: EventContentArg) {
-  const calendarEvent = event.extendedProps as CalendarOpportunityEvent['extendedProps'];
-  const opportunity = calendarEvent.opportunity;
-  const typeLabel = calendarEvent.eventType === 'OFFICIAL_DEADLINE' ? 'Prazo oficial'
-    : calendarEvent.eventType === 'INTERNAL_DEADLINE' ? 'Prazo interno'
-      : calendarEvent.eventType === 'PUBLICATION' ? 'Publicação PNCP' : 'Tarefa';
-  return (
-    <div className="calendar-event-content min-w-0 px-1.5 py-1">
-      <span className="flex min-w-0 items-center gap-1 text-[10px] font-semibold">
-        {timeText && <time className="shrink-0 tabular-nums">{timeText}</time>}
-        <span className="truncate">{opportunity.title}</span>
-      </span>
-      <span className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[9px] opacity-80">
-        <span>{typeLabel}</span>
-        {calendarEvent.overdue && <span className="font-bold">· Vencido</span>}
-        {calendarEvent.blocked && <span className="font-bold">· Bloqueado</span>}
-        {!calendarEvent.assignee && <span>· Sem responsável</span>}
-        {calendarEvent.stalled && <span>· Parado</span>}
-      </span>
     </div>
   );
 }

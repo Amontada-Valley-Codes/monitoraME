@@ -33,3 +33,51 @@
 **Validações executadas:** ESLint direcionado ao componente passou. `npm.cmd run build` passou, incluindo TypeScript e geração das 77 páginas/rotas. `git diff --check` passou.
 
 **Limitações:** A rolagem ainda precisa de validação visual no navegador em uma tela com altura reduzida.
+
+## 17/11/2026 — Desalvar editais pelo calendário
+
+**Contexto:** O calendário e o painel diário já exibiam oportunidades salvas e permitiam abrir seus detalhes, mas não ofereciam a ação de remover um edital da carteira nessa tela.
+
+**Problema:** Para retirar um edital, a pessoa precisava sair do calendário e acessar outra visualização da carteira.
+
+**Solução:** O painel lateral do dia agora exibe a ação **Desalvar** apenas quando o perfil possui `OPPORTUNITIES_ARCHIVE`. A ação solicita confirmação, chama `removeMatch` (o mesmo DELETE usado pelo Kanban), informa sucesso ou erro e invalida as consultas de salvos, quadro, lista, calendário e histórico. O Backend continua decidindo a autorização e preserva o histórico do edital arquivado.
+
+**Arquivos afetados:** `features/opportunities/saved-opportunities-workspace.tsx` e `features/opportunities/components/calendar-day-sidebar.tsx`.
+
+**Comportamento esperado e demonstração:** Em `/oportunidades/salvos?visualizacao=calendar`, selecione um dia com evento. Use **Desalvar** ao lado do evento e confirme. O evento deve desaparecer após a atualização, e a carteira deve refletir a remoção. Cancele a confirmação para manter o edital salvo.
+
+**Validações executadas:** Os testes de datas e links passaram (5 testes). ESLint direcionado aos dois componentes alterados passou. `npm.cmd run build` passou, incluindo checagem TypeScript e geração de 77 páginas/rotas. `git diff --check` passou.
+
+**Limitações:** Não há uma sessão real de empresa disponível nesta execução para verificar a permissão e a persistência ponta a ponta.
+
+## 18/11/2026 — Contagem diária de editais no calendário
+
+**Contexto:** A grade mensal mostrava cartões individuais dos eventos, que podiam ocupar o espaço dos dias e não resumiam quantos editais diferentes tinham prazo naquela data.
+
+**Problema:** A leitura mensal ficava densa e podia contar visualmente eventos de um mesmo edital como entradas separadas.
+
+**Solução:** Removidos os cartões individuais da grade mensal. Cada dia com eventos agora mostra um indicador acessível com o número de editais salvos distintos naquele dia. Clicar no indicador seleciona a data e abre o painel diário com todos os eventos e ações existentes, inclusive desalvar quando autorizado.
+
+**Arquivos afetados:** `features/opportunities/saved-opportunities-workspace.tsx`, `features/opportunities/calendar-date.ts`, `features/opportunities/calendar-date.test.ts` e `app/globals.css`.
+
+**Comportamento esperado e demonstração:** Em `/oportunidades/salvos?visualizacao=calendar`, observe os dias com o indicador “1 edital” ou “N editais”. Clique no indicador; o painel lateral deve mostrar os eventos do dia e permitir abrir ou desalvar os editais.
+
+**Validações executadas:** Os testes de datas, contagem diária e links passaram (6 testes). ESLint direcionado passou. `npm.cmd run build` passou, incluindo checagem TypeScript e geração de 77 páginas/rotas. `git diff --check` passou.
+
+**Limitações:** A exibição visual precisa ser conferida no navegador com dados reais da carteira.
+
+## 18/11/2026 — Cores de urgência dos prazos
+
+**Contexto:** O calendário passou a resumir por dia a quantidade de editais distintos e abrir seus eventos em um painel.
+
+**Problema:** Os indicadores tinham a mesma cor, então a pessoa precisava abrir cada dia para saber se o prazo estava vencido ou próximo.
+
+**Solução:** Indicadores diários e cartões do painel usam vermelho para eventos marcados pelo Backend como atrasados, laranja para prazos oficiais/internos que vencem nos próximos sete dias e verde para prazos que vencem depois desse intervalo. A cor diária representa o estado mais urgente entre os eventos daquele dia; a legenda explica cada cor. Publicações e eventos sem prazo recebem estilo neutro.
+
+**Arquivos afetados:** `features/opportunities/calendar-date.ts`, `features/opportunities/calendar-date.test.ts`, `features/opportunities/saved-opportunities-workspace.tsx` e `features/opportunities/components/calendar-day-sidebar.tsx`.
+
+**Comportamento esperado e demonstração:** Acesse o calendário da carteira. Dias com prazo atrasado aparecem em vermelho; prazos nos próximos sete dias, em laranja; prazos posteriores, em verde. Clique em um dia para ver os mesmos estados e os rótulos textuais nos eventos.
+
+**Validações executadas:** Testes de classificação e agregação diária passaram (5 testes). ESLint direcionado passou. `npm.cmd run build` passou, incluindo TypeScript e geração de 77 páginas/rotas. `git diff --check` passou.
+
+**Limitações:** A regra de atraso respeita o sinal autoritativo `overdue` do Backend. A janela de sete dias para “encerrando” acompanha o resumo `upcoming` descrito no contrato.
