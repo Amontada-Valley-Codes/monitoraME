@@ -29,7 +29,7 @@ jobs:
       SITE_URL: ${{ vars.SITE_URL }}
       BACKEND_API_URL: https://api.monitorame.tech
       PIPELINE_API_URL: https://pipeline.monitorame.tech
-      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_51UWIT5HXY7CicJU4CYg0OBs1LuAm6R7fLEf2sNyckvWMEjOHBtyFdNB0ji6YGg90RhIIAuO3czrHjYBeQICX7fSd00E5nXWfRl
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_51UWGrfHId5fG2i4TtKYGvoNsc0hvxulr4N0nXFOcatBF9CSSiC2l83OwV59oa1RPCdC1yyQP8CbdlkS9qBweOtma00WlH8h1al
     steps:
       - name: Baixar o código
         uses: actions/checkout@v4
