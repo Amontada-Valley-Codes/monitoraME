@@ -1,45 +1,30 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Link from 'next/link';
 import {
-  ArrowLeft,
-  BookmarkX,
   CalendarX2,
-  ExternalLink,
   FileClock,
-  MapPin,
   PanelRightClose,
   PlayCircle,
 } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-import type { Opportunity } from '../types';
 import type { CalendarOpportunityEvent } from '../saved-opportunities-workspace';
 
 type Props = {
   open: boolean;
   date: Date | undefined;
   events: CalendarOpportunityEvent[];
-  selectedOpportunity: Opportunity | null;
   onClose: () => void;
-  onSelectOpportunity: (opportunity: Opportunity) => void;
-  onBack: () => void;
-  onRemove: () => void;
+  onOpenOpportunity: (noticeId: string) => void;
 };
 
 const dateHeading = (date: Date) =>
   new Intl.DateTimeFormat('pt-BR', {
     weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
   }).format(date);
-
-const money = (value: number) =>
-  new Intl.NumberFormat('pt-BR', {
-    style: 'currency', currency: 'BRL', maximumFractionDigits: 0,
-  }).format(value);
 
 const hasExplicitTime = (value: string) => /T\d{2}:\d{2}/.test(value);
 
@@ -53,17 +38,8 @@ const minutesFromMidnight = (value: string) => {
   return date.getHours() * 60 + date.getMinutes();
 };
 
-const dateTime = (value: string | null | undefined) => {
-  if (!value || Number.isNaN(new Date(value).getTime())) return 'Não informado';
-  return new Intl.DateTimeFormat('pt-BR', {
-    dateStyle: 'short',
-    ...(hasExplicitTime(value) ? { timeStyle: 'short' as const } : {}),
-  }).format(new Date(value));
-};
-
 export function CalendarDaySidebar({
-  open, date, events, selectedOpportunity, onClose,
-  onSelectOpportunity, onBack, onRemove,
+  open, date, events, onClose, onOpenOpportunity,
 }: Props) {
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -109,20 +85,13 @@ export function CalendarDaySidebar({
         )}
       >
         <header className="flex items-start gap-2 border-b px-4 py-3.5">
-          {selectedOpportunity && (
-            <Button variant="ghost" size="icon-sm" onClick={onBack} aria-label="Voltar aos eventos do dia">
-              <ArrowLeft />
-            </Button>
-          )}
           <div className="min-w-0 flex-1">
             <h2 ref={titleRef} id="calendar-day-sidebar-title" tabIndex={-1} className="text-sm font-semibold capitalize tracking-[-0.01em] outline-none">
-              {selectedOpportunity ? 'Detalhes do edital' : date ? dateHeading(date) : 'Eventos do dia'}
+              {date ? dateHeading(date) : 'Eventos do dia'}
             </h2>
-            {!selectedOpportunity && (
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {events.length === 1 ? '1 evento encontrado' : `${events.length} eventos encontrados`}
-              </p>
-            )}
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {events.length === 1 ? '1 evento encontrado' : `${events.length} eventos encontrados`}
+            </p>
           </div>
           <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Fechar barra lateral">
             <PanelRightClose />
@@ -130,10 +99,8 @@ export function CalendarDaySidebar({
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          {selectedOpportunity ? (
-            <OpportunityDetails opportunity={selectedOpportunity} onRemove={onRemove} />
-          ) : sortedEvents.length > 0 ? (
-            <DayTimeline events={sortedEvents} onSelectOpportunity={onSelectOpportunity} />
+          {sortedEvents.length > 0 ? (
+            <DayTimeline events={sortedEvents} onOpenOpportunity={onOpenOpportunity} />
           ) : (
             <div className="grid min-h-full place-items-center px-8 py-16 text-center">
               <div className="max-w-64">
@@ -155,10 +122,10 @@ export function CalendarDaySidebar({
 
 function DayTimeline({
   events,
-  onSelectOpportunity,
+  onOpenOpportunity,
 }: {
   events: CalendarOpportunityEvent[];
-  onSelectOpportunity: (opportunity: Opportunity) => void;
+  onOpenOpportunity: (noticeId: string) => void;
 }) {
   const timedEvents = events.filter((event) => hasExplicitTime(event.start));
   const untimedEvents = events.filter((event) => !hasExplicitTime(event.start));
@@ -197,7 +164,7 @@ function DayTimeline({
                         <EventCard
                           key={event.id}
                           event={event}
-                          onSelect={() => onSelectOpportunity(event.extendedProps.opportunity)}
+                          onOpen={() => onOpenOpportunity(event.noticeId)}
                         />
                       ))}
                     </div>
@@ -219,7 +186,7 @@ function DayTimeline({
               <EventCard
                 key={event.id}
                 event={event}
-                onSelect={() => onSelectOpportunity(event.extendedProps.opportunity)}
+                onOpen={() => onOpenOpportunity(event.noticeId)}
               />
             ))}
           </div>
@@ -229,7 +196,7 @@ function DayTimeline({
   );
 }
 
-function EventCard({ event, onSelect }: { event: CalendarOpportunityEvent; onSelect: () => void }) {
+function EventCard({ event, onOpen }: { event: CalendarOpportunityEvent; onOpen: () => void }) {
   const opportunity = event.extendedProps.opportunity;
   const isDeadline = event.extendedProps.kind === 'deadline' || event.extendedProps.kind === 'internal-deadline';
   const time = eventTime(event.start);
@@ -243,7 +210,7 @@ function EventCard({ event, onSelect }: { event: CalendarOpportunityEvent; onSel
     <Button
       type="button"
       variant="outline"
-      onClick={onSelect}
+      onClick={onOpen}
       aria-label={`${eventLabel}: ${opportunity.title}${time ? `, às ${time}` : ''}`}
       className={cn(
         'calendar-event-card group h-auto w-full justify-start gap-2.5 whitespace-normal rounded-xl px-2.5 py-2 text-left transition-[border-color,background-color,transform,box-shadow] duration-150',
@@ -277,37 +244,5 @@ function EventCard({ event, onSelect }: { event: CalendarOpportunityEvent; onSel
         {(event.overdue || event.blocked || event.stalled || !event.assignee) && <span className="mt-1 block truncate text-[10px] text-muted-foreground">{event.overdue ? 'Vencido · ' : ''}{event.blocked ? 'Bloqueado · ' : ''}{!event.assignee ? 'Sem responsável · ' : ''}{event.stalled ? 'Parado · ' : ''}{event.stageName}</span>}
       </span>
     </Button>
-  );
-}
-
-function OpportunityDetails({ opportunity, onRemove }: { opportunity: Opportunity; onRemove: () => void }) {
-  return (
-    <div className="p-5">
-      <Badge variant="secondary">{opportunity.modality}</Badge>
-      <h3 className="mt-4 text-lg font-bold leading-snug">{opportunity.title}</h3>
-      <p className="mt-1 text-sm text-muted-foreground">{opportunity.organization}</p>
-      <dl className="mt-6 grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-3 text-xs">
-        <dt className="text-muted-foreground">Órgão</dt><dd className="break-words">{opportunity.organization}</dd>
-        <dt className="text-muted-foreground">Modalidade</dt><dd className="break-words">{opportunity.modality}</dd>
-        <dt className="text-muted-foreground">Valor estimado</dt><dd>{money(opportunity.estimatedValue)}</dd>
-        <dt className="text-muted-foreground">Abertura</dt><dd>{dateTime(opportunity.openingDate)}</dd>
-        <dt className="text-muted-foreground">Envio de propostas</dt><dd>{dateTime(opportunity.closingDate)}</dd>
-        <dt className="text-muted-foreground">Localidade</dt><dd className="flex items-center gap-1 break-words"><MapPin className="size-3 shrink-0" />{opportunity.city}/{opportunity.state}</dd>
-      </dl>
-      <div className="mt-6 grid grid-cols-2 gap-2">
-        <Button asChild className="min-w-0 px-2">
-          <Link href={`/oportunidades/${opportunity.id}`} className="flex min-w-0 items-center justify-center gap-1.5 text-xs sm:text-sm">
-            <span className="truncate">Acessar edital</span><ExternalLink className="size-3.5 shrink-0" />
-          </Link>
-        </Button>
-        <Button variant="outline" className="min-w-0 gap-1.5 px-2 text-xs sm:text-sm" onClick={onRemove}>
-          <BookmarkX className="size-3.5 shrink-0" /><span className="truncate">Remover dos salvos</span>
-        </Button>
-      </div>
-      <section className="mt-6 border-t pt-5">
-        <h4 className="text-sm font-semibold">Sobre o edital</h4>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{opportunity.description}</p>
-      </section>
-    </div>
   );
 }

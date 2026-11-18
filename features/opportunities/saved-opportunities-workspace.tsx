@@ -1,7 +1,7 @@
 'use client';
-/* eslint-disable react-hooks/set-state-in-effect -- saved opportunities are hydrated from localStorage after mount. */
+/* eslint-disable react-hooks/set-state-in-effect -- initial date, route view and local agenda storage are synchronized after hydration. */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -10,7 +10,6 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import ptBrLocale from '@fullcalendar/core/locales/pt-br';
 import type { DayCellContentArg, EventClickArg, EventContentArg } from '@fullcalendar/core';
 import { gsap } from 'gsap';
-import { toast } from 'sonner';
 import {
   CalendarClock,
   CalendarDays,
@@ -50,16 +49,14 @@ import { useSession } from '@/shared/auth/session-context';
 
 import SavedOpportunitiesKanban from './saved-opportunities-board';
 
-import { removeSavedOpportunity } from './saved-opportunities';
-import { useSavedOpportunitiesStore } from './use-saved-opportunities-store';
-import { companyDemoFixture } from './demo-fixture';
 import { CalendarDaySidebar } from './components/calendar-day-sidebar';
 import { useOpportunityCalendar } from './use-opportunity-calendar';
+import { calendarEventStart } from './calendar-date';
+import { opportunityDetailsHref } from './opportunity-links';
 import type { CalendarEventDto, CalendarEventType, CalendarQueryDto, CalendarResponseDto, CalendarView } from './calendar-types';
 import type { CompanyStageDto } from './board-types';
 import type { BoardResponse } from './saved-opportunities-board';
 
-import type { Opportunity } from './types';
 
 type View = 'calendar' | 'agenda' | 'kanban';
 
@@ -89,7 +86,7 @@ export type CalendarOpportunityEvent = {
   assignee: { id: string; name: string } | null;
   stageName: string;
   extendedProps: {
-    opportunity: Opportunity;
+    opportunity: { id: string; title: string };
     kind: 'deadline' | 'opening' | 'internal-deadline' | 'publication';
     eventType: CalendarEventType;
     overdue: boolean;
@@ -113,24 +110,12 @@ function calendarQueryFor(from: string, to: string, view: CalendarView, filters:
   };
 }
 
-function toCalendarEvent(event: CalendarEventDto): CalendarOpportunityEvent {
-  const opportunity = companyDemoFixture.opportunities.find((item) => item.id === event.noticeId) ?? {
+function toCalendarEvent(event: CalendarEventDto): CalendarOpportunityEvent | null {
+  const start = calendarEventStart(event.startsAt, event.allDay);
+  if (!start || !event.id || !event.noticeId || !event.title || !event.stage?.name) return null;
+  const opportunity = {
     id: event.noticeId,
-    organization: 'Órgão não informado',
-    title: event.title,
-    description: event.title,
-    modality: event.eventType === 'OFFICIAL_DEADLINE' ? 'Prazo oficial' : event.eventType === 'INTERNAL_DEADLINE' ? 'Prazo interno' : 'Evento oficial',
-    estimatedValue: 0,
-    openingDate: event.startsAt,
-    city: 'Localidade não informada',
-    state: '',
-    source: event.source,
-    closingDate: event.startsAt,
-    matchScore: 0,
-    confidence: 0,
-    matchReasons: [],
-    relatedCnaes: [],
-    status: 'open' as const,
+    title: event.title.replace(/^(?:Prazo oficial|Prazo interno|Publicação(?: PNCP)?)\s*[—–-]\s*/i, ''),
   };
   const kind = event.eventType === 'OFFICIAL_DEADLINE' ? 'deadline'
     : event.eventType === 'INTERNAL_DEADLINE' ? 'internal-deadline'
@@ -139,7 +124,9 @@ function toCalendarEvent(event: CalendarEventDto): CalendarOpportunityEvent {
     : event.eventType === 'INTERNAL_DEADLINE' ? 'internal-deadline-event'
       : event.eventType === 'PUBLICATION' ? 'publication-event' : 'opening-event';
   return {
-    id: event.id, title: event.title, start: event.startsAt, classNames: [className],
+    // O Backend normaliza instantes para UTC. Para all-day, usar a parte da data
+    // preserva o dia civil de origem ao exibir no fuso local (ex.: Fortaleza).
+    id: event.id, title: opportunity.title, start, classNames: [className],
     savedOpportunityId: event.savedOpportunityId, noticeId: event.noticeId, eventType: event.eventType,
     overdue: event.overdue, blocked: event.blocked, stalled: event.stalled,
     allDay: event.allDay,
@@ -174,8 +161,6 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
   const titleTweenRef = useRef<gsap.core.Tween | null>(null);
   const animationFrameRef = useRef<number | null>(null);
   const [view, setView] = useState<View>(initialView);
-  const { hydrated: loaded } = useSavedOpportunitiesStore();
-  const [selected, setSelected] = useState<Opportunity | null>(null);
   const [daySidebarOpen, setDaySidebarOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [datePickerOpen, setDatePickerOpen] = useState(false);
@@ -194,7 +179,7 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
     Boolean(calendarRange) && (view === 'calendar' || view === 'agenda'),
   );
   const events = useMemo(
-    () => (calendarQuery.data?.events ?? []).map(toCalendarEvent),
+    () => (calendarQuery.data?.events ?? []).map(toCalendarEvent).filter((event): event is CalendarOpportunityEvent => event !== null),
     [calendarQuery.data?.events],
   );
 
@@ -209,7 +194,7 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
   }, [initialView]);
 
   useEffect(() => {
-    if (!loaded || view !== 'calendar') return;
+    if (view !== 'calendar') return;
     const mobileQuery = window.matchMedia('(max-width: 639px)');
     const syncCalendarPeriod = () => {
       const nextPeriod: CalendarView = mobileQuery.matches ? 'week' : 'month';
@@ -221,24 +206,13 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
     syncCalendarPeriod();
     mobileQuery.addEventListener('change', syncCalendarPeriod);
     return () => mobileQuery.removeEventListener('change', syncCalendarPeriod);
-  }, [loaded, view]);
+  }, [view]);
 
   useEffect(() => () => {
     if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current);
     calendarTweenRef.current?.kill();
     titleTweenRef.current?.kill();
   }, []);
-
-  const removeSelected = () => {
-    if (!selected) return;
-
-    const result = removeSavedOpportunity(selected.id);
-    if (result === 'error') {
-      toast.error('Não foi possível remover o edital. Tente novamente.');
-      return;
-    }
-    if (result === 'removed') toast.success('Edital removido do calendário e do Kanban.');
-  };
 
   const api = () => calendarRef.current?.getApi();
 
@@ -283,25 +257,17 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
   const selectCalendarDay = (date: Date) => {
     setPickedDate(date);
     setPickerMonth(date);
-    setSelected(null);
     setDaySidebarOpen(true);
   };
 
-  const closeDaySidebar = useCallback(() => {
+  const closeDaySidebar = () => {
     setDaySidebarOpen(false);
-    setSelected(null);
-  }, []);
+  };
 
   const selectedDayEvents = useMemo(
     () => events.filter((event) => isSameDay(calendarEventDate(event.start), pickedDate)),
     [events, pickedDate],
   );
-
-  if (!loaded) {
-    return (
-      <div className="h-full min-h-96 animate-pulse bg-muted" />
-    );
-  }
 
   if (view === 'kanban') {
     return <div className="h-full min-h-0 min-w-0"><SavedOpportunitiesKanban /></div>;
@@ -311,7 +277,7 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
     <div className={view === 'calendar' ? 'h-full min-h-0 p-4' : 'space-y-4'}>
       <Card variant="surface" className={view === 'calendar' ? 'h-full min-h-0 rounded-xl' : ''}>
         {view === 'agenda' ? (
-          <PersonalAgenda filters={calendarFilters} onFiltersChange={setCalendarFilters} stages={boardQuery.data?.columns.map((column) => column.stage) ?? []} />
+          <PersonalAgenda filters={calendarFilters} onFiltersChange={setCalendarFilters} stages={boardQuery.data?.columns.map((column) => column.stage) ?? []} savedTotal={boardQuery.data?.summary.total} />
         ) : (
           <div className="relative h-full min-h-0 min-w-0">
             <div className="flex h-full min-h-0 min-w-0 flex-col gap-3 p-3 sm:p-4">
@@ -341,7 +307,7 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
                   <CalendarFilterControls filters={calendarFilters} onChange={setCalendarFilters} stages={boardQuery.data?.columns.map((column) => column.stage) ?? []} />
                   {calendarQuery.data && <CalendarSummary summary={calendarQuery.data.summary} range={calendarQuery.data.range} />}
                   {calendarQuery.isLoading && <p role="status" className="text-xs text-muted-foreground">Carregando prazos da carteira…</p>}
-                  {calendarQuery.data && calendarQuery.data.events.length === 0 && <p className="rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">Nenhum prazo ou evento de oportunidade salva neste intervalo com os filtros atuais.</p>}
+                  {calendarQuery.data && calendarQuery.data.events.length === 0 && <p className="rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">{boardQuery.data?.summary.total === 0 ? 'Sua carteira ainda não tem editais salvos.' : 'Nenhum prazo ou evento de edital salvo neste intervalo com os filtros atuais.'}</p>}
                   {calendarQuery.isError && <div role="alert" className="flex items-center justify-between rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive"><span>Não foi possível carregar os eventos da carteira.</span><Button type="button" variant="ghost" size="sm" className="h-7" onClick={() => void calendarQuery.refetch()}>Tentar novamente</Button></div>}
                   <div
                     ref={calendarContainerRef}
@@ -355,7 +321,7 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
                       locale={ptBrLocale}
                       firstDay={0}
                       headerToolbar={false}
-                      height="100%"
+                      height="auto"
                       expandRows
                       fixedWeekCount
                       showNonCurrentDates
@@ -390,7 +356,7 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
                           setPickerMonth(eventDate);
                         }
                         const noticeId = info.event.extendedProps.noticeId;
-                        if (typeof noticeId === 'string') router.push(`/oportunidades/${encodeURIComponent(noticeId)}`);
+                        if (typeof noticeId === 'string') router.push(opportunityDetailsHref(noticeId));
                       }}
                       eventContent={CalendarEventContent}
                     />
@@ -402,11 +368,8 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
               open={daySidebarOpen}
               date={pickedDate}
               events={selectedDayEvents}
-              selectedOpportunity={selected}
               onClose={closeDaySidebar}
-              onSelectOpportunity={(opportunity) => router.push(`/oportunidades/${encodeURIComponent(opportunity.id)}`)}
-              onBack={() => setSelected(null)}
-              onRemove={removeSelected}
+              onOpenOpportunity={(noticeId) => router.push(opportunityDetailsHref(noticeId))}
             />
           </div>
         )}
@@ -447,7 +410,7 @@ function CalendarFilterControls({ filters, onChange, stages }: { filters: Calend
     </Select>
     <Select value={filters.assigneeUserId} onValueChange={(value) => value && set('assigneeUserId', value)}>
       <SelectTrigger className="h-8 w-40 text-xs" aria-label="Filtrar por responsável"><SelectValue placeholder="Responsável" /></SelectTrigger>
-      <SelectContent><SelectItem value="all">Todos responsáveis</SelectItem><SelectItem value="unassigned">Sem responsável</SelectItem>{companyDemoFixture.people.map((person) => <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>)}</SelectContent>
+      <SelectContent><SelectItem value="all">Todos responsáveis</SelectItem><SelectItem value="unassigned">Sem responsável</SelectItem></SelectContent>
     </Select>
     <Select value={filters.priority} onValueChange={(value) => value && set('priority', value)}>
       <SelectTrigger className="h-8 w-32 text-xs" aria-label="Filtrar por prioridade"><SelectValue placeholder="Prioridade" /></SelectTrigger>
@@ -476,11 +439,11 @@ function CalendarSummary({ summary, range }: { summary: CalendarResponseDto['sum
     <div className="grid flex-1 grid-cols-2 gap-1.5 sm:grid-cols-5">
       {([['Vencidos', summary.overdue, 'text-destructive'], ['Próximos', summary.upcoming, 'text-warning'], ['Sem responsável', summary.unassigned, 'text-muted-foreground'], ['Bloqueados', summary.blocked, 'text-destructive'], ['Parados', summary.stalled, 'text-warning']] as const).map(([label, value, tone]) => <div key={label} className="rounded-lg bg-muted/45 px-2.5 py-1.5"><span className="block text-[10px] text-muted-foreground">{label}</span><span className={cn('text-sm font-semibold tabular-nums', tone)}>{value}</span></div>)}
     </div>
-    <Badge variant="outline" className="max-w-full whitespace-normal text-[10px] font-normal">Dados demonstrativos · {dateTime.format(from)} — {dateTime.format(to)} · horário local</Badge>
+    <Badge variant="outline" className="max-w-full whitespace-normal text-[10px] font-normal">{dateTime.format(from)} — {dateTime.format(to)} · horário local</Badge>
   </div>;
 }
 
-function PersonalAgenda({ filters, onFiltersChange, stages }: { filters: CalendarFilters; onFiltersChange: (filters: CalendarFilters) => void; stages: CompanyStageDto[] }) {
+function PersonalAgenda({ filters, onFiltersChange, stages, savedTotal }: { filters: CalendarFilters; onFiltersChange: (filters: CalendarFilters) => void; stages: CompanyStageDto[]; savedTotal?: number }) {
   const { account } = useSession();
   const ownerKey = account?.email?.trim().toLocaleLowerCase('pt-BR') ?? null;
   const storageKey = ownerKey ? `${AGENDA_STORAGE_KEY}:${encodeURIComponent(ownerKey)}` : null;
@@ -497,7 +460,7 @@ function PersonalAgenda({ filters, onFiltersChange, stages }: { filters: Calenda
     calendarQueryFor(agendaWeek.toISOString(), addDays(agendaWeek, 7).toISOString(), 'week', filters),
   );
   const opportunityEvents = useMemo(
-    () => (agendaCalendarQuery.data?.events ?? []).map(toCalendarEvent),
+    () => (agendaCalendarQuery.data?.events ?? []).map(toCalendarEvent).filter((event): event is CalendarOpportunityEvent => event !== null),
     [agendaCalendarQuery.data?.events],
   );
   const days = Array.from({ length: 7 }, (_, index) => addDays(startDate, index));
@@ -606,6 +569,7 @@ function PersonalAgenda({ filters, onFiltersChange, stages }: { filters: Calenda
 
       {agendaCalendarQuery.isError && <div role="alert" className="flex items-center justify-between border-b border-destructive/20 bg-destructive/5 px-3 py-2 text-xs text-destructive"><span>Não foi possível carregar os prazos da carteira.</span><Button type="button" variant="ghost" size="sm" className="h-7" onClick={() => void agendaCalendarQuery.refetch()}>Tentar novamente</Button></div>}
       {agendaCalendarQuery.isLoading && <p role="status" className="border-b px-3 py-2 text-xs text-muted-foreground">Carregando prazos das oportunidades salvas…</p>}
+      {agendaCalendarQuery.data?.events.length === 0 && tasks.length === 0 && <p className="border-b px-3 py-3 text-sm text-muted-foreground">{savedTotal === 0 ? 'Sua carteira ainda não tem editais salvos.' : 'Nenhum prazo de edital salvo nesta semana. Use as setas para consultar outros períodos.'}</p>}
 
       <div className="overflow-x-hidden sm:overflow-x-auto">
         <div className="min-w-0 sm:min-w-[1180px]">
@@ -632,7 +596,7 @@ function PersonalAgenda({ filters, onFiltersChange, stages }: { filters: Calenda
 
                 return (
                   <div key={`${dateValue}-${hour}`} className="min-h-12 min-w-0 border-r p-0.5 last:border-r-0 sm:min-h-20 sm:p-1.5">
-                    {slotEvents.map((event) => <Link key={event.id} href={`/oportunidades/${encodeURIComponent(event.noticeId)}`} aria-label={`Abrir oportunidade salva: ${event.extendedProps.opportunity.title}; ${event.eventType === 'OFFICIAL_DEADLINE' ? 'prazo oficial' : event.eventType === 'INTERNAL_DEADLINE' ? 'prazo interno' : 'publicação oficial'}`} className={cn('mb-1 block overflow-hidden rounded border px-1 py-1 text-left text-[8px] font-semibold leading-tight sm:rounded-lg sm:px-2 sm:py-2 sm:text-[11px]', event.eventType === 'OFFICIAL_DEADLINE' ? 'border-destructive/25 bg-destructive/10 text-destructive' : event.eventType === 'INTERNAL_DEADLINE' ? 'border-brand/25 bg-brand/10 text-brand' : 'border-info/25 bg-info/10 text-info', event.blocked && 'ring-1 ring-destructive/40')}>
+                    {slotEvents.map((event) => <Link key={event.id} href={opportunityDetailsHref(event.noticeId)} aria-label={`Abrir oportunidade salva: ${event.extendedProps.opportunity.title}; ${event.eventType === 'OFFICIAL_DEADLINE' ? 'prazo oficial' : event.eventType === 'INTERNAL_DEADLINE' ? 'prazo interno' : 'publicação oficial'}`} className={cn('mb-1 block overflow-hidden rounded border px-1 py-1 text-left text-[8px] font-semibold leading-tight sm:rounded-lg sm:px-2 sm:py-2 sm:text-[11px]', event.eventType === 'OFFICIAL_DEADLINE' ? 'border-destructive/25 bg-destructive/10 text-destructive' : event.eventType === 'INTERNAL_DEADLINE' ? 'border-brand/25 bg-brand/10 text-brand' : 'border-info/25 bg-info/10 text-info', event.blocked && 'ring-1 ring-destructive/40')}>
                       <span className="block truncate" title={event.extendedProps.opportunity.title}>{event.extendedProps.opportunity.title}</span>
                       <span className="mt-0.5 block truncate font-medium opacity-80">{event.eventType === 'OFFICIAL_DEADLINE' ? 'Prazo oficial' : event.eventType === 'INTERNAL_DEADLINE' ? 'Prazo interno' : 'Publicação'}{event.overdue ? ' · Vencido' : ''}{event.blocked ? ' · Bloqueado' : ''}{!event.assignee ? ' · Sem responsável' : ''}</span>
                     </Link>)}
