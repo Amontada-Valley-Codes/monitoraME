@@ -19,7 +19,7 @@ function demoScore(id: string) {
   return 70 + (hash % 26);
 }
 
-export const softwareEditaisFallback: Opportunity[] = (source.dados as SoftwareEdital[]).map((edital) => ({
+export const softwareEditaisFallback: Opportunity[] = (source.dados as SoftwareEdital[]).map((edital): Opportunity => ({
   id: edital.id,
   organization: edital.orgao?.razaoSocial ?? 'Órgão público',
   title: edital.objeto,

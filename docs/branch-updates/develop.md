@@ -114,3 +114,12 @@
 - **Validações:** ESLint direcionado, checagem TypeScript e `git diff --check`.
 - **Limitações:** não houve verificação visual nem salvamento contra o Backend remoto.
 - **Como demonstrar:** abra Editais compatíveis com o fallback, verifique o botão em um edital com prazo futuro e outro vencido.
+### Correção de tipagem dos editais demonstrativos — 2026-11-19
+
+- **Contexto e problema:** a CI apontou `TS2322` em `software-editais.ts` porque o `status` do resultado de `map` foi inferido como `string`, incompatível com o tipo `Opportunity`.
+- **Solução e decisão técnica:** o retorno do mapeamento foi tipado explicitamente como `Opportunity`, preservando os valores `open` e `closed` do contrato.
+- **Arquivos afetados:** `features/opportunities/software-editais.ts` e este documento.
+- **Comportamento esperado:** o fallback mantém os mesmos registros e estados, com compilação TypeScript válida.
+- **Validações:** checagem TypeScript e `git diff --check`.
+- **Limitações:** não houve verificação visual ou consulta ao Backend remoto.
+- **Como demonstrar:** execute `npm.cmd exec tsc -- --noEmit` e abra a tela de editais compatíveis com o fallback ativo.
