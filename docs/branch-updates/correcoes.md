@@ -1,0 +1,12 @@
+# Atualizações da branch correcoes
+
+## 2026-11-19 — Correções visuais de autenticação e oportunidades
+
+- **Contexto e problemas:** correções pontuais solicitadas para consistência entre temas, mensagens de autenticação, detalhes de editais e navegação lateral. Também foram corrigidos desalinhamentos nas buscas, filtros e controles do QR.
+- **Solução:** interfaces afetadas passaram a usar tokens semânticos do tema; o fluxo de login/cadastro não exibe `NEXT_REDIRECT` como erro; o detalhe do edital mantém os metadados próximos ao QR e ações legíveis; a sidebar de oportunidades usa apenas transição de largura, ícones estáticos e resumo de acesso compacto quando recolhida; os filtros de busca estão alinhados e a linha inferior da seção foi removida.
+- **Decisões:** mudanças localizadas nos componentes existentes, sem alterar regras de negócio, navegação ou distribuição principal do layout.
+- **Arquivos afetados:** `app/globals.css`, `shared/styles/tokens.css`, `components/login-form.tsx`, `components/ui/app-header.tsx`, `components/ui/input.tsx`, `components/ui/sonner.tsx`, `features/auth/components/login-form.tsx`, `features/auth/components/register-form.tsx`, `features/editais/editais-filtros.tsx`, `features/editais/edital-detalhe.tsx`, `features/opportunities/components/official-link-qr.tsx`, `features/opportunities/components/opportunity-access-summary.tsx`, `features/opportunities/components/opportunity-sidebar.tsx`, `features/opportunities/components/save-opportunity-button.tsx`.
+- **Comportamento esperado:** telas e notificações acompanham os temas; mensagens técnicas de redirecionamento não são mostradas; sidebar e card inferior cabem nos estados aberto e recolhido; busca, filtros, QR e botões permanecem legíveis e alinhados.
+- **Validações:** `tsc --noEmit`, ESLint direcionado e `git diff --check` passaram nas execuções correspondentes. Não foi possível confirmar visualmente no navegador: Chromium/Chrome não está disponível no ambiente.
+- **Limitação:** o estado final das telas requer conferência visual no navegador.
+- **Demonstração:** alternar temas e acessar login, listagem `/oportunidades` e detalhe de edital; recolher/expandir a sidebar e conferir filtros e ações junto ao QR.

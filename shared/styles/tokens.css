@@ -4,6 +4,7 @@
   --foreground: #13294f;
   --card: #f7f9fd;
   --card-foreground: #13294f;
+  --field: #f7f9fd;
   --popover: #f7f9fd;
   --popover-foreground: #13294f;
   --primary: #2058b7;
@@ -96,6 +97,7 @@
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.22 0 0);
   --card-foreground: oklch(0.985 0 0);
+  --field: oklch(0.16 0 0);
   --popover: oklch(0.22 0 0);
   --popover-foreground: oklch(0.985 0 0);
   --primary: #6f9df4;

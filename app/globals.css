@@ -89,6 +89,7 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-field: var(--field);
 
   /* Popover */
   --color-popover: var(--popover);
@@ -1028,6 +1029,75 @@
 .opportunity-navigation {
   --sidebar-accent: color-mix(in srgb, var(--sidebar) 84%, white 16%);
   --sidebar-accent-foreground: var(--brand);
+  transition-property: width;
+}
+
+/* The opportunity sidebar only animates its own width; icons and inner items stay still. */
+.opportunity-navigation [data-slot="sidebar-gap"] {
+  transition-property: width;
+}
+
+.opportunity-navigation [data-sidebar="menu-button"],
+.opportunity-navigation [data-sidebar="group-label"],
+.opportunity-navigation [data-sidebar="menu-button"] svg,
+.opportunity-navigation [data-slot="sidebar-container"],
+.opportunity-navigation svg,
+.opportunity-navigation [data-sidebar="rail"] {
+  animation: none !important;
+  transition: none !important;
+}
+
+.opportunity-navigation svg {
+  transform: none !important;
+}
+
+.opportunity-navigation[data-collapsible="icon"] [data-sidebar="content"] [data-sidebar="menu-button"] {
+  width: 100% !important;
+  height: 2.5rem !important;
+  gap: .75rem !important;
+  justify-content: flex-start !important;
+  padding: 0 .625rem !important;
+}
+
+.opportunity-navigation[data-collapsible="icon"] [data-sidebar="content"] [data-sidebar="menu-button"] > span {
+  display: none !important;
+}
+
+.opportunity-navigation[data-collapsible="icon"] [data-sidebar="content"] [data-sidebar="menu-button"] > svg ~ svg {
+  display: none !important;
+}
+
+.opportunity-navigation[data-collapsible="icon"] [data-sidebar="footer"] [data-sidebar="menu-button"] {
+  width: 100% !important;
+  height: 3rem !important;
+  justify-content: flex-start !important;
+  padding: 0 .625rem !important;
+}
+
+.opportunity-navigation[data-collapsible="icon"] [data-sidebar="footer"] [data-sidebar="menu-button"] > span:nth-child(2),
+.opportunity-navigation[data-collapsible="icon"] [data-sidebar="footer"] [data-sidebar="menu-button"] > svg {
+  display: none !important;
+}
+
+.opportunity-navigation[data-collapsible="icon"] [aria-label="Busca rápida"] {
+  width: 100% !important;
+  height: 2.5rem !important;
+  justify-content: flex-start !important;
+  gap: .75rem !important;
+  padding: 0 .75rem !important;
+}
+
+.opportunity-navigation[data-collapsible="icon"] .opportunity-quick-search {
+  padding-inline: 0;
+}
+
+.opportunity-navigation [data-sidebar="footer"] {
+  min-width: 0;
+}
+
+.opportunity-navigation [data-sidebar="footer"] > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .opportunity-navigation-content [data-slot="sidebar-group"] {

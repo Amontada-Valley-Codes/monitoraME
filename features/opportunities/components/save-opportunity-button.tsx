@@ -117,7 +117,7 @@ export function SaveOpportunityButton({ procurementId, opportunity, compact = fa
     type="button"
     variant={saved ? 'secondary' : compact ? 'ghost' : 'outline'}
     size={compact ? 'icon-sm' : 'sm'}
-    className={cn(compact && 'size-11', className)}
+    className={cn(compact && 'size-11', saved && compact && 'bg-primary/10 text-primary hover:bg-primary/15', !saved && compact && 'text-foreground hover:bg-muted', className)}
     aria-label={label}
     aria-pressed={saved}
     onClick={() => void handleToggle()}

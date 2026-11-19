@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Check, Eye, EyeOff, IdCard, LoaderCircle, LockKeyhole, Mail, Phone, UserRound } from "lucide-react";
 import { Resolver, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,6 +64,7 @@ export function RegisterForm(props: RegisterFormProps) {
       if (result?.error) return toast.error(result.error);
       toast.success(isCompletion ? "Cadastro concluído!" : "Conta criada com sucesso!");
     } catch (error: unknown) {
+      if (isRedirectError(error)) throw error;
       toast.error(error instanceof Error ? error.message : "Não foi possível criar a conta.");
     } finally {
       setLoading(false);

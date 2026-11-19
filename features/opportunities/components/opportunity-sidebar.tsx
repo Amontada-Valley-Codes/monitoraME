@@ -186,7 +186,7 @@ function OpportunityNavigation({
             <Link
               href="/"
               onClick={closeMobile}
-              className="flex min-w-0 flex-1 translate-y-1.5 items-center justify-start group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:justify-center"
+              className="flex min-w-0 flex-1 items-center justify-start group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:justify-center"
               aria-label="MonitoraME — início"
             >
               {isMobile || state === 'expanded' ? (
@@ -229,7 +229,7 @@ function OpportunityNavigation({
           </div>
         </SidebarHeader>
 
-        <div className="opportunity-navigation-content shrink-0 px-2 pt-2">
+        <div className="opportunity-navigation-content opportunity-quick-search shrink-0 px-2 pt-2 sm:pt-0">
           <SidebarGroup className="pb-1 pt-0 group-data-[collapsible=icon]:px-0">
             <Button
               type="button"
@@ -239,7 +239,7 @@ function OpportunityNavigation({
                 onOpenSearch?.();
               }}
               aria-label="Busca rápida"
-              className="flex h-10 w-full items-center justify-start gap-3 overflow-hidden bg-background px-3 font-normal text-muted-foreground shadow-none group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0"
+              className="flex h-10 w-full items-center justify-start gap-3 overflow-hidden bg-background px-3 font-normal text-muted-foreground shadow-none"
             >
               <Search className="size-4 shrink-0" />
 
@@ -324,7 +324,7 @@ function OpportunityNavigation({
                     >
                       <Bookmark />
                       <span>Editais salvos</span>
-                      <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/menu-item:rotate-90" />
+                      <ChevronRight className="ml-auto" />
                     </SidebarMenuButton>
                   </CollapsibleTrigger>
 
