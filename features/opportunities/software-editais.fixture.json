@@ -1,0 +1,827 @@
+{
+    "dados":  [
+                  {
+                      "id":  "07551195000107-1-000006/2024",
+                      "orgao":  {
+                                    "cnpj":  "07551195000107",
+                                    "poderId":  "L",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "MUNICIPIO DE QUITERIANOPOLIS/CAMARA MUNICIPAL"
+                                },
+                      "objeto":  "CONTRATAÇÃO DOS SERVIÇOS ESPECIALIZADOS EM TECNOLOGIA DE SOLUÇÃO TECNOLÓGICA DE ACESSO REMOTO PARA GESTÃO DE NEGÓCIOS NA MODALIDADE SAAS - SOFTWARE COMO SERVIÇO, SOLUÇÃO INTEGRADA COM MÓDULOS/ CONTÁBIL, PATRIMONIAL, ALMOXARIFADO, ORÇAMENTO, PARA ATENDER AS NECESSIDADES DA CÂMARA MUNICIPAL DE QUITERIANÓPOLIS - CE",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2311264",
+                                      "nomeUnidade":  "CÂMARA MUNICIPAL DE QUITERIANÓPOLIS",
+                                      "codigoUnidade":  "99",
+                                      "municipioNome":  "Quiterianópolis"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Dispensa",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/07551195000107/2024/000006",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:36:12.168592+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:36:12.172706+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2024-02-27T11:59:00+00:00"
+                  },
+                  {
+                      "id":  "06621791000153-1-000012/2024",
+                      "orgao":  {
+                                    "cnpj":  "06621791000153",
+                                    "poderId":  "L",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "MUNICIPIO DE FORTALEZA - CAMARA MUNICIPAL"
+                                },
+                      "objeto":  "CONTRATAÇÃO DE PRESTADORA DE SERVIÇOS ESPECIALIZADA NO FORNECIMENTO DE LICENÇA PARA USO E MANUTENÇÃO DE SISTEMA INFORMATIZADO (SOFTWARE) DE VEÍCULOS SIM, JUNTO A CÂMARA MUNICIPAL DE FORTALEZA, CONFORME AS ESPECIFICAÇÕES E QUANTITATIVOS PREVISTOS NO ANEXO I - TERMO DE REFERÊNCIA DESTE EDITAL.",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2304400",
+                                      "nomeUnidade":  "MUNICIPIO DE FORTALEZA - CAMARA MUNICIPAL",
+                                      "codigoUnidade":  "1",
+                                      "municipioNome":  "Fortaleza"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Pregão - Eletrônico",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/06621791000153/2024/000012",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:14:07.154640+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:14:07.158467+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2024-07-15T13:00:00+00:00"
+                  },
+                  {
+                      "id":  "07413255000125-1-000039/2024",
+                      "orgao":  {
+                                    "cnpj":  "07413255000125",
+                                    "poderId":  "N",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "MUNICIPIO DE JATI"
+                                },
+                      "objeto":  "Licença de uso e manutenção de sistemas informatizados (software) de Veículos (SIM),",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2307205",
+                                      "nomeUnidade":  "Unidade Única",
+                                      "codigoUnidade":  "58",
+                                      "municipioNome":  "Jati"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Dispensa",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/07413255000125/2024/000039",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:05:46.364924+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:05:46.368532+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2024-07-25T11:00:00+00:00"
+                  },
+                  {
+                      "id":  "07736390000101-1-000086/2025",
+                      "orgao":  {
+                                    "cnpj":  "07736390000101",
+                                    "poderId":  "N",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "MUNICIPIO DE MOMBACA"
+                                },
+                      "objeto":  "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA A PRESTAÇÃO DE SERVIÇOS DE LOCAÇÃO  \r\nDE SOFTWARE DE GESTÃO DE PROJETOS, CONVÊNIOS E OBRAS, INCLUINDO SUPORTE TÉCNICO PARA ACOMPANHAMENTO E GERENCIAMENTO DAS INFORMAÇÕES, VISANDO ATENDER AS NECESSIDADES DAS UNIDADES ADMINISTRATIVAS DO MUNICÍPIO DE MOMBAÇA",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2308500",
+                                      "nomeUnidade":  "SECRETARIA M. DE OBRAS E INFRAESTRUTURA",
+                                      "codigoUnidade":  "202533",
+                                      "municipioNome":  "Mombaça"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Pregão - Eletrônico",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/07736390000101/2025/000086",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:23:54.577755+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:23:54.583417+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2025-02-12T12:59:00+00:00"
+                  },
+                  {
+                      "id":  "07616162000106-1-000022/2026",
+                      "orgao":  {
+                                    "cnpj":  "07616162000106",
+                                    "poderId":  "N",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "MUNICIPIO DE CAUCAIA"
+                                },
+                      "objeto":  "CONTRATAÇÃO DE PRESTAÇÃO DE SERVIÇOS DE LOCAÇÃO DE APARELHOS DE TELEFONIA MÓVEL PESSOAL, COM FRANQUIA MENSAL MÍNIMA DE 5GB DE DADOS MÓVEIS POR LINHA, SERVIÇOS DE MANUTENÇÃO, BEM COMO FORNECIMENTO DE SOFTWARE PARA GESTÃO E ADMINISTRAÇÃO DOS APARELHOS PARA ATENDER AS NECESSIDADES DA UNIDADE ADMINISTRATIVA DO GABINETE DO PREFEITO NO MUNICÍPIO DE CAUCAIA.",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2303709",
+                                      "nomeUnidade":  "GABINETE DO PREFEITO",
+                                      "codigoUnidade":  "02",
+                                      "municipioNome":  "Caucaia"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Pregão - Eletrônico",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/07616162000106/2026/000022",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:14:06.990400+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:14:06.993901+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2025-08-27T12:00:00+00:00"
+                  },
+                  {
+                      "id":  "07684756000146-1-000003/2026",
+                      "orgao":  {
+                                    "cnpj":  "07684756000146",
+                                    "poderId":  "N",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "MUNICIPIO DE ARACATI"
+                                },
+                      "objeto":  "Prestação de serviços de licença anual de software de elaboração de projetos junto a Secretaria de Infraestrutura e Desenvolvimento Urbano do município de Aracati-CE",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2301109",
+                                      "nomeUnidade":  "PREFEITURA MUNICIPAL DE ARACATI - CE",
+                                      "codigoUnidade":  "1",
+                                      "municipioNome":  "Aracati"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Dispensa",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/07684756000146/2026/000003",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:09:39.630855+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:09:39.645064+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2026-01-20T11:00:00+00:00"
+                  },
+                  {
+                      "id":  "07598600000142-1-000003/2026",
+                      "orgao":  {
+                                    "cnpj":  "07598600000142",
+                                    "poderId":  "N",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "MUNICIPIO DE CARIRE"
+                                },
+                      "objeto":  "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA O FORNECIMENTO DE LICENÇAS DE USO, NA MODALIDADE DE LOCAÇÃO, DE SISTEMAS INFORMATIZADOS (SOFTWARES) INTEGRADOS E COMPATÍVEIS COM A LEGISLAÇÃO VIGENTE, DESTINADOS A ATENDER ÀS NECESSIDADES OPERACIONAIS, ADMINISTRATIVAS E LEGAIS DA PREFEITURA MUNICIPAL DE CARIRÉ-CE, COMPREENDENDO: SISTEMA DE CONTABILIDADE; SISTEMA DE LICITAÇÃO; SISTEMA DE FOLHA DE PAGAMENTO E RECURSOS HUMANOS, EM AMBIENTE WEB; E SISTEMA DE PORTAL DA TRANSPARÊNCIA E ATENDIMENTO À LEI DE ACESSO À INFORMAÇÃO (LAI), INCLUINDO, QUANDO APLICÁVEL, SERVIÇOS DE IMPLANTAÇÃO, CONFIGURAÇÃO, ATUALIZAÇÃO, MANUTENÇÃO, SUPORTE TÉCNICO E CAPACITAÇÃO DE USUÁRIOS, VISANDO ASSEGURAR A ADEQUADA GESTÃO PÚBLICA, A CONFIABILIDADE DAS INFORMAÇÕES, A EFICIÊNCIA DOS PROCESSOS ADMINISTRATIVOS E O CUMPRIMENTO DAS NORMAS DE CONTROLE, FISCALIZAÇÃO E TRANSPARÊNCIA PÚBLICA",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2303105",
+                                      "nomeUnidade":  "Secretaria de Planejamento, Gestão e Finanças",
+                                      "codigoUnidade":  "3",
+                                      "municipioNome":  "Cariré"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Pregão - Eletrônico",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/07598600000142/2026/000003",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:07:38.970337+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:07:38.973772+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2026-01-22T12:29:00+00:00"
+                  },
+                  {
+                      "id":  "07725138000105-1-000001/2026",
+                      "orgao":  {
+                                    "cnpj":  "07725138000105",
+                                    "poderId":  "N",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "MUNICIPIO DE SANTA QUITERIA"
+                                },
+                      "objeto":  "CONTRATAÇÃO DE EMPRESA PARA AQUISIÇÃO DE RELÓGIOS DE PONTO ELETRÔNICO COM LEITOR FACIAL E LICENÇA DE SOFTWARE COM APLICAÇÃO MOBILE A SEREM INSTALADOS NOS ORGÃOS E ENTIDADES DA SECRETARIA DE EDUCAÇÃO BÁSICA MUNICIPIO DE SANTA QUITÉRIA/CE.",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2312205",
+                                      "nomeUnidade":  "PREFEITURA MUNICIPAL DE SANTA QUITERIA",
+                                      "codigoUnidade":  "1",
+                                      "municipioNome":  "Santa Quitéria"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Pregão - Eletrônico",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/07725138000105/2026/000001",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:07:38.835446+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:07:38.838367+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2026-01-23T11:00:00+00:00"
+                  },
+                  {
+                      "id":  "10393593000157-1-000005/2026",
+                      "orgao":  {
+                                    "cnpj":  "10393593000157",
+                                    "poderId":  "N",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "MUNICIPIO DE ICAPUI"
+                                },
+                      "objeto":  "contratação de empresa especializada para a prestação de serviço de provimento de solução multiplataforma integrada para locação, implantação, treinamento, manutenção e atualização de software e equipamentos para automação de todas as unidades de saúde que compõem o sistema municipal de saúde do município de Icapuí-CE.",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2305357",
+                                      "nomeUnidade":  "Prefeitura Municipal de Icapui",
+                                      "codigoUnidade":  "32924",
+                                      "municipioNome":  "Icapuí"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Pregão - Eletrônico",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/10393593000157/2026/000005",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:07:38.597025+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:07:38.600996+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2026-01-30T11:59:00+00:00"
+                  },
+                  {
+                      "id":  "12483558000154-1-000002/2026",
+                      "orgao":  {
+                                    "cnpj":  "12483558000154",
+                                    "poderId":  "L",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "MUNICIPIO DE AURORA - CAMARA MUNICIPAL"
+                                },
+                      "objeto":  "Contratação de empresa especializada para licenciamento de direito de uso, na modalidade software como Serviço (SaaS), de sistema web para automação, monitoramento de processos licitatórios e módulo de fiscalização de contratos, com integração ao PNCP, bem como módulo integrado à API oficial de aplicativo de mensagem para o envio de notificações automáticas sobre o andamento da fase externa dos certames públicos, através da Câmara Municipal de Aurora/CE",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2301703",
+                                      "nomeUnidade":  "CÂMARA MUNICIPAL DE AURORA",
+                                      "codigoUnidade":  "02",
+                                      "municipioNome":  "Aurora"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Dispensa",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/12483558000154/2026/000002",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:20:50.845778+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:20:50.848875+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2026-01-31T02:59:59+00:00"
+                  },
+                  {
+                      "id":  "23563067000130-1-000006/2026",
+                      "orgao":  {
+                                    "cnpj":  "23563067000130",
+                                    "poderId":  "N",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "MUNICIPIO DE EUSEBIO"
+                                },
+                      "objeto":  "Contratação de empresa para locação de sistema informatizado, software de gestão educacional e planejamento pedagógico e administrativo, incluindo treinamento, capacitação, parametrização, suporte técnico online e presencial, bem como implantação de rastreadores nos veículos do transporte escolar, com instalação de aparelhos de gps e chips em cada veículo e integração com o módulo de transporte escolar do sistema.",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2304285",
+                                      "nomeUnidade":  "PREFEITURA MUNICIPAL DE EUSÉBIO - CE",
+                                      "codigoUnidade":  "1",
+                                      "municipioNome":  "Eusébio"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Pregão - Eletrônico",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/23563067000130/2026/000006",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:14:09.950448+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:14:09.956193+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2026-02-04T12:00:00+00:00"
+                  },
+                  {
+                      "id":  "07744303000168-1-000005/2026",
+                      "orgao":  {
+                                    "cnpj":  "07744303000168",
+                                    "poderId":  "N",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "MUNICIPIO DE QUIXERAMOBIM"
+                                },
+                      "objeto":  "CONTRATAÇÃO DE SERVIÇOS DE SOLUÇÃO INTEGRADA DE SOFTWARE E LOCAÇÃO DE EQUIPAMENTOS DE INFORMÁTICA DE INTERESSE DA SECRETARIA DE SAÚDE DE QUIXERAMOBIM/CE",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2311405",
+                                      "nomeUnidade":  "PREFEITURA MUNICIPAL DE QUIXERAMOBIM - CE",
+                                      "codigoUnidade":  "1",
+                                      "municipioNome":  "Quixeramobim"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Pregão - Eletrônico",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/07744303000168/2026/000005",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:14:15.241366+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:14:15.245163+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2026-02-05T11:00:00+00:00"
+                  },
+                  {
+                      "id":  "06738132000100-1-000006/2026",
+                      "orgao":  {
+                                    "cnpj":  "06738132000100",
+                                    "poderId":  "N",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "MUNICIPIO DE CARIRIACU"
+                                },
+                      "objeto":  "Contratação de pessoa jurídica especializada para o fornecimento de licença de uso de Sistema de Gerenciamento de Demandas e Agendamentos, no modelo SaaS (Software as a Service), em ambiente de computação em nuvem, incluindo implantação, customização, migração de dados, capacitação de usuários, suporte técnico contínuo e manutenção corretiva, preventiva e evolutiva durante toda a vigência contratual, junto a Secretaria Municipal de Saúde de Caririaçu-Ceará.",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2303204",
+                                      "nomeUnidade":  "SECRETARIA DE SAUDE",
+                                      "codigoUnidade":  "202513",
+                                      "municipioNome":  "Caririaçu"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Pregão - Eletrônico",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/06738132000100/2026/000006",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:14:06.713751+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:14:06.718029+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2026-02-09T11:59:00+00:00"
+                  },
+                  {
+                      "id":  "63368278000136-1-000002/2026",
+                      "orgao":  {
+                                    "cnpj":  "63368278000136",
+                                    "poderId":  "L",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "MUNICIPIO DE PARACURU - CAMARA MUNICIPAL"
+                                },
+                      "objeto":  "Contratação de solução integrada de Governança Digital Legislativa, compreendendo o fornecimento de software de automação do ciclo deliberativo e infraestrutura tecnológica de suporte (painel de visualização e dispositivos móveis), com foco na integração sistêmica e transparência ativa da Câmara Municipal de Paracuru.",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2310209",
+                                      "nomeUnidade":  "CÂMARA MUNICIPAL DE PARACURU",
+                                      "codigoUnidade":  "202599",
+                                      "municipioNome":  "Paracuru"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Pregão - Eletrônico",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/63368278000136/2026/000002",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:18:53.546657+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:18:53.550989+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2026-02-10T11:59:00+00:00"
+                  },
+                  {
+                      "id":  "07810468000190-1-000006/2026",
+                      "orgao":  {
+                                    "cnpj":  "07810468000190",
+                                    "poderId":  "N",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "MUNICIPIO DE IGUATU"
+                                },
+                      "objeto":  "Registro de preços visando futuras e eventuais contratações de empresa para locação de sistema informatizado de gestão educacional e planejamento pedagógico e administrativo (software), incluindo treinamento, capacitação, parametrização, suporte técnico online e presencial, bem como implantação de rastreadores nos veículos do transporte escolar, com instalação de aparelhos de GPS e chips em cada veículo e integração com o módulo de transporte escolar do sistema, para atender as necessidades da Secretaria da Educação do Município de Iguatu-CE, conforme especificações e quantidades constantes no Termo de Referência, Anexo I do edital.",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2305506",
+                                      "nomeUnidade":  "PREFEITURA MUNICIPAL DE IGUATU - CE",
+                                      "codigoUnidade":  "1",
+                                      "municipioNome":  "Iguatu"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Pregão - Eletrônico",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/07810468000190/2026/000006",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:19:10.550640+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:19:10.562105+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2026-02-11T10:00:00+00:00"
+                  },
+                  {
+                      "id":  "11857544000190-1-000001/2026",
+                      "orgao":  {
+                                    "cnpj":  "11857544000190",
+                                    "poderId":  "E",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "FUNDO MUNICIPAL DE SAUDE DE PALHANO"
+                                },
+                      "objeto":  "Contração de serviços especializados de fornecimento mensal e contínuo de solução integrada de software, locação e manutenção de equipamentos, hospedagem em nuvem, suporte técnico e capacitação de servidores e prestadores de serviços para todas as Unidades de Saúde que compõem o sistema municipal de saúde do município de Palhano, Estado do Ceará",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2310001",
+                                      "nomeUnidade":  "Fundo Municipal de Saúde de Palhano",
+                                      "codigoUnidade":  "2859",
+                                      "municipioNome":  "Palhano"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Pregão - Eletrônico",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/11857544000190/2026/000001",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:08:23.874337+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:08:23.877221+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2026-02-11T11:30:00+00:00"
+                  },
+                  {
+                      "id":  "12459632000105-1-000001/2026",
+                      "orgao":  {
+                                    "cnpj":  "12459632000105",
+                                    "poderId":  "N",
+                                    "esferaId":  "M",
+                                    "razaoSocial":  "MUNICIPIO DE BARREIRA"
+                                },
+                      "objeto":  "Contração de serviços especializados de fornecimento mensal de solução integrada de software, locação e manutenção de equipamentos, hospedagem em nuvem, suporte técnico e capacitação de servidores e prestadores de serviços para todas as Unidades de Saúde que compõem o sistema municipal de saúde do Município de BARREIRA-CE.",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2301950",
+                                      "nomeUnidade":  "SECRETARIA DE SAÚDE ",
+                                      "codigoUnidade":  "70",
+                                      "municipioNome":  "Barreira"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Pregão - Eletrônico",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/12459632000105/2026/000001",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:24:21.320507+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:24:21.323803+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2026-02-12T12:59:00+00:00"
+                  },
+                  {
+                      "id":  "07954480000179-1-001330/2026",
+                      "orgao":  {
+                                    "cnpj":  "07954480000179",
+                                    "poderId":  "N",
+                                    "esferaId":  "E",
+                                    "razaoSocial":  "ESTADO DO CEARA"
+                                },
+                      "objeto":  "Serviços de faturamento e processamento de contas médicas do SUS - Sistema de Informação Hospitalar (SIH) e Sistema de Informação Ambulatorial (SIA) , cessão de licença de uso e prestação de serviço de implantação, treinamento, suporte técnico e manutenção de Software de faturamento e processamento de informação para o Sistema de Informação\nHospitalar (SIH) e Sistema de Informação Ambulatorial (SIA), na sede do HGF, incluindo equipe\ntécnica operacional, para atender as necessidades do Hospital Geral de Fortaleza, pelo período\nde 12 (doze) meses",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2304400",
+                                      "nomeUnidade":  "HOSPITAL GERAL DE FORTALEZA",
+                                      "codigoUnidade":  "241281",
+                                      "municipioNome":  "Fortaleza"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Dispensa",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/07954480000179/2026/001330",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:32:40.555305+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:32:40.563359+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2026-02-13T12:00:00+00:00"
+                  },
+                  {
+                      "id":  "03612122000127-1-000002/2026",
+                      "orgao":  {
+                                    "cnpj":  "03612122000127",
+                                    "poderId":  "N",
+                                    "esferaId":  "N",
+                                    "razaoSocial":  "SERVICO SOCIAL DO COMERCIO - SESC - AR.CE."
+                                },
+                      "objeto":  "Contratação de empresa especializada para implantação de Software de Gestão de Serviços de Saúde com customização, licenças, treinamento, suporte técnico e garantia de novas versões para as unidades de saúde do Sesc",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2304400",
+                                      "nomeUnidade":  "SERVICO SOCIAL DO COMERCIO - SESC AR/CE",
+                                      "codigoUnidade":  "451023",
+                                      "municipioNome":  "Fortaleza"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Pregão - Eletrônico",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/03612122000127/2026/000002",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:24:09.573560+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:24:09.577675+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2026-02-19T11:30:00+00:00"
+                  },
+                  {
+                      "id":  "07954480000179-1-000988/2026",
+                      "orgao":  {
+                                    "cnpj":  "07954480000179",
+                                    "poderId":  "N",
+                                    "esferaId":  "E",
+                                    "razaoSocial":  "ESTADO DO CEARA"
+                                },
+                      "objeto":  "LICENÇA DE SOFTWARE, CANVA, 12 MESES, EMBALAGEM 1.0 UNIDADE",
+                      "source":  "PNCP",
+                      "unidade":  {
+                                      "ufNome":  "Ceará",
+                                      "ufSigla":  "CE",
+                                      "codigoIbge":  "2304400",
+                                      "nomeUnidade":  "ESCOLA DE GESTAO PUBLICA DO ESTADO DO CEARA",
+                                      "codigoUnidade":  "461031",
+                                      "municipioNome":  "Fortaleza"
+                                  },
+                      "situacao":  "Divulgada no PNCP",
+                      "ano_compra":  null,
+                      "modalidade":  "Dispensa",
+                      "sync_status":  "partially_synchronized",
+                      "url_oficial":  "https://pncp.gov.br/app/editais/07954480000179/2026/000988",
+                      "reason_codes":  [
+                                           "MODALIDADE_FORMA_PRESERVADAS_PARA_AUDITORIA",
+                                           "PRAZO_EFETIVO_EXPIRADO",
+                                           "STATUS_OFICIAL_NAO_CONFIRMA_ABERTURA"
+                                       ],
+                      "atualizado_em":  "2026-11-16T00:31:17.690531+00:00",
+                      "derived_status":  "ENCERRADA",
+                      "data_confidence":  "ALTA",
+                      "data_publicacao":  null,
+                      "official_status":  "Divulgada no PNCP",
+                      "itens_disponiveis":  false,
+                      "anexos_disponiveis":  false,
+                      "data_quality_status":  "partial",
+                      "status_evaluated_at":  "2026-11-16T00:31:17.695621+00:00",
+                      "status_rule_version":  "pncp-status-v1",
+                      "prazo_proposta_final":  "2026-02-19T18:35:02+00:00"
+                  },
+                  {
+                      "source":  "PNCP",
+                      "data_publicacao":  null,
+                      "id":  "07954480000179-1-015664/2026",
+                      "derived_status":  "INDETERMINADO",
+                      "objeto":  "Assinatura e Licença de Uso de Software – aquisição/renovação de licenças do software antivírus Kaspersky Endpoint Security Corporativo, visando garantir a continuidade da proteção das estações de trabalho, servidores e integridade dos dados da Escola de Gestão Pública do Estado do Ceará (EGPCE).",
+                      "orgao":  {
+                                    "razaoSocial":  "ESTADO DO CEARA"
+                                },
+                      "prazo_proposta_final":  "2027-06-01T15:00:00+00:00",
+                      "modalidade":  "Dispensa",
+                      "unidade":  {
+                                      "municipioNome":  "Fortaleza",
+                                      "ufSigla":  "CE"
+                                  },
+                      "url_oficial":  "https://pncp.gov.br/app/editais/07954480000179/2026/015664",
+                      "official_status":  "Divulgada no PNCP"
+                  }
+              ],
+    "paginacao":  {
+                      "total":  111,
+                      "pagina":  1,
+                      "tamanho_pagina":  20
+                  }
+}

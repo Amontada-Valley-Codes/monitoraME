@@ -22,6 +22,14 @@ const board = {
 };
 
 describe('proxy autenticado do Kanban', () => {
+  it('não apaga a sessão quando apenas a consulta de matches retorna 401', async () => {
+    mock.onGet(`${backend}/companies/me/matches?limit=20`).reply(401, { message: 'Consulta de matching indisponível.' });
+    const request = new NextRequest('http://localhost/api/opportunities/matches?limit=20', { headers: { cookie } });
+    const response = await opportunitiesRequest(request, ['matches'], 'GET');
+    expect(response.status).toBe(401);
+    expect(response.headers.get('set-cookie')).toBeNull();
+  });
+
   it('não consulta dados sem sessão', async () => {
     const response = await GET(new NextRequest('http://localhost/api/opportunities/board'));
     expect(response.status).toBe(401);

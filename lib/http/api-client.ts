@@ -29,6 +29,7 @@ export class ApiClientError extends Error {
 export type ApiRequestOptions = Omit<RequestInit, 'body'> & {
   query?: URLSearchParams | Record<string, string | number | boolean | null | undefined>;
   body?: unknown;
+  passiveAuth?: boolean;
 };
 
 export function serializeQuery(query: ApiRequestOptions['query']): string {
@@ -49,7 +50,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     throw new TypeError('A URL deve apontar para uma rota interna /api/.');
   }
 
-  const { query, body, headers: inputHeaders, ...init } = options;
+  const { query, body, passiveAuth = false, headers: inputHeaders, ...init } = options;
   const requestId = crypto.randomUUID();
   const headers = new Headers(inputHeaders);
   headers.set('Accept', 'application/json');
@@ -63,7 +64,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
   });
   let response = await send();
-  if (response.status === 401 && path !== '/api/session/refresh') {
+  if (response.status === 401 && path !== '/api/session/refresh' && !passiveAuth) {
     try {
       await refreshSessionAcrossTabs();
       response = await send();
@@ -86,7 +87,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   if (!response.ok) {
     const record = payload && typeof payload === 'object' ? payload as Record<string, unknown> : undefined;
     const message = typeof record?.message === 'string' ? record.message : response.statusText || 'Falha na requisição.';
-    if (response.status === 401 && path !== '/api/session/refresh') redirectToLogin();
+    if (response.status === 401 && path !== '/api/session/refresh' && !passiveAuth) redirectToLogin();
     throw new ApiClientError(response.status, message, response.headers.get('X-Request-Id') ?? requestId, payload);
   }
   return payload as T;

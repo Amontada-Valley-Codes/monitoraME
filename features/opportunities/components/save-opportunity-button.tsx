@@ -22,10 +22,11 @@ const INVALIDATED_KEYS = [
   ['opportunities', 'history'],
 ] as const;
 
-export function SaveOpportunityButton({ procurementId, opportunity, compact = false, className, onSavedChange }: {
+export function SaveOpportunityButton({ procurementId, opportunity, compact = false, disableSaveAfterDeadline = false, className, onSavedChange }: {
   procurementId?: string;
   opportunity?: Opportunity;
   compact?: boolean;
+  disableSaveAfterDeadline?: boolean;
   className?: string;
   onSavedChange?: (saved: boolean) => void;
 }) {
@@ -45,6 +46,8 @@ export function SaveOpportunityButton({ procurementId, opportunity, compact = fa
     staleTime: 0,
   });
   const saved = Boolean(id && savedQuery.data?.includes(id));
+  const deadline = opportunity?.closingDate ? Date.parse(opportunity.closingDate) : NaN;
+  const deadlinePassed = disableSaveAfterDeadline && (!Number.isFinite(deadline) || deadline <= Date.now());
 
   useEffect(() => {
     if (savedQuery.isError) {
@@ -69,6 +72,7 @@ export function SaveOpportunityButton({ procurementId, opportunity, compact = fa
       return;
     }
     if (!id) return;
+    if (!saved && deadlinePassed) return;
     setSaving(true);
     try {
       if (saved) {
@@ -94,9 +98,9 @@ export function SaveOpportunityButton({ procurementId, opportunity, compact = fa
     }
   };
 
-  const label = savedQuery.isError ? 'Tentar carregar carteira' : saved ? 'Edital salvo' : 'Salvar edital';
+  const label = savedQuery.isError ? 'Tentar carregar carteira' : saved ? 'Edital salvo' : deadlinePassed ? 'Prazo encerrado ou indisponível para salvar' : 'Salvar edital';
   const permissionDenied = status === 'authenticated' && !isLoading && !(saved ? canArchive : canSave);
-  const disabled = status === 'loading' || isLoading || savedQuery.isLoading || saving || !id || permissionDenied;
+  const disabled = status === 'loading' || isLoading || savedQuery.isLoading || saving || !id || permissionDenied || (!saved && deadlinePassed);
   return <Button
     type="button"
     variant={saved ? 'secondary' : compact ? 'ghost' : 'outline'}
@@ -106,7 +110,7 @@ export function SaveOpportunityButton({ procurementId, opportunity, compact = fa
     aria-pressed={saved}
     onClick={() => void handleToggle()}
     disabled={disabled}
-    title={permissionDenied ? 'Seu perfil não tem permissão para esta ação.' : label}
+    title={permissionDenied ? 'Seu perfil não tem permissão para esta ação.' : !saved && deadlinePassed ? 'Prazo de proposta encerrado ou indisponível.' : label}
   >
     {saving || savedQuery.isLoading ? <Loader2 className="animate-spin" /> : saved ? <BookmarkCheck /> : <Bookmark />}
     {!compact && label}

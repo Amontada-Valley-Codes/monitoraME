@@ -17,7 +17,6 @@ import {
   ChevronRight,
   ChevronsUpDown,
   Columns3,
-  FolderKanban,
   CircleHelp,
   LayoutDashboard,
   List,
@@ -93,11 +92,6 @@ const workspaceNavigation = [
     href: '/oportunidades/compativeis',
     label: 'Editais compatíveis',
     icon: Sparkles,
-  },
-  {
-    href: '/oportunidades/carteira',
-    label: 'Minhas oportunidades',
-    icon: FolderKanban,
   },
 ] as const;
 

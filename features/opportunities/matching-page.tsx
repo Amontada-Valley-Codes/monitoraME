@@ -2,9 +2,8 @@
 
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, RefreshCw, Search, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -18,6 +17,8 @@ import { getMatches, submitMatchingProfile, toOpportunity } from './opportunitie
 import { initialMatchingFilters, type MatchingFiltersValue } from './matching-filtering';
 import { hasOpportunityPermission } from './access-policy';
 import { useOpportunityAccess } from './use-opportunity-access';
+import { softwareEditaisFallback } from './software-editais';
+import { ApiClientError } from '@/lib/http/api-client';
 
 const MATCHES_KEY = ['opportunities', 'matches'] as const;
 const RECOMMENDATIONS_KEY = ['opportunities', 'recommendations'] as const;
@@ -62,11 +63,16 @@ export default function MatchingPage() {
     });
   };
   const items = matchesQuery.data?.items ?? [];
+  const useFallback = !matchesQuery.isLoading && (matchesQuery.isError && !(matchesQuery.error instanceof ApiClientError && [402, 403].includes(matchesQuery.error.status)) || matchesQuery.isSuccess && items.length === 0 && !cursor);
+  const displayedItems = useFallback ? softwareEditaisFallback.filter((item) => {
+    const query = filters.query.trim().toLocaleLowerCase('pt-BR');
+    return !query || `${item.title} ${item.organization}`.toLocaleLowerCase('pt-BR').includes(query);
+  }) : [];
 
   return (
-    <OpportunityPage className="px-3 py-4 sm:px-6 sm:py-5 lg:px-8">
+    <OpportunityPage className="bg-background px-3 py-4 sm:px-6 sm:py-5 lg:px-8">
       <OpportunityPageHeader
-        className="mb-4 hidden sm:flex sm:[&_h1]:text-xl sm:[&_h1]:font-semibold sm:[&_h1]:text-foreground/85 sm:[&_p]:text-sm"
+        className="mb-5 sm:[&_h1]:text-2xl sm:[&_p]:text-sm"
         title="Editais compatíveis"
         description="Recomendações priorizadas a partir do perfil validado da sua empresa."
         actions={<Badge variant="brand">Dados demonstrativos</Badge>}
@@ -88,9 +94,9 @@ export default function MatchingPage() {
             </InputGroup>
             <MatchingFilters
               value={filters}
-              cities={unique(items.map((item) => item.municipality))}
-              modalities={unique(items.map((item) => item.modality))}
-              organizations={unique(items.map((item) => item.agencyName))}
+              cities={unique(useFallback ? softwareEditaisFallback.map((item) => item.city) : items.map((item) => item.municipality))}
+              modalities={unique(useFallback ? softwareEditaisFallback.map((item) => item.modality) : items.map((item) => item.modality))}
+              organizations={unique(useFallback ? softwareEditaisFallback.map((item) => item.organization) : items.map((item) => item.agencyName))}
               onChange={setFilters}
             />
           </div>
@@ -98,31 +104,37 @@ export default function MatchingPage() {
             <div className="text-sm text-muted-foreground">Use o perfil da empresa para atualizar as compatibilidades.</div>
             {hasOpportunityPermission(access, 'MATCHING_SUBMIT') && <Button type="button" onClick={submitProfile} disabled={submitting}>{submitting ? 'Enviando…' : 'Atualizar matching'}</Button>}
           </div>
-          {matchesQuery.isError ? (
-            <Alert variant="destructive"><AlertCircle /><AlertTitle>Não foi possível carregar os editais</AlertTitle><AlertDescription>Tente novamente em instantes.</AlertDescription></Alert>
+          {matchesQuery.isError && !useFallback ? (
+            <Card variant="surface" role="alert" className="flex flex-col items-center gap-4 px-6 py-12 text-center">
+              <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive"><AlertCircle className="size-6" /></div>
+              <div className="space-y-1"><h2 className="text-lg font-semibold">Não foi possível consultar os editais compatíveis</h2><p className="max-w-md text-sm text-muted-foreground">A consulta está indisponível no momento. Seus filtros foram preservados; tente novamente em instantes.</p></div>
+              <Button type="button" variant="outline" onClick={() => void matchesQuery.refetch()}><RefreshCw /> Tentar novamente</Button>
+            </Card>
           ) : (
             <Card variant="surface">
               <div className="flex min-h-12 items-center justify-between gap-3 border-b px-4 py-2 text-xs text-muted-foreground">
-                <span>{items.length} {items.length === 1 ? 'edital compatível' : 'editais compatíveis'}</span>
-                <span>Ordenados por score do serviço de matching</span>
+                <span>{useFallback ? displayedItems.length : items.length} {(useFallback ? displayedItems.length : items.length) === 1 ? 'edital compatível' : 'editais compatíveis'}</span>
+                <span>{useFallback ? 'Exemplos filtrados por software' : 'Ordenados por score do serviço de matching'}</span>
               </div>
-              {matchesQuery.isLoading ? <div className="p-6 text-sm text-muted-foreground">Carregando editais compatíveis…</div> : items.length ? (
+              {matchesQuery.isLoading ? <div className="p-6 text-sm text-muted-foreground">Carregando editais compatíveis…</div> : useFallback && displayedItems.length ? (
+                <div className="space-y-3 p-3 sm:p-4">{displayedItems.map((opportunity) => <MatchingOpportunityCard key={opportunity.id} opportunity={opportunity} demo />)}</div>
+              ) : items.length && !useFallback ? (
                 <div className="space-y-3 p-3 sm:p-4">{items.map((match) => {
                   const opportunity = toOpportunity(match);
                   return <MatchingOpportunityCard key={match.procurementId} opportunity={opportunity} />;
                 })}</div>
               ) : (
-                <div className="p-6"><EmptyState title="Nenhum edital compatível" description="Quando houver compatibilidades disponíveis, elas aparecerão aqui." /></div>
+                <div className="px-6 py-10"><EmptyState title={matchesQuery.data?.refreshStatus === 'pending' ? 'Estamos buscando editais compatíveis' : 'Ainda não há editais compatíveis'} description={matchesQuery.data?.refreshStatus === 'pending' ? 'Seu perfil está em análise. Os resultados aparecerão aqui quando a avaliação terminar.' : 'Atualize o matching para consultar novas oportunidades para sua empresa.'} />{hasOpportunityPermission(access, 'MATCHING_SUBMIT') && <div className="mt-4 flex justify-center"><Button type="button" onClick={submitProfile} disabled={submitting}>{submitting ? 'Enviando…' : 'Atualizar matching'}</Button></div>}</div>
               )}
-              <div className="flex items-center justify-between border-t p-3">
+              {!useFallback && <div className="flex items-center justify-between border-t p-3">
                 <Button type="button" variant="outline" size="sm" onClick={previousCursor} disabled={cursorHistory.length === 0}><ChevronLeft /> Anterior</Button>
                 <Button type="button" variant="outline" size="sm" onClick={() => changeCursor(matchesQuery.data?.nextCursor ?? null)} disabled={!matchesQuery.data?.nextCursor}>Próxima <ChevronRight /></Button>
-              </div>
+              </div>}
             </Card>
           )}
         </OpportunityPageContent>
       </OpportunityAccessGate>
-      <OpportunityDemoNotice className="mx-auto mt-4 max-w-[1480px]">Os scores e motivos são fornecidos pelo serviço de matching e não são recalculados no navegador.</OpportunityDemoNotice>
+      <OpportunityDemoNotice className="mx-auto mt-4 max-w-[1480px]">{useFallback ? 'Exemplos demonstrativos do PNCP. Scores ilustrativos; confira a situação e os prazos na publicação oficial.' : 'Os scores e motivos são fornecidos pelo serviço de matching e não são recalculados no navegador.'}</OpportunityDemoNotice>
     </OpportunityPage>
   );
 }

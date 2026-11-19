@@ -39,6 +39,14 @@ export async function opportunitiesRequest(request: NextRequest, parts: string[]
   if (!accessToken && !refreshToken) return errorResponse(401, 'Sessão ausente ou expirada.', requestId);
 
   let tokens: SessionTokens | null = null;
+  let refreshRejected = false;
+  const refresh = async () => {
+    try { return await rotateSessionTokens(refreshToken!); }
+    catch (error) {
+      refreshRejected = isSessionRejected(error);
+      throw error;
+    }
+  };
   const execute = (token: string) => axios.request<unknown>({
     url: `${backendUrl}${path}${request.nextUrl.search}`,
     method,
@@ -53,11 +61,11 @@ export async function opportunitiesRequest(request: NextRequest, parts: string[]
       try { result = await execute(accessToken); }
       catch (error) {
         if (!axios.isAxiosError(error) || error.response?.status !== 401 || !refreshToken) throw error;
-        tokens = await rotateSessionTokens(refreshToken);
+        tokens = await refresh();
         result = await execute(tokens.accessToken);
       }
     } else {
-      tokens = await rotateSessionTokens(refreshToken!);
+      tokens = await refresh();
       result = await execute(tokens.accessToken);
     }
     const response = result.status === 204
@@ -71,10 +79,10 @@ export async function opportunitiesRequest(request: NextRequest, parts: string[]
       const message = typeof body?.message === 'string' ? body.message : 'Não foi possível consultar oportunidades.';
       const response = errorResponse(error.response.status, message, requestId);
       if (tokens) setSessionCookies(response.cookies, tokens);
-      else if (isSessionRejected(error)) clearSessionCookies(response.cookies);
+      else if (refreshRejected) clearSessionCookies(response.cookies);
       return response;
     }
-    if (isSessionRejected(error)) {
+    if (refreshRejected) {
       const response = errorResponse(401, 'Sessão expirada. Entre novamente.', requestId);
       clearSessionCookies(response.cookies);
       return response;

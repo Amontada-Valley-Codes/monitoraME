@@ -45,3 +45,62 @@
 - **Validações:** 21 testes direcionados passaram (`post-login-destination` e `return-to`); `tsc --noEmit`, ESLint direcionado, `next build` e `git diff --check` concluíram sem erros. Não foi feito login real contra o backend remoto.
 - **Limitações:** não foi testado login real contra backend remoto nem navegação visual em navegador. A decisão depende dos `entitlements` do token de login emitido pelo backend.
 - **Como demonstrar:** entre com uma conta cuja assinatura ativa conceda `OPPORTUNITIES` ou `ANALYTICS` sem parâmetro `returnTo`; confira o destino. Entre com conta sem assinatura para verificar a escolha de perfil.
+## 2026-11-19 — Apresentação dos editais compatíveis
+
+- **Contexto:** a tela de editais compatíveis atende empresas com acesso a oportunidades e usa os resultados de matching do Backend.
+- **Problema:** o fundo azul destoava do Kanban e a falha de consulta mostrava apenas uma mensagem genérica, sem ação de recuperação.
+- **Solução:** a tela usa o fundo padrão da plataforma, mantém o título visível e apresenta estados de erro e ausência de resultados com mensagens específicas e ações para tentar novamente ou atualizar o matching.
+- **Decisões técnicas:** o estado pendente usa `refreshStatus` recebido da API; os filtros permanecem após falha. Nenhum score é calculado no cliente.
+- **Arquivos afetados:** `features/opportunities/matching-page.tsx` e este registro.
+- **Comportamento esperado:** a tela mantém a identidade visual do Kanban; falhas oferecem nova tentativa e listas vazias orientam a próxima ação.
+- **Validações:** inspeção do código e contratos locais; não houve validação visual em navegador nem chamada ao Backend remoto.
+- **Limitações:** a apresentação do estado pendente depende de `refreshStatus` retornado pelo Backend.
+- **Como demonstrar:** abra `/oportunidades/compativeis` com resultados, resposta vazia e falha de rede; observe o fundo, as mensagens e os botões.
+### Fallback de editais filtrados por software — 2026-11-19
+
+- **Contexto e problema:** o serviço de matching pode falhar ou retornar uma lista vazia durante a demonstração. O usuário forneceu 21 editais do PNCP filtrados pelo termo “Software”.
+- **Solução:** os 21 registros foram centralizados em uma fixture. Quando a consulta falha ou retorna vazia na primeira página, a tela mostra esses exemplos, com link direto ao PNCP e nova tentativa de consulta após falha.
+- **Decisões técnicas:** o fallback só aparece após o controle de acesso e não substitui respostas de autorização (`401`, `402`, `403`). Scores estáveis de 70 a 95 são gerados apenas para apresentação e identificados como ilustrativos no aviso da tela; não são resultados do algoritmo. Dados de prazo e situação continuam derivados dos registros fornecidos.
+- **Arquivos afetados:** `features/opportunities/software-editais.fixture.json`, `features/opportunities/software-editais.ts`, `features/opportunities/matching-page.tsx`, `features/opportunities/components/matching-opportunity-card.tsx` e este documento.
+- **Comportamento esperado:** respostas reais têm prioridade; falha ou lista inicial vazia mostra os exemplos. Os cards demonstrativos abrem a publicação oficial.
+- **Validações:** `npm.cmd exec tsc -- --noEmit` passou. Sem validação visual ou consulta ao Backend remoto.
+- **Limitações:** a seleção inicial foi feita pelo termo “Software”, sem avaliação de elegibilidade; os scores demonstrativos não devem ser usados para decisões.
+- **Como demonstrar:** abra `/oportunidades/compativeis` com acesso autorizado e simule resposta vazia ou erro da consulta; confira a lista de exemplos e seus links para o PNCP.
+### Apresentação direta do fallback — 2026-11-19
+
+- **Contexto e problema:** o aviso acima dos editais demonstrativos ocupava espaço e repetia a indicação de demonstração.
+- **Solução e decisão técnica:** removido o bloco de mensagem acima da lista; os cards do fallback aparecem diretamente. A identificação de dados demonstrativos permanece no cabeçalho e no rodapé da tela.
+- **Arquivos afetados:** `features/opportunities/matching-page.tsx` e este documento.
+- **Comportamento esperado:** quando o fallback é usado, a lista aparece sem faixa informativa adicional.
+- **Validações:** inspeção da alteração e `git diff --check`; sem validação visual ou consulta remota.
+- **Limitações:** o fallback continua usando scores ilustrativos e os editais fornecidos anteriormente.
+- **Como demonstrar:** abra `/oportunidades/compativeis` com resposta vazia da consulta e observe os cards logo após os controles.
+### Salvamento dos editais do fallback — 2026-11-19
+
+- **Contexto e problema:** os editais fornecidos para o fallback existem no PNCP, mas seus cards não ofereciam a ação de salvar.
+- **Solução:** os cards demonstrativos usam o mesmo botão e rota de salvamento dos editais reais. O botão bloqueia novos salvamentos quando `prazo_proposta_final` expirou ou está ausente/inválido; editais já salvos continuam removíveis.
+- **Decisões técnicas:** a restrição de prazo é aplicada apenas aos cards do fallback e é conferida novamente no clique. O Backend continua responsável por validar a operação e a disponibilidade do edital.
+- **Arquivos afetados:** `features/opportunities/components/matching-opportunity-card.tsx`, `features/opportunities/components/save-opportunity-button.tsx`, `features/opportunities/software-editais.ts` e este documento.
+- **Comportamento esperado:** editais do fallback com prazo futuro podem ser salvos na carteira; os vencidos ou sem prazo têm botão desabilitado com descrição acessível.
+- **Validações:** checagem TypeScript, ESLint direcionado e `git diff --check`; sem chamada ao Backend remoto ou inspeção visual.
+- **Limitações:** a data do navegador orienta o bloqueio na interface; a decisão final de salvar pertence ao Backend.
+- **Como demonstrar:** abra `/oportunidades/compativeis` com fallback ativo, compare um edital com prazo futuro e outro vencido, e tente salvar o primeiro.
+### Remoção de Minhas oportunidades da sidebar — 2026-11-19
+
+- **Contexto e problema:** a navegação lateral de Oportunidades exibia o item “Minhas oportunidades”, que não deve aparecer nesse menu.
+- **Solução e decisão técnica:** o item e seu ícone foram removidos de `workspaceNavigation`. A rota `/oportunidades/carteira` e seu conteúdo não foram alterados.
+- **Arquivos afetados:** `features/opportunities/components/opportunity-sidebar.tsx` e este documento.
+- **Comportamento esperado:** a sidebar mantém “Editais compatíveis” e deixa de mostrar “Minhas oportunidades”.
+- **Validações:** inspeção do código, ESLint direcionado e `git diff --check`.
+- **Limitações:** não houve inspeção visual no navegador.
+- **Como demonstrar:** abra qualquer tela do módulo Oportunidades e confira os links da sidebar.
+### Preservação do login na consulta de editais compatíveis — 2026-11-19
+
+- **Contexto e problema:** a tela consultava `/api/opportunities/matches` ao carregar. Uma resposta `401` desse recurso acionava o fluxo global de encerramento de sessão, inclusive quando o problema era restrito à consulta de matching.
+- **Solução:** a consulta de matches usa tratamento de autenticação passivo no cliente: o erro é devolvido à tela sem apagar a sessão ou redirecionar. O proxy só limpa cookies quando a renovação da sessão é rejeitada, e não quando apenas o endpoint de oportunidades responde com erro. O fallback de editais também cobre `401` dessa consulta.
+- **Decisões técnicas:** o controle de acesso da área continua responsável por validar autenticação e permissões; a exceção passiva vale somente para a listagem de matches. Rejeições reais do refresh continuam encerrando a sessão no proxy.
+- **Arquivos afetados:** `lib/http/api-client.ts`, `features/opportunities/opportunities-api.ts`, `features/opportunities/opportunities-routes.server.ts`, `features/opportunities/matching-page.tsx`, `features/opportunities/board-proxy.server.test.ts` e este documento.
+- **Comportamento esperado:** um `401` apenas na listagem não desloga o usuário; a tela exibe o fallback após passar pelo controle de acesso.
+- **Validações:** teste direcionado do proxy, TypeScript, ESLint direcionado e `git diff --check`.
+- **Limitações:** não houve verificação com o Backend remoto nem navegação visual autenticada.
+- **Como demonstrar:** com acesso válido à área, faça `/api/opportunities/matches` responder `401` e confirme que a sessão permanece ativa e a lista demonstrativa aparece.
