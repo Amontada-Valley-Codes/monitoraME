@@ -14,7 +14,11 @@ export function backendError(error: unknown, fallback: string) {
   if (axios.isAxiosError(error) && error.response) {
     const data = error.response.data as { message?: unknown; error?: { message?: unknown } } | undefined;
     const message = typeof data?.message === 'string' ? data.message : typeof data?.error?.message === 'string' ? data.error.message : fallback;
-    return jsonError(error.response.status, message);
+    const fields = (data as { fields?: unknown } | undefined)?.fields;
+    const response = jsonError(error.response.status, message, { ...(Array.isArray(fields) ? { fields } : {}) });
+    const retryAfter = error.response.headers['Retry-After'] ?? error.response.headers['retry-after'];
+    if (error.response.status === 429 && retryAfter) response.headers.set('retry-after', String(retryAfter));
+    return response;
   }
   return jsonError(503, 'Serviço temporariamente indisponível. Tente novamente em instantes.');
 }

@@ -125,6 +125,9 @@ function apiErrorResponse(error: unknown, requestId: string) {
     const body = error.response.data as { message?: unknown; code?: unknown } | null;
     const message = typeof body?.message === 'string' ? body.message : 'Não foi possível consultar o acesso da empresa.';
     if (status === 403 || status === 404) {
+      if (status === 403 && message === 'Company access is revoked') {
+        return errorResponse(403, 'COMPANY_ACCESS_REVOKED', 'O acesso desta empresa foi revogado. Entre em contato com o suporte.', requestId);
+      }
       const code = typeof body?.code === 'string' ? body.code : 'MEMBERSHIP_INACTIVE';
       return errorResponse(403, code, 'Sua conta não possui vínculo ativo com uma empresa.', requestId);
     }

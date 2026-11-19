@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { NextResponse, type NextRequest } from 'next/server';
-import { getBackendApiUrl } from '@/lib/http/service-urls.server';
+import { getBackendApiUrl } from '../../../lib/http/service-urls.server';
 import { accessTokenFrom, backendError, privateHeaders } from './backend.server';
 import { emptyRegistration, type CnpjLookupResult } from '../domain/company-registration';
 import { isValidCnpj, normalizeCnpj } from '../domain/cnpj';
@@ -12,6 +12,7 @@ type LookupDto = {
   registrationStatus: string | null;
   companySize: 'MEI' | 'ME' | 'EPP' | null;
   primaryCnae: string | null;
+  secondaryCnaes: string[];
   email: string | null;
   phone: string | null;
   address: { street: string | null; number: string | null; complement: string | null; neighborhood: string | null; city: string | null; state: string | null; zipCode: string | null; municipalityCode: string | null };
@@ -32,6 +33,7 @@ export async function lookupCompanyRoute(request: NextRequest, rawCnpj: string) 
       tradeName: data.tradeName ?? '',
       companySize: data.companySize ?? '',
       primaryCnae: data.primaryCnae ?? '',
+      secondaryCnaes: data.secondaryCnaes ?? [],
       phone: data.phone ?? '',
       email: data.email ?? '',
       address: {

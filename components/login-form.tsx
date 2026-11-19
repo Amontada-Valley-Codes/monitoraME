@@ -13,7 +13,7 @@ interface LoginFormProps {
   returnTo?: string
 }
 
-export function LoginForm({ onSubmitAction, returnTo = "/assinatura" }: LoginFormProps) {
+export function LoginForm({ onSubmitAction, returnTo = "" }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
