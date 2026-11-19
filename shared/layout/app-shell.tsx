@@ -14,8 +14,6 @@ import {
   ChevronRight,
   Share2,
   House,
-  User,
-  Settings,
   LogIn,
   LogOut,
   Shield,
@@ -99,8 +97,6 @@ const PLANS_PAGE = {
 };
 
 function Navigation({
-  profileHref,
-  settingsHref,
   userName,
   userEmail,
   userAvatarUrl,
@@ -113,8 +109,6 @@ function Navigation({
   onLogout,
   onLogoutAll,
 }: {
-  profileHref: string;
-  settingsHref: string;
   userName: string;
   userEmail: string;
   userAvatarUrl?: string;
@@ -128,24 +122,12 @@ function Navigation({
   onLogoutAll: () => void;
 }) {
   const path = usePathname();
-  const router = useRouter();
   const { navigate, state: loadState } = useAnalytics();
   const { state, isMobile, setOpenMobile } = useSidebar();
   const protectedNavigate = useProtectedNavigate();
   const isCommitmentDetail = path.startsWith('/analytics/empenhos/');
   const isSupplierDetail = path.startsWith('/analytics/fornecedores/');
 
-  const openProfile = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    if (isVisitor) {
-      router.push(profileHref);
-    } else {
-      const destination = new URL(profileHref, window.location.origin);
-      destination.searchParams.set('returnTo', `${window.location.pathname}${window.location.search}`);
-      router.push(`${destination.pathname}${destination.search}`);
-    }
-    setOpenMobile(false);
-  };
 
   return (
     <Sidebar collapsible="icon" className="analytics-navigation">
@@ -258,9 +240,6 @@ function Navigation({
                   </DropdownMenuGroup>
                 ) : (
                   <DropdownMenuGroup>
-                    <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-3 py-2">
-                      <Link href={profileHref} onClick={openProfile}><User className="size-4" /><span>Meu Perfil</span></Link>
-                    </DropdownMenuItem>
                     <DropdownMenuItem onSelect={onOpenThemes} className="cursor-pointer rounded-lg px-3 py-2">
                       <Palette className="size-4" /><span>Temas</span>
                     </DropdownMenuItem>
@@ -269,9 +248,6 @@ function Navigation({
                         <Link href="/admin" onClick={() => setOpenMobile(false)}><Shield className="size-4" /><span>Painel Administrativo</span></Link>
                       </DropdownMenuItem>
                     )}
-                    <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-3 py-2">
-                      <Link href={settingsHref} onClick={() => setOpenMobile(false)}><Settings className="size-4" /><span>Configurações</span></Link>
-                    </DropdownMenuItem>
                     <DropdownMenuSeparator className="my-1 bg-slate-200/80 dark:bg-white/10" />
                     <DropdownMenuItem disabled={isLoggingOut} onSelect={() => onLogout('current')} className="cursor-pointer rounded-lg px-3 py-2 text-red-600">
                       <LogOut className="size-4" /><span>{isLoggingOut ? 'Saindo...' : 'Sair'}</span>
@@ -301,8 +277,6 @@ export interface ShellUserProps {
   userName?: string;
   userEmail?: string;
   userAvatarUrl?: string;
-  profileHref?: string;
-  settingsHref?: string;
   isAdmin?: boolean;
 }
 
@@ -317,8 +291,6 @@ function ShellContent({
   userName,
   userEmail,
   userAvatarUrl,
-  profileHref = '/perfil',
-  settingsHref = '/perfil',
   isAdmin = false,
 }: { children: ReactNode } & ShellUserProps) {
   const path = usePathname();
@@ -359,12 +331,6 @@ function ShellContent({
   // Sem sessão, o menu oferece entrar ou criar conta em vez de opções de quem está logado.
   const isVisitor = !userName && accountProfile.status === 'visitor';
   const loginHref = `/login?returnTo=${encodeURIComponent(path)}`;
-  const openProfileFromShell = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    const destination = new URL(profileHref, window.location.origin);
-    destination.searchParams.set('returnTo', `${window.location.pathname}${window.location.search}`);
-    router.push(`${destination.pathname}${destination.search}`);
-  };
 
   const handleLogout = async (scope: 'current' | 'all') => {
     setIsLoggingOut(true);
@@ -422,8 +388,6 @@ function ShellContent({
   return (
     <>
       <Navigation
-        profileHref={isVisitor ? loginHref : profileHref}
-        settingsHref={settingsHref}
         userName={resolvedName}
         userEmail={resolvedEmail}
         userAvatarUrl={userAvatarUrl}
@@ -560,15 +524,6 @@ function ShellContent({
                 ) : (
                 <>
                 <DropdownMenuGroup>
-                  <DropdownMenuItem
-                    asChild
-                    className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 focus:bg-slate-100 focus:text-slate-900 dark:text-slate-200 dark:focus:bg-white/10 dark:focus:text-slate-50"
-                  >
-                    <Link href={profileHref} onClick={openProfileFromShell}>
-                      <User className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                      <span>Meu Perfil</span>
-                    </Link>
-                  </DropdownMenuItem>
 
                   <DropdownMenuItem
                     onSelect={() => setThemeDialogOpen(true)}
@@ -590,15 +545,6 @@ function ShellContent({
                     </DropdownMenuItem>
                   )}
 
-                  <DropdownMenuItem
-                    asChild
-                    className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 focus:bg-slate-100 focus:text-slate-900 dark:text-slate-200 dark:focus:bg-white/10 dark:focus:text-slate-50"
-                  >
-                    <Link href={settingsHref}>
-                      <Settings className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
-                      <span>Configurações</span>
-                    </Link>
-                  </DropdownMenuItem>
                 </DropdownMenuGroup>
 
                 <DropdownMenuSeparator className="my-1 bg-slate-200/80 dark:bg-white/10" />
