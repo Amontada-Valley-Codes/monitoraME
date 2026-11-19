@@ -104,3 +104,13 @@
 - **Validações:** teste direcionado do proxy, TypeScript, ESLint direcionado e `git diff --check`.
 - **Limitações:** não houve verificação com o Backend remoto nem navegação visual autenticada.
 - **Como demonstrar:** com acesso válido à área, faça `/api/opportunities/matches` responder `401` e confirme que a sessão permanece ativa e a lista demonstrativa aparece.
+### Correção de pureza no botão Salvar — 2026-11-19
+
+- **Contexto e problema:** a CI apontou `react-hooks/purity` porque o bloqueio de editais vencidos chamava `Date.now()` durante a renderização do botão.
+- **Solução:** o horário é atualizado em efeito no cliente e armazenado em estado; a checagem no clique continua usando o horário corrente para evitar salvamento após o vencimento.
+- **Decisões técnicas:** a atualização periódica só ocorre nos botões que exigem bloqueio por prazo. Antes da primeira leitura do relógio, o salvamento fica desabilitado.
+- **Arquivos afetados:** `features/opportunities/components/save-opportunity-button.tsx` e este documento.
+- **Comportamento esperado:** editais do fallback com prazo futuro podem ser salvos; editais vencidos continuam bloqueados, sem chamada impura durante renderização.
+- **Validações:** ESLint direcionado, checagem TypeScript e `git diff --check`.
+- **Limitações:** não houve verificação visual nem salvamento contra o Backend remoto.
+- **Como demonstrar:** abra Editais compatíveis com o fallback, verifique o botão em um edital com prazo futuro e outro vencido.

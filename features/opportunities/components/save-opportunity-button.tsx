@@ -31,6 +31,7 @@ export function SaveOpportunityButton({ procurementId, opportunity, compact = fa
   onSavedChange?: (saved: boolean) => void;
 }) {
   const [saving, setSaving] = useState(false);
+  const [currentTime, setCurrentTime] = useState<number | null>(null);
   const queryClient = useQueryClient();
   const { status } = useSession();
   const { access, isLoading } = useOpportunityAccess(status === 'authenticated');
@@ -47,7 +48,18 @@ export function SaveOpportunityButton({ procurementId, opportunity, compact = fa
   });
   const saved = Boolean(id && savedQuery.data?.includes(id));
   const deadline = opportunity?.closingDate ? Date.parse(opportunity.closingDate) : NaN;
-  const deadlinePassed = disableSaveAfterDeadline && (!Number.isFinite(deadline) || deadline <= Date.now());
+  const deadlinePassed = disableSaveAfterDeadline && (!Number.isFinite(deadline) || currentTime === null || deadline <= currentTime);
+
+  useEffect(() => {
+    if (!disableSaveAfterDeadline) return;
+    const updateTime = () => setCurrentTime(Date.now());
+    const initialTimer = window.setTimeout(updateTime, 0);
+    const interval = window.setInterval(updateTime, 30_000);
+    return () => {
+      window.clearTimeout(initialTimer);
+      window.clearInterval(interval);
+    };
+  }, [disableSaveAfterDeadline]);
 
   useEffect(() => {
     if (savedQuery.isError) {
@@ -72,7 +84,7 @@ export function SaveOpportunityButton({ procurementId, opportunity, compact = fa
       return;
     }
     if (!id) return;
-    if (!saved && deadlinePassed) return;
+    if (!saved && disableSaveAfterDeadline && (!Number.isFinite(deadline) || deadline <= Date.now())) return;
     setSaving(true);
     try {
       if (saved) {
