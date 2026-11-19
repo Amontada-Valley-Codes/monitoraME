@@ -10,6 +10,8 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { CpfInput } from "@/components/cpf-input"
+import { normalizeCpf } from "@/shared/lib/cpf"
 import { authSchema, validAuthFields, type AuthFormData } from "@/features/auth/schemas/auth.schema"
 
 interface RegisterFormProps {
@@ -27,7 +29,7 @@ export function RegisterForm({ onSubmitAction }: RegisterFormProps) {
   async function submit(data: AuthFormData) {
     setIsSubmitting(true)
     try {
-      const result = await onSubmitAction(data)
+      const result = await onSubmitAction({ ...data, cpf: normalizeCpf(data.cpf) })
       if (result?.loginRequired) {
         toast.success("Conta criada. Entre para escolher seu perfil.")
         router.replace("/login?returnTo=%2Fassinatura")
@@ -54,7 +56,7 @@ export function RegisterForm({ onSubmitAction }: RegisterFormProps) {
           <Input id="register-name" autoComplete="name" placeholder="Seu nome completo" aria-invalid={Boolean(errors.name)} className="h-10 rounded-lg bg-background pr-10" {...register("name")} />
         </Field>
         <Field id="register-cpf" label="CPF" error={errors.cpf?.message} valid={valid.cpf}>
-          <Input id="register-cpf" inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" aria-invalid={Boolean(errors.cpf)} className="h-10 rounded-lg bg-background pr-10" {...register("cpf")} />
+          <CpfInput id="register-cpf" autoComplete="off" placeholder="000.000.000-00" aria-invalid={Boolean(errors.cpf)} className="h-10 rounded-lg bg-background pr-10" {...register("cpf")} />
         </Field>
         <Field id="register-email" label="E-mail" error={errors.email?.message} valid={valid.email}>
           <Input id="register-email" type="email" autoComplete="email" placeholder="email@exemplo.com" aria-invalid={Boolean(errors.email)} className="h-10 rounded-lg bg-background pr-10" {...register("email")} />

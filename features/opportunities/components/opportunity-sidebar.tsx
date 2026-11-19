@@ -30,7 +30,6 @@ import {
   UserRound,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import {
   Collapsible,
   CollapsibleContent,
@@ -52,7 +51,6 @@ import {
   SidebarMenuSubItem,
   SidebarProvider,
   SidebarRail,
-  SidebarSeparator,
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
@@ -189,7 +187,7 @@ function OpportunityNavigation({
   return (
     <>
       <Sidebar collapsible="icon" className="opportunity-navigation border-r border-sidebar-border bg-sidebar">
-        <SidebarHeader className="flex h-(--header-height) items-center border-b border-sidebar-border py-4 px-4 group-data-[collapsible=icon]:px-0">
+        <SidebarHeader className="flex h-(--header-height) shrink-0 items-center border-b border-sidebar-border py-4 px-4 group-data-[collapsible=icon]:px-0">
           <div className="flex w-full items-center gap-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
             <Link
               href="/"
@@ -237,7 +235,7 @@ function OpportunityNavigation({
           </div>
         </SidebarHeader>
 
-        <SidebarContent data-native-scroll data-lenis-prevent className="opportunity-navigation-content scrollbar-none gap-0 overflow-x-hidden overflow-y-auto px-2 py-2">
+        <div className="opportunity-navigation-content shrink-0 px-2 pt-2">
           <SidebarGroup className="pb-1 pt-0 group-data-[collapsible=icon]:px-0">
             <Button
               type="button"
@@ -260,9 +258,9 @@ function OpportunityNavigation({
               </span>
             </Button>
           </SidebarGroup>
+        </div>
 
-
-
+        <SidebarContent data-native-scroll data-lenis-prevent className="opportunity-navigation-content min-h-0 flex-1 scrollbar-none gap-0 overflow-x-hidden overflow-y-auto px-2 py-2">
           <SidebarGroup className="py-1">
             <SidebarGroupLabel className="h-6">Visão geral</SidebarGroupLabel>
 
@@ -392,7 +390,7 @@ function OpportunityNavigation({
 
         </SidebarContent>
 
-        <SidebarFooter className="gap-2 border-t border-sidebar-border p-2">
+        <SidebarFooter className="shrink-0 gap-2 border-t border-sidebar-border p-2">
           <OpportunityAccessSummary />
 
           <SidebarMenu>
@@ -489,6 +487,8 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [voicePanelOpen, setVoicePanelOpen] = useState(false);
+  const [voicePaused, setVoicePaused] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const [speechTranscript, setSpeechTranscript] = useState('');
   const applyTranscript = useCallback((value: string) => {
@@ -500,7 +500,7 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
     listening,
     speaking,
     error: speechError,
-    start: toggleListening,
+    start: startListening,
     stop: stopListening,
     clearError: clearSpeechError,
   } = useSpeechTranscription(applyTranscript);
@@ -523,7 +523,11 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setSearchOpen((open) => {
-          if (open) stopListening();
+          if (open) {
+            stopListening();
+            setVoicePanelOpen(false);
+            setVoicePaused(false);
+          }
           return !open;
         });
       }
@@ -536,6 +540,8 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
 
   const goTo = (href: string) => {
     stopListening();
+    setVoicePanelOpen(false);
+    setVoicePaused(false);
     setSearchOpen(false);
     router.push(href);
   };
@@ -544,13 +550,33 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
     if (!open) {
       stopListening();
       clearSpeechError();
+      setVoicePanelOpen(false);
+      setVoicePaused(false);
     }
     setSearchOpen(open);
   };
 
   const handleVoiceSearch = () => {
-    if (!listening) setSpeechTranscript('');
-    toggleListening();
+    setSpeechTranscript('');
+    clearSpeechError();
+    setVoicePaused(false);
+    setVoicePanelOpen(true);
+    startListening();
+  };
+  const returnToQuickSearch = () => {
+    stopListening();
+    setVoicePaused(false);
+    setVoicePanelOpen(false);
+  };
+  const pauseVoiceSearch = () => {
+    setVoicePaused(true);
+    stopListening();
+  };
+  const retryVoiceSearch = () => {
+    setSpeechTranscript('');
+    clearSpeechError();
+    setVoicePaused(false);
+    startListening();
   };
   const voiceSuggestion = findVoiceCommandSuggestion(speechTranscript);
 
@@ -598,22 +624,22 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
         title="Navegar no MonitoraME"
         description="Busque páginas e funcionalidades da plataforma."
         showCloseButton={false}
-        className={cn('w-[min(42rem,calc(100vw-2rem))] sm:max-w-xl', listening && 'top-1/2 h-[min(36rem,calc(100dvh-2rem))] -translate-y-1/2 bg-background shadow-2xl sm:max-w-lg')}
-        commandClassName={cn(
-          'rounded-lg bg-background text-foreground',
-          listening && 'flex h-full min-h-0',
-          !listening && '[&_[data-slot=command-list]]:max-h-72 [&_[data-slot=command-list]]:overflow-y-auto [&_[data-slot=command-list]]:pt-2 [&_[data-slot=command-item]]:py-2.5 [&_[data-slot=command-group]]:space-y-1',
-        )}
-        overlayClassName={listening ? 'bg-black/70' : undefined}
+        className="top-1/2 flex h-[min(34rem,calc(100dvh-2rem))] max-h-[calc(100dvh-2rem)] w-[min(42rem,calc(100vw-2rem))] -translate-y-1/2 flex-col gap-0 overflow-hidden rounded-xl p-0 duration-200 ease-out sm:max-w-xl"
+        commandClassName="flex h-full min-h-0 min-w-0 flex-col rounded-xl bg-background p-0 text-foreground [&_[data-slot=command-list]]:max-h-none [&_[data-slot=command-list]]:flex-1 [&_[data-slot=command-list]]:overflow-y-auto [&_[data-slot=command-list]]:pt-2 [&_[data-slot=command-item]]:py-2.5 [&_[data-slot=command-group]]:space-y-1"
+        overlayClassName="bg-black/45 duration-200 ease-out supports-backdrop-filter:backdrop-blur-sm"
       >
-        {listening ? (
+        {voicePanelOpen ? (
           <VoiceListeningPanel
             transcript={speechTranscript}
+            listening={listening}
             speaking={speaking}
+            error={speechError}
+            paused={voicePaused}
             suggestion={voiceSuggestion}
             onSelectSuggestion={(href) => goTo(href)}
-            onStop={stopListening}
-            onClose={() => handleSearchOpenChange(false)}
+            onStop={pauseVoiceSearch}
+            onRetry={retryVoiceSearch}
+            onClose={returnToQuickSearch}
           />
         ) : (
           <>
@@ -626,6 +652,7 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
                 placeholder="Buscar calendário, editais, indicadores..."
                 voiceDisabled={speechSupported === false}
                 voiceActive={listening}
+                ariaDescribedBy={speechError ? 'voice-search-status' : undefined}
                 className="px-3 pt-3"
               />
               <CommandInput
@@ -634,11 +661,11 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
                 value={searchValue}
                 onValueChange={setSearchValue}
                 placeholder="Buscar calendário, editais, indicadores..."
-                aria-describedby={speechError ? 'voice-search-status' : undefined}
               />
             </div>
 
-            {speechError && (
+            <div className="flex min-h-9 shrink-0 items-center border-b px-4" aria-live="polite">
+              {speechError && (
               <p
                 id="voice-search-status"
                 role="alert"
@@ -647,7 +674,8 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
               >
                 {speechError}
               </p>
-            )}
+              )}
+            </div>
 
             <CommandList>
               <CommandEmpty>Nenhuma funcionalidade encontrada.</CommandEmpty>
@@ -741,25 +769,42 @@ function OpportunityShellContent({ children }: { children: ReactNode }) {
   );
 }
 
-function VoiceListeningPanel({ transcript, speaking, suggestion, onSelectSuggestion, onStop, onClose }: { transcript: string; speaking: boolean; suggestion: ReturnType<typeof findVoiceCommandSuggestion>; onSelectSuggestion: (href: string) => void; onStop: () => void; onClose: () => void }) {
+function VoiceListeningPanel({ transcript, listening, speaking, error, paused, suggestion, onSelectSuggestion, onStop, onRetry, onClose }: { transcript: string; listening: boolean; speaking: boolean; error: string | null; paused: boolean; suggestion: ReturnType<typeof findVoiceCommandSuggestion>; onSelectSuggestion: (href: string) => void; onStop: () => void; onRetry: () => void; onClose: () => void }) {
   const barHeights = [8, 12, 16, 10, 20, 14, 24, 12, 18, 26, 16, 22, 30, 18, 24, 14, 28, 16, 22, 12, 20, 10, 16, 12, 8];
+  const title = error ? 'Não foi possível ouvir' : speaking ? 'Reconhecendo sua fala' : listening ? 'Ouvindo…' : transcript ? 'Busca pronta' : paused ? 'Busca pausada' : 'Preparando o microfone…';
+  const description = error
+    ? 'Confira a permissão do microfone e tente novamente.'
+    : speaking
+      ? 'Estamos identificando os termos para encontrar a página certa.'
+      : listening
+      ? 'Fale o título de um edital, município, órgão ou funcionalidade.'
+      : transcript
+        ? 'Sua transcrição está pronta para pesquisar.'
+        : paused
+          ? 'A gravação foi pausada. Você pode tentar novamente.'
+          : 'Aguarde a solicitação de acesso ao microfone do navegador.';
 
   return (
-    <section className="relative flex h-full min-h-0 flex-col overflow-hidden bg-background px-6 py-5 text-foreground" aria-labelledby="voice-listening-title">
+    <section className="voice-search-panel relative flex h-full min-h-0 flex-col bg-background px-4 py-3 text-foreground sm:px-6 sm:py-4" aria-labelledby="voice-listening-title">
       <header className="flex items-center justify-between">
-        <Button variant="ghost" size="icon" className="text-muted-foreground" onClick={onClose} aria-label="Fechar transcrição"><ArrowLeft /></Button>
+        <Button variant="ghost" size="icon" className="text-muted-foreground" onClick={onClose} aria-label="Voltar à busca rápida"><ArrowLeft /></Button>
         <div className="flex items-center gap-2 text-sm font-semibold"><span className="grid size-8 place-items-center rounded-lg bg-brand text-brand-ink"><Search className="size-4" /></span><span>MonitoraME</span></div>
         <span className="size-9" aria-hidden />
       </header>
 
-      <div className="flex flex-1 flex-col items-center justify-center text-center">
-        <div className="mb-7 grid size-16 place-items-center rounded-xl bg-brand/10 text-brand ring-1 ring-brand/20">
+      <div className="voice-search-body flex min-h-0 flex-1 flex-col items-center justify-center gap-3 py-2 text-center sm:gap-4">
+        <div className="voice-search-intro flex shrink-0 flex-col items-center">
+        <div className="mb-3 grid size-16 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand ring-1 ring-brand/20 sm:mb-4">
           <Mic className="size-7" aria-hidden />
         </div>
-        <h2 id="voice-listening-title" className="text-2xl font-semibold tracking-tight">Ouvindo…</h2>
-        <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">Fale o título de um edital, município, órgão ou funcionalidade.</p>
+        <div className="min-w-0">
+        <h2 id="voice-listening-title" className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h2>
+        <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">{description}</p>
+        </div>
+        </div>
 
-        <div className="mt-8 flex h-10 w-full max-w-sm items-center justify-center gap-1" aria-label={speaking ? 'Fala detectada' : 'Aguardando fala'}>
+        <div className="voice-search-result flex min-w-0 w-full max-w-md flex-col items-center">
+        <div className="flex h-8 w-full max-w-sm shrink-0 items-center justify-center gap-1 sm:h-10" role="img" aria-label={speaking ? 'Fala detectada' : 'Aguardando fala'}>
           {barHeights.map((height, index) => (
             <span
               key={`${height}-${index}`}
@@ -770,16 +815,17 @@ function VoiceListeningPanel({ transcript, speaking, suggestion, onSelectSuggest
           ))}
         </div>
 
-        <div className="mt-7 min-h-18 w-full max-w-md rounded-lg border bg-muted/40 px-4 py-3 text-left" aria-live="polite">
+        <div className="mt-3 min-h-16 w-full rounded-lg border bg-muted/40 px-4 py-2.5 text-left sm:px-4 sm:py-3" aria-live="polite">
           <p className="text-xs font-medium text-muted-foreground">Transcrição</p>
-          <p className="mt-1 min-h-6 text-base text-foreground">{transcript || 'Sua fala aparecerá aqui…'}</p>
+          <p className="mt-1 min-h-6 break-words text-sm leading-5 text-foreground">{transcript || 'Sua fala aparecerá aqui…'}</p>
         </div>
 
-        {suggestion && (
+        <div className="mt-2 flex min-h-11 w-full items-center">
+        {suggestion ? (
           <Button
             type="button"
             variant="outline"
-            className="mt-3 h-auto w-full max-w-md justify-start rounded-lg px-4 py-3 text-left"
+            className="h-auto w-full justify-start rounded-lg px-4 py-2.5 text-left"
             onClick={() => onSelectSuggestion(suggestion.href)}
           >
             <Search className="size-4 shrink-0 text-brand" />
@@ -788,12 +834,18 @@ function VoiceListeningPanel({ transcript, speaking, suggestion, onSelectSuggest
               <span className="block truncate text-sm font-medium">{suggestion.label}</span>
             </span>
           </Button>
-        )}
+        ) : <div className="h-11" aria-hidden="true" />}
+        </div>
+        </div>
       </div>
 
-      <footer className="flex flex-col items-center gap-3 pb-2">
-        <Button size="lg" className="min-w-56 rounded-lg" onClick={onStop}><MicOff />Parar e pesquisar</Button>
-        <p className="text-xs text-muted-foreground">O áudio é processado pelo recurso de voz do navegador.</p>
+      <footer className="shrink-0 border-t pt-2 sm:pt-3">
+        <div className="min-h-7" aria-live="polite">
+          {error ? <p role="alert" className="text-center text-sm text-destructive">{error}</p> : <p className="text-center text-xs text-muted-foreground">O áudio é processado pelo recurso de voz do navegador.</p>}
+        </div>
+        <Button size="lg" className="mt-1 w-full rounded-lg sm:mx-auto sm:flex sm:w-auto sm:min-w-56" onClick={listening ? onStop : error || !transcript ? onRetry : onClose}>
+          {listening ? <><MicOff />Parar gravação</> : error || !transcript ? <><Mic />Tentar novamente</> : <><Search />Voltar à busca</>}
+        </Button>
       </footer>
     </section>
   );

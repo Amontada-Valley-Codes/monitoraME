@@ -6,6 +6,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { CpfInput } from '@/components/cpf-input';
+import { normalizeCpf } from '@/shared/lib/cpf';
 import { Label } from '@/components/ui/label';
 import { useAdminSession } from '../admin-session';
 import { AdminPageHeader, AdminPageSkeleton } from '../components/admin-states';
@@ -54,7 +56,7 @@ export default function AdminAccountsPage() {
     const form = new FormData(formElement);
     const body = {
       name: String(form.get('name') ?? '').trim(),
-      cpf: String(form.get('cpf') ?? ''),
+      cpf: normalizeCpf(String(form.get('cpf') ?? '')),
       email: String(form.get('email') ?? '').trim(),
       password: String(form.get('password') ?? ''),
     };
@@ -98,7 +100,7 @@ export default function AdminAccountsPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="admin-cpf">CPF</Label>
-              <Input id="admin-cpf" name="cpf" inputMode="numeric" autoComplete="off" minLength={11} required disabled={pending} />
+              <CpfInput id="admin-cpf" name="cpf" autoComplete="off" minLength={11} required disabled={pending} />
               <p className="text-xs text-muted-foreground">Informe ao menos 11 caracteres, conforme o contrato da API.</p>
             </div>
             <div className="space-y-2">
