@@ -2,11 +2,11 @@ import { refreshSessionAcrossTabs } from '../../../shared/auth/refresh-lock';
 import { CompanyAccessRequest } from '../domain/entities';
 import type { AccessRequestPath, CnpjLookupResult, CreateCompanyDto } from '../domain/company-registration';
 
-export type CreatedCompany = { id: string; status: string };
+export type CreatedCompany = { id: string; status: string; documentUploaded?: boolean; documentError?: string };
 
 /** Erro de API com o status HTTP, para a interface tratar duplicidade, validação e indisponibilidade. */
 export class CompanyAccessApiError extends Error {
-  constructor(public status: number, message: string, public fields: { path: string; message: string }[] = []) {
+  constructor(public status: number, message: string, public fields: { path: string; message: string }[] = [], public retryAfter: string | null = null) {
     super(message);
   }
 }
@@ -14,7 +14,7 @@ export class CompanyAccessApiError extends Error {
 export interface ICompanyAccessRepository {
   getRequestStatus(cnpj: string): Promise<CompanyAccessRequest>;
   lookupCnpj(cnpj: string): Promise<CnpjLookupResult>;
-  createCompany(data: CreateCompanyDto, idempotencyKey: string): Promise<CreatedCompany>;
+  createCompany(data: CreateCompanyDto, fileOrKey: File | string, idempotencyKey?: string): Promise<CreatedCompany>;
   submitAccessRequest(companySize: AccessRequestPath, file: File): Promise<unknown>;
 }
 
@@ -31,7 +31,7 @@ async function request<T>(input: string, init: RequestInit, fallback: string): P
   }
   if (!response) throw new CompanyAccessApiError(0, 'Sem conexão. Verifique a internet e tente novamente.');
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new CompanyAccessApiError(response.status, typeof body.message === 'string' ? body.message : fallback, Array.isArray(body.fields) ? body.fields : []);
+  if (!response.ok) throw new CompanyAccessApiError(response.status, typeof body.message === 'string' ? body.message : fallback, Array.isArray(body.fields) ? body.fields : [], response.headers.get('retry-after'));
   return body as T;
 }
 
@@ -46,10 +46,16 @@ export const companyAccessApiRepository: ICompanyAccessRepository = {
     return request<CnpjLookupResult>(`/api/companies/cnpj/${encodeURIComponent(cnpj)}`, { method: 'GET' }, 'Consulta automática indisponível. Preencha os dados manualmente.');
   },
 
-  async createCompany(data, idempotencyKey) {
+  async createCompany(data, fileOrKey, idempotencyKey) {
+    const withFile = fileOrKey instanceof File;
+    const form = new FormData();
+    if (withFile) {
+      form.append('company', JSON.stringify(data));
+      form.append('file', fileOrKey);
+    }
     const body = await request<{ company: CreatedCompany }>(
       '/api/companies',
-      { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey }, body: JSON.stringify(data) },
+      { method: 'POST', headers: withFile ? { 'Idempotency-Key': idempotencyKey ?? '' } : { 'Content-Type': 'application/json', 'Idempotency-Key': fileOrKey as string }, body: withFile ? form : JSON.stringify(data) },
       'Erro ao registrar os dados da empresa.',
     );
     return body.company;

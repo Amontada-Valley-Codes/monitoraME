@@ -91,4 +91,13 @@ describe('validação do cadastro', () => {
     expect(result.success).toBe(false);
     expect(result.error?.issues.some((issue) => issue.path.join('.') === 'address.municipalityCode')).toBe(true);
   });
+
+  it('normaliza CNAEs secundários e recusa duplicados ou repetição do principal', () => {
+    const registration = mapOpenCnpjToRegistration(openCnpjSample, '5300108').registration;
+    const valid = companyRegistrationSchema.parse({ ...registration, secondaryCnaes: ['6201-5/01'] });
+    expect(valid.primaryCnae).toBe('6422100');
+    expect(valid.secondaryCnaes).toEqual(['6201501']);
+    expect(companyRegistrationSchema.safeParse({ ...registration, secondaryCnaes: ['6201501', '6201-5/01'] }).success).toBe(false);
+    expect(companyRegistrationSchema.safeParse({ ...registration, secondaryCnaes: ['6422100'] }).success).toBe(false);
+  });
 });

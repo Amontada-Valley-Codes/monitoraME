@@ -34,7 +34,8 @@ export const companyRegistrationSchema = z.object({
   legalName: z.string().trim().min(3, 'Informe a razão social.').max(150, 'Use no máximo 150 caracteres.'),
   tradeName: optional,
   companySize: z.enum(['MEI', 'ME', 'EPP', 'DEMAIS'], { error: 'Selecione o porte da empresa.' }),
-  primaryCnae: z.string().trim().refine((value) => digits(value).length === 7, 'Informe o CNAE principal com 7 dígitos.'),
+  primaryCnae: z.string().trim().transform(digits).refine((value) => value.length === 7, 'Informe o CNAE principal com 7 dígitos.'),
+  secondaryCnaes: z.array(z.string().transform(digits).refine((value) => value.length === 7, 'CNAE secundário deve ter 7 dígitos.')).max(99, 'Use no máximo 99 CNAEs secundários.').default([]),
   phone: z.string().transform(digits).refine((value) => value.length === 10 || value.length === 11, 'Informe telefone com DDD.'),
   email: z.string().trim().toLowerCase().email('Informe um e-mail válido.'),
   stateRegistration: optional,
@@ -50,6 +51,8 @@ export const companyRegistrationSchema = z.object({
     municipalityCode: z.string().transform(digits).refine((value) => value.length === 7, 'Código IBGE do município com 7 dígitos.'),
   }),
 }).superRefine((company, context) => {
+  const secondary = company.secondaryCnaes ?? [];
+  if (new Set(secondary).size !== secondary.length || secondary.includes(company.primaryCnae)) context.addIssue({ code: 'custom', path: ['secondaryCnaes'], message: 'Remova CNAEs repetidos ou iguais ao principal.' });
   const prefix = IBGE_UF_PREFIXES[company.address.state as keyof typeof IBGE_UF_PREFIXES];
   if (prefix && !company.address.municipalityCode.startsWith(prefix)) context.addIssue({ code: 'custom', path: ['address', 'municipalityCode'], message: 'O código IBGE informado não pertence à UF selecionada.' });
 });
@@ -63,6 +66,7 @@ export const emptyRegistration = (cnpj = ''): CompanyRegistrationInput => ({
   tradeName: '',
   companySize: '' as RegistrationCompanySize,
   primaryCnae: '',
+  secondaryCnaes: [],
   phone: '',
   email: '',
   stateRegistration: '',
