@@ -10,6 +10,7 @@ export function isValidReturnTo(path: unknown): path is string {
     const url = new URL(path, 'https://monitorame.local');
     if (url.origin !== 'https://monitorame.local') return false;
     const allowed = url.pathname.startsWith('/analytics/') || url.pathname === '/analitico' || url.pathname.startsWith('/analitico/')
+      || url.pathname === '/oportunidades' || url.pathname.startsWith('/oportunidades/')
       || url.pathname === '/assinatura' || url.pathname.startsWith('/assinatura/');
     if (!allowed) return false;
     if (url.pathname === '/onboarding' || url.pathname.startsWith('/login')) return false;

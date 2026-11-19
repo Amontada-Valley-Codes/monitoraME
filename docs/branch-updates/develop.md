@@ -33,3 +33,15 @@
 - **Validações:** 23 testes direcionados passaram, incluindo envio conjunto e falha parcial; `tsc --noEmit`, ESLint direcionado e `next build` concluíram sem erros.
 - **Limitações:** as duas operações do backend não são transacionais. Se o upload falhar após o `201` de criação, a empresa já existe e a interface mostra a etapa de recuperação. Não houve validação contra backend remoto nem inspeção visual em navegador.
 - **Como demonstrar:** anexe um cartão CNPJ válido na terceira etapa, avance para a revisão e confira o nome do arquivo. “Cadastrar empresa” deve chamar apenas `/api/companies` no navegador; em teste, o proxy executa as duas chamadas do backend.
+
+## 2026-11-19 — Destino após login conforme assinatura ativa
+
+- **Contexto:** o login ativo usa `components/login-form.tsx` e a Server Action `features/auth/actions/login.action.ts`. O backend inclui `entitlements` no token de acesso emitido durante o login.
+- **Problema:** o formulário sempre enviava `/assinatura` como `returnTo` padrão, levando contas com assinatura ativa de oportunidades ou do módulo analítico para a escolha de perfil.
+- **Solução:** sem destino explícito, a action usa as permissões emitidas pelo backend: `OPPORTUNITIES` abre `/oportunidades`, `ANALYTICS` abre `/analitico`, e ausência de ambas abre `/assinatura`. `ADMIN` continua em `/admin`. Destinos explícitos válidos continuam prioritários, e as rotas de oportunidades foram incluídas na validação de `returnTo`.
+- **Decisões técnicas:** a escolha da tela é apenas navegação; as permissões reais continuam validadas pelo backend e pelos gates das rotas. O token é lido apenas no servidor. Se o token não contém permissões reconhecidas, o comportamento anterior de escolha de perfil é mantido. Se um token traz as duas permissões, oportunidades tem precedência como destino padrão.
+- **Arquivos afetados:** `features/auth/actions/post-login-destination.ts`, `features/auth/actions/post-login-destination.test.ts`, `features/auth/actions/login.action.ts`, `app/login/page.tsx`, `components/login-form.tsx`, `shared/auth/return-to.ts`, `shared/auth/return-to.test.ts`, `docs/branch-updates/develop.md`.
+- **Comportamento esperado:** login comum com assinatura ativa entra diretamente no módulo contratado; login sem assinatura continua em `/assinatura`; URL `returnTo` válida preserva o destino solicitado; `ADMIN` entra em `/admin`.
+- **Validações:** 21 testes direcionados passaram (`post-login-destination` e `return-to`); `tsc --noEmit`, ESLint direcionado, `next build` e `git diff --check` concluíram sem erros. Não foi feito login real contra o backend remoto.
+- **Limitações:** não foi testado login real contra backend remoto nem navegação visual em navegador. A decisão depende dos `entitlements` do token de login emitido pelo backend.
+- **Como demonstrar:** entre com uma conta cuja assinatura ativa conceda `OPPORTUNITIES` ou `ANALYTICS` sem parâmetro `returnTo`; confira o destino. Entre com conta sem assinatura para verificar a escolha de perfil.
