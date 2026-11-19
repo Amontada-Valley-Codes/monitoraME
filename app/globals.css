@@ -1061,32 +1061,13 @@
   background: color-mix(in srgb, var(--card) 100%, var(--primary));
 }
 
-.analytics-window .analytics-navigation-logo.analytics-logo-dark,
-.dark .analytics-window .analytics-navigation-logo.analytics-logo-light {
+.analytics-navigation-brand .analytics-navigation-logo.analytics-logo-dark,
+.dark .analytics-navigation-brand .analytics-navigation-logo.analytics-logo-light {
   display: none;
 }
 
-.dark .analytics-window .analytics-navigation-logo.analytics-logo-dark {
+.dark .analytics-navigation-brand .analytics-navigation-logo.analytics-logo-dark {
   display: block;
-}
-
-.analytics-topbar-logo {
-  display: block;
-  width: min(9rem, 100%);
-  height: auto;
-}
-
-.analytics-topbar-logo.analytics-logo-dark,
-.dark .analytics-topbar-logo.analytics-logo-light {
-  display: none;
-}
-
-.dark .analytics-topbar-logo.analytics-logo-dark {
-  display: block;
-}
-
-[data-mobile="true"] .analytics-navigation-brand {
-  display: none;
 }
 
 .analytics-window .analytics-navigation-header {
@@ -1489,13 +1470,7 @@
 }
 
 @media (max-width: 1199px) {
-  .analytics-overview-grid:not(.analytics-overview-grid-featured) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 767px) {
-  .analytics-overview-grid-featured {
+  .analytics-overview-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

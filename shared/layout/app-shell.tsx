@@ -448,16 +448,12 @@ function ShellContent({
             className="size-10 shrink-0 rounded-lg border border-border bg-muted text-foreground md:hidden"
           />
           <Separator orientation="vertical" className="h-5! md:hidden" />
-          <Link href="/" className="analytics-topbar-brand flex min-w-0 items-center md:hidden" aria-label="MonitoraME início">
-            <Image src="/brand/default-text-dark.svg" alt="MonitoraME" width={144} height={24} className="analytics-topbar-logo analytics-logo-light" />
-            <Image src="/brand/light-horizontal-logo.svg" alt="MonitoraME" width={144} height={24} className="analytics-topbar-logo analytics-logo-dark" />
-          </Link>
           <SidebarTrigger
             aria-label={sidebarState === 'expanded' ? 'Recolher navegação' : 'Expandir navegação'}
             title="Alternar navegação (Ctrl+B)"
             className="hidden size-9 shrink-0 rounded-lg border border-border bg-background text-foreground md:inline-flex"
           />
-          <div className="analytics-breadcrumb hidden min-w-0 flex-col gap-0.5 md:flex">
+          <div className="analytics-breadcrumb flex min-w-0 flex-col gap-0.5">
             <div className="flex items-center gap-2 text-sm">
               <span className="text-muted-foreground">Análises públicas</span>
               <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
