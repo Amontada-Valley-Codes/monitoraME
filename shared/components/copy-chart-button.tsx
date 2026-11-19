@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { toBlob, toPng } from "html-to-image";
-import { Copy, Download, FileSpreadsheet, FileText, ImageDown, Loader2 } from "lucide-react";
+import { toBlob, toPng, toSvg } from "html-to-image";
+import { Copy, Download, FileDown, FileSpreadsheet, FileText, ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -10,6 +10,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { downloadBlob, makeExport, type ExportDataset } from "@/shared/lib/export";
 
 export type ChartImageDetail = { label: string; color: string; percentage: string; value: string };
+
+function captureOptions(card: HTMLElement) {
+  return {
+    backgroundColor: getComputedStyle(card).backgroundColor || "#ffffff",
+    cacheBust: true,
+    filter: (node: HTMLElement) => node.dataset?.exportIgnore !== "true",
+  };
+}
 
 export function CopyChartButton({ title, target, dataset, view }: {
   title: string;
@@ -42,8 +50,8 @@ export function CopyChartButton({ title, target, dataset, view }: {
       clone.querySelectorAll<HTMLElement>('[data-export-ignore="true"]').forEach((element) => element.remove());
 
       if (view === "chart") {
-        const originalChart = card.querySelector<HTMLElement>('[role="group"]');
-        const clonedChart = clone.querySelector<HTMLElement>('[role="group"]');
+        const originalChart = card.querySelector<HTMLElement>('[role="group"]') ?? card;
+        const clonedChart = clone.querySelector<HTMLElement>('[role="group"]') ?? clone;
         const findPlotSvg = (root: HTMLElement | null) => root
           ? Array.from(root.querySelectorAll<SVGSVGElement>("svg")).find((svg) =>
               svg.querySelector('g[transform^="translate("]')
@@ -185,6 +193,105 @@ export function CopyChartButton({ title, target, dataset, view }: {
     }
   }
 
+  async function downloadSvg() {
+    const card = target();
+    if (!card) {
+      toast.error(`Não foi possível localizar a visualização do ${subject}.`);
+      return;
+    }
+
+    setBusy(true);
+    try {
+      await document.fonts?.ready;
+      const bounds = card.getBoundingClientRect();
+      if (bounds.width <= 0 || bounds.height <= 0) throw new Error("A visualização ainda não está pronta.");
+      const svgDataUrl = await toSvg(card, { ...captureOptions(card), width: bounds.width, height: bounds.height });
+      if (!svgDataUrl.startsWith("data:image/svg+xml")) throw new Error("O arquivo SVG não foi gerado.");
+      const svg = await fetch(svgDataUrl).then((response) => response.blob());
+      if (!svg.size || !svg.type.includes("svg")) throw new Error("O arquivo gerado não é um SVG válido.");
+      downloadBlob(svg, `MonitoraME_${title.trim().replaceAll(/\s+/g, "_")}_${view}.svg`);
+      toast.success(`Visualização ${view === "chart" ? "do gráfico" : "da tabela"} baixada em SVG.`);
+    } catch (error) {
+      console.error("Falha ao exportar visualização como SVG", error);
+      toast.error("Não foi possível gerar o SVG. Tente novamente.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function downloadPdfWithVisualization() {
+    const card = target();
+    if (!card) {
+      toast.error(`Não foi possível localizar a visualização do ${subject}.`);
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const { jsPDF } = await import("jspdf");
+      const { default: autoTable } = await import("jspdf-autotable");
+      const bounds = card.getBoundingClientRect();
+      if (bounds.width <= 0 || bounds.height <= 0) throw new Error("A visualização ainda não está pronta.");
+
+      const doc = new jsPDF({ orientation: dataset.columns.length > 4 ? "landscape" : "portrait" });
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 14;
+      doc.setFontSize(16);
+      doc.text(title, margin, 16, { maxWidth: pageWidth - margin * 2 });
+      doc.setFontSize(9);
+      doc.setTextColor(90);
+      doc.text(`Visualização selecionada: ${view === "chart" ? "gráfico" : "tabela"} \u00b7 Relatório visual e dados`, margin, 23);
+      let tableStartY = 31;
+
+      if (view === "chart") {
+        await document.fonts?.ready;
+        const image = await toPng(card, {
+          ...captureOptions(card),
+          width: bounds.width,
+          height: bounds.height,
+          pixelRatio: 4,
+          canvasWidth: bounds.width * 4,
+          canvasHeight: bounds.height * 4,
+        });
+        const maxImageWidth = pageWidth - margin * 2;
+        const imageScale = Math.min(maxImageWidth / bounds.width, 90 / bounds.height);
+        const imageWidth = bounds.width * imageScale;
+        const imageHeight = bounds.height * imageScale;
+        const imageX = (pageWidth - imageWidth) / 2;
+        doc.addImage(image, "PNG", imageX, tableStartY, imageWidth, imageHeight, undefined, "FAST");
+        tableStartY += imageHeight + 8;
+      }
+
+      if (tableStartY > pageHeight - 35) {
+        doc.addPage();
+        tableStartY = 18;
+      }
+      autoTable(doc, {
+        startY: tableStartY,
+        head: [dataset.columns],
+        body: dataset.rows.map((row) => row.map((value) => typeof value === "number"
+          ? new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(value)
+          : value)),
+        styles: { fontSize: 8, cellPadding: 3 },
+        headStyles: { fillColor: [32, 88, 183] },
+        didDrawPage: () => {
+          const height = doc.internal.pageSize.getHeight();
+          doc.setFontSize(8);
+          doc.setTextColor(120);
+          doc.text(`MonitoraME \u00b7 Dados ilustrativos | Página ${doc.getCurrentPageInfo().pageNumber}`, margin, height - 8);
+        },
+      });
+      downloadBlob(doc.output("blob"), `MonitoraME_${title.trim().replaceAll(/\s+/g, "_")}_grafico_dados.pdf`);
+      toast.success("Relatório visual e dados baixado em PDF.");
+    } catch (error) {
+      console.error("Falha ao gerar PDF com visualização", error);
+      toast.error("Não foi possível gerar o PDF com visualização. Tente novamente.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const subject = view === "chart" ? "gráfico" : "tabela";
 
   return <Tooltip>
@@ -198,9 +305,11 @@ export function CopyChartButton({ title, target, dataset, view }: {
       </TooltipTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={() => void copyImage()}><Copy className="size-4" />Copiar imagem PNG</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void downloadSvg()}><ImageDown className="size-4" />Baixar visualização SVG</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => void download("csv")}><FileText className="size-4" />Baixar dados CSV</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => void download("xlsx")}><FileSpreadsheet className="size-4" />Baixar dados Excel</DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => void download("pdf")}><ImageDown className="size-4" />Baixar tabela em PDF</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void download("pdf")}><FileText className="size-4" />PDF — somente dados</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void downloadPdfWithVisualization()}><FileDown className="size-4" />PDF — visualização + dados</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
     <TooltipContent>Exportar {subject}</TooltipContent>

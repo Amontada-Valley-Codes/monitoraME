@@ -3,7 +3,7 @@
 import axios from 'axios';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { ArrowLeft, ArrowUpRight, Building2, CalendarDays, CircleAlert, DatabaseZap } from 'lucide-react';
 
@@ -16,6 +16,7 @@ import { PieChart } from '@/components/charts/pie-chart';
 import { PieSlice } from '@/components/charts/pie-slice';
 import { ChartSwitchButton } from '../components/chart-switch-button';
 import { BarsChart, expenseShortLabel } from '../components/charts';
+import { CopyChartButton } from '@/shared/components/copy-chart-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
@@ -157,6 +158,8 @@ function SupportCode({ value }: { value: string }) {
 function DetailContent({ detail, filters }: { detail: SupplierDetail; filters: SupplierDetailFilters }) {
   const { fornecedor, recorte } = detail;
   const months = fillMissingMonths(recorte.start_date, recorte.end_date, detail.evolucao_mensal);
+  const monthlyPanelRef = useRef<HTMLElement>(null);
+  const elementsPanelRef = useRef<HTMLElement>(null);
   const missingMonths = months.filter((item) => item.semMovimento);
   const positiveElements = detail.por_elemento_despesa.filter((item) => item.valor_final_centavos > 0);
   const commitmentsParams = serializeSupplierDetailFilters(filters);
@@ -188,9 +191,9 @@ function DetailContent({ detail, filters }: { detail: SupplierDetail; filters: S
 
     <section className="panel p-6" aria-labelledby="share-title"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="eyebrow text-primary">Participação no recorte</p><h2 id="share-title" className="mt-2 text-xl font-semibold">{percent(detail.participacao_no_recorte.percentual)} do valor total</h2></div><p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">{money(detail.participacao_no_recorte.valor_fornecedor_centavos)}</span> de {money(detail.participacao_no_recorte.valor_total_recorte_centavos)}</p></div><Progress className="mt-5 h-3" value={Math.min(100, Math.max(0, detail.participacao_no_recorte.percentual))} aria-label="Participação percentual do fornecedor" /></section>
 
-    <section className="panel p-6" aria-labelledby="evolution-title"><h2 id="evolution-title" className="text-lg font-semibold">Evolução mensal</h2><p className="mt-1 text-sm text-muted-foreground">Valores finais informados pela API; lacunas do período aparecem zeradas apenas neste gráfico.</p><ChartContainer className="mt-6 h-80 w-full aspect-auto" config={{ final: { label: 'Valor final', color: 'var(--chart-1)' } }}><AreaChart data={months} accessibilityLayer><defs><linearGradient id="supplier-final" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="var(--color-final)" stopOpacity={0.35}/><stop offset="95%" stopColor="var(--color-final)" stopOpacity={0.03}/></linearGradient></defs><CartesianGrid vertical={false} /><XAxis dataKey="competencia" tickFormatter={formatCompetence} tickLine={false} axisLine={false} minTickGap={24} /><YAxis tickFormatter={(value) => `R$ ${new Intl.NumberFormat('pt-BR', { notation: 'compact' }).format(Number(value) / 100)}`} tickLine={false} axisLine={false} width={72} /><ChartTooltip content={<ChartTooltipContent labelFormatter={(value) => formatCompetence(String(value))} formatter={(value, _name, item) => <div className="flex min-w-48 justify-between gap-4"><span>{item.payload.semMovimento ? 'Sem movimento' : 'Valor final'}</span><span className="font-mono font-medium">{money(Number(value))}</span></div>} />} /><Area type="monotone" dataKey="valor_final_centavos" name="valor_final_centavos" stroke="var(--color-final)" fill="url(#supplier-final)" strokeWidth={2} /></AreaChart></ChartContainer>{missingMonths.length > 0 && <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>Sem movimento:</span>{missingMonths.map((item) => <Badge key={item.competencia} variant="outline" className="font-normal">{formatCompetence(item.competencia)}</Badge>)}</div>}</section>
+    <section ref={monthlyPanelRef} data-chart-card className="panel p-6" aria-labelledby="evolution-title"><h2 id="evolution-title" className="text-lg font-semibold">Evolução mensal</h2><CopyChartButton title="Evolução mensal" target={() => monthlyPanelRef.current} view="chart" dataset={{ title: "Evolução mensal", columns: ["Competência", "Valor final (R$)", "Despesas"], rows: months.map((item) => [formatCompetence(item.competencia), money(item.valor_final_centavos), number(item.quantidade_despesas)]) }} /><p className="mt-1 text-sm text-muted-foreground">Valores finais informados pela API; lacunas do período aparecem zeradas apenas neste gráfico.</p><div role="group" aria-label="Gráfico de evolução mensal"><ChartContainer className="mt-6 h-80 w-full aspect-auto" config={{ final: { label: 'Valor final', color: 'var(--chart-1)' } }}><AreaChart data={months} accessibilityLayer><defs><linearGradient id="supplier-final" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="var(--color-final)" stopOpacity={0.35}/><stop offset="95%" stopColor="var(--color-final)" stopOpacity={0.03}/></linearGradient></defs><CartesianGrid vertical={false} /><XAxis dataKey="competencia" tickFormatter={formatCompetence} tickLine={false} axisLine={false} minTickGap={24} /><YAxis tickFormatter={(value) => `R$ ${new Intl.NumberFormat('pt-BR', { notation: 'compact' }).format(Number(value) / 100)}`} tickLine={false} axisLine={false} width={72} /><ChartTooltip content={<ChartTooltipContent labelFormatter={(value) => formatCompetence(String(value))} formatter={(value, _name, item) => <div className="flex min-w-48 justify-between gap-4"><span>{item.payload.semMovimento ? 'Sem movimento' : 'Valor final'}</span><span className="font-mono font-medium">{money(Number(value))}</span></div>} />} /><Area type="monotone" dataKey="valor_final_centavos" name="valor_final_centavos" stroke="var(--color-final)" fill="url(#supplier-final)" strokeWidth={2} /></AreaChart></ChartContainer></div>{missingMonths.length > 0 && <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>Sem movimento:</span>{missingMonths.map((item) => <Badge key={item.competencia} variant="outline" className="font-normal">{formatCompetence(item.competencia)}</Badge>)}</div>}</section>
 
-    <section className="panel p-6" aria-labelledby="elements-title"><h2 id="elements-title" className="text-lg font-semibold">Elementos de despesa</h2><p className="mt-1 text-sm text-muted-foreground">Distribuição do valor considerado com movimento.</p>{positiveElements.length > 0 ? <ExpenseElementsPie elements={detail.por_elemento_despesa} /> : <p className="mt-8 text-sm text-muted-foreground">Nenhum elemento com valor positivo.</p>}</section>
+    <section ref={elementsPanelRef} data-chart-card className="panel p-6" aria-labelledby="elements-title"><h2 id="elements-title" className="text-lg font-semibold">Elementos de despesa</h2><p className="mt-1 text-sm text-muted-foreground">Distribuição do valor considerado com movimento.</p>{positiveElements.length > 0 ? <ExpenseElementsPie elements={detail.por_elemento_despesa} target={() => elementsPanelRef.current} /> : <p className="mt-8 text-sm text-muted-foreground">Nenhum elemento com valor positivo.</p>}</section>
     <RegistryCard registry={fornecedor.cadastro} />
   </div>;
 }
@@ -199,7 +202,7 @@ function Kpi({ label, value, detail, prominent = false }: { label: string; value
   return <div className={`panel p-5 ${prominent ? 'border-primary/40 bg-primary/5' : ''}`}><p className="text-sm text-muted-foreground">{label}</p><p className="metric mt-3 text-xl">{value}</p>{detail && <p className="mt-2 text-xs text-muted-foreground">{detail}</p>}</div>;
 }
 
-function ExpenseElementsPie({ elements }: { elements: SupplierExpenseElement[] }) {
+function ExpenseElementsPie({ elements, target }: { elements: SupplierExpenseElement[]; target: () => HTMLElement | null }) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [showBars, setShowBars] = useState(false);
   const chartData = useMemo(() => elements.map((item, index) => ({
@@ -209,17 +212,16 @@ function ExpenseElementsPie({ elements }: { elements: SupplierExpenseElement[] }
   })), [elements]);
 
   return <div className="mt-5">
-    <div className="mb-4 flex justify-end">
-      <ChartSwitchButton nextView={showBars ? 'Ver gráfico de rosca' : 'Ver gráfico de barras'} onClick={() => setShowBars((value) => !value)} />
-    </div>
-    {showBars ? <div className="h-72 min-w-0">
+    <div className="mb-4 flex justify-end gap-2"><CopyChartButton title="Elementos de despesa" target={target} view="chart" dataset={{ title: "Elementos de despesa", columns: ["Elemento", "Valor final (R$)", "Participacao (%)", "Despesas"], rows: elements.map((item) => [`${item.codigo} - ${item.nome}`, money(item.valor_final_centavos), percent(item.percentual), number(item.quantidade_despesas)]) }} /><div data-export-ignore="true">
+      <ChartSwitchButton nextView={showBars ? 'Ver gráfico de rosca' : 'Ver gráfico de barras'} onClick={() => setShowBars((value) => !value)} /></div></div>
+    {showBars ? <div role="group" aria-label="Grafico de barras por elemento" className="h-72 min-w-0">
       <BarsChart
         data={elements.map((item, index) => ({ name: expenseShortLabel(item.codigo, item.nome), label: expenseShortLabel(item.codigo, item.nome), value: item.valor_final_centavos, color: EXPENSE_ELEMENT_COLORS[index % EXPENSE_ELEMENT_COLORS.length] }))}
         series={[{ key: 'value', label: 'Valor final', color: 'var(--chart-1)' }]}
         colorKey="color"
         orientation="horizontal"
       />
-    </div> : <div className="grid items-center gap-6 lg:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.2fr)]">
+    </div> : <div role="group" aria-label="Grafico de rosca por elemento" className="grid items-center gap-6 lg:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.2fr)]">
     <div className="mx-auto size-56 shrink-0">
       <PieChart
         data={chartData}
