@@ -21,8 +21,13 @@ function updatedAtLabel(value: string | null): string | null {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
   return new Intl.DateTimeFormat('pt-BR', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: 'America/Fortaleza',
   }).format(date);
 }
 
@@ -51,8 +56,8 @@ export default function Dashboard() {
                 ? `${dateLabel(startDate)} – ${dateLabel(endDate)}`
                 : `Exercício ${year}`}
             </span>
-            <span><Database aria-hidden="true" />Fonte: {view.source}</span>
             {lastUpdate && <span><Clock3 aria-hidden="true" />Atualizado em {lastUpdate}</span>}
+            <span><Database aria-hidden="true" />Fonte: {view.source}</span>
           </>
         )}
         <OverviewFilters />

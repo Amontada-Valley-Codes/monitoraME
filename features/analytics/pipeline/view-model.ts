@@ -267,7 +267,8 @@ export function toOverviewViewModel(data: PipelineTceOverview): OverviewViewMode
   return {
     source: data.fonte,
     period: `${data.parametros.data_inicial} a ${data.parametros.data_final}`,
-    cacheUpdatedAt: text(record(data.cache_resultado), ['atualizado_em', 'gerado_em']),
+    cacheUpdatedAt: data.last_successful_load_at
+      ?? text(record(data.cache_resultado), ['atualizado_em', 'gerado_em']),
     municipalityName,
     missingMonths: data.competencias_ausentes,
     failures: data.falhas_competencias.map(failureLabel),
