@@ -48,16 +48,16 @@ export function OfficialLinkQr({ url, title, visible = false, trailingAction }: 
 
   if (visible) {
     return (
-      <div className="flex w-full min-w-0 flex-col items-center gap-2.5">
-        <figure className="rounded-lg border border-border/70 bg-white p-2.5" aria-label="QR Code para abrir o edital no celular">
+      <div className="flex w-full min-w-0 flex-col items-center gap-2">
+        <figure className="rounded-lg border border-border/70 bg-card p-1.5" aria-label="QR Code para abrir o edital no celular">
           <QRCode value={url} size={144} bgColor="#ffffff" fgColor="#0f172a" level="M" />
           <figcaption className="sr-only">QR Code de {title} para abrir a publicação oficial no PNCP.</figcaption>
         </figure>
-        <div className="flex w-full min-w-0 items-center gap-2">
-          <Button asChild size="sm" className="h-11 min-w-0 basis-0 flex-1 shrink gap-2 px-2">
+        <div className="flex w-full min-w-0 items-center justify-center gap-2">
+          <Button asChild size="sm" className="h-11 min-w-0 gap-2 px-3">
             <a href={url} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">Abrir no PNCP</span>
+              <span className="whitespace-nowrap">Abrir no PNCP</span>
             </a>
           </Button>
           {trailingAction}
@@ -111,7 +111,7 @@ export function OfficialLinkQr({ url, title, visible = false, trailingAction }: 
         initialFocus={false}
         finalFocus={false}
       >
-        <div className="mx-auto w-fit rounded-lg bg-white p-2">
+        <div className="mx-auto w-fit rounded-lg bg-card p-2">
           <QRCode value={url} size={144} bgColor="#ffffff" fgColor="#0f172a" level="M" />
         </div>
         <h3 className="mt-2 text-center text-sm font-semibold">Abra este edital no celular</h3>

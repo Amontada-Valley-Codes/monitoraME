@@ -31,7 +31,7 @@ export function EditaisFiltros({ onChange, onRefresh, isRefreshing }: Props) {
   };
 
   return (
-    <section className="flex flex-col gap-3 border-b p-4 sm:flex-row sm:items-end sm:p-6" aria-label="Filtros de editais">
+    <section className="flex flex-col gap-3 p-4 sm:flex-row sm:items-end sm:p-6" aria-label="Filtros de editais">
       <div className="min-w-0 flex-1">
         <label htmlFor="editais-busca" className="mb-1.5 block text-xs font-medium">Buscar editais</label>
         <div className="relative">

@@ -13,6 +13,7 @@ import { useSession } from '@/shared/auth/session-context';
 import { hasActiveOpportunityPlan, hasOpportunityFeature } from '../access-policy';
 import type { OpportunityPermission } from '../access-types';
 import { useOpportunityAccess } from '../use-opportunity-access';
+import { useSidebar } from '@/components/ui/sidebar';
 
 const visiblePermissions: Array<{ permission: OpportunityPermission; label: string }> = [
   { permission: 'OPPORTUNITIES_READ', label: 'Consultar' },
@@ -32,25 +33,47 @@ function errorCode(error: unknown) {
 }
 
 export function OpportunityAccessSummary() {
+  const { state, isMobile } = useSidebar();
+  const compact = state === 'collapsed' && !isMobile;
   const session = useSession();
   const query = useOpportunityAccess(session.status === 'authenticated');
   const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
 
   if (!hydrated || session.status === 'loading' || (session.status === 'authenticated' && query.isLoading)) {
-    return <Card variant="inset" className="space-y-2 p-3" aria-label="Carregando acesso"><Skeleton className="h-4 w-28" /><Skeleton className="h-5 w-full" /></Card>;
+    if (compact) return <Card variant="inset" className="flex w-full min-w-0 items-center justify-center overflow-hidden p-2" aria-label="Carregando acesso"><Skeleton className="size-5 shrink-0 animate-none" /></Card>;
+    return <Card variant="inset" className="w-full min-w-0 max-w-full space-y-2 overflow-hidden p-3" aria-label="Carregando acesso"><Skeleton className="h-4 w-28 max-w-full animate-none" /><Skeleton className="h-5 w-full max-w-full animate-none" /></Card>;
+  }
+
+  if (compact) {
+    const access = query.access;
+    const entitled = access ? hasActiveOpportunityPlan(access) : false;
+    const label = session.status === 'anonymous'
+      ? 'Acesso de visitante'
+      : query.isError
+        ? 'Acesso indisponível'
+        : entitled
+          ? 'Acesso a oportunidades disponível'
+          : 'Acesso a oportunidades bloqueado';
+    const Icon = session.status === 'anonymous' ? Building2 : query.isError ? AlertCircle : entitled ? BadgeCheck : LockKeyhole;
+
+    return (
+      <Card variant="inset" className="flex w-full min-w-0 items-center justify-center overflow-hidden p-2" aria-label={label} title={label}>
+        <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      </Card>
+    );
   }
 
   if (session.status === 'anonymous') {
-    return <Card variant="inset" className="p-3 text-xs text-muted-foreground" aria-label="Acesso de visitante"><p className="font-semibold text-foreground">Acesso de visitante</p><p className="mt-1">Entre para consultar o plano e as permissões da empresa.</p><Button asChild size="sm" variant="outline" className="mt-2 h-8 w-full"><Link href={`/login?returnTo=${encodeURIComponent('/oportunidades')}`}>Entrar</Link></Button></Card>;
+    return <Card variant="inset" className="w-full min-w-0 max-w-full overflow-hidden p-3 text-xs text-muted-foreground" aria-label="Acesso de visitante"><p className="font-semibold text-foreground">Acesso de visitante</p><p className="mt-1 break-words">Entre para consultar o plano e as permissões da empresa.</p><Button asChild size="sm" variant="outline" className="mt-2 h-8 w-full min-w-0"><Link href={`/login?returnTo=${encodeURIComponent('/oportunidades')}`} className="min-w-0 truncate">Entrar</Link></Button></Card>;
   }
 
   if (query.isError) {
     const status = query.error instanceof ApiClientError ? query.error.status : 0;
     const code = errorCode(query.error);
     if (status === 403 || status === 404 || code === 'MEMBERSHIP_INACTIVE') {
-      return <Alert className="block border-warning/40 bg-warning-soft p-3"><Building2 className="size-4 text-warning" /><AlertTitle className="mt-1 text-xs">Vínculo empresarial não ativo</AlertTitle><AlertDescription className="mt-1 text-xs">Esta conta ainda não tem vínculo ativo com uma empresa.</AlertDescription></Alert>;
+      return <Alert className="block w-full min-w-0 max-w-full overflow-hidden border-warning/40 bg-warning-soft p-3"><Building2 className="size-4 text-warning" /><AlertTitle className="mt-1 text-xs">Vínculo empresarial não ativo</AlertTitle><AlertDescription className="mt-1 break-words text-xs">Esta conta ainda não tem vínculo ativo com uma empresa.</AlertDescription></Alert>;
     }
-    return <Alert role="alert" className="block p-3"><AlertCircle className="size-4 text-destructive" /><AlertTitle className="mt-1 text-xs">Acesso indisponível</AlertTitle><AlertDescription className="mt-1 text-xs">{status === 409 ? 'Os dados de acesso entraram em conflito.' : status === 402 ? 'A assinatura precisa ser regularizada.' : 'Não foi possível consultar permissões agora.'}<Button variant="link" className="mt-1 h-auto p-0 text-xs" onClick={() => void query.refetch()}><RefreshCw className="mr-1 size-3" />Atualizar acesso</Button></AlertDescription></Alert>;
+    return <Alert role="alert" className="block w-full min-w-0 max-w-full overflow-hidden p-3"><AlertCircle className="size-4 text-destructive" /><AlertTitle className="mt-1 text-xs">Acesso indisponível</AlertTitle><AlertDescription className="mt-1 break-words text-xs">{status === 409 ? 'Os dados de acesso entraram em conflito.' : status === 402 ? 'A assinatura precisa ser regularizada.' : 'Não foi possível consultar permissões agora.'}<Button variant="link" className="mt-1 h-auto min-w-0 max-w-full p-0 text-left text-xs whitespace-normal" onClick={() => void query.refetch()}><RefreshCw className="mr-1 size-3 shrink-0" />Atualizar acesso</Button></AlertDescription></Alert>;
   }
 
   const access = query.access;
@@ -62,37 +85,37 @@ export function OpportunityAccessSummary() {
   const planLabel = access.plan === 'TEAMS' ? 'Teams' : access.plan === 'INDIVIDUAL' ? 'Individual' : 'Sem plano';
 
   return (
-    <Card variant="inset" className="space-y-2 p-3" aria-label="Plano e permissões da empresa">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Acesso a oportunidades</p>
+    <Card variant="inset" className="w-full min-w-0 max-w-full space-y-2 overflow-hidden p-3" aria-label="Plano e permissões da empresa">
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <p className="min-w-0 break-words text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Acesso a oportunidades</p>
         {entitled ? <Badge className="gap-1 px-2 py-0.5 text-[10px]"><BadgeCheck className="size-3" />Disponível</Badge> : <Badge variant="outline" className="gap-1 px-2 py-0.5 text-[10px]"><LockKeyhole className="size-3" />Bloqueado</Badge>}
       </div>
-      <div className="flex flex-wrap gap-1.5 text-[11px]">
+      <div className="flex min-w-0 flex-wrap gap-1.5 text-[11px]">
         <Badge variant="secondary">{planLabel}</Badge>
         <Badge variant="outline">{roleLabel}</Badge>
         {access.subscriptionStatus && <Badge variant="outline">{access.subscriptionStatus}</Badge>}
       </div>
       {conflict ? (
-        <p className="text-xs text-destructive">Assinaturas conflitantes. Atualize os dados ou contate o suporte.</p>
+        <p className="break-words text-xs text-destructive">Assinaturas conflitantes. Atualize os dados ou contate o suporte.</p>
       ) : !included ? (
-        <p className="text-xs text-muted-foreground">O plano ativo não inclui Oportunidades. <Link className="font-medium text-primary underline" href="/assinatura">Ver planos</Link></p>
+        <p className="break-words text-xs text-muted-foreground">O plano ativo não inclui Oportunidades. <Link className="font-medium text-primary underline" href="/assinatura">Ver planos</Link></p>
       ) : !entitled ? (
-        <p className="text-xs text-muted-foreground">Assinatura necessária para liberar este módulo. <Link className="font-medium text-primary underline" href="/assinatura">Ver planos</Link></p>
+        <p className="break-words text-xs text-muted-foreground">Assinatura necessária para liberar este módulo. <Link className="font-medium text-primary underline" href="/assinatura">Ver planos</Link></p>
       ) : access.accountRole === 'COMPANY_MEMBER' && access.plan !== 'TEAMS' ? (
-        <p className="text-xs text-muted-foreground">Membros precisam do plano Teams ativo na empresa.</p>
+        <p className="break-words text-xs text-muted-foreground">Membros precisam do plano Teams ativo na empresa.</p>
       ) : null}
       {access.plan === 'TEAMS' && (
-        <div className="border-t border-sidebar-border pt-2">
+        <div className="min-w-0 border-t border-sidebar-border pt-2">
           <p className="mb-1 flex items-center gap-1 text-[10px] font-semibold text-muted-foreground"><ShieldAlert className="size-3" />Permissões nesta função</p>
-          <ul className="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
+          <ul className="grid min-w-0 grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
             {visiblePermissions.map(({ permission, label }) => {
               const allowed = access.permissions.includes(permission);
-              return <li key={permission} className={allowed ? 'text-foreground' : 'text-muted-foreground'}>{allowed ? '✓' : '🔒'} {label}</li>;
+              return <li key={permission} className={`min-w-0 break-words ${allowed ? 'text-foreground' : 'text-muted-foreground'}`}>{allowed ? '✓' : '🔒'} {label}</li>;
             })}
           </ul>
         </div>
       )}
-      <button type="button" className="text-[10px] text-muted-foreground underline underline-offset-2" onClick={() => void query.refetch()}>Atualizar dados de acesso</button>
+      <button type="button" className="max-w-full break-words text-left text-[10px] text-muted-foreground underline underline-offset-2" onClick={() => void query.refetch()}>Atualizar dados de acesso</button>
     </Card>
   );
 }
