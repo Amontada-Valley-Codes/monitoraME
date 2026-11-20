@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { CalendarDays, Clock3, Database, Info, TriangleAlert } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { EmptyState, ErrorState, LoadingState } from '@/shared/components/states';
@@ -21,13 +20,17 @@ function updatedAtLabel(value: string | null): string | null {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
   return new Intl.DateTimeFormat('pt-BR', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: 'America/Fortaleza',
   }).format(date);
 }
 
 export default function Dashboard() {
-  const [evolutionView, setEvolutionView] = useState<'chart' | 'table'>('chart');
   const { params, year } = useOverviewSelection();
   const { status, error, view, retry } = usePipelineOverview(params);
   const currentExercise = Number(year) === new Date().getFullYear();
@@ -51,8 +54,8 @@ export default function Dashboard() {
                 ? `${dateLabel(startDate)} – ${dateLabel(endDate)}`
                 : `Exercício ${year}`}
             </span>
-            <span><Database aria-hidden="true" />Fonte: {view.source}</span>
             {lastUpdate && <span><Clock3 aria-hidden="true" />Atualizado em {lastUpdate}</span>}
+            <span><Database aria-hidden="true" />Fonte: {view.source}</span>
           </>
         )}
         <OverviewFilters />
@@ -103,17 +106,16 @@ export default function Dashboard() {
 
           <OverviewKpis params={params} />
 
-          <div className="analytics-overview-grid analytics-overview-grid-featured analytics-overview-primary-grid">
-            <OverviewEvolution params={params} onViewChange={setEvolutionView} />
-            <OverviewDistribution params={params} stackedLayout={evolutionView === 'table'} />
+          <div className="analytics-overview-grid analytics-overview-grid-featured">
+            <OverviewExpenses params={params} />
+            <OverviewDistribution params={params} />
           </div>
 
-          <div className={`analytics-overview-grid analytics-overview-grid-featured analytics-overview-secondary-grid${view.municipalityRanking.length === 0 ? ' analytics-overview-secondary-grid-full' : ''}`}>
-            <OverviewExpenses params={params} />
-            {view.municipalityRanking.length > 0 && (
-              <OverviewMunicipalityRanking items={view.municipalityRanking} />
-            )}
-          </div>
+          {view.municipalityRanking.length > 0 && (
+            <OverviewMunicipalityRanking items={view.municipalityRanking} />
+          )}
+
+          <OverviewEvolution params={params} />
         </>
       )}
     </div>

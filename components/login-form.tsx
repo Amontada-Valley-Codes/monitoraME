@@ -4,6 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { Eye, EyeOff, LoaderCircle } from "lucide-react"
 import { toast } from "sonner"
+import { isRedirectError } from "next/dist/client/components/redirect-error"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -13,7 +14,7 @@ interface LoginFormProps {
   returnTo?: string
 }
 
-export function LoginForm({ onSubmitAction, returnTo = "/assinatura" }: LoginFormProps) {
+export function LoginForm({ onSubmitAction, returnTo = "" }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -22,6 +23,7 @@ export function LoginForm({ onSubmitAction, returnTo = "/assinatura" }: LoginFor
     try {
       await onSubmitAction(formData)
     } catch (error) {
+      if (isRedirectError(error)) throw error
       toast.error(error instanceof Error ? error.message : "Não foi possível entrar. Tente novamente.")
     } finally {
       setIsSubmitting(false)
@@ -50,7 +52,7 @@ export function LoginForm({ onSubmitAction, returnTo = "/assinatura" }: LoginFor
             autoComplete="email"
             placeholder="email@exemplo.com"
             required
-            className="h-11 rounded-lg bg-background"
+            className="h-11 rounded-lg bg-[var(--field)]"
           />
         </div>
 
@@ -64,7 +66,7 @@ export function LoginForm({ onSubmitAction, returnTo = "/assinatura" }: LoginFor
               autoComplete="current-password"
               placeholder="Digite sua senha"
               required
-              className="h-11 rounded-lg bg-background pr-11"
+              className="h-11 rounded-lg bg-[var(--field)] pr-11"
             />
             <button
               type="button"
@@ -80,7 +82,7 @@ export function LoginForm({ onSubmitAction, returnTo = "/assinatura" }: LoginFor
         <Button
           type="submit"
           className="h-11 w-full rounded-lg text-sm font-semibold"
-          variant="secondary"
+          variant="default"
           disabled={
             isSubmitting}>{isSubmitting ? <><LoaderCircle
               className="size-4 animate-spin" />Entrando...</> : "Entrar"}

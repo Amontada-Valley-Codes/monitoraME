@@ -15,18 +15,20 @@ const PLANS_PATH = '/assinatura/pagamento?perfil=empresa';
 interface DocumentsStepProps {
   created: CreatedRegistration | null;
   onFinish: () => void;
+  nextPath?: string;
+  initialFile?: File | null;
 }
 
-export function DocumentsStep({ created, onFinish }: DocumentsStepProps) {
+export function DocumentsStep({ created, onFinish, nextPath = PLANS_PATH, initialFile = null }: DocumentsStepProps) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<File | null>(initialFile);
   const sending = useRef(false);
 
   const goToPlans = () => {
     onFinish();
-    router.push(PLANS_PATH);
+    router.push(nextPath);
   };
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -108,7 +110,7 @@ export function DocumentsStep({ created, onFinish }: DocumentsStepProps) {
         </Button>
         <Button type="button" onClick={handleSubmit} disabled={!file || submitting || !created}>
           {submitting && <Loader2 className="animate-spin" />}
-          {submitting ? 'Enviando...' : 'Enviar e seguir para o pagamento'}
+          {submitting ? 'Enviando...' : nextPath === PLANS_PATH ? 'Enviar e seguir para o pagamento' : 'Enviar e continuar'}
         </Button>
       </div>
       <p className="text-right text-xs text-muted-foreground">Ao enviar depois, o cartão continua necessário para a conferência administrativa.</p>

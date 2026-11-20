@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowUpRight, Equal, Info, TrendingUp } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { PieCenter } from '@/components/charts/pie-center';
 import { PieChart } from '@/components/charts/pie-chart';
 import { PieSlice } from '@/components/charts/pie-slice';
@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipTrigger } from '@/components/ui/tooltip';
 import { ChartInfoTooltip, ChartPanel } from '@/shared/components/chart-panel';
+import { CopyChartButton } from '@/shared/components/copy-chart-button';
 import { money, number, percent, points } from '@/shared/lib/format';
 import { BarsChart, expenseShortLabel, TrendChart } from '../components/charts';
 import { ChartSwitchButton } from '../components/chart-switch-button';
@@ -336,14 +337,22 @@ function PiesPanel({
   alternate: { title: string; description: string; items: PieItem[] };
 }) {
   const [showAlternate, setShowAlternate] = useState(false);
+  const panelRef = useRef<HTMLElement>(null);
   const active = showAlternate ? alternate : primary;
   const nextView = showAlternate ? primary.title : alternate.title;
   const info = showAlternate
     ? 'Compara a origem dos fornecedores em cada município. A outra visão compara os portes empresariais.'
     : 'Compara a participação por porte em cada município. A outra visão mostra a origem dos fornecedores.';
+  const rows = active.items.map((item) => ({
+    label: item.label,
+    values: series.map((municipality) => {
+      const value = item.values[municipality.code];
+      return value ? `${percent(value.percentage)} · ${money(value.value)}` : 'Indisponível';
+    }),
+  }));
 
   return (
-    <section className="panel overflow-hidden">
+    <section ref={panelRef} data-chart-card className="panel overflow-hidden">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b p-5 sm:p-6">
         <div>
           <div className="flex items-center gap-2">
@@ -351,6 +360,7 @@ function PiesPanel({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
+                  data-export-ignore="true"
                   type="button"
                   variant="ghost"
                   size="icon-sm"
@@ -365,7 +375,21 @@ function PiesPanel({
           </div>
           <p className="mt-1 text-sm text-muted-foreground">{active.description}</p>
         </div>
-        <ChartSwitchButton nextView={nextView} onClick={() => setShowAlternate((value) => !value)} />
+        <div className="flex items-center gap-2">
+          <div data-export-ignore="true">
+            <ChartSwitchButton nextView={nextView} onClick={() => setShowAlternate((value) => !value)} />
+          </div>
+          <CopyChartButton
+            title={active.title}
+            target={() => panelRef.current}
+            view="chart"
+            dataset={{
+              title: active.title,
+              columns: ['Categoria', ...series.map((municipality) => municipality.label)],
+              rows: rows.map((row) => [row.label, ...row.values]),
+            }}
+          />
+        </div>
       </div>
       <div className="grid gap-8 p-5 sm:p-6 lg:grid-cols-2">
         {series.map((item) => (

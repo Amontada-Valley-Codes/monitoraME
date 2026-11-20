@@ -102,6 +102,7 @@ const municipalityRankingSchema = z.object({
 
 export const pipelineOverviewSchema = z.object({
   fonte: z.string(),
+  last_successful_load_at: z.string().nullish(),
   cache_resultado: z.object({
     atualizado_em: z.string().optional(),
     gerado_em: z.string().optional(),

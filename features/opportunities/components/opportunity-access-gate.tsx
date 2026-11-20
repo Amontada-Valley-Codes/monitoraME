@@ -57,6 +57,9 @@ function GateLoading() {
 function GateError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const apiError = error instanceof ApiClientError ? error : null;
   const code = apiError?.details && typeof apiError.details === 'object' ? (apiError.details as Record<string, unknown>).code : null;
+  if (apiError?.status === 403 && code === 'COMPANY_ACCESS_REVOKED') {
+    return <AccessState icon={ShieldAlert} title="Acesso da empresa revogado" description="O acesso desta empresa a Oportunidades foi revogado. Entre em contato com o suporte para verificar a situação." />;
+  }
   if (apiError?.status === 403 && code === 'MEMBERSHIP_INACTIVE') {
     return <AccessState icon={Building2} title="Vínculo empresarial não ativo" description="Esta conta não tem vínculo ativo com uma empresa. Um convite precisa ser aceito e o vínculo permanecer ativo." action={<Button asChild><Link href="/request-access/company">Solicitar acesso à empresa</Link></Button>} />;
   }

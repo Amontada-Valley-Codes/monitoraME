@@ -11,7 +11,10 @@ const Toaster = ({ style, ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
-      richColors
+      richColors={false}
+      visibleToasts={3}
+      duration={4_000}
+      mobileOffset={{ bottom: "1rem", left: "1rem", right: "1rem" }}
       icons={{
         success: (
           <CircleCheckIcon className="size-4" />
@@ -31,21 +34,21 @@ const Toaster = ({ style, ...props }: ToasterProps) => {
       }}
       style={
         {
-          "--normal-bg": "var(--primary)",
-          "--normal-text": "var(--primary-foreground)",
-          "--normal-border": "var(--primary)",
-          "--success-bg": "var(--primary)",
-          "--success-text": "var(--primary-foreground)",
-          "--success-border": "var(--primary)",
-          "--info-bg": "var(--primary)",
-          "--info-text": "var(--primary-foreground)",
-          "--info-border": "var(--primary)",
-          "--warning-bg": "var(--primary)",
-          "--warning-text": "var(--primary-foreground)",
-          "--warning-border": "var(--primary)",
-          "--error-bg": "var(--primary)",
-          "--error-text": "var(--primary-foreground)",
-          "--error-border": "var(--primary)",
+          "--normal-bg": "var(--card)",
+          "--normal-text": "var(--card-foreground)",
+          "--normal-border": "var(--border)",
+          "--success-bg": "var(--success-soft)",
+          "--success-text": "var(--success)",
+          "--success-border": "color-mix(in srgb, var(--success) 30%, transparent)",
+          "--info-bg": "var(--accent)",
+          "--info-text": "var(--accent-foreground)",
+          "--info-border": "var(--border)",
+          "--warning-bg": "var(--warning-soft)",
+          "--warning-text": "var(--warning)",
+          "--warning-border": "color-mix(in srgb, var(--warning) 30%, transparent)",
+          "--error-bg": "color-mix(in srgb, var(--destructive) 10%, var(--card))",
+          "--error-text": "var(--destructive)",
+          "--error-border": "color-mix(in srgb, var(--destructive) 30%, transparent)",
           "--border-radius": "var(--radius)",
           ...style,
         } as React.CSSProperties

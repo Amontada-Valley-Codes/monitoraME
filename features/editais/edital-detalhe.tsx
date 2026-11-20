@@ -158,7 +158,7 @@ export function EditalDetalhe({ externalId, returnToKanban = false }: { external
   const anoCompra = edital?.ano_compra ?? (Number(id.match(/\/(\d{4})(?:\/|$)/)?.[1]) || null);
 
   return <main className="mx-auto min-h-[calc(100svh-var(--header-height))] w-full max-w-[1600px] p-0 sm:px-4 sm:py-5 lg:px-6">
-    <div className="min-h-[calc(100svh-var(--header-height))] overflow-hidden rounded-none border-0 bg-white shadow-none dark:bg-card sm:min-h-0 sm:rounded-xl sm:border sm:border-border sm:shadow-sm">
+    <div className="min-h-[calc(100svh-var(--header-height))] overflow-hidden rounded-none border-0 bg-card shadow-none sm:min-h-0 sm:rounded-xl sm:border sm:border-border sm:shadow-sm">
       <div className="flex min-h-14 items-center border-b px-4 sm:px-7">
         {returnToKanban ? (
           <Button asChild variant="ghost" className="-ml-2 h-10 gap-2 px-2 text-muted-foreground hover:text-foreground">
@@ -175,16 +175,16 @@ export function EditalDetalhe({ externalId, returnToKanban = false }: { external
       {query.isPending && <div className="space-y-5 p-4 sm:p-6 lg:p-8" aria-label="Carregando detalhes"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-56 w-full" /><Skeleton className="h-40 w-full" /></div>}
       {query.isError && <div className="p-4 sm:p-6 lg:p-8"><Alert variant="destructive"><AlertCircle /><AlertTitle>Detalhes indisponíveis</AlertTitle><AlertDescription className="space-y-3">{query.error.message}{query.error instanceof ListarEditaisError && query.error.requestId && <p className="text-xs">Identificador da solicitação: {query.error.requestId}</p>}{query.error instanceof ListarEditaisError && query.error.status !== 404 && <Button variant="outline" size="sm" onClick={() => void query.refetch()}>Tentar novamente</Button>}</AlertDescription></Alert></div>}
       {edital && <div className="px-4 pb-5 sm:px-6 sm:pb-6 lg:px-8">
-        <header className="border-b py-4 sm:py-6">
+        <header className="border-b py-3 sm:py-4">
           <h1 className="wrap-break-word text-md font-semibold leading-tight tracking-tight text-foreground sm:text-2xl">{edital.objeto || 'Objeto não informado'}</h1>
-          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-5">
-            <dl className="grid min-w-0 flex-1 grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
+          <div className="mt-3 grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_10rem] lg:gap-5">
+            <dl className="grid min-w-0 grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3 self-start lg:mt-4 lg:content-start">
               <dt className="inline-flex items-center gap-2 text-sm text-muted-foreground">
                 <CircleDotDashed className="size-4 shrink-0 text-(--icon-accent)" aria-hidden="true" />
                 Situação
               </dt>
               <dd className="flex min-w-0 flex-wrap items-center gap-1">
-                {edital.derived_status && <Badge variant="default" className="whitespace-nowrap px-2 py-0.5 text-[10px] sm:text-xs">{edital.derived_status}</Badge>}
+                {edital.derived_status && <Badge variant="outline" className="whitespace-nowrap border-border bg-muted text-foreground px-2 py-0.5 text-[10px] sm:text-xs">{edital.derived_status}</Badge>}
                 {edital.official_status && edital.official_status !== edital.derived_status && <Badge variant="outline" className="whitespace-nowrap border-primary/35 bg-primary/10 px-2 py-0.5 text-[10px] text-primary sm:text-xs">{edital.official_status}</Badge>}
                 {!edital.derived_status && !edital.official_status && <span className="text-xs text-muted-foreground">{edital.situacao || 'Não informada'}</span>}
               </dd>
@@ -193,11 +193,10 @@ export function EditalDetalhe({ externalId, returnToKanban = false }: { external
               <dt className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ClipboardList className="size-4 shrink-0 text-(--icon-accent)" aria-hidden="true" />Identificador</dt>
               <dd className="min-w-0 break-all font-mono text-xs leading-relaxed text-foreground">{id}</dd>
             </dl>
-            <aside className="w-full shrink-0 sm:w-48" aria-label="Acesso ao edital pelo celular">
+            <aside className="grid w-full max-w-48 min-w-0 justify-self-center lg:block lg:max-w-none lg:justify-self-end" aria-label="Acesso ao edital pelo celular">
               {officialUrl
-                ? <OfficialLinkQr url={officialUrl} title={edital.objeto || 'Edital público'} visible />
+                ? <OfficialLinkQr url={officialUrl} title={edital.objeto || 'Edital público'} visible trailingAction={<SaveOpportunityButton procurementId={id} compact className="border border-border bg-muted" />} />
                 : <p className="rounded-lg border border-dashed border-border p-3 text-center text-xs leading-relaxed text-muted-foreground">QR indisponível: a fonte não retornou um link oficial válido.</p>}
-              <SaveOpportunityButton procurementId={id} compact className="mt-3" />
             </aside>
           </div>
         </header>

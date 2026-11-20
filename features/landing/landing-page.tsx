@@ -440,7 +440,7 @@ export function LandingPage() {
 
           <div className="hero-portrait">
             <div className="portrait-panel" aria-hidden="true" />
-            <Image src="/persons/juanzin.webp" alt="Profissional trabalhando em um notebook" width={1500} height={1060} priority sizes="(max-width: 1024px) 90vw, 45vw" />
+            <Image src="/persons/hero-section.webp" alt="Profissional trabalhando em um notebook" width={1500} height={1060} priority sizes="(max-width: 1024px) 90vw, 45vw" />
             <Link href="#plataforma" className="portrait-arrow" aria-label="Conhecer a plataforma"><ArrowUpRight /></Link>
           </div>
           <section id="consulta" className="z-10 w-full scroll-mt-28">
@@ -862,12 +862,11 @@ export function LandingPage() {
             </div>
             <div className="cta-portrait relative min-h-80 lg:min-h-96">
               <Image
-                src="/persons/juanzin.webp"
+                src="/persons/hero-section.webp"
                 alt="Profissional trabalhando em um notebook"
                 fill
                 sizes="36vw"
                 className="object-contain object-bottom"
-
               />
 
             </div>

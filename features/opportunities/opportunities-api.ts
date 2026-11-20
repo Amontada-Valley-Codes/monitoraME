@@ -73,6 +73,7 @@ export function submitMatchingProfile() {
 
 export function getMatches(query: { cursor?: string; limit?: number }) {
   return apiRequest<unknown>('/api/opportunities/matches', {
+    passiveAuth: true,
     query: { limit: query.limit ?? 20, ...(query.cursor ? { cursor: query.cursor } : {}) },
   }).then((value) => matchFeedSchema.parse(value) as MatchFeedDto);
 }

@@ -15,15 +15,51 @@ import { CnaeAutocomplete } from '@/features/company-access/components/cnae-auto
 import { BRAZILIAN_STATES, IBGE_UF_PREFIXES } from '@/features/company-access/domain/ibge';
 import { apiRequest, ApiClientError } from '@/lib/http/api-client';
 import type { OpportunityAccessDto } from '@/features/opportunities/access-types';
-import { companyMatchingService, type CompanyProfileDto, type MatchingProfileDto, type Offering, type PreferencesDto, type Region } from './services/company-matching.service';
+import { companyMatchingResources, companyMatchingService, type CompanyProfileDto, type MatchingProfileDto, type Offering, type PreferencesDto, type Region } from './services/company-matching.service';
 import { isValidReturnTo } from '@/shared/auth/return-to';
 
 const stateNames: Record<string, string> = { AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins' };
-const modalities = Array.from({ length: 18 }, (_, index) => String(index + 1));
+const modalities = [
+  { code: '1', name: 'Leilão eletrônico' },
+  { code: '2', name: 'Diálogo competitivo' },
+  { code: '3', name: 'Concurso' },
+  { code: '4', name: 'Concorrência eletrônica' },
+  { code: '5', name: 'Concorrência presencial' },
+  { code: '6', name: 'Pregão eletrônico' },
+  { code: '7', name: 'Pregão presencial' },
+  { code: '8', name: 'Dispensa de licitação' },
+  { code: '9', name: 'Inexigibilidade' },
+  { code: '10', name: 'Manifestação de interesse' },
+  { code: '11', name: 'Pré-qualificação' },
+  { code: '12', name: 'Credenciamento' },
+  { code: '13', name: 'Leilão presencial' },
+  { code: '14', name: 'Inaplicabilidade da licitação' },
+  { code: '15', name: 'Chamada pública' },
+  { code: '16', name: 'Concorrência eletrônica internacional' },
+  { code: '17', name: 'Concorrência presencial internacional' },
+  { code: '18', name: 'Pregão eletrônico internacional' },
+];
 const emptyOffering = (): Offering => ({ description: '', keywords: [] });
 const same = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right);
 
 type Loaded = { profile: CompanyProfileDto; matching: MatchingProfileDto; offerings: Offering[]; preferences: PreferencesDto; access: OpportunityAccessDto };
+
+async function loadResource<T>(label: string, path: string, request: () => Promise<T>): Promise<T> {
+  try {
+    return await request();
+  } catch (cause) {
+    if (cause instanceof ApiClientError) {
+      const requestId = cause.requestId ? ` Código de suporte: ${cause.requestId}.` : '';
+      if (cause.status === 401 || cause.status === 403) {
+        throw new Error(`Falha ao consultar ${label} (${path}): acesso não autorizado (HTTP ${cause.status}).${requestId}`);
+      }
+      throw new Error(`Falha ao consultar ${label} (${path}): o serviço respondeu HTTP ${cause.status}. ${cause.message}${requestId}`);
+    }
+    // Fetch/network errors have no HTTP status or proxy request id. Keep their
+    // generic message only; never attach request options, cookies or headers.
+    throw new Error(`Falha de conexão ao consultar ${label} (${path}). ${cause instanceof Error ? cause.message : 'Tente novamente.'}`);
+  }
+}
 
 function AnalyticsReturnButton({ returnTo }: { returnTo?: string }) {
   if (!isValidReturnTo(returnTo)) return null;
@@ -55,7 +91,11 @@ export default function CompanyMatchingApp({ returnTo }: { returnTo?: string }) 
     setError(null);
     try {
       const [profile, matching, offeringsResult, preferences, access] = await Promise.all([
-        companyMatchingService.getProfile(), companyMatchingService.getMatchingProfile(), companyMatchingService.getOfferings(), companyMatchingService.getPreferences(), apiRequest<OpportunityAccessDto>('/api/opportunities/access'),
+        loadResource('dados cadastrais da empresa', companyMatchingResources.profile, companyMatchingService.getProfile),
+        loadResource('perfil de matching', companyMatchingResources.matchingProfile, companyMatchingService.getMatchingProfile),
+        loadResource('produtos e serviços', companyMatchingResources.offerings, companyMatchingService.getOfferings),
+        loadResource('preferências de matching', companyMatchingResources.preferences, companyMatchingService.getPreferences),
+        loadResource('permissões de oportunidades', companyMatchingResources.access, () => apiRequest<OpportunityAccessDto>(companyMatchingResources.access)),
       ]);
       const next = { profile, matching, offerings: offeringsResult.items, preferences, access };
       setData(next);
@@ -136,7 +176,7 @@ export default function CompanyMatchingApp({ returnTo }: { returnTo?: string }) 
   const savePreferences = async () => {
     setError(null); setNotice(null);
     if (regions.length > 100) { setError('Selecione no máximo 100 regiões.'); return; }
-    if (selectedModalities.length > 18 || selectedModalities.some((code) => !modalities.includes(code))) { setError('Selecione modalidades válidas.'); return; }
+    if (selectedModalities.length > 18 || selectedModalities.some((code) => !modalities.some((modality) => modality.code === code))) { setError('Selecione modalidades válidas.'); return; }
     if (regions.some((region) => !BRAZILIAN_STATES.includes(region.uf as typeof BRAZILIAN_STATES[number]) || (region.ibgeCode !== null && (!/^\d{7}$/u.test(region.ibgeCode) || !region.ibgeCode.startsWith(IBGE_UF_PREFIXES[region.uf as keyof typeof IBGE_UF_PREFIXES]))))) { setError('Confira os códigos IBGE: devem ter 7 dígitos e corresponder à UF escolhida.'); return; }
     setSaving(true);
     try {
@@ -217,7 +257,7 @@ export default function CompanyMatchingApp({ returnTo }: { returnTo?: string }) 
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Regiões e modalidades</CardTitle><CardDescription>Até 100 regiões e até 18 códigos de modalidade aceitos pelo backend.</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Regiões e modalidades</CardTitle><CardDescription>Escolha os tipos de contratação em que sua empresa tem interesse.</CardDescription></CardHeader>
         <CardContent><fieldset className="space-y-5" disabled={!canManage || saving}><legend className="sr-only">Editar regiões e modalidades</legend>
           <div className="grid gap-3 sm:grid-cols-[1fr_1.5fr_auto] sm:items-end">
             <label className="text-sm font-medium">Estado (UF)<NativeSelect className="mt-1 w-full" value={selectedUf} onChange={(event) => { setSelectedUf(event.target.value); setSelectedMunicipality(''); setMunicipalities([]); setMunicipalityError(null); }}><NativeSelectOption value="">Selecione</NativeSelectOption>{BRAZILIAN_STATES.map((uf) => <NativeSelectOption key={uf} value={uf}>{uf} — {stateNames[uf]}</NativeSelectOption>)}</NativeSelect></label>
@@ -226,7 +266,7 @@ export default function CompanyMatchingApp({ returnTo }: { returnTo?: string }) 
           </div>
           {municipalityError && <p role="alert" className="text-sm text-destructive">{municipalityError}</p>}
           <div className="flex flex-wrap gap-2">{regions.map((region) => { const name = municipalities.find((item) => item.ibgeCode === region.ibgeCode)?.name; return <Badge key={`${region.uf}-${region.ibgeCode ?? 'state'}`} variant="secondary" className="gap-1">{region.ibgeCode ? `${name ?? `Município ${region.ibgeCode}`}/${region.uf}` : `Todo ${stateNames[region.uf] ?? region.uf}`}<button type="button" aria-label={`Remover região ${region.uf}`} onClick={() => setRegions((current) => current.filter((item) => item.uf !== region.uf || item.ibgeCode !== region.ibgeCode))}>×</button></Badge>; })}</div>
-          <div className="border-t pt-4"><p className="mb-2 text-sm font-semibold">Modalidades de contratação</p><p className="mb-3 text-xs text-muted-foreground">O contrato disponibiliza códigos de 1 a 18; os rótulos descritivos ainda não são fornecidos pelo endpoint.</p><div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">{modalities.map((code) => <label key={code} className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm"><input type="checkbox" checked={selectedModalities.includes(code)} onChange={(event) => setSelectedModalities((current) => event.target.checked ? [...current, code] : current.filter((value) => value !== code))} />Código {code}</label>)}</div></div>
+          <div className="border-t pt-4"><p className="mb-2 text-sm font-semibold">Modalidades de contratação</p><p className="mb-3 text-xs text-muted-foreground">Marque os tipos de contratação que correspondem aos serviços da sua empresa.</p><div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">{modalities.map(({ code, name }) => <label key={code} className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm"><input type="checkbox" checked={selectedModalities.includes(code)} onChange={(event) => setSelectedModalities((current) => event.target.checked ? [...current, code] : current.filter((value) => value !== code))} /><span>{name}</span></label>)}</div></div>
           <Button disabled={saving || !preferencesChanged} onClick={() => void savePreferences()}>{saving ? <LoaderCircle className="animate-spin" /> : <Save />}Salvar preferências</Button>
           <p className="text-xs text-muted-foreground">Versão do perfil: {data.matching.version} · Última atualização: {updatedAt && new Date(updatedAt).getTime() > 0 ? new Date(updatedAt).toLocaleString('pt-BR') : 'ainda não atualizado'}</p>
         </fieldset></CardContent>

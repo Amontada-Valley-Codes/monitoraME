@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { isRedirectError } from 'next/dist/client/components/redirect-error';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,6 +31,8 @@ export function LoginForm({ onSubmitAction }: LoginFormProps) {
       setLoading(true);
       await onSubmitAction(data);
     } catch (error: unknown) {
+      // A Server Action redirects by throwing NEXT_REDIRECT; Next must handle it.
+      if (isRedirectError(error)) throw error;
       toast.error(error instanceof Error ? error.message : 'Não foi possível entrar. Tente novamente.');
     } finally {
       setLoading(false);
@@ -57,7 +60,7 @@ export function LoginForm({ onSubmitAction }: LoginFormProps) {
               autoComplete="email"
               placeholder="seu@email.com"
               aria-invalid={Boolean(errors.email)}
-              className="h-12 rounded-lg bg-background pl-11"
+              className="h-12 rounded-lg bg-[var(--field)] pl-11"
               {...register('email')}
             />
           </div>
@@ -76,7 +79,7 @@ export function LoginForm({ onSubmitAction }: LoginFormProps) {
               autoComplete="current-password"
               placeholder="Digite sua senha"
               aria-invalid={Boolean(errors.password)}
-              className="h-12 rounded-lg bg-background px-11"
+              className="h-12 rounded-lg bg-[var(--field)] px-11"
               {...register('password')}
             />
             <button
@@ -91,7 +94,7 @@ export function LoginForm({ onSubmitAction }: LoginFormProps) {
           {errors.password && <p role="alert" className="mt-2 text-xs text-destructive">{errors.password.message}</p>}
         </div>
 
-        <Button type="submit" className="h-12 w-full rounded-lg text-sm font-semibold" disabled={loading}>
+        <Button type="submit" variant="default" className="h-12 w-full rounded-lg text-sm font-semibold" disabled={loading}>
           {loading ? <><LoaderCircle className="size-4 animate-spin" />Entrando...</> : <>Acessar plataforma <ArrowRight className="size-4" /></>}
         </Button>
       </form>
