@@ -123,3 +123,29 @@
 - **Validações:** checagem TypeScript e `git diff --check`.
 - **Limitações:** não houve verificação visual ou consulta ao Backend remoto.
 - **Como demonstrar:** execute `npm.cmd exec tsc -- --noEmit` e abra a tela de editais compatíveis com o fallback ativo.
+# Atualizações da branch `develop`
+
+## 2026-11-20 — Correção da integração do perfil de matching da empresa
+
+- **Contexto:** a tela `/oportunidades/perfil` consulta dados cadastrais, perfil declarado, produtos e serviços, preferências e permissões por cinco requisições paralelas; as rotas autenticadas do perfil usam cookies httpOnly no frontend e um proxy servidor para o Backend.
+- **Problema:** o proxy de perfil passava o objeto já parseado do PATCH ao `transformRequest` do Axios sem serializá-lo. O Axios exige uma representação transportável e rejeitava a chamada antes de haver resposta HTTP (`ERR_BAD_REQUEST`), que era convertida no erro genérico de serviço indisponível. O código também ocultava qual GET falhou quando uma das cinco consultas rejeitava.
+- **Solução:** o proxy serializa o corpo PATCH com `JSON.stringify`; respostas HTTP do Backend preservam status, mensagem e `X-Request-ID`; timeout é convertido em 504 e falha de transporte sem resposta em 503 específico. O carregamento indica o recurso e rota que falharam, exibe status e código de suporte quando fornecidos e diferencia falha de conexão sem HTTP.
+- **Decisões técnicas:** autenticação segue por cookie httpOnly recebido pelo Route Handler e `Authorization: Bearer` na chamada servidor → Backend. Os GETs mantêm `Promise.all`, agora com contexto de recurso em cada rejeição. O PATCH de `/matching-profile` continua aceitando somente `description`; CNAEs são mantidos em PATCH próprio de `/profile` (`primaryCnaeCode` e `secondaryCnaeCodes`). Ofertas e preferências continuam em seus endpoints específicos. Nenhum `companyId` é enviado pelo cliente. Consulta e edição permanecem sujeitas respectivamente a `MATCHING_READ` e `MATCHING_MANAGE` no Backend.
+- **Arquivos afetados:** `features/profile/infrastructure/company-profile-routes.server.ts`; `features/profile/infrastructure/company-profile-routes.server.test.ts`; `features/profile/services/company-matching.service.ts`; `features/profile/company-matching-app.tsx`; `docs/branch-updates/develop.md`.
+- **Comportamento esperado:** PATCHs JSON chegam ao Backend como JSON serializado; a tela informa se falhou o perfil legal, perfil de matching, ofertas, preferências ou consulta de permissões. Status 401/403 são apresentados como ausência de autorização sem revelar tokens; erros HTTP e códigos de correlação ajudam suporte a identificar a chamada.
+- **Validações executadas:** `npx.cmd eslint features/profile/infrastructure/company-profile-routes.server.ts features/profile/infrastructure/company-profile-routes.server.test.ts features/profile/services/company-matching.service.ts features/profile/company-matching-app.tsx` (passou); `npx.cmd tsc --noEmit` (passou); `npm.cmd run test` (47 arquivos e 329 testes passaram, incluindo os 3 novos testes do proxy); `npm.cmd run build` (passou); `git diff --check` (registrado após a edição).
+- **Limitações:** não houve acesso ao ambiente que reportou o erro nem chamada real ao Backend. Portanto não foi identificado qual dos cinco GETs falha naquele ambiente; a nova tela apresentará o endpoint, status HTTP e X-Request-ID na próxima ocorrência. Testes do proxy usam Axios Mock Adapter e não comprovam conectividade, configuração de permissões ou integração real.
+- **Como demonstrar:** com uma sessão empresarial, abrir `/oportunidades/perfil`, confirmar o carregamento de todas as seções, editar e salvar a descrição; validar no Backend o PATCH `/companies/me/matching-profile` com corpo JSON contendo apenas `description`. Separadamente, alterar CNAEs e confirmar PATCH `/companies/me/profile` usando `primaryCnaeCode`/`secondaryCnaeCodes`. Para demonstrar diagnóstico, simular 403 ou indisponibilidade em cada GET e verificar que a mensagem identifica a rota; correlacionar o `X-Request-ID` com os logs do proxy/Backend. Verificar ainda que conta com consulta mas sem gestão continua em modo somente leitura.
+# Atualizações da branch `develop`
+
+## 2026-11-20 — Nomes das modalidades no perfil da empresa
+
+- **Contexto:** a seção de preferências de matching permite selecionar os códigos de modalidades de contratação aceitos pelo Backend. A documentação do endpoint identifica esses valores como IDs PNCP em string e fornece a correspondência completa para os códigos 1 a 18.
+- **Problema:** a interface apresentava apenas números (1 a 18), sem informar ao usuário o significado de cada opção.
+- **Solução:** os checkboxes agora exibem o nome da modalidade; o valor enviado e salvo continua sendo o código definido pelo contrato. O texto de apoio foi atualizado para explicar a escolha sem expor detalhe interno do formato da API.
+- **Decisões técnicas:** mantida a lista de 18 códigos aceita pelo Backend. Os nomes seguem `C:\Users\praze\www\backend\docs\api-frontend.md`; são rótulos de apresentação e não alteram filtros nem payload (`modalities: string[]`).
+- **Arquivos afetados:** `features/profile/company-matching-app.tsx`; `docs/branch-updates/develop.md`.
+- **Comportamento esperado:** cada opção mostra uma denominação compreensível, como “Pregão”, “Concorrência” ou “Dispensa de licitação”, e a seleção continua persistindo o código correspondente.
+- **Validações executadas:** ESLint e testes direcionados executados após a mudança; resultados registrados na conclusão desta atualização.
+- **Limitações:** não houve inspeção visual com sessão empresarial; o contrato confirma os nomes, mas a apresentação final na tela autenticada depende de demonstração no navegador.
+- **Como demonstrar:** abrir `/oportunidades/perfil`, ir a “Regiões e modalidades”, conferir os nomes e selecionar uma opção; salvar e confirmar que a preferência aparece marcada ao recarregar.
