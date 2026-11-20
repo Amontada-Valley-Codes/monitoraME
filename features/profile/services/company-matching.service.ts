@@ -28,13 +28,21 @@ export type MatchingProfileDto = {
 export type OfferingsDto = { items: Offering[]; updatedAt: string };
 export type PreferencesDto = { regions: Region[]; modalities: string[]; updatedAt: string };
 
+export const companyMatchingResources = {
+  profile: '/api/companies/me/profile',
+  matchingProfile: '/api/companies/me/matching-profile',
+  offerings: '/api/companies/me/matching-offerings',
+  preferences: '/api/companies/me/matching-preferences',
+  access: '/api/opportunities/access',
+} as const;
+
 export const companyMatchingService = {
-  getProfile: () => apiRequest<CompanyProfileDto>('/api/companies/me/profile'),
-  patchProfile: (body: { primaryCnaeCode?: string; secondaryCnaeCodes?: string[] }) => apiRequest<{ profile: CompanyProfileDto; changedFields: string[]; updatedAt: string }>('/api/companies/me/profile', { method: 'PATCH', body }),
-  getMatchingProfile: () => apiRequest<MatchingProfileDto>('/api/companies/me/matching-profile'),
-  patchMatchingProfile: (body: { description?: string | null }) => apiRequest<unknown>('/api/companies/me/matching-profile', { method: 'PATCH', body }),
-  getOfferings: () => apiRequest<OfferingsDto>('/api/companies/me/matching-offerings'),
-  replaceOfferings: (items: Array<{ description: string; keywords: string[] }>) => apiRequest<OfferingsDto>('/api/companies/me/matching-offerings', { method: 'PATCH', body: { items } }),
-  getPreferences: () => apiRequest<PreferencesDto>('/api/companies/me/matching-preferences'),
-  patchPreferences: (body: { regions?: Region[]; modalities?: string[] }) => apiRequest<PreferencesDto>('/api/companies/me/matching-preferences', { method: 'PATCH', body }),
+  getProfile: () => apiRequest<CompanyProfileDto>(companyMatchingResources.profile),
+  patchProfile: (body: { primaryCnaeCode?: string; secondaryCnaeCodes?: string[] }) => apiRequest<{ profile: CompanyProfileDto; changedFields: string[]; updatedAt: string }>(companyMatchingResources.profile, { method: 'PATCH', body }),
+  getMatchingProfile: () => apiRequest<MatchingProfileDto>(companyMatchingResources.matchingProfile),
+  patchMatchingProfile: (body: { description?: string | null }) => apiRequest<unknown>(companyMatchingResources.matchingProfile, { method: 'PATCH', body }),
+  getOfferings: () => apiRequest<OfferingsDto>(companyMatchingResources.offerings),
+  replaceOfferings: (items: Array<{ description: string; keywords: string[] }>) => apiRequest<OfferingsDto>(companyMatchingResources.offerings, { method: 'PATCH', body: { items } }),
+  getPreferences: () => apiRequest<PreferencesDto>(companyMatchingResources.preferences),
+  patchPreferences: (body: { regions?: Region[]; modalities?: string[] }) => apiRequest<PreferencesDto>(companyMatchingResources.preferences, { method: 'PATCH', body }),
 };

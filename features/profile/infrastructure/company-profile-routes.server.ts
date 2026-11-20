@@ -1,8 +1,8 @@
 import axios from 'axios';
 import { NextResponse, type NextRequest } from 'next/server';
-import { clearSessionCookies, rotateSessionTokens, setSessionCookies, type SessionTokens } from '@/lib/http/session-tokens.server';
-import { getBackendApiUrl } from '@/lib/http/service-urls.server';
-import { isSessionRejected } from '@/shared/auth/refresh-failure';
+import { clearSessionCookies, rotateSessionTokens, setSessionCookies, type SessionTokens } from '../../../lib/http/session-tokens.server';
+import { getBackendApiUrl } from '../../../lib/http/service-urls.server';
+import { isSessionRejected } from '../../../shared/auth/refresh-failure';
 
 const backendUrl = getBackendApiUrl();
 const paths = {
@@ -38,7 +38,9 @@ export async function companyProfileRequest(request: NextRequest, resource: stri
       'X-Request-ID': requestId,
       ...(method === 'PATCH' ? { 'Content-Type': 'application/json' } : {}),
     },
-    transformRequest: method === 'PATCH' ? [(data) => data] : undefined,
+    // Axios requires transformRequest to return a transportable body. Passing
+    // through this parsed object raises ERR_BAD_REQUEST before any HTTP call.
+    transformRequest: method === 'PATCH' ? [(data) => JSON.stringify(data)] : undefined,
   });
 
   try {
@@ -66,6 +68,12 @@ export async function companyProfileRequest(request: NextRequest, resource: stri
       if (tokens) setSessionCookies(response.cookies, tokens);
       else if (isSessionRejected(error)) clearSessionCookies(response.cookies);
       return response;
+    }
+    if (axios.isAxiosError(error) && error.code === 'ECONNABORTED') {
+      return errorResponse(504, 'O Backend demorou para responder. Tente novamente.', requestId);
+    }
+    if (axios.isAxiosError(error) && error.request) {
+      return errorResponse(503, 'Não foi possível conectar ao Backend. Tente novamente.', requestId);
     }
     if (isSessionRejected(error)) {
       const response = errorResponse(401, 'Sessão expirada. Entre novamente.', requestId);
