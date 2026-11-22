@@ -40,6 +40,7 @@ export const companyMatchingService = {
   getProfile: () => apiRequest<CompanyProfileDto>(companyMatchingResources.profile),
   patchProfile: (body: { primaryCnaeCode?: string; secondaryCnaeCodes?: string[] }) => apiRequest<{ profile: CompanyProfileDto; changedFields: string[]; updatedAt: string }>(companyMatchingResources.profile, { method: 'PATCH', body }),
   getMatchingProfile: () => apiRequest<MatchingProfileDto>(companyMatchingResources.matchingProfile),
+  submitMatchingProfile: () => apiRequest<{ jobId: string; status: string; profileVersion: number }>('/api/opportunities/matching-profile/submit', { method: 'POST' }),
   patchMatchingProfile: (body: { description?: string | null }) => apiRequest<unknown>(companyMatchingResources.matchingProfile, { method: 'PATCH', body }),
   getOfferings: () => apiRequest<OfferingsDto>(companyMatchingResources.offerings),
   replaceOfferings: (items: Array<{ description: string; keywords: string[] }>) => apiRequest<OfferingsDto>(companyMatchingResources.offerings, { method: 'PATCH', body: { items } }),
