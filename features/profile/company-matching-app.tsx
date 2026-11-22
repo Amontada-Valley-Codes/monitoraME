@@ -189,6 +189,34 @@ export default function CompanyMatchingApp({ returnTo }: { returnTo?: string }) 
     finally { setSaving(false); }
   };
 
+  const saveChanges = async () => {
+    if (!data || !data.access.permissions.includes('MATCHING_SUBMIT')) return;
+    if (description.length > 150 || (offeringsChanged && offerings.some((item) => !item.description.trim()))) {
+      setError('Revise a descrição e os produtos ou serviços antes de salvar.');
+      return;
+    }
+    setSaving(true); setError(null); setNotice(null);
+    try {
+      if (cnaesChanged) {
+        if (!primaryCnae || secondaryCnaes.includes(primaryCnae) || (primaryCnae !== (data.profile.primaryCnae?.code ?? data.matching.cnaePrimaryCode) && verifiedPrimaryCnae !== primaryCnae.replace(/\D/gu, ''))) throw new Error('Selecione um CNAE principal válido no catálogo.');
+        await companyMatchingService.patchProfile({ primaryCnaeCode: primaryCnae, secondaryCnaeCodes: secondaryCnaes });
+      }
+      if (matchingChanged) await companyMatchingService.patchMatchingProfile({ description });
+      if (offeringsChanged) await companyMatchingService.replaceOfferings(offerings.map(({ description: label, keywords }) => ({ description: label.trim(), keywords: keywords.map((word) => word.trim()) })));
+      if (preferencesChanged) await companyMatchingService.patchPreferences({ regions, modalities: selectedModalities });
+      const result = await companyMatchingService.submitMatchingProfile();
+      await load();
+      setNotice(`Alterações salvas. Matching: ${result.status.toLowerCase()} (versão ${result.profileVersion}).`);
+    } catch (cause) {
+      if (cause instanceof ApiClientError && cause.status === 400) {
+        const details = cause.details as { pending?: Array<{ fields?: string[] }> } | undefined;
+        const labels: Record<string, string> = { primaryCnaeCode: 'CNAE principal válido e descrito', description: 'descrição da atividade', productsAndServices: 'produto ou serviço' };
+        const pending = details?.pending?.flatMap((item) => item.fields ?? []) ?? [];
+        setError(pending.length ? `Complete o perfil: ${[...new Set(pending)].map((field) => labels[field] ?? field).join(', ')}.` : cause.message);
+      } else setError(cause instanceof Error ? cause.message : 'Não foi possível salvar e submeter o perfil.');
+    } finally { setSaving(false); }
+  };
+
   const addRegion = () => {
     if (!BRAZILIAN_STATES.includes(selectedUf as typeof BRAZILIAN_STATES[number]) || (selectedMunicipality && !municipalities.some((municipality) => municipality.ibgeCode === selectedMunicipality))) return;
     const region: Region = { uf: selectedUf, ibgeCode: selectedMunicipality || null };
@@ -261,7 +289,7 @@ export default function CompanyMatchingApp({ returnTo }: { returnTo?: string }) 
         <CardContent><fieldset className="space-y-5" disabled={!canManage || saving}><legend className="sr-only">Editar regiões e modalidades</legend>
           <div className="grid gap-3 sm:grid-cols-[1fr_1.5fr_auto] sm:items-end">
             <label className="text-sm font-medium">Estado (UF)<NativeSelect className="mt-1 w-full" value={selectedUf} onChange={(event) => { setSelectedUf(event.target.value); setSelectedMunicipality(''); setMunicipalities([]); setMunicipalityError(null); }}><NativeSelectOption value="">Selecione</NativeSelectOption>{BRAZILIAN_STATES.map((uf) => <NativeSelectOption key={uf} value={uf}>{uf} — {stateNames[uf]}</NativeSelectOption>)}</NativeSelect></label>
-            <label className="text-sm font-medium">Município (opcional)<NativeSelect className="mt-1 w-full" value={selectedMunicipality} disabled={!selectedUf || municipalities.length === 0} onChange={(event) => setSelectedMunicipality(event.target.value)}><NativeSelectOption value="">Todo o estado</NativeSelectOption>{municipalities.map((item) => <NativeSelectOption key={item.ibgeCode} value={item.ibgeCode}>{item.name} · {item.ibgeCode}</NativeSelectOption>)}</NativeSelect></label>
+            <label className="text-sm font-medium">Abrangência: estado inteiro ou município específico<NativeSelect className="mt-1 w-full" value={selectedMunicipality} disabled={!selectedUf || municipalities.length === 0} onChange={(event) => setSelectedMunicipality(event.target.value)}><NativeSelectOption value="">Todo o estado</NativeSelectOption>{municipalities.map((item) => <NativeSelectOption key={item.ibgeCode} value={item.ibgeCode}>{item.name} · {item.ibgeCode}</NativeSelectOption>)}</NativeSelect></label>
             <Button variant="outline" disabled={!selectedUf || regions.length >= 100} onClick={addRegion}><Plus />Adicionar região</Button>
           </div>
           {municipalityError && <p role="alert" className="text-sm text-destructive">{municipalityError}</p>}
@@ -271,6 +299,7 @@ export default function CompanyMatchingApp({ returnTo }: { returnTo?: string }) 
           <p className="text-xs text-muted-foreground">Versão do perfil: {data.matching.version} · Última atualização: {updatedAt && new Date(updatedAt).getTime() > 0 ? new Date(updatedAt).toLocaleString('pt-BR') : 'ainda não atualizado'}</p>
         </fieldset></CardContent>
       </Card>
+      {data.access.permissions.includes('MATCHING_SUBMIT') && <Button disabled={saving || !canManage} onClick={() => void saveChanges()}>{saving ? <LoaderCircle className="animate-spin" /> : <Save />}Salvar alterações</Button>}
     </div>
   </main>;
 }
