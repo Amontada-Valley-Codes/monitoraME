@@ -1,39 +1,68 @@
 'use client';
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { companyDemoFixture, type NotificationItem } from './demo-fixture';
-import { deleteNotifications, markAllNotificationsRead, markNotificationRead, unreadNotificationCount, visibleNotifications } from './notification-repository';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useSession } from '@/shared/auth/session-context';
+import { notificationsApi, type InternalNotification } from './notifications-api';
 
-const STORAGE_KEY = 'monitorame:demo-notification-read';
-type ContextValue = { notifications: NotificationItem[]; unreadCount: number; markRead: (id: string) => void; markAllRead: () => void; deleteMany: (ids: string[]) => void };
+type ContextValue = {
+  notifications: InternalNotification[];
+  unreadCount: number;
+  loading: boolean;
+  error: string | null;
+  refresh: () => Promise<void>;
+  markRead: (id: string) => Promise<void>;
+  markAllRead: () => Promise<void>;
+};
 const NotificationContext = createContext<ContextValue | null>(null);
 
 export function OpportunityDemoProvider({ children }: { children: ReactNode }) {
-  const [notifications, setNotifications] = useState<NotificationItem[]>(() => visibleNotifications(companyDemoFixture.notifications.map((item) => ({ ...item }))));
-  useEffect(() => {
+  const { status, account } = useSession();
+  const [notifications, setNotifications] = useState<InternalNotification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const refresh = useCallback(async () => {
+    if (status !== 'authenticated') return;
+    setLoading(true);
+    setError(null);
     try {
-      const ids = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '[]') as string[];
-      queueMicrotask(() => setNotifications((items) => items.map((item) => ids.includes(item.id) ? { ...item, read: true } : item)));
-    } catch { /* use fixture defaults */ }
-  }, []);
-  const update = (mutation: (items: NotificationItem[]) => NotificationItem[]) => {
-    setNotifications((current) => {
-      const next = mutation(current);
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next.filter((item) => item.read).map((item) => item.id)));
-      return next;
-    });
-  };
-  const value = useMemo<ContextValue>(() => ({
-    notifications, unreadCount: unreadNotificationCount(notifications),
-    markRead: (id) => update((items) => markNotificationRead(items, id)),
-    markAllRead: () => update(markAllNotificationsRead),
-    deleteMany: (ids) => update((items) => deleteNotifications(items, ids)),
-  }), [notifications]);
+      const result = await notificationsApi.list(1, 20);
+      setNotifications(result.items);
+      setUnreadCount(result.unreadCount);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível carregar as notificações.');
+    } finally {
+      setLoading(false);
+    }
+  }, [status]);
+  useEffect(() => {
+    if (status === 'authenticated') queueMicrotask(() => { setNotifications([]); setUnreadCount(0); void refresh(); });
+    else queueMicrotask(() => { setNotifications([]); setUnreadCount(0); setError(null); });
+  }, [refresh, status, account?.email]);
+  const markRead = useCallback(async (id: string) => {
+    try {
+      await notificationsApi.read(id);
+      await refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível marcar como lida.');
+      throw cause;
+    }
+  }, [refresh]);
+  const markAllRead = useCallback(async () => {
+    try {
+      await notificationsApi.readAll();
+      await refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível marcar todas como lidas.');
+      throw cause;
+    }
+  }, [refresh]);
+  const value = useMemo(() => ({ notifications, unreadCount, loading, error, refresh, markRead, markAllRead }), [notifications, unreadCount, loading, error, refresh, markRead, markAllRead]);
   return <NotificationContext.Provider value={value}>{children}</NotificationContext.Provider>;
 }
 
 export function useNotifications() {
   const value = useContext(NotificationContext);
-  if (!value) throw new Error('useNotifications must be used within OpportunityDemoProvider');
+  if (!value) throw new Error('NotificationContext ausente');
   return value;
 }

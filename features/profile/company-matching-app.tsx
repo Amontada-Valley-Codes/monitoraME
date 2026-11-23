@@ -304,4 +304,4 @@ export default function CompanyMatchingApp({ returnTo }: { returnTo?: string }) 
   </main>;
 }
 
-function ReadOnly({ label, value }: { label: string; value: string }) { return <div className="min-w-0"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p><p className="mt-1 break-words text-sm font-medium">{value}</p></div>; }
+function ReadOnly({ label, value }: { label: string; value: string }) { return <div className="min-w-0"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p><p className="mt-1 wrap-break-word text-sm font-medium">{value}</p></div>; }

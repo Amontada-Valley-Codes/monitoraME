@@ -1,93 +1,46 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { Bell, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Bell, CheckCheck, Megaphone, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { useSession } from '@/shared/auth/session-context';
 import { useNotifications } from '../notification-context';
-import { companyDemoFixture } from '../demo-fixture';
-import { unreadNotificationCount, visibleNotifications } from '../notification-repository';
-import { NotificationRow } from './notification-item';
+import { notificationDestination, type InternalNotification } from '../notifications-api';
+import { useState } from 'react';
 
-const subscribeToHydration = () => () => undefined;
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
-const serverUnreadCount = unreadNotificationCount(
-  visibleNotifications(companyDemoFixture.notifications.map((item) => ({ ...item }))),
-);
+function timeLabel(value: string) {
+  const date = new Date(value);
+  const now = new Date();
+  if (date.toDateString() === now.toDateString()) return new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(date);
+  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(date);
+}
 
 export function NotificationBell() {
-  const { notifications, unreadCount } = useNotifications();
+  const { status } = useSession();
+  const router = useRouter();
+  const { notifications, unreadCount, loading, error, refresh, markRead, markAllRead } = useNotifications();
   const [open, setOpen] = useState(false);
-  const hydrated = useSyncExternalStore(subscribeToHydration, getClientSnapshot, getServerSnapshot);
-  const displayedUnreadCount = hydrated ? unreadCount : serverUnreadCount;
-  const orderedNotifications = [...notifications].sort(
-    (first, second) => new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime(),
-  );
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative"
-          aria-label={`Notificações, ${displayedUnreadCount} não lidas`}
-        >
-          <Bell className="size-4" />
-
-          {displayedUnreadCount > 0 && (
-            <span className="absolute right-0.5 top-0.5 min-w-4 rounded-full bg-brand px-1 text-[10px] font-bold leading-4 text-primary-foreground">
-              {displayedUnreadCount}
-            </span>
-          )}
-        </Button>
-      </PopoverTrigger>
-
-      <PopoverContent
-        align="end"
-        className="w-[min(23rem,calc(100vw-1rem))] overflow-hidden p-0"
-      >
-        <div className="flex justify-end border-b px-2 py-1.5">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => setOpen(false)}
-            aria-label="Fechar notificações"
-          >
-            <X />
-          </Button>
-        </div>
-
-        <div
-          data-native-scroll
-          data-lenis-prevent
-          className="max-h-[min(24rem,calc(100dvh-10rem))] touch-pan-y overflow-y-auto overscroll-contain"
-          aria-label={`Notificações recentes, ${unreadCount} não lidas`}
-        >
-          {orderedNotifications.map((item) => (
-            <NotificationRow
-              key={item.id}
-              item={item}
-              compact
-              onNavigate={() => setOpen(false)}
-            />
-          ))}
-        </div>
-
-        <div className="border-t p-2">
-          <Button asChild className="h-9 w-full" variant="ghost">
-            <Link href="/oportunidades/notificacoes" onClick={() => setOpen(false)}>
-              Abrir central de notificações
-            </Link>
-          </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
-  );
+  const [busy, setBusy] = useState(false);
+  const readAll = async () => { setBusy(true); try { await markAllRead(); } catch {} finally { setBusy(false); } };
+  const read = async (item: InternalNotification) => { setBusy(true); try { if (!item.readAt) await markRead(item.id); const destination = notificationDestination(item); if (destination) { setOpen(false); router.push(destination); } } catch {} finally { setBusy(false); } };
+  return <Popover open={open} onOpenChange={(next) => { setOpen(next); if (next && status === 'authenticated') void refresh(); }}>
+    <PopoverTrigger asChild><Button variant="ghost" size="icon" className="relative size-11 rounded-xl border bg-muted/40" aria-label={`Notificações, ${unreadCount} não lidas`}>
+      <Bell className="size-5" />{status === 'authenticated' && unreadCount > 0 && <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-foreground px-1 text-xs font-bold leading-5 text-background">{unreadCount > 99 ? '99+' : unreadCount}</span>}
+    </Button></PopoverTrigger>
+    <PopoverContent align="end" className="w-[min(42rem,calc(100vw-1rem))] overflow-hidden rounded-2xl p-0 shadow-lg">
+      <div className="flex items-center justify-between gap-3 border-b px-5 py-4"><h2 className="text-lg font-medium">Notificações</h2>{status === 'authenticated' && <Button variant="ghost" size="sm" disabled={!unreadCount || busy} onClick={readAll} className="font-normal">Marcar todas como lidas <CheckCheck className="ml-1 size-4" /></Button>}</div>
+      {status !== 'authenticated' ? <div className="p-6 text-center text-sm text-muted-foreground">Entre para ver suas notificações. <Link href="/login" className="font-medium text-foreground underline">Entrar</Link></div> : <div data-native-scroll data-lenis-prevent className="max-h-[min(35rem,calc(100dvh-12rem))] overflow-y-auto overscroll-contain" aria-live="polite">
+        {loading && notifications.length === 0 ? <p className="p-6 text-sm text-muted-foreground">Carregando notificações…</p> : error && notifications.length === 0 ? <div className="p-6 text-sm text-destructive">{error}<Button variant="link" onClick={() => void refresh()}>Tentar novamente</Button></div> : notifications.length === 0 ? <p className="p-6 text-sm text-muted-foreground">Nenhuma notificação por enquanto.</p> : notifications.slice(0, 5).map((item) => { const destination = notificationDestination(item); const Icon = item.type === 'MATCH_FOUND' ? Sparkles : Megaphone; return <div key={item.id} className="relative flex min-h-24 items-center gap-4 border-b px-5 py-4 last:border-b-0 hover:bg-muted/40">
+          <span className="absolute left-2.5 size-2 rounded-full bg-foreground" hidden={Boolean(item.readAt)} aria-label="Não lida" />
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-muted"><Icon className="size-5" aria-hidden /></span>
+          <button type="button" disabled={busy} onClick={() => void read(item)} className="min-w-0 flex-1 text-left focus-visible:outline-2 focus-visible:outline-ring"><span className="block truncate text-base font-medium">{item.title}</span><span className="block truncate text-sm text-muted-foreground">{item.message}</span></button>
+          <time dateTime={item.createdAt} className="shrink-0 text-sm text-muted-foreground">{timeLabel(item.createdAt)}</time>
+          {destination && <span className="sr-only">Abre as oportunidades compatíveis</span>}
+        </div>; })}
+      </div>}
+      <Link href="/oportunidades/notificacoes" onClick={() => setOpen(false)} className="block border-t px-4 py-4 text-center text-sm font-medium hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-ring">Ver todas as notificações</Link>
+    </PopoverContent>
+  </Popover>;
 }
