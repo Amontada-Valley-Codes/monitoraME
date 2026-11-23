@@ -16,6 +16,7 @@ export type CompanyProfileDto = {
 export type Offering = { id?: string; description: string; keywords: string[]; createdAt?: string; updatedAt?: string };
 export type Region = { ibgeCode: string | null; uf: string };
 export type MatchingProfileDto = {
+  companyId: string;
   description: string | null;
   cnaePrimaryCode: string;
   cnaeSecondaryCodes: string[];
@@ -40,8 +41,8 @@ export const companyMatchingService = {
   getProfile: () => apiRequest<CompanyProfileDto>(companyMatchingResources.profile),
   patchProfile: (body: { primaryCnaeCode?: string; secondaryCnaeCodes?: string[] }) => apiRequest<{ profile: CompanyProfileDto; changedFields: string[]; updatedAt: string }>(companyMatchingResources.profile, { method: 'PATCH', body }),
   getMatchingProfile: () => apiRequest<MatchingProfileDto>(companyMatchingResources.matchingProfile),
-  submitMatchingProfile: () => apiRequest<{ jobId: string; status: string; profileVersion: number }>('/api/opportunities/matching-profile/submit', { method: 'POST' }),
-  patchMatchingProfile: (body: { description?: string | null }) => apiRequest<unknown>(companyMatchingResources.matchingProfile, { method: 'PATCH', body }),
+  submitMatchingProfile: () => apiRequest<{ jobId: string; status: 'QUEUED' | 'PROCESSING' | 'FAILED'; profileVersion: number }>('/api/opportunities/matching-profile/submit', { method: 'POST' }),
+  patchMatchingProfile: (body: { description?: string | null; productsAndServices?: Array<{ description: string; keywords: string[] }>; regions?: Region[]; modalities?: string[] }) => apiRequest<MatchingProfileDto>(companyMatchingResources.matchingProfile, { method: 'PATCH', body }),
   getOfferings: () => apiRequest<OfferingsDto>(companyMatchingResources.offerings),
   replaceOfferings: (items: Array<{ description: string; keywords: string[] }>) => apiRequest<OfferingsDto>(companyMatchingResources.offerings, { method: 'PATCH', body: { items } }),
   getPreferences: () => apiRequest<PreferencesDto>(companyMatchingResources.preferences),

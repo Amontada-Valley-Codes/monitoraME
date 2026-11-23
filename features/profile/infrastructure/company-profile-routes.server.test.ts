@@ -13,6 +13,14 @@ const cookie = 'access_token=token-empresa';
 afterEach(() => mock.reset());
 
 describe('proxy do perfil de matching', () => {
+  it('preserva campos de validação do Backend no PATCH', async () => {
+    mock.onPatch(url).reply(400, { message: 'Ofertas duplicadas', fields: ['productsAndServices'] });
+    const response = await companyProfileRequest(new NextRequest('http://localhost/api/companies/me/matching-profile', {
+      method: 'PATCH', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ description: 'Teste' }),
+    }), 'matching-profile', 'PATCH');
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ message: 'Ofertas duplicadas', fields: ['productsAndServices'] });
+  });
   it('serializa o objeto PATCH como JSON antes do transporte Axios', async () => {
     mock.onPatch(url).reply((config) => {
       expect(typeof config.data).toBe('string');
