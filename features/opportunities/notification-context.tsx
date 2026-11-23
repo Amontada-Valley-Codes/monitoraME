@@ -30,7 +30,7 @@ export function OpportunityDemoProvider({ children }: { children: ReactNode }) {
       setNotifications(result.items);
       setUnreadCount(result.unreadCount);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'NÃ£o foi possÃ­vel carregar as notificaÃ§Ãµes.');
+      setError(cause instanceof Error ? cause.message : 'Não foi possível carregar as notificações.');
     } finally {
       setLoading(false);
     }
@@ -38,13 +38,13 @@ export function OpportunityDemoProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === 'authenticated') queueMicrotask(() => { setNotifications([]); setUnreadCount(0); void refresh(); });
     else queueMicrotask(() => { setNotifications([]); setUnreadCount(0); setError(null); });
-  }, [refresh, status, account?.id]);
+  }, [refresh, status, account?.email]);
   const markRead = useCallback(async (id: string) => {
     try {
       await notificationsApi.read(id);
       await refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'NÃ£o foi possÃ­vel marcar como lida.');
+      setError(cause instanceof Error ? cause.message : 'Não foi possível marcar como lida.');
       throw cause;
     }
   }, [refresh]);
@@ -53,7 +53,7 @@ export function OpportunityDemoProvider({ children }: { children: ReactNode }) {
       await notificationsApi.readAll();
       await refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'NÃ£o foi possÃ­vel marcar todas como lidas.');
+      setError(cause instanceof Error ? cause.message : 'Não foi possível marcar todas como lidas.');
       throw cause;
     }
   }, [refresh]);

@@ -17,3 +17,15 @@
 **Validações:** `node node_modules/typescript/bin/tsc --noEmit` passou; lint dos arquivos alterados passou; `node node_modules/vitest/vitest.mjs run features/opportunities/notifications-api.test.ts` passou (3 testes); `node node_modules/next/dist/bin/next build` passou.
 
 **Limitações e demonstração:** Sem Backend autenticado disponível nesta execução, não foi possível validar respostas reais. Para demonstrar, entrar em uma conta com notificações, abrir `/oportunidades`, clicar no sino, marcar uma ou todas como lidas e abrir a central pelo rodapé.
+
+## 2026-11-22 — Correção da checagem TypeScript
+
+**Contexto e problema:** O CI apontou `TS2339` em `notification-context.tsx`: `AccountMeDto` contém `name` e `email`, mas a dependência do efeito usava `account.id`.
+
+**Solução e decisão técnica:** A dependência agora usa `account.email`, campo existente no contrato, para atualizar a caixa quando a conta da sessão muda. Também foram corrigidas as mensagens de erro que haviam perdido a codificação dos acentos.
+
+**Arquivos afetados:** `features/opportunities/notification-context.tsx` e este registro.
+
+**Comportamento esperado:** A caixa atualiza ao mudar de conta e a checagem TypeScript não encontra acesso a campo inexistente.
+
+**Validações e limitações:** `node node_modules/typescript/bin/tsc --noEmit`, lint do contexto e `git diff --check` passaram. Não houve teste com uma sessão real do Backend. Para demonstrar, entrar em duas contas distintas e verificar que a caixa mostra os dados da conta ativa.
