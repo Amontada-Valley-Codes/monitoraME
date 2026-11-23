@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { DEFAULT_AFTER_ONBOARDING_PATH } from "@/shared/auth/config";
+import { DEFAULT_AFTER_LEAD_PATH } from "@/shared/auth/config";
 import { LeadCtaProvider, useLeadCta } from "@/shared/auth/lead-cta-context";
 import { parseOnboardingToken, stripHashFromAddress } from "@/shared/auth/link-token";
 import { consumeReturnTo } from "@/shared/auth/return-to";
@@ -57,7 +57,8 @@ function OnboardingTokenContent() {
       tokenRef.current = null;
       await refresh();
       notifySessionChanged();
-      router.replace(consumeReturnTo() ?? DEFAULT_AFTER_ONBOARDING_PATH);
+      const returnTo = consumeReturnTo();
+      router.replace(returnTo?.startsWith('/analitico/municipios') ? returnTo : DEFAULT_AFTER_LEAD_PATH);
     } catch {
       setState("temporary-error");
     }

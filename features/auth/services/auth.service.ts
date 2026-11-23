@@ -71,7 +71,7 @@ export const apiService = {
   // ==================== CONTAS ====================
 
   /** POST /accounts/onboarding - Inicia cadastro ou solicita novo link */
-  startOnboarding: (data: { name: string; email: string; phone: string; emailContactConsent?: boolean }) =>
+  startOnboarding: (data: { name: string; email: string; phone: string; municipalityTceCode: string; emailContactConsent?: boolean }) =>
     fetcher<{ status: "ONBOARDING" }>("/accounts/onboarding", {
       method: "POST",
       body: data,
@@ -86,7 +86,7 @@ export const apiService = {
 
   /** GET /accounts/onboarding - Consulta os dados do lead autenticado durante o onboarding */
   getOnboardingAccount: (token: string) =>
-    fetcher<{ name: string; email: string; phone: string | null }>("/accounts/onboarding", {
+    fetcher<{ name: string; email: string; phone: string | null; municipalityTceCode: string | null }>("/accounts/onboarding", {
       method: "GET",
       token,
     }),

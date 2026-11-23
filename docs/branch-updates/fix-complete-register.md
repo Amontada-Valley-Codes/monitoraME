@@ -1,5 +1,54 @@
 # Atualizações da branch `fix-complete-register`
 
+## 2026-11-23 — Normalização de parâmetro ausente na CTA de lead
+
+- **Contexto:** A modal de lead lê códigos municipais opcionais da URL.
+- **Problema:** `URLSearchParams.get()` pode retornar `null`, mas `getTceMunicipality()` recebe `string | undefined`, causando erro no TypeScript.
+- **Solução:** O último valor alternativo da busca é convertido de `null` para `undefined`, preservando a prioridade dos parâmetros e o comportamento quando nenhum código existe.
+- **Decisões técnicas:** Conversão localizada na chamada, sem alterar a função compartilhada nem o contrato dos parâmetros.
+- **Arquivos afetados:** `shared/auth/lead-cta-modal.tsx` e este documento.
+- **Comportamento esperado:** A modal aceita URLs sem os parâmetros de município e continua reconhecendo qualquer um dos códigos suportados.
+- **Validações:** TypeScript em execução; testes não executados.
+- **Limitações:** Nenhuma conhecida.
+- **Como demonstrar:** Abrir a CTA sem parâmetro municipal e depois com `municipio`, `municipality_tce_code` ou `codigo_municipio`.
+
+## 2026-11-23 — Altura do hero da landing em celular
+
+- **Contexto:** A landing principal tem cabeçalho, hero com texto e seletor municipal, arte e uma seção ilustrada logo abaixo.
+- **Problema:** No iPhone 14 (390 × 844), a altura mínima fixa de 530 px do hero deixava a seção seguinte aparecer no fim da primeira tela.
+- **Solução:** Para telas de até 700 px de largura e 1000 px de altura, o hero reserva a altura dinâmica restante depois do cabeçalho móvel de 70 px. O conteúdo mantém altura intrínseca e pode crescer quando necessário, enquanto a próxima seção começa depois do primeiro viewport.
+- **Decisões técnicas:** Uso de `100svh` para uma altura estável enquanto a barra do Safari está visível; não fixar a altura do conteúdo nem recortar texto ou imagem.
+- **Arquivos afetados:** `app/landing/landing.css` e este documento.
+- **Comportamento esperado:** Em um iPhone 14, a primeira tela termina dentro do hero; a imagem da seção seguinte só aparece após rolagem.
+- **Validações:** `git diff --check` passou. A sessão não dispõe do plugin Browser nem do Playwright local para uma captura visual; a requisição local à landing excedeu o timeout.
+- **Limitações:** `svh` evita mudanças com a barra do navegador, mas o resultado final precisa ser conferido no Safari em aparelho real.
+- **Como demonstrar:** Abrir `/` em iPhone 14 ou viewport 390 × 844, comparar a primeira tela antes/depois e confirmar que não há imagem da seção seguinte vazando no rodapé.
+
+## 2026-11-23 — Ajustes responsivos da análise municipal
+
+- **Correção após screenshot de iPhone 14:** No viewport 390 × 844, os cards em duas colunas e o conteúdo mínimo dos gráficos causavam corte horizontal. A grade foi alterada para uma coluna no celular; os contêineres da análise usam largura mínima zero e uma coluna fluida. O breadcrumb móvel mostra apenas a seção atual e mantém a busca na mesma linha.
+- **Contexto:** A rota `/analitico/municipios` exibe filtros, indicadores e gráficos dentro do shell analítico.
+- **Problema:** No screenshot de iPhone 14 (390 × 844), os indicadores apareciam em duas colunas com o segundo cartão cortado; gráficos e cabeçalho também extrapolavam o espaço disponível.
+- **Solução:** No celular, os indicadores ficam em uma coluna. O painel e seus filhos usam largura mínima zero e uma coluna fluida para conter gráficos; o cabeçalho mostra só a seção atual e mantém a busca na primeira linha. Os filtros mantêm alvos de toque de 44 px e campos com 16 px em dispositivos com ponteiro coarse.
+- **Decisões técnicas:** Ajustes limitados à visão municipal e ao breakpoint mobile; controles continuam em largura total e a análise mantém rolagem vertical normal.
+- **Arquivos afetados:** `features/analytics/pages/municipality-detail.tsx`, `app/globals.css` e este documento.
+- **Comportamento esperado:** Cada indicador ocupa a largura útil sem mostrar parte do cartão seguinte; gráficos e controles permanecem dentro dos limites da tela, com textos legíveis.
+- **Validações:** ESLint, TypeScript e `git diff --check` passaram. A aplicação respondeu em `localhost:3000`; o plugin Browser não está disponível nesta sessão e Playwright não está instalado, então a tela autenticada não pôde ser capturada.
+- **Limitações:** A visualização autenticada com gráficos não foi inspecionada no navegador. Validação em aparelho físico ainda necessária para teclado, safe area e gestos.
+- **Como demonstrar:** Abrir `/analitico/municipios` numa conta autenticada em largura de 390 px e conferir cartões, controles, rolagem e ausência de corte horizontal.
+
+## 2026-11-23 — Retorno do lead para municípios
+
+- **Contexto:** Depois de solicitar acesso e validar o link enviado por e-mail, a pessoa fica com a conta no status `ONBOARDING`.
+- **Problema:** O retorno padrão após validação do link encaminhava o usuário para assinatura, tirando-o da análise municipal que originou o lead.
+- **Solução:** A validação do link agora retorna à rota municipal originalmente solicitada, quando disponível, e usa `/analitico/municipios` como destino padrão. Nessa tela, o aviso existente para contas `ONBOARDING` oferece o botão “Concluir cadastro”.
+- **Decisões técnicas:** O destino pós-conclusão continua configurado separadamente em `/assinatura`. A conclusão pode ser iniciada a partir do aviso em municípios.
+- **Arquivos afetados:** `shared/auth/config.ts`, `features/auth/components/onboarding-token-page.tsx` e este documento. O aviso com o CTA já existe em `features/analytics/pages/municipality-detail.tsx`.
+- **Comportamento esperado:** Após abrir o link do lead, a pessoa volta para a análise de municípios e vê a opção para concluir cadastro. Após concluir, segue para assinatura conforme o fluxo existente.
+- **Validações:** Lint, TypeScript e navegação no navegador pendentes. Nenhum teste foi executado.
+- **Limitações:** A CTA aparece para contas autenticadas com status `ONBOARDING` enquanto o aviso não tiver sido dispensado na sessão atual do navegador.
+- **Como demonstrar:** Enviar o formulário de lead na análise municipal, abrir o link de ativação no mesmo navegador e confirmar o retorno para `/analitico/municipios` com o aviso “Concluir cadastro”.
+
 ## 2026-11-23 — Preservação dos campos em erros de autenticação
 
 - **Contexto:** Login, cadastro e conclusão de cadastro enviam dados por Server Actions.

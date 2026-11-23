@@ -15,6 +15,7 @@ const onboardingSchema = z.object({
   email: z.string().email("E-mail inválido"),
   phone: z.string().refine(isValidBrazilianPhone, "Informe telefone com DDD (10 ou 11 numeros)."),
   emailContactConsent: z.boolean(),
+  municipalityTceCode: z.string().regex(/^\d{3}$/u, 'Selecione um município.'),
 });
 
 type OnboardingFormData = z.infer<typeof onboardingSchema>;
