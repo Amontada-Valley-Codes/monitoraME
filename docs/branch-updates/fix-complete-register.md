@@ -1,0 +1,25 @@
+# Atualizações da branch `fix-complete-register`
+
+## 2026-11-23 — Preservação dos campos em erros de autenticação
+
+- **Contexto:** Login, cadastro e conclusão de cadastro enviam dados por Server Actions.
+- **Problema:** O login usava submissão nativa por `action`, que podia limpar os campos ao receber uma falha; a mensagem para falha de autenticação dependia do texto de erro do servidor.
+- **Solução:** O login agora guarda e-mail e senha no estado do componente e chama a ação com os valores atuais, preservando-os após erro. Respostas 401 exibem uma mensagem clara de credenciais inválidas. Cadastro e conclusão continuam mostrando os erros sem resetar os valores digitados.
+- **Decisões técnicas:** Campos permanecem no cliente durante a tentativa atual, inclusive a senha, conforme solicitado. O redirecionamento após autenticação bem-sucedida não muda.
+- **Arquivos afetados:** `components/login-form.tsx`, `features/auth/actions/login.action.ts` e este documento.
+- **Comportamento esperado:** Em uma falha de login, o formulário permanece preenchido e apresenta a mensagem de credenciais inválidas para HTTP 401. Falhas de cadastro e conclusão não limpam os campos.
+- **Validações:** Não foram adicionados nem executados testes. ESLint dos arquivos alterados e `npx.cmd tsc --noEmit` passaram; testes não foram executados.
+- **Limitações:** Respostas diferentes de HTTP 401 continuam exibindo a mensagem correspondente ao erro retornado pelo serviço.
+- **Como demonstrar:** Em `/login`, informar credenciais inválidas e enviar; conferir mensagem e valores mantidos. Em `/register` e `/onboarding/complete`, provocar uma resposta de erro da API e conferir que os campos continuam preenchidos.
+
+## 2026-11-23 — Conclusão do cadastro na tela principal
+
+- **Contexto:** O visitante cria uma conta em `/register`; quem recebeu um acesso inicial conclui o cadastro em `/onboarding/complete`.
+- **Problema:** A conclusão usava um formulário e layout antigos, diferentes da tela principal de cadastro.
+- **Solução:** As duas rotas usam o mesmo layout e componente de formulário. O modo de conclusão recebe nome, e-mail e telefone da conta inicial, permite revisá-los, solicita CPF, senha, confirmação e aceite dos termos, e envia os dados à ação de conclusão já existente.
+- **Decisões técnicas:** A rota e o contrato de conclusão permanecem os mesmos. A ação no servidor valida os dados, usa a sessão em cookies httpOnly e redireciona para `/assinatura` após concluir. O cadastro comum mantém sua ação própria. O telefone aparece somente na conclusão.
+- **Arquivos afetados:** `components/register-page-shell.tsx`, `components/register-form.tsx`, `app/(auth)/register/page.tsx`, `app/onboarding/complete/page.tsx`, este documento.
+- **Comportamento esperado:** Ao abrir “Concluir cadastro”, o usuário vê a tela visual de cadastro atual com os dados iniciais preenchidos, pode editá-los e concluir sem passar pelo formulário antigo. Erros de validação e de API aparecem no formulário.
+- **Validações:** ESLint dos quatro arquivos alterados, `npx.cmd tsc --noEmit`, `npm.cmd test` (49 arquivos, 337 testes) e `npm.cmd run build` passaram.
+- **Limitações:** Fluxo com sessão e API reais ainda não foi testado no navegador.
+- **Como demonstrar:** Com uma sessão de onboarding válida, abrir `/onboarding/complete`, conferir dados iniciais, editar um campo, concluir e verificar o acesso a `/assinatura`. Abrir `/register` para conferir que o cadastro comum mantém seus campos e envio.
