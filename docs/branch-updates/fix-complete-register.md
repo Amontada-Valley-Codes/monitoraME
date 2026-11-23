@@ -1,5 +1,17 @@
 # Atualizações da branch `fix-complete-register`
 
+## 2026-11-23 — Retorno do lead para municípios
+
+- **Contexto:** Depois de solicitar acesso e validar o link enviado por e-mail, a pessoa fica com a conta no status `ONBOARDING`.
+- **Problema:** O retorno padrão após validação do link encaminhava o usuário para assinatura, tirando-o da análise municipal que originou o lead.
+- **Solução:** A validação do link agora retorna à rota municipal originalmente solicitada, quando disponível, e usa `/analitico/municipios` como destino padrão. Nessa tela, o aviso existente para contas `ONBOARDING` oferece o botão “Concluir cadastro”.
+- **Decisões técnicas:** O destino pós-conclusão continua configurado separadamente em `/assinatura`. A conclusão pode ser iniciada a partir do aviso em municípios.
+- **Arquivos afetados:** `shared/auth/config.ts`, `features/auth/components/onboarding-token-page.tsx` e este documento. O aviso com o CTA já existe em `features/analytics/pages/municipality-detail.tsx`.
+- **Comportamento esperado:** Após abrir o link do lead, a pessoa volta para a análise de municípios e vê a opção para concluir cadastro. Após concluir, segue para assinatura conforme o fluxo existente.
+- **Validações:** Lint, TypeScript e navegação no navegador pendentes. Nenhum teste foi executado.
+- **Limitações:** A CTA aparece para contas autenticadas com status `ONBOARDING` enquanto o aviso não tiver sido dispensado na sessão atual do navegador.
+- **Como demonstrar:** Enviar o formulário de lead na análise municipal, abrir o link de ativação no mesmo navegador e confirmar o retorno para `/analitico/municipios` com o aviso “Concluir cadastro”.
+
 ## 2026-11-23 — Preservação dos campos em erros de autenticação
 
 - **Contexto:** Login, cadastro e conclusão de cadastro enviam dados por Server Actions.
