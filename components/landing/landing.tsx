@@ -45,16 +45,6 @@ export function Landing() {
                 sizes="(max-width: 700px) 85vw, 47vw"
                 priority
               />
-            
-
-              <div className="landing-float landing-float-chart">
-                <small>{c.hero.chartLabel}</small>
-                <div className="landing-bars" aria-hidden="true">
-                  {[37, 61, 43, 76, 55, 91].map((height, i) => (
-                    <i key={i} style={{ height: `${height}%` }} />
-                  ))}
-                </div>
-              </div>
             </div>
           </div>
 
