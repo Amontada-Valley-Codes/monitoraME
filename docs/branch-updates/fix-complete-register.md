@@ -1,5 +1,17 @@
 # Atualizações da branch `fix-complete-register`
 
+## 2026-11-23 — Normalização de parâmetro ausente na CTA de lead
+
+- **Contexto:** A modal de lead lê códigos municipais opcionais da URL.
+- **Problema:** `URLSearchParams.get()` pode retornar `null`, mas `getTceMunicipality()` recebe `string | undefined`, causando erro no TypeScript.
+- **Solução:** O último valor alternativo da busca é convertido de `null` para `undefined`, preservando a prioridade dos parâmetros e o comportamento quando nenhum código existe.
+- **Decisões técnicas:** Conversão localizada na chamada, sem alterar a função compartilhada nem o contrato dos parâmetros.
+- **Arquivos afetados:** `shared/auth/lead-cta-modal.tsx` e este documento.
+- **Comportamento esperado:** A modal aceita URLs sem os parâmetros de município e continua reconhecendo qualquer um dos códigos suportados.
+- **Validações:** TypeScript em execução; testes não executados.
+- **Limitações:** Nenhuma conhecida.
+- **Como demonstrar:** Abrir a CTA sem parâmetro municipal e depois com `municipio`, `municipality_tce_code` ou `codigo_municipio`.
+
 ## 2026-11-23 — Altura do hero da landing em celular
 
 - **Contexto:** A landing principal tem cabeçalho, hero com texto e seletor municipal, arte e uma seção ilustrada logo abaixo.

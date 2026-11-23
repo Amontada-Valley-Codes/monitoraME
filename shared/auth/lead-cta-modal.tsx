@@ -31,7 +31,8 @@ export function LeadCtaModal({ open, onOpenChange }: { open: boolean; onOpenChan
   const selectedMunicipality = getTceMunicipality(
     searchParams.get('municipio')
       ?? searchParams.get('municipality_tce_code')
-      ?? searchParams.get('codigo_municipio'),
+      ?? searchParams.get('codigo_municipio')
+      ?? undefined,
   );
   const [sentEmail, setSentEmail] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(0);
