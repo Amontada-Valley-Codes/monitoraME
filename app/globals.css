@@ -930,6 +930,50 @@
 
 @media (max-width: 639px) {
   .analytics-shell-scale .municipal-overview {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    width: 100%;
+  }
+
+  .analytics-shell-scale .municipal-overview > *,
+  .analytics-shell-scale .municipal-overview .panel,
+  .analytics-shell-scale .municipal-overview .panel > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .analytics-window.analytics-shell-scale .municipal-overview .dashboard-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .analytics-shell-scale .municipal-filters > div:first-child {
+    align-items: stretch;
+    gap: .875rem;
+    padding: .875rem;
+  }
+
+  .analytics-shell-scale .municipal-filters > div:first-child > div {
+    width: 100%;
+  }
+
+  .analytics-shell-scale .municipal-filters [role="combobox"],
+  .analytics-shell-scale .municipal-filters button,
+  .analytics-shell-scale .municipal-filters input,
+  .analytics-shell-scale .municipal-filters select {
+    min-height: 2.75rem;
+  }
+
+  .analytics-shell-scale .municipal-overview .dashboard-metric {
+    min-height: 8rem;
+    padding: .875rem;
+  }
+
+  .analytics-shell-scale .municipal-overview .dashboard-metric .metric {
+    font-size: clamp(1.125rem, 5vw, 1.5rem);
+    overflow-wrap: anywhere;
+  }
+
+  .analytics-shell-scale .municipal-overview {
     --chart-height: 16rem;
   }
 
@@ -939,6 +983,33 @@
 
   .analytics-shell-scale .municipal-overview .panel > div:first-child {
     align-items: flex-start;
+  }
+
+  .analytics-window .analytics-topbar {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    column-gap: .5rem;
+  }
+
+  .analytics-window .analytics-topbar > .analytics-breadcrumb {
+    grid-column: 3;
+  }
+
+  .analytics-window .analytics-breadcrumb > div > span,
+  .analytics-window .analytics-breadcrumb > div > svg {
+    display: none;
+  }
+
+  .analytics-window .analytics-topbar-actions {
+    grid-column: 4;
+    width: auto;
+    margin-left: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .analytics-shell-scale .municipal-filters input,
+  .analytics-shell-scale .municipal-filters select {
+    font-size: 16px;
   }
 }
 
