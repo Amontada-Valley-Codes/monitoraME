@@ -1,4 +1,4 @@
-# Atualizações da branch `fix-complete-register`
+﻿# Atualizações da branch `fix-complete-register`
 
 ## 2026-11-23 — Normalização de parâmetro ausente na CTA de lead
 
@@ -72,3 +72,15 @@
 - **Validações:** ESLint dos quatro arquivos alterados, `npx.cmd tsc --noEmit`, `npm.cmd test` (49 arquivos, 337 testes) e `npm.cmd run build` passaram.
 - **Limitações:** Fluxo com sessão e API reais ainda não foi testado no navegador.
 - **Como demonstrar:** Com uma sessão de onboarding válida, abrir `/onboarding/complete`, conferir dados iniciais, editar um campo, concluir e verificar o acesso a `/assinatura`. Abrir `/register` para conferir que o cadastro comum mantém seus campos e envio.
+
+## 2026-11-23 — Explicação de acesso limitado a municípios
+
+- **Contexto:** A tela `/analitico/municipios` permite escolher o município e consultar indicadores analíticos.
+- **Problema:** Quando a API negava a consulta por falta de permissão (HTTP 403), a interface combinava uma mensagem genérica de recorte com um erro vermelho de autorização, sem explicar que contas PERSON/LEAD sem assinatura não podem consultar outros municípios.
+- **Solução:** A resposta 403 agora exibe um aviso neutro explicando o limite do acesso atual. Contas em `ONBOARDING` recebem a ação para concluir cadastro; os demais perfis recebem acesso à página de planos. O tratamento de erros de autenticação (401) continua separado, e os erros reais de consulta/serviço mantêm mensagens específicas e botão de nova tentativa.
+- **Decisões técnicas:** A interface usa o status HTTP retornado pelo backend como fonte da negativa de acesso; não calcula permissões localmente. A mensagem não chama a negativa de autenticação nem de falha no recorte.
+- **Arquivos afetados:** `features/analytics/pages/municipality-detail.tsx` e este documento.
+- **Comportamento esperado:** Ao selecionar um município sem permissão, a pessoa entende que o acesso atual é limitado e encontra a próxima ação correspondente ao estado do cadastro.
+- **Validações:** `npx.cmd tsc --noEmit`, ESLint em `features/analytics/pages/municipality-detail.tsx` e `git diff --check` passaram. Testes não foram executados.
+- **Limitações:** Não foi executado fluxo autenticado com uma conta PERSON/LEAD real nesta alteração.
+- **Como demonstrar:** Com conta lead em `ONBOARDING`, provocar uma consulta municipal que retorne 403 e conferir o texto e o botão “Concluir cadastro”. Com conta PERSON sem assinatura, conferir a explicação de acesso inicial e o botão “Conhecer planos”.

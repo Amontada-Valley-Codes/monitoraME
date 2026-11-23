@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Building2, ChartPie, Info, MapPin, RefreshCw, RotateCcw, Share2, TriangleAlert, Wallet, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Building2, ChartPie, Info, LockKeyhole, MapPin, RefreshCw, RotateCcw, Share2, TriangleAlert, Wallet, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { SelectField } from '@/shared/components/select-field';
 import { ChartPanel } from '@/shared/components/chart-panel';
-import { EmptyState, ErrorState, LoadingState } from '@/shared/components/states';
+import { EmptyState, LoadingState } from '@/shared/components/states';
 import { compactMoney, money, percent } from '@/shared/lib/format';
 import { COMPLETE_REGISTRATION_PATH, PUBLIC_ENTRY_PATH } from '@/shared/auth/config';
 import { saveReturnTo } from '@/shared/auth/return-to';
@@ -185,7 +185,7 @@ export default function MunicipalityDetail({ id }: { id?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { clear } = useSession();
+  const { clear, accountStatus, accountRole } = useSession();
   const initialCode = searchParams.get('municipality_tce_code') ?? codeFromLegacyId(id);
   const candidate = { municipality_tce_code: initialCode, start_date: searchParams.get('start_date') ?? `${DEFAULT_MUNICIPAL_YEAR}-01-01`, end_date: searchParams.get('end_date') ?? `${DEFAULT_MUNICIPAL_YEAR}-12-31` };
   const parsed = municipalOverviewInputSchema.safeParse(candidate);
@@ -208,6 +208,25 @@ export default function MunicipalityDetail({ id }: { id?: string }) {
   return <>
     <PageHeader title={visibleMunicipalityName ?? 'Detalhes municipais'} description={input ? `${query.isPlaceholderData ? 'CE' : query.data?.municipio?.uf ?? 'CE'} · ${civilDate(input.start_date)} a ${civilDate(input.end_date)}` : 'Selecione um município para consultar os indicadores de compras públicas.'} actions={<Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(window.location.href); toast.success('Link com o recorte copiado.'); } catch { toast.error('Não foi possível copiar o link.'); } }}><Share2 className="analytics-section-icon" /><span className="hidden sm:inline">Compartilhar</span></Button>} />
     <MunicipalFilters key={`${candidate.municipality_tce_code}:${candidate.start_date}:${candidate.end_date}`} input={input} initialCode={initialCode} />
-    <div aria-busy={query.isFetching} aria-live="polite">{!initialCode ? <EmptyState title="Selecione um município" description="Escolha um município e um período para visualizar o panorama detalhado." /> : !parsed.success ? <Alert variant="destructive"><TriangleAlert /><AlertTitle>Parâmetros inválidos</AlertTitle><AlertDescription>Revise o município e o período informados.</AlertDescription></Alert> : query.isPending || updating ? <LoadingState /> : error && error.status !== 401 ? <div className="space-y-3"><ErrorState onRetry={() => void query.refetch()} /><Alert variant={error.status === 403 ? 'destructive' : 'default'}><TriangleAlert /><AlertTitle>{error.status === 403 ? 'Sua conta não tem autorização para acessar este recurso.' : error.status === 422 ? 'Consulta rejeitada. Revise o período e o município.' : error.status === 503 ? 'O serviço analítico está temporariamente indisponível.' : error.status === 400 ? 'Os parâmetros da consulta são inválidos.' : 'Não foi possível carregar o panorama.'}</AlertTitle>{error.requestId && <AlertDescription>Código de suporte: {error.requestId}</AlertDescription>}<Button size="sm" className="mt-2" onClick={() => void query.refetch()}><RefreshCw />Tentar novamente</Button></Alert></div> : query.data && input ? <OverviewPanels data={query.data} input={input} /> : null}</div>
+    <div aria-busy={query.isFetching} aria-live="polite">{!initialCode ? <EmptyState title="Selecione um município" description="Escolha um município e um período para visualizar o panorama detalhado." /> : !parsed.success ? <Alert><TriangleAlert /><AlertTitle>Revise os dados da consulta</AlertTitle><AlertDescription>Confira o município e o período selecionados e tente novamente.</AlertDescription></Alert> : query.isPending || updating ? <LoadingState /> : error && error.status !== 401 ? error.status === 403 ? <section aria-labelledby="municipality-access-title" className="rounded-xl border border-border bg-card p-5 sm:p-6">
+      <div className="flex items-start gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><LockKeyhole className="size-5" /></span>
+        <div className="min-w-0 space-y-2">
+          <h2 id="municipality-access-title" className="text-lg font-semibold">Este município não está incluído no seu acesso atual</h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">{accountStatus === 'ONBOARDING' ? 'Sua conta está no acesso inicial, que libera apenas alguns municípios. Conclua seu cadastro e ative um plano do Analítico para consultar outros municípios.' : accountRole === 'PERSON' ? 'Sua conta pessoal sem assinatura permite consultar apenas os municípios liberados no acesso inicial. Ative um plano do Analítico para explorar outros municípios.' : 'Este município exige uma assinatura ativa do Analítico. Conheça os planos disponíveis para ampliar seu acesso.'}</p>
+          {error.requestId && <p className="text-xs text-muted-foreground">Código de suporte: {error.requestId}</p>}
+          <Button asChild className="mt-1">
+            <Link href={accountStatus === 'ONBOARDING' ? COMPLETE_REGISTRATION_PATH : '/analitico/planos'}>
+              {accountStatus === 'ONBOARDING' ? 'Concluir cadastro' : 'Conhecer planos'} <ArrowRight />
+            </Link>
+          </Button>
+        </div>
+      </div>
+    </section> : <Alert variant={error.status >= 500 ? 'destructive' : 'default'}>
+      <TriangleAlert />
+      <AlertTitle>{error.status === 422 ? 'Não foi possível validar esta consulta' : error.status === 400 ? 'Revise os dados da consulta' : error.status >= 500 ? 'O serviço analítico está temporariamente indisponível' : 'Não foi possível carregar os dados deste município'}</AlertTitle>
+      <AlertDescription>{error.status === 422 || error.status === 400 ? 'Confira o município e o período selecionados.' : 'Tente novamente em alguns instantes.'}{error.requestId && <span className="mt-1 block">Código de suporte: {error.requestId}</span>}</AlertDescription>
+      <Button size="sm" className="mt-3" onClick={() => void query.refetch()}><RefreshCw />Tentar novamente</Button>
+    </Alert> : query.data && input ? <OverviewPanels data={query.data} input={input} /> : null}</div>
   </>;
 }
