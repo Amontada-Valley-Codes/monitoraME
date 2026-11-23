@@ -46,7 +46,7 @@ export async function loginAction(formData: FormData) {
     }
   } catch (error) {
     if (error instanceof ApiError) {
-      if (error.status === 401) throw new Error("E-mail ou senha incorretos.")
+      if (error.status === 401) throw new Error("Credenciais inválidas. Confira seu e-mail ou senha e tente novamente.")
       throw new Error(error.message)
     }
     throw error

@@ -1,7 +1,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { CompleteRegisterWrapper } from "@/features/auth/components/complete-register-wrapper";
+import { RegisterForm } from "@/components/register-form";
+import { RegisterPageShell } from "@/components/register-page-shell";
 import { ApiError, apiService } from "@/features/auth/services/auth.service";
 import { completeAuthSchema, CompleteAuthFormData } from "@/features/auth/schemas/auth.schema";
 import { DEFAULT_AFTER_ONBOARDING_PATH } from "@/shared/auth/config";
@@ -74,14 +75,13 @@ export default async function CompleteRegisterPage() {
   }
 
   return (
-    <CompleteRegisterWrapper 
-      initialData={{
+    <RegisterPageShell completion>
+      <RegisterForm mode="complete" defaultValues={{
         name: initialData?.name ?? "",
         email: initialData?.email ?? "",
         phone: initialData?.phone ?? "",
-      }} 
-      onSubmitAction={handleCompleteRegister} 
-    />
+      }} onSubmitAction={handleCompleteRegister} />
+    </RegisterPageShell>
   );
 }
 

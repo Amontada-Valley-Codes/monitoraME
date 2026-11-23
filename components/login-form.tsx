@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type FormEvent } from "react"
 import Link from "next/link"
 import { Eye, EyeOff, LoaderCircle } from "lucide-react"
 import { toast } from "sonner"
@@ -17,10 +17,16 @@ interface LoginFormProps {
 export function LoginForm({ onSubmitAction, returnTo = "" }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
 
-  async function handleSubmit(formData: FormData) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
     setIsSubmitting(true)
     try {
+      const formData = new FormData(event.currentTarget)
+      formData.set("email", email)
+      formData.set("password", password)
       await onSubmitAction(formData)
     } catch (error) {
       if (isRedirectError(error)) throw error
@@ -41,13 +47,15 @@ export function LoginForm({ onSubmitAction, returnTo = "" }: LoginFormProps) {
         </p>
       </div>
 
-      <form action={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4">
         <input type="hidden" name="returnTo" value={returnTo} />
         <div className="space-y-2">
           <label htmlFor="email" className="text-sm font-medium text-foreground">E-mail</label>
           <Input
             id="email"
             name="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             type="email"
             autoComplete="email"
             placeholder="email@exemplo.com"
@@ -62,6 +70,8 @@ export function LoginForm({ onSubmitAction, returnTo = "" }: LoginFormProps) {
             <Input
               id="password"
               name="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               placeholder="Digite sua senha"
