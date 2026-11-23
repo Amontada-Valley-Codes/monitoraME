@@ -1,144 +1,167 @@
 'use client';
 
-import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, ChevronLeft, ChevronRight, RefreshCw, Search, X } from 'lucide-react';
-import { toast } from 'sonner';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowUp, ArrowUpRight, LoaderCircle, RefreshCw } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { EmptyState } from '@/shared/components/states';
+import { ApiClientError } from '@/lib/http/api-client';
 import { OpportunityAccessGate } from './components/opportunity-access-gate';
-import { MatchingFilters } from './components/matching-filters';
-import { MatchingOpportunityCard } from './components/matching-opportunity-card';
-import { OpportunityDemoNotice, OpportunityPage, OpportunityPageContent, OpportunityPageHeader } from './components/opportunity-ui';
-import { getMatches, submitMatchingProfile, toOpportunity } from './opportunities-api';
-import { initialMatchingFilters, type MatchingFiltersValue } from './matching-filtering';
+import { OpportunityPage, OpportunityPageContent, OpportunityPageHeader } from './components/opportunity-ui';
+import { getRecommendations, submitMatchingProfile, type RecommendationDto } from './opportunities-api';
 import { hasOpportunityPermission } from './access-policy';
 import { useOpportunityAccess } from './use-opportunity-access';
-import { softwareEditaisFallback } from './software-editais';
-import { ApiClientError } from '@/lib/http/api-client';
+import { evidenceItems, explainEvidence, explainReason, explanations } from './matching-explanations';
 
-const MATCHES_KEY = ['opportunities', 'matches'] as const;
-const RECOMMENDATIONS_KEY = ['opportunities', 'recommendations'] as const;
+const recommendationsKey = ['opportunities', 'recommendations'] as const;
+const eligibilityLabels = { ELIGIBLE: 'Elegível', INELIGIBLE: 'Não elegível', NOT_CONFIRMED: 'Elegibilidade não confirmada' };
+const compatibilityLabels = { LOW: 'Baixa', MEDIUM: 'Média', HIGH: 'Alta' };
+const reasonLabels: Record<string, string> = {
+  CATEGORY_MATCH: 'Categoria do objeto compatível',
+  OBJECT_MATCH: 'Objeto do edital compatível',
+  ITEMS_MATCH: 'Itens do edital compatíveis',
+  CNAE_MATCH: 'Atividade econômica compatível',
+  DELIVERY_MATCH: 'Entrega compatível',
+};
+const warningLabels: Record<string, string> = {
+  COMPANY_SIZE_UNCONFIRMED: 'Porte da empresa não confirmado',
+  COMPLEMENTARY_DATA_MISSING: 'Dados complementares indisponíveis',
+  PREFERENCE_REGION_NOT_COMPARABLE: 'Região de preferência não comparável',
+  PREFERENCE_OPERATIONS_NOT_COMPARABLE: 'Operações de preferência não comparáveis',
+  LEGAL_ELIGIBILITY_NOT_VERIFIED: 'Habilitação jurídica não verificada',
+  COMPANY_CATEGORIES_INFERRED: 'Categorias da empresa inferidas',
+};
+
+function readableCode(code: string, labels: Record<string, string>) {
+  return labels[code] ?? code.replaceAll('_', ' ').toLocaleLowerCase('pt-BR');
+}
+
+function errorMessage(error: unknown) {
+  if (!(error instanceof ApiClientError)) return 'Não foi possível consultar as recomendações. Tente novamente.';
+  const support = error.requestId ? ` Código de suporte: ${error.requestId}.` : '';
+  if (error.status === 402) return `Acesso ao plano de Oportunidades necessário.${support}`;
+  if (error.status === 403) return `Sua conta não tem permissão para consultar as recomendações.${support}`;
+  return `Falha em GET /companies/me/matching-recommendations (HTTP ${error.status}). ${error.message}${support}`;
+}
+
+function RecommendationCard({ item }: { item: RecommendationDto }) {
+  const justifications = explanations(item.justifications);
+  const evidence = evidenceItems(item.evidence);
+  const processedAt = new Date(item.processed_at);
+  return <Card variant="surface" className="min-w-0 gap-0"><article className="min-w-0 space-y-4 px-4 py-5 sm:px-6">
+    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="min-w-0 flex-1">
+        <h2 className="line-clamp-3 wrap-break-word text-base leading-6 font-semibold" title={item.edital.object}>{item.edital.object}</h2>
+        <p className="mt-2 wrap-break-word text-xs text-muted-foreground">{item.edital.source} · {item.edital.external_id}</p>
+      </div>
+      <Badge variant="secondary" className="w-fit shrink-0">Compatibilidade {compatibilityLabels[item.compatibility_level]} · {new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(item.score)}%</Badge>
+    </div>
+    <div className="flex flex-wrap items-center gap-2 text-sm"><span className="text-muted-foreground">Elegibilidade:</span><span className="font-medium">{eligibilityLabels[item.eligibility]}</span></div>
+    {item.reason_codes.length > 0 && <div className="space-y-2"><h3 className="text-sm font-medium">Por que apareceu para você</h3><ul className="flex flex-wrap gap-2">{item.reason_codes.map((code) => <li key={code} className="max-w-full rounded-md bg-muted px-2.5 py-1 text-xs wrap-break-word">{readableCode(code, reasonLabels)}</li>)}</ul></div>}
+    {item.warning_codes.length > 0 && <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3"><h3 className="text-sm font-medium">Pontos de atenção</h3><ul className="mt-1 list-inside list-disc space-y-1 text-xs text-muted-foreground">{item.warning_codes.map((code) => <li key={code}>{readableCode(code, warningLabels)}</li>)}</ul></div>}
+    {(justifications.length > 0 || evidence.length > 0) && <details className="rounded-lg border px-3 py-2 text-sm"><summary className="cursor-pointer font-medium">Ver detalhes da análise</summary><div className="mt-3 space-y-3 text-xs text-muted-foreground">
+      {justifications.length > 0 && <div><h4 className="font-medium text-foreground">Por que recomendamos este edital</h4><ul className="mt-2 space-y-2">{justifications.map((entry, index) => { const explanation = explainReason(entry.code); return <li key={`${entry.code}-${index}`} className="rounded-md bg-muted/50 p-3"><strong className="text-foreground">{explanation.title}</strong><p className="mt-1">{explanation.description}</p></li>; })}</ul></div>}
+      {evidence.length > 0 && <div><h4 className="font-medium text-foreground">Dados considerados</h4><ul className="mt-2 space-y-2">{evidence.slice(0, 5).map((entry, index) => { const explanation = explainEvidence(entry); return <li key={`${entry.criterion}-${index}`} className="rounded-md bg-muted/50 p-3"><strong className="text-foreground">{explanation.title}</strong><p className="mt-1">{explanation.description}</p></li>; })}</ul>{evidence.length > 5 && <details className="mt-2 rounded-md border px-3 py-2"><summary className="cursor-pointer font-medium text-foreground">Ver mais {evidence.length - 5} dados considerados</summary><ul className="mt-2 space-y-2">{evidence.slice(5).map((entry, index) => { const explanation = explainEvidence(entry); return <li key={`${entry.criterion}-${index + 5}`} className="rounded-md bg-muted/50 p-3"><strong className="text-foreground">{explanation.title}</strong><p className="mt-1">{explanation.description}</p></li>; })}</ul></details>}</div>}
+    </div></details>}
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3 text-xs text-muted-foreground">
+      <span>{Number.isNaN(processedAt.getTime()) ? 'Data de processamento indisponível' : `Processado em ${processedAt.toLocaleString('pt-BR')}`}</span>
+      <Button asChild size="sm" variant="outline"><a href={item.edital.url} target="_blank" rel="noopener noreferrer">Ver publicação oficial <ArrowUpRight /></a></Button>
+    </div>
+  </article></Card>;
+}
 
 export default function MatchingPage() {
   const queryClient = useQueryClient();
-  const [cursor, setCursor] = useState<string | undefined>();
-  const [cursorHistory, setCursorHistory] = useState<Array<string | undefined>>([]);
-  const [filters, setFilters] = useState<MatchingFiltersValue>(initialMatchingFilters);
-  const [submitting, setSubmitting] = useState(false);
   const { access } = useOpportunityAccess();
-  const matchesQuery = useQuery({
-    queryKey: [...MATCHES_KEY, cursor],
-    queryFn: () => getMatches({ cursor, limit: 20 }),
+  const [submitting, setSubmitting] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  const [sentinelNode, setSentinelNode] = useState<Element | null>(null);
+  const [isIntersecting, setIsIntersecting] = useState(false);
+  const recommendations = useInfiniteQuery({
+    queryKey: recommendationsKey,
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => getRecommendations(pageParam),
+    getNextPageParam: (lastPage) => lastPage.results.length > 0 && lastPage.page * lastPage.per_page < lastPage.total ? lastPage.page + 1 : undefined,
     retry: false,
   });
-
-  const submitProfile = async () => {
-    setSubmitting(true);
-    try {
-      await submitMatchingProfile();
-      toast.success('Perfil enviado para avaliação.');
-      await queryClient.invalidateQueries({ queryKey: MATCHES_KEY });
-      await queryClient.invalidateQueries({ queryKey: RECOMMENDATIONS_KEY });
-    } catch {
-      toast.error('Não foi possível enviar o perfil para avaliação.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const changeCursor = (next: string | null) => {
-    if (!next) return;
-    setCursorHistory((history) => [...history, cursor]);
-    setCursor(next);
-  };
-  const previousCursor = () => {
-    setCursorHistory((history) => {
-      const copy = [...history];
-      setCursor(copy.pop());
-      return copy;
+  const items = useMemo(() => {
+    const seen = new Set<string>();
+    return (recommendations.data?.pages.flatMap((page) => page.results) ?? []).filter((item) => {
+      const key = `${item.edital.procurement_id}:${item.profile_version}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
     });
-  };
-  const items = matchesQuery.data?.items ?? [];
-  const useFallback = !matchesQuery.isLoading && (matchesQuery.isError && !(matchesQuery.error instanceof ApiClientError && [402, 403].includes(matchesQuery.error.status)) || matchesQuery.isSuccess && items.length === 0 && !cursor);
-  const displayedItems = useFallback ? softwareEditaisFallback.filter((item) => {
-    const query = filters.query.trim().toLocaleLowerCase('pt-BR');
-    return !query || `${item.title} ${item.organization}`.toLocaleLowerCase('pt-BR').includes(query);
-  }) : [];
+  }, [recommendations.data]);
+  const loadNext = useCallback(() => {
+    if (recommendations.hasNextPage && !recommendations.isFetchingNextPage && !recommendations.isFetchNextPageError) void recommendations.fetchNextPage();
+  }, [recommendations]);
 
-  return (
-    <OpportunityPage className="bg-background px-3 py-4 sm:px-6 sm:py-5 lg:px-8">
-      <OpportunityPageHeader
-        className="mb-5 sm:[&_h1]:text-2xl sm:[&_p]:text-sm"
-        title="Editais compatíveis"
-        description="Recomendações priorizadas a partir do perfil validado da sua empresa."
-        actions={<Badge variant="brand">Dados demonstrativos</Badge>}
-      />
-      <OpportunityAccessGate permission="MATCHING_READ">
-        <OpportunityPageContent className="space-y-4">
-          <div className="flex min-w-0 items-center gap-2">
-            <InputGroup className="h-10 min-w-0 flex-1">
-              <InputGroupAddon><Search className="text-muted-foreground" aria-hidden="true" /></InputGroupAddon>
-              <InputGroupInput
-                type="search"
-                value={filters.query}
-                onChange={(event) => setFilters((current) => ({ ...current, query: event.target.value }))}
-                placeholder="Buscar por título ou órgão"
-                aria-label="Pesquisar editais compatíveis"
-                className="h-10 text-sm"
-              />
-              {filters.query && <InputGroupAddon align="inline-end" className="pr-1"><Button type="button" variant="ghost" size="icon-sm" className="size-7" onClick={() => setFilters((current) => ({ ...current, query: '' }))} aria-label="Limpar pesquisa"><X /></Button></InputGroupAddon>}
-            </InputGroup>
-            <MatchingFilters
-              value={filters}
-              cities={unique(useFallback ? softwareEditaisFallback.map((item) => item.city) : items.map((item) => item.municipality))}
-              modalities={unique(useFallback ? softwareEditaisFallback.map((item) => item.modality) : items.map((item) => item.modality))}
-              organizations={unique(useFallback ? softwareEditaisFallback.map((item) => item.organization) : items.map((item) => item.agencyName))}
-              onChange={setFilters}
-            />
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <div className="text-sm text-muted-foreground">Use o perfil da empresa para atualizar as compatibilidades.</div>
-            {hasOpportunityPermission(access, 'MATCHING_SUBMIT') && <Button type="button" onClick={submitProfile} disabled={submitting}>{submitting ? 'Enviando…' : 'Atualizar matching'}</Button>}
-          </div>
-          {matchesQuery.isError && !useFallback ? (
-            <Card variant="surface" role="alert" className="flex flex-col items-center gap-4 px-6 py-12 text-center">
-              <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive"><AlertCircle className="size-6" /></div>
-              <div className="space-y-1"><h2 className="text-lg font-semibold">Não foi possível consultar os editais compatíveis</h2><p className="max-w-md text-sm text-muted-foreground">A consulta está indisponível no momento. Seus filtros foram preservados; tente novamente em instantes.</p></div>
-              <Button type="button" variant="outline" onClick={() => void matchesQuery.refetch()}><RefreshCw /> Tentar novamente</Button>
-            </Card>
-          ) : (
-            <Card variant="surface">
-              <div className="flex min-h-12 items-center justify-between gap-3 border-b px-4 py-2 text-xs text-muted-foreground">
-                <span>{useFallback ? displayedItems.length : items.length} {(useFallback ? displayedItems.length : items.length) === 1 ? 'edital compatível' : 'editais compatíveis'}</span>
-                <span>{useFallback ? 'Exemplos filtrados por software' : 'Ordenados por score do serviço de matching'}</span>
-              </div>
-              {matchesQuery.isLoading ? <div className="p-6 text-sm text-muted-foreground">Carregando editais compatíveis…</div> : useFallback && displayedItems.length ? (
-                <div className="space-y-3 p-3 sm:p-4">{displayedItems.map((opportunity) => <MatchingOpportunityCard key={opportunity.id} opportunity={opportunity} demo />)}</div>
-              ) : items.length && !useFallback ? (
-                <div className="space-y-3 p-3 sm:p-4">{items.map((match) => {
-                  const opportunity = toOpportunity(match);
-                  return <MatchingOpportunityCard key={match.procurementId} opportunity={opportunity} />;
-                })}</div>
-              ) : (
-                <div className="px-6 py-10"><EmptyState title={matchesQuery.data?.refreshStatus === 'pending' ? 'Estamos buscando editais compatíveis' : 'Ainda não há editais compatíveis'} description={matchesQuery.data?.refreshStatus === 'pending' ? 'Seu perfil está em análise. Os resultados aparecerão aqui quando a avaliação terminar.' : 'Atualize o matching para consultar novas oportunidades para sua empresa.'} />{hasOpportunityPermission(access, 'MATCHING_SUBMIT') && <div className="mt-4 flex justify-center"><Button type="button" onClick={submitProfile} disabled={submitting}>{submitting ? 'Enviando…' : 'Atualizar matching'}</Button></div>}</div>
-              )}
-              {!useFallback && <div className="flex items-center justify-between border-t p-3">
-                <Button type="button" variant="outline" size="sm" onClick={previousCursor} disabled={cursorHistory.length === 0}><ChevronLeft /> Anterior</Button>
-                <Button type="button" variant="outline" size="sm" onClick={() => changeCursor(matchesQuery.data?.nextCursor ?? null)} disabled={!matchesQuery.data?.nextCursor}>Próxima <ChevronRight /></Button>
-              </div>}
-            </Card>
-          )}
-        </OpportunityPageContent>
-      </OpportunityAccessGate>
-      <OpportunityDemoNotice className="mx-auto mt-4 max-w-[1480px]">{useFallback ? 'Exemplos demonstrativos do PNCP. Scores ilustrativos; confira a situação e os prazos na publicação oficial.' : 'Os scores e motivos são fornecidos pelo serviço de matching e não são recalculados no navegador.'}</OpportunityDemoNotice>
-    </OpportunityPage>
-  );
-}
+  useEffect(() => {
+    if (isIntersecting && recommendations.hasNextPage && !recommendations.isFetchingNextPage && !recommendations.isFetchNextPageError) loadNext();
+  }, [isIntersecting, recommendations.hasNextPage, recommendations.isFetchingNextPage, recommendations.isFetchNextPageError, loadNext]);
 
-function unique(values: Array<string | null | undefined>) {
-  return [...new Set(values.filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  useEffect(() => {
+    if (!sentinelNode || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => setIsIntersecting(entry.isIntersecting), { rootMargin: '300px' });
+    observer.observe(sentinelNode);
+    return () => observer.disconnect();
+  }, [sentinelNode]);
+
+  useEffect(() => {
+    const container = document.getElementById('main-content');
+    if (!container) return;
+    const update = () => setShowBackToTop(container.scrollTop > 500);
+    update();
+    container.addEventListener('scroll', update, { passive: true });
+    return () => container.removeEventListener('scroll', update);
+  }, []);
+
+  function scrollToTop() {
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    document.getElementById('main-content')?.scrollTo({ top: 0, behavior });
+  }
+
+  async function submitProfile() {
+    setSubmitting(true); setNotice(null); setSubmissionError(null);
+    try {
+      const result = await submitMatchingProfile();
+      setNotice(result.status === 'FAILED' ? 'A avaliação falhou. Esta versão do perfil reutiliza o mesmo processamento.' : `Avaliação ${result.status === 'QUEUED' ? 'agendada' : 'em processamento'}. As recomendações podem aparecer depois.`);
+      await queryClient.invalidateQueries({ queryKey: recommendationsKey });
+    } catch (error) {
+      if (error instanceof ApiClientError && error.status === 400) {
+        const details = error.details as { pending?: Array<{ fields?: string[] }>; codes?: string[] } | undefined;
+        const fields = details?.pending?.flatMap((entry) => entry.fields ?? []) ?? [];
+        setSubmissionError(fields.length ? `Complete o perfil: ${[...new Set(fields)].join(', ')}.` : `${error.message}${details?.codes?.length ? ` Códigos: ${details.codes.join(', ')}.` : ''}`);
+      } else setSubmissionError(errorMessage(error));
+    } finally { setSubmitting(false); }
+  }
+
+  return <OpportunityPage className="bg-background px-3 py-4 sm:px-6 sm:py-5 lg:px-8">
+    <OpportunityPageHeader title="Editais compatíveis" description="Recomendações do Backend para o perfil da sua empresa." />
+    <OpportunityAccessGate permission="MATCHING_READ">
+      <OpportunityPageContent className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">A compatibilidade não confirma habilitação jurídica.</p>{hasOpportunityPermission(access, 'MATCHING_SUBMIT') && <Button disabled={submitting} onClick={() => void submitProfile()}>{submitting ? 'Enviando…' : 'Atualizar matching'}</Button>}</div>
+        {notice && <p role="status" className="rounded-md border p-3 text-sm">{notice}</p>}
+        {submissionError && <p role="alert" className="text-sm text-destructive">{submissionError}</p>}
+        {recommendations.isError && !recommendations.data ? <Card variant="surface" className="space-y-4 p-6" role="alert"><p>{errorMessage(recommendations.error)}</p><Button variant="outline" onClick={() => void recommendations.refetch()}><RefreshCw /> Tentar novamente</Button></Card> : recommendations.isPending ? <Card variant="surface" className="p-6 text-sm">Carregando recomendações…</Card> : items.length ? <>
+          <p className="text-sm text-muted-foreground" aria-live="polite">{recommendations.data?.pages[0]?.total ?? items.length} recomendações</p>
+          <div className="space-y-6" aria-live="polite" aria-busy={recommendations.isFetchingNextPage}>
+            {items.map((item) => <RecommendationCard key={`${item.edital.procurement_id}-${item.profile_version}`} item={item} />)}
+          </div>
+          <div ref={setSentinelNode} className="flex min-h-16 flex-col items-center justify-center gap-2 py-3" aria-live="polite">
+            {recommendations.isFetchingNextPage && <><LoaderCircle className="size-5 animate-spin" aria-hidden="true" /><span className="text-sm text-muted-foreground">Carregando mais recomendações…</span></>}
+            {recommendations.isFetchNextPageError && <><p className="text-sm text-destructive">{errorMessage(recommendations.error)}</p><Button variant="outline" onClick={() => void recommendations.fetchNextPage()}>Tentar novamente</Button></>}
+            {!recommendations.isFetchingNextPage && recommendations.hasNextPage && !recommendations.isFetchNextPageError && <Button variant="outline" onClick={loadNext}>Carregar mais</Button>}
+            {!recommendations.hasNextPage && <p className="text-sm text-muted-foreground">Você chegou ao fim.</p>}
+          </div>
+        </> : <Card variant="surface" className="p-6"><EmptyState title="Nenhuma recomendação disponível agora" description="A avaliação é assíncrona. Esta lista não informa se o processamento terminou; consulte novamente mais tarde." /></Card>}
+      </OpportunityPageContent>
+    </OpportunityAccessGate>
+    {showBackToTop && <Button type="button" size="icon" className="fixed right-5 bottom-5 z-40 size-11 rounded-full shadow-lg sm:right-8 sm:bottom-8" aria-label="Voltar ao topo" title="Voltar ao topo" onClick={scrollToTop}><ArrowUp aria-hidden="true" /></Button>}
+  </OpportunityPage>;
 }

@@ -77,7 +77,10 @@ export async function opportunitiesRequest(request: NextRequest, parts: string[]
     if (axios.isAxiosError(error) && error.response) {
       const body = error.response.data as { message?: unknown } | undefined;
       const message = typeof body?.message === 'string' ? body.message : 'Não foi possível consultar oportunidades.';
-      const response = errorResponse(error.response.status, message, requestId);
+      const upstream = error.response.data;
+      const details = upstream && typeof upstream === 'object' && !Array.isArray(upstream)
+        ? upstream as Record<string, unknown> : {};
+      const response = NextResponse.json({ ...details, message }, { status: error.response.status, headers: { ...privateHeaders, 'X-Request-ID': requestId } });
       if (tokens) setSessionCookies(response.cookies, tokens);
       else if (refreshRejected) clearSessionCookies(response.cookies);
       return response;

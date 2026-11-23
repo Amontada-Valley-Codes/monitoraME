@@ -64,7 +64,8 @@ export async function companyProfileRequest(request: NextRequest, resource: stri
     if (axios.isAxiosError(error) && error.response) {
       const data = error.response.data as { message?: unknown } | undefined;
       const message = typeof data?.message === 'string' ? data.message : 'Não foi possível consultar os dados da empresa.';
-      const response = errorResponse(error.response.status, message, requestId);
+      const details = data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+      const response = NextResponse.json({ ...details, message }, { status: error.response.status, headers: { 'cache-control': 'private, no-store', 'X-Request-ID': requestId } });
       if (tokens) setSessionCookies(response.cookies, tokens);
       else if (isSessionRejected(error)) clearSessionCookies(response.cookies);
       return response;

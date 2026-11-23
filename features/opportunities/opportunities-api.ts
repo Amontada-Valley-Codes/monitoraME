@@ -38,7 +38,18 @@ export type MatchFeedDto = {
   refreshStatus: 'ready' | 'pending' | 'stale';
 };
 export type MatchingSubmissionDto = { jobId: string; status: 'QUEUED' | 'PROCESSING' | 'FAILED'; profileVersion: number };
-export type RecommendationsDto = { total: number; page: number; per_page: number; results: unknown[] };
+export const recommendationItemSchema = z.object({
+  company_id: z.string(),
+  edital: z.object({ procurement_id: z.string(), source: z.string(), external_id: z.string(), object: z.string(), url: z.string().url(), version: z.string() }).passthrough(),
+  score: z.number(), compatibility_level: z.enum(['LOW', 'MEDIUM', 'HIGH']),
+  eligibility: z.enum(['ELIGIBLE', 'INELIGIBLE', 'NOT_CONFIRMED']),
+  warning_codes: z.array(z.string()), reason_codes: z.array(z.string()),
+  profile_version: z.string(), matching_version: z.string(), taxonomy_version: z.string(),
+  model_version: z.string().nullable(), processed_at: z.string(),
+  evidence: z.unknown().optional(), justifications: z.unknown().optional(), data_confidence: z.unknown().optional(),
+}).passthrough();
+export type RecommendationDto = z.infer<typeof recommendationItemSchema>;
+export type RecommendationsDto = { total: number; page: number; per_page: number; results: RecommendationDto[] };
 
 const submissionSchema = z.object({ jobId: z.string().uuid(), status: z.enum(['QUEUED', 'PROCESSING', 'FAILED']), profileVersion: z.number().int().nonnegative() });
 const matchFeedSchema = z.object({
@@ -51,7 +62,7 @@ const recommendationSchema = z.object({
   total: z.number().int().nonnegative(), page: z.number().int().positive(), per_page: z.number().int().positive(),
   // O backend guarda snapshots do Pipeline sem normalizar seu formato. Validamos que cada payload
   // é um objeto JSON e validamos novamente os campos de oportunidade antes de apresentá-lo.
-  results: z.array(z.record(z.string(), z.unknown())),
+  results: z.array(recommendationItemSchema),
 }).passthrough();
 const savedOpportunitySchema = z.object({
   id: z.string(),
@@ -83,9 +94,9 @@ export function getMatch(procurementId: string) {
     .then((value) => opportunityMatchSchema.parse(value));
 }
 
-export function getRecommendations(page: number, perPage = 20) {
+export function getRecommendations(page: number, perPage = 20, filters: { eligibility?: RecommendationDto['eligibility']; compatibility_level?: RecommendationDto['compatibility_level'] } = {}) {
   return apiRequest<unknown>('/api/opportunities/matching-recommendations', {
-    query: { page, per_page: perPage },
+    query: { page, per_page: perPage, ...filters },
   }).then((value) => recommendationSchema.parse(value) as RecommendationsDto);
 }
 
