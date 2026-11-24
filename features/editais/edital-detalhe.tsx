@@ -17,6 +17,7 @@ import { OfficialLinkQr } from '@/features/opportunities/components/official-lin
 import { SaveOpportunityButton } from '@/features/opportunities/components/save-opportunity-button';
 import { ListarEditaisError } from './api/listarEditais';
 import type { EditalResumo } from './types';
+import { formatEstimatedValue } from './format-estimated-value';
 
 type ItemEdital = {
   numero_item: number;
@@ -99,12 +100,6 @@ async function buscarSecao<T>(externalId: string[], section: 'itens' | 'anexos' 
 function date(value: string | null) {
   if (!value || Number.isNaN(Date.parse(value))) return 'Não informado';
   return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeStyle: value.includes('T') ? 'short' : undefined, timeZone: 'America/Fortaleza' }).format(new Date(value));
-}
-
-function currency(value: string | number | null) {
-  if (value === null || value === '') return 'Não informado';
-  const amount = Number(value);
-  return Number.isFinite(amount) ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount) : 'Não informado';
 }
 
 function quantity(value: string | number | null) {
@@ -243,8 +238,8 @@ export function EditalDetalhe({ externalId, returnToKanban = false }: { external
                     <TableCell className="font-medium">{item.numero_item}{item.numero_lote !== null && <span className="mt-1 block text-xs font-normal text-muted-foreground">Lote {item.numero_lote}</span>}</TableCell>
                     <TableCell className="min-w-72 max-w-xl whitespace-normal"><p className="line-clamp-3 leading-relaxed" title={item.descricao}>{item.descricao || 'Descrição não informada'}</p><div className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">{item.criterio_julgamento && <span>{item.criterio_julgamento}</span>}{item.situacao && <span>{item.situacao}</span>}</div></TableCell>
                     <TableCell className="text-right tabular-nums">{quantity(item.quantidade)}<span className="mt-1 block text-xs text-muted-foreground">{item.unidade?.trim() || 'unidade não informada'}</span></TableCell>
-                    <TableCell className="text-right tabular-nums">{currency(item.valor_unitario_estimado)}</TableCell>
-                    <TableCell className="text-right font-medium tabular-nums">{currency(item.valor_total_estimado)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatEstimatedValue(item.valor_unitario_estimado)}</TableCell>
+                    <TableCell className="text-right font-medium tabular-nums">{formatEstimatedValue(item.valor_total_estimado)}</TableCell>
                     <TableCell className="text-center"><Button type="button" variant="ghost" size="icon-sm" className="text-primary" onClick={() => setSelectedItem(item)} aria-label={`Detalhar item nº ${item.numero_item}`} title={`Detalhar item nº ${item.numero_item}`}><Eye className="size-4 text-(--icon-accent)" aria-hidden="true" /></Button></TableCell>
                   </TableRow>)}</TableBody>
                 </Table>
@@ -351,8 +346,8 @@ function ItemDetails({ item }: { item: ItemEdital }) {
       <Fact label="Situação" value={item.situacao || 'Não informada'} />
       <Fact label="Quantidade" value={quantity(item.quantidade)} />
       <Fact label="Unidade de medida" value={item.unidade?.trim() || 'Não informada'} />
-      <Fact label="Valor unitário estimado" value={currency(item.valor_unitario_estimado)} />
-      <Fact label="Valor total estimado" value={currency(item.valor_total_estimado)} />
+      <Fact label="Valor unitário estimado" value={formatEstimatedValue(item.valor_unitario_estimado)} />
+      <Fact label="Valor total estimado" value={formatEstimatedValue(item.valor_total_estimado)} />
       <Fact label="Lote" value={item.numero_lote === null ? 'Não informado' : String(item.numero_lote)} />
       <Fact label="Resultado" value={item.resultado_status || 'Não informado'} />
       <Fact label="Revisão publicada" value={item.revisao === null ? 'Não informada' : String(item.revisao)} />
