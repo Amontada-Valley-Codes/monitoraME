@@ -359,3 +359,22 @@
 
 **Limitações e demonstração:** Abrir `/oportunidades/perfil`, selecionar Produtos e serviços, adicionar palavras-chave com Enter e com o botão, remover uma etiqueta e salvar.
 
+
+## 2026-11-24 — Reduzir o tamanho do painel de notificações
+
+**Contexto:** O popover aberto pela campainha cobria uma área grande da tela, conforme a captura enviada.
+
+**Problema:** A largura máxima de 42rem, o cabeçalho espaçoso, ícones de 48px e linhas com altura mínima de 96px deixavam o painel e cada notificação visualmente grandes.
+
+**Solução:** Reduzi a largura máxima para 28rem, o espaçamento do cabeçalho e rodapé, o tamanho dos ícones e da tipografia das notificações e a altura mínima das linhas. Também reduzi a altura máxima da lista rolável.
+
+**Decisões técnicas:** Mantidas as mesmas ações, a exibição de até cinco itens, os estados de carregamento/erro/vazio e os tokens de cor. A largura ainda se ajusta ao viewport em dispositivos pequenos.
+
+**Arquivos afetados:** `features/opportunities/components/notification-bell.tsx` e este registro.
+
+**Comportamento esperado:** O painel da campainha ocupa menos espaço no desktop e continua cabendo em telas estreitas; notificações individuais ficam mais compactas e a lista rola quando necessário.
+
+**Validações executadas:** ESLint no componente, `tsc --noEmit` e `git diff --check` passaram. Não foi feita inspeção visual no navegador.
+
+**Limitações e demonstração:** Abrir o popover da campainha em desktop e celular; verificar estados com notificações, lista vazia e lista longa.
+
