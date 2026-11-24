@@ -102,10 +102,10 @@ export function OverviewExpenses({ params }: { params: PipelineOverviewParams })
       className="analytics-fixed-chart analytics-overview-panel analytics-overview-expenses"
       title="Elementos de despesas"
       info="Mostra o valor líquido das despesas de ME por elemento, no exercício selecionado."
-      legend={rows.map((item) => ({ label: item.shortLabel, color: item.color }))}
       rows={rows.map((item) => ({ label: item.name, values: [money(item.value)] }))}
       tableCategoryLabel="Elemento de despesa"
       tableValueLabels={['Valor total']}
+      blankChartExportColumns={Math.max(0, rows.length - 1)}
       hideLegend
       hideLegendInTable
       state={status}
@@ -180,6 +180,10 @@ export function OverviewDistribution({ params, stackedLayout = false }: { params
   const total = showingBusinessSizes
     ? businessSizes.view?.totalCents ?? 0
     : rows.reduce((sum, item) => sum + item.value, 0);
+  const distributionRows = rows.map((item) => ({
+    label: item.name,
+    values: [money(item.value), item.percentage === undefined ? '—' : percent(item.percentage)],
+  }));
 
   useEffect(() => {
     if (!isSwitching || status === 'loading') return;
@@ -212,7 +216,8 @@ export function OverviewDistribution({ params, stackedLayout = false }: { params
         value: money(item.value),
       }))}
       imageCenter={{ value: compactMoney(total), label: 'do valor considerado' }}
-      rows={rows.map((item) => ({ label: item.name, values: [money(item.value)] }))}
+      tableValueLabels={['Valor (R$)', 'Participação (%)']}
+      rows={distributionRows}
       state={status}
       title={title}
     >

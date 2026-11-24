@@ -97,7 +97,7 @@ export function RegisterForm(props: RegisterFormProps) {
           {errors.termos && <p role="alert" className="mt-1 text-xs text-destructive">{errors.termos.message}</p>}
         </div>
 
-        <Button type="submit" variant="secondary" className="h-11 w-full rounded-lg text-sm font-semibold" disabled={isSubmitting}>
+        <Button type="submit" variant="default" className="h-11 w-full rounded-lg text-sm font-semibold" disabled={isSubmitting}>
           {isSubmitting ? <><LoaderCircle className="size-4 animate-spin" />Salvando...</> : isCompletion ? "Concluir e acessar" : "Criar conta"}
         </Button>
       </form>
