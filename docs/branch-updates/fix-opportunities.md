@@ -132,3 +132,173 @@
 
 **Limitações e demonstração:** A verificação visual autenticada em navegador ainda é necessária. Abrir `/oportunidades/salvos?visualizacao=calendar` em 390px e desktop, expandir filtros e resumo, navegar meses e trocar entre mês, semana e dia.
 
+
+## 2026-11-23 — Refinamento visual do perfil da empresa
+
+**Contexto:** A rota `/oportunidades/perfil` apresenta dados cadastrais, CNAEs, descrição para matching, produtos e serviços e preferências. A referência visual fornecida mostra identidade no topo, navegação compacta, cartões de conteúdo e uma coluna lateral de resumo.
+
+**Problema:** A tela anterior era uma sequência única de cartões extensos, com pouca hierarquia entre identidade da empresa, seções editáveis e metadados do perfil.
+
+**Solução:** O cabeçalho agora destaca nome, razão social, CNPJ e porte; uma navegação por âncoras leva às seções existentes. Em telas largas, os formulários ficam na coluna principal e um resumo cadastral e do matching fica na lateral. Em telas estreitas, o layout volta a uma coluna e a navegação horizontal pode rolar. A grade de dados legais usa duas colunas quando há espaço.
+
+**Decisões técnicas:** O refinamento segue os tokens de cor e componentes `Card`, `Badge` e `Button` existentes. Nenhum campo, texto contratual, limite, permissão, validação, estado de edição ou chamada de API foi alterado. Os links de seção apenas navegam dentro da página.
+
+**Arquivos afetados:** `features/profile/company-matching-app.tsx` e este registro.
+
+**Comportamento esperado:** A identidade da empresa e as seções ficam mais fáceis de localizar; as ações de salvar em cada seção e a submissão do matching continuam funcionando como antes.
+
+**Validações executadas:** `node node_modules/typescript/bin/tsc --noEmit`, lint do componente, `npm.cmd run build` e `git diff --check` passaram. A alternância com dados reais não foi inspecionada em navegador autenticado.
+
+**Limitações e demonstração:** A página exige sessão autenticada e dados empresariais para inspeção visual real. Abrir `/oportunidades/perfil` em desktop e celular, percorrer as âncoras e testar a edição/salvamento nas seções autorizadas.
+
+## 2026-11-23 — Seções do perfil no mesmo painel
+
+**Contexto:** O refinamento visual adicionou links de âncora no cabeçalho do perfil empresarial.
+
+**Problema:** Os links rolavam a página até uma seção distante; a navegação deve trocar o conteúdo do painel no lugar.
+
+**Solução:** As quatro opções agora são botões de seleção local. Apenas a seção escolhida aparece na coluna principal, enquanto o cabeçalho e o resumo lateral permanecem. O estado dos campos continua no componente pai e não é apagado ao alternar de seção.
+
+**Decisões técnicas:** A aba inicial é Dados cadastrais. `aria-pressed` informa a seleção; a navegação usa os componentes `Button` existentes. Nenhum endpoint, limite, permissão ou rotina de salvamento foi alterado.
+
+**Arquivos afetados:** `features/profile/company-matching-app.tsx` e este registro.
+
+**Comportamento esperado:** Selecionar Matching, Produtos e serviços ou Preferências substitui o painel principal sem mudar a posição da página; valores não salvos continuam preenchidos ao voltar à seção.
+
+**Validações executadas:** `node node_modules/typescript/bin/tsc --noEmit`, lint do componente, `npm.cmd run build` e `git diff --check` passaram. A alternância com dados reais não foi inspecionada em navegador autenticado.
+
+**Limitações e demonstração:** Abrir `/oportunidades/perfil` com uma conta autorizada, editar um campo, alternar de seção e voltar para confirmar que o valor permanece.
+
+
+## 2026-11-23 — Descrições dos CNAEs no perfil
+
+**Contexto:** O contrato de perfil empresarial retorna cada CNAE cadastrado como `{ code, description }`, e a busca do catálogo devolve a descrição ao selecionar um CNAE novo.
+
+**Problema:** A tela mostrava apenas códigos nos CNAEs secundários, inclusive nas etiquetas da edição.
+
+**Solução:** O resumo cadastral mostra código e descrição para CNAE principal e secundários. Na edição, a descrição do principal selecionado aparece abaixo do campo e cada CNAE secundário selecionado mostra código e descrição. Uma descrição vazia recebida do Backend aparece como “Descrição indisponível”, sem inventar atividade.
+
+**Decisões técnicas:** A tela guarda um mapa local de descrições apenas para apresentação. Os estados e payloads de salvamento continuam usando os mesmos códigos; os resultados do catálogo alimentam o mapa quando o usuário seleciona um CNAE.
+
+**Arquivos afetados:** `features/profile/company-matching-app.tsx` e este registro.
+
+**Comportamento esperado:** Todos os CNAEs apresentados no perfil têm uma descrição ao lado do código quando fornecida pela API ou pelo catálogo; a ausência de descrição fica explícita.
+
+**Validações executadas:** `node node_modules/typescript/bin/tsc --noEmit`, lint do componente, `npm.cmd run build` e `git diff --check` passaram. Não houve verificação visual com sessão autenticada.
+
+**Limitações e demonstração:** Abrir Dados cadastrais com CNAEs secundários, selecionar um novo CNAE secundário e verificar a etiqueta antes de salvar. O Backend deve retornar descrições para os CNAEs já cadastrados.
+
+
+## 2026-11-23 — Tabela de atividades econômicas com cópia
+
+**Contexto:** O perfil exibia CNAEs principal e secundários em campos de texto e etiquetas. A referência fornecida organiza as atividades econômicas em tabela com código, tipo, descrição e ações de copiar.
+
+**Problema:** Códigos e descrições extensos eram difíceis de consultar e copiar individualmente.
+
+**Solução:** Os CNAEs selecionados são apresentados em uma tabela de atividades econômicas com quantidade, código formatado, tipo Principal/Secundária e descrição. Cada linha oferece cópia do código e, quando a descrição está disponível, cópia da descrição. CNAEs secundários podem ser removidos na própria linha por quem tem permissão de edição. Os campos de seleção e o salvamento continuam abaixo da tabela.
+
+**Decisões técnicas:** A formatação `XXXX-X/XX` é apenas visual e também usada no texto copiado; os códigos enviados ao Backend não mudam. A tabela usa os componentes existentes de UI e rolagem horizontal em telas estreitas. As alterações ainda não salvas são indicadas no cabeçalho; copiar gera toast de sucesso ou erro. Não foi acrescentada atualização automática que pudesse descartar edições locais.
+
+**Arquivos afetados:** `features/profile/company-matching-app.tsx` e este registro.
+
+**Comportamento esperado:** O usuário lê e copia código ou descrição de cada CNAE; alterações na seleção aparecem imediatamente na tabela e só são persistidas ao salvar.
+
+**Validações executadas:** `node node_modules/typescript/bin/tsc --noEmit`, lint do componente, `npm.cmd run build` e `git diff --check` passaram. A interação com clipboard e sessão autenticada não foi testada no navegador.
+
+**Limitações e demonstração:** Abrir Dados cadastrais, copiar código e descrição, adicionar/remover CNAE secundário e salvar. A área de transferência depende das permissões do navegador e a tela depende de sessão empresarial autenticada.
+
+
+## 2026-11-23 — Formatação dos campos de CNAE e sugestão inicial
+
+**Contexto:** Os campos de seleção de CNAE compartilham o autocomplete do catálogo oficial. No perfil, o código cadastrado era carregado no campo de CNAE principal, fazendo a busca mostrar sugestão assim que a página abria; os dois campos também exibiam códigos sem pontuação.
+
+**Problema:** A sugestão parecia um erro ou popover persistente no carregamento inicial, e o formato do código nos inputs diferia do padrão `XXXX-X/XX` exibido na tabela.
+
+**Solução:** Os inputs do perfil formatam visualmente os códigos enquanto armazenam somente os sete dígitos. O campo principal não consulta nem abre sugestões pelo valor carregado inicialmente; após a pessoa editar o campo, as sugestões e a validação do catálogo voltam a funcionar normalmente. O campo para adicionar CNAE secundário continua pesquisando enquanto a pessoa digita.
+
+**Decisões técnicas:** O autocomplete ganhou opções explícitas de formatação visual e busca inicial, preservando o padrão antigo para outros usos do componente. A resposta selecionada continua entregando código sem pontuação aos estados e ao Backend. Não muda validação, autorização ou payload.
+
+**Arquivos afetados:** `features/company-access/components/cnae-autocomplete.tsx`, `features/profile/company-matching-app.tsx` e este registro.
+
+**Comportamento esperado:** O CNAE principal existente aparece formatado sem abrir sugestões; ao editar, o catálogo responde após a digitação. O input de CNAE secundário mostra a mesma máscara durante a digitação e ainda permite pesquisar por descrição.
+
+**Validações executadas:** `node node_modules/typescript/bin/tsc --noEmit`, lint dos dois componentes e `git diff --check` passaram. Não houve verificação com navegador autenticado após o ajuste.
+
+**Limitações e demonstração:** Abrir `/oportunidades/perfil` e confirmar que o campo principal não abre sugestões automaticamente; digitar um CNAE em ambos os campos, selecionar resultado e salvar para conferir que o backend continua recebendo o código numérico normalizado.
+
+
+## 2026-11-23 — Raios menores no perfil empresarial
+
+**Contexto:** O refinamento visual do perfil introduziu cantos arredondados em cabeçalho, tabela CNAE e blocos de edição.
+
+**Problema:** Os cartões e contêineres estavam com raio visual maior do que o desejado.
+
+**Solução:** Reduzi os raios principais de xl/lg para md nos elementos de seção e mantive a estrutura, as cores e o comportamento.
+
+**Decisões técnicas:** Alteração apenas de classes Tailwind no perfil.
+
+**Arquivos afetados:** `features/profile/company-matching-app.tsx` e este registro.
+
+**Comportamento esperado:** Cabeçalho, tabela CNAE, ofertas e estado vazio usam cantos menos arredondados e mais discretos.
+
+**Validações executadas:** lint do componente e `git diff --check` passaram. Não houve inspeção visual autenticada.
+
+**Limitações e demonstração:** Conferir `/oportunidades/perfil` em desktop e celular.
+
+
+## 2026-11-23 — Remover porte do cabeçalho do perfil
+
+**Contexto:** O cabeçalho do perfil da empresa mostrava um badge de porte ao lado do nome empresarial.
+
+**Problema:** Essa informação ocupava espaço no topo apesar de já estar disponível na seção cadastral e no resumo lateral.
+
+**Solução:** Removido o badge de porte do cabeçalho. O dado permanece nas áreas cadastrais existentes.
+
+**Decisões técnicas:** Ajuste somente de apresentação.
+
+**Arquivos afetados:** `features/profile/company-matching-app.tsx` e este registro.
+
+**Comportamento esperado:** O cabeçalho mostra apenas identidade empresarial; o porte segue consultável no perfil.
+
+**Validações executadas:** lint do componente e `git diff --check` passaram.
+
+**Limitações e demonstração:** Conferir `/oportunidades/perfil`.
+
+
+## 2026-11-23 — Copiar e formatar CNPJ no perfil
+
+**Contexto:** O CNPJ empresarial aparece no cabeçalho, nos dados cadastrais e no resumo lateral.
+
+**Problema:** O identificador era mostrado sem máscara e não havia ação de cópia.
+
+**Solução:** Todas as exibições usam a formatação oficial `00.000.000/0000-00`. O cabeçalho agora tem um botão acessível para copiar o CNPJ formatado, com retorno de sucesso ou erro.
+
+**Decisões técnicas:** Reutilizado o formatador já existente em `features/company-access/utils/formatters/formatCnpj.ts`; o valor original do DTO não é alterado. A cópia usa a rotina e os toasts já adotados para copiar CNAEs.
+
+**Arquivos afetados:** `features/profile/company-matching-app.tsx` e este registro.
+
+**Comportamento esperado:** O CNPJ aparece formatado em todos os pontos da tela e pode ser copiado pelo controle junto ao cabeçalho.
+
+**Validações executadas:** lint do componente e `git diff --check` passaram.
+
+**Limitações e demonstração:** Abrir `/oportunidades/perfil`, conferir cabeçalho, dados cadastrais e resumo lateral, e acionar “Copiar CNPJ da empresa”.
+
+
+## 2026-11-23 — Ajustes de responsividade do perfil da empresa
+
+**Contexto:** As capturas do perfil em telas estreitas mostraram conteúdo cortado, abas parcialmente fora da tela e a tabela de CNAEs exigindo largura horizontal excessiva.
+
+**Problema:** O menu de seções dependia de rolagem horizontal, enquanto a tabela mantinha colunas largas mesmo em celular. Nomes empresariais e cartões também podiam impor uma largura mínima maior que a área disponível.
+
+**Solução:** O menu passou a usar duas colunas em telas pequenas e quebra de linha em rótulos. A tabela de CNAEs continua em colunas em telas largas e vira blocos empilhados em celulares e tablets, preservando cópia de código/descrição e remoção de secundários. Foram adicionadas restrições de largura mínima aos cartões, campos e colunas principais, além de alvos de toque maiores para as ações móveis.
+
+**Decisões técnicas:** Reutilizados componentes e tokens existentes, sem dependências ou alterações de API. O conteúdo e as ações permanecem os mesmos; apenas a apresentação muda conforme o breakpoint.
+
+**Arquivos afetados:** `features/profile/company-matching-app.tsx` e este registro.
+
+**Comportamento esperado:** Em celulares e tablets, o perfil cabe na largura disponível, mostra todas as abas sem corte e apresenta cada CNAE em um bloco legível. Em telas largas, a tabela mantém sua disposição tabular.
+
+**Validações executadas:** ESLint no componente, TypeScript (`tsc --noEmit`) e `git diff --check` passaram. Não foi executada inspeção visual em navegador autenticado.
+
+**Limitações e demonstração:** Conferir `/oportunidades/perfil` em viewport móvel e desktop, inclusive nomes extensos, descrições longas de CNAE e botões de ação.
+
