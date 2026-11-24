@@ -3,6 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { isRedirectError } from "next/dist/client/components/redirect-error"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { CircleCheck, Eye, EyeOff, LoaderCircle } from "lucide-react"
 import { useForm, useWatch, type Resolver } from "react-hook-form"
@@ -15,7 +16,7 @@ import { normalizeCpf } from "@/shared/lib/cpf"
 import { authSchema, completeAuthSchema, validAuthFields, type AuthFormData, type CompleteAuthFormData } from "@/features/auth/schemas/auth.schema"
 
 type RegisterFormProps =
-  | { mode?: "register"; onSubmitAction: (data: AuthFormData) => Promise<void | { loginRequired?: boolean }> }
+  | { mode?: "register"; onSubmitAction: (data: AuthFormData) => Promise<void | { loginRequired?: boolean; error?: string }> }
   | { mode: "complete"; defaultValues: Partial<CompleteAuthFormData>; onSubmitAction: (data: CompleteAuthFormData) => Promise<void | { error?: string }> }
 
 export function RegisterForm(props: RegisterFormProps) {
@@ -45,6 +46,10 @@ export function RegisterForm(props: RegisterFormProps) {
         return
       }
       const result = await props.onSubmitAction(normalized)
+      if (result?.error) {
+        toast.error(result.error)
+        return
+      }
       if (result?.loginRequired) {
         toast.success("Conta criada. Entre para escolher seu perfil.")
         router.replace("/login?returnTo=%2Fassinatura")
@@ -53,7 +58,8 @@ export function RegisterForm(props: RegisterFormProps) {
       toast.success("Conta criada com sucesso!")
       router.replace("/assinatura")
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Não foi possível criar sua conta. Tente novamente.")
+      if (isRedirectError(error)) throw error
+      toast.error("Não foi possível concluir a solicitação agora. Tente novamente em instantes.")
     } finally {
       setIsSubmitting(false)
     }

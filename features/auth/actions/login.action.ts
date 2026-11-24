@@ -12,7 +12,7 @@ export async function loginAction(formData: FormData) {
   const returnTo = formData.get("returnTo")
 
   if (typeof email !== "string" || typeof password !== "string") {
-    throw new Error("Informe seu e-mail e sua senha.")
+    return { success: false as const, message: "Informe seu e-mail e sua senha." }
   }
 
   let destination = '/assinatura'
@@ -45,12 +45,13 @@ export async function loginAction(formData: FormData) {
       })
     }
   } catch (error) {
-    if (error instanceof ApiError) {
-      if (error.status === 401) throw new Error("Credenciais inválidas. Confira seu e-mail ou senha e tente novamente.")
-      throw new Error(error.message)
+    if (error instanceof ApiError && error.status === 401) {
+      return { success: false as const, message: "E-mail ou senha incorretos. Confira os dados e tente novamente." }
     }
-    throw error
+    if (error instanceof ApiError && error.status === 429) {
+      return { success: false as const, message: "Muitas tentativas de acesso. Aguarde um momento e tente novamente." }
+    }
+    return { success: false as const, message: "Não foi possível entrar agora. Tente novamente em instantes." }
   }
-
   redirect(destination)
 }

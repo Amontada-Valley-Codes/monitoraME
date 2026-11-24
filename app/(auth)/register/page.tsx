@@ -22,9 +22,13 @@ export default function RegisterPage() {
         password: data.senha,
       })
     } catch (error) {
-      if (error instanceof ApiError && error.status === 409) throw new Error("E-mail ou CPF já cadastrado.")
-      if (error instanceof ApiError) throw new Error(error.message)
-      throw error
+      if (error instanceof ApiError && error.status === 409) {
+        return { error: "Este e-mail ou CPF já está cadastrado. Entre na sua conta ou confira os dados informados." }
+      }
+      if (error instanceof ApiError && [400, 422].includes(error.status)) {
+        return { error: "Confira os dados informados e tente criar sua conta novamente." }
+      }
+      return { error: "Não foi possível criar sua conta agora. Tente novamente em instantes." }
     }
 
     try {

@@ -65,7 +65,7 @@ export function RegisterForm(props: RegisterFormProps) {
       toast.success(isCompletion ? "Cadastro concluído!" : "Conta criada com sucesso!");
     } catch (error: unknown) {
       if (isRedirectError(error)) throw error;
-      toast.error(error instanceof Error ? error.message : "Não foi possível criar a conta.");
+      toast.error("Não foi possível concluir a solicitação agora. Tente novamente em instantes.");
     } finally {
       setLoading(false);
     }

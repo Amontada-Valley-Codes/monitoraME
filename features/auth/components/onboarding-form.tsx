@@ -21,7 +21,7 @@ const onboardingSchema = z.object({
 type OnboardingFormData = z.infer<typeof onboardingSchema>;
 
 interface OnboardingFormProps {
-  onSubmitAction: (data: OnboardingRequest) => Promise<void>;
+  onSubmitAction: (data: OnboardingRequest) => Promise<void | { error: string }>;
 }
 
 export function OnboardingForm({ onSubmitAction }: OnboardingFormProps) {
@@ -40,10 +40,14 @@ export function OnboardingForm({ onSubmitAction }: OnboardingFormProps) {
   const handleFormSubmit = async (data: OnboardingFormData) => {
     try {
       setLoading(true);
-      await onSubmitAction(toOnboardingRequest(data));
+      const result = await onSubmitAction(toOnboardingRequest(data));
+      if (result?.error) {
+        toast.error(result.error);
+        return;
+      }
       toast.success("Link de ativação enviado! Verifique o seu e-mail.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Ocorreu um erro ao iniciar o onboarding.");
+    } catch {
+      toast.error("Não foi possível iniciar o cadastro agora. Tente novamente em instantes.");
     } finally {
       setLoading(false);
     }
