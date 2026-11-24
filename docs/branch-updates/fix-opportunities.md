@@ -340,3 +340,22 @@
 
 **Limitações e demonstração:** Validar `/login`, `/register`, `/register/onboarding` e `/onboarding/complete` com respostas de erro controladas e verificar o redirecionamento no fluxo bem-sucedido de conclusão.
 
+
+## 2026-11-24 — Lista de palavras-chave em produtos e serviços
+
+**Contexto:** Na seção Produtos e serviços do perfil da empresa, palavras-chave eram editadas em uma caixa de texto com uma palavra por linha.
+
+**Problema:** O formato em texto livre não deixava claro quais palavras já estavam registradas e dificultava remover uma palavra individualmente.
+
+**Solução:** Cada item agora apresenta suas palavras-chave em uma lista visual de etiquetas removíveis e inclui um campo para adicionar uma palavra por vez. A tecla Enter e o botão Adicionar inserem a palavra na lista; duplicatas não são aceitas e o limite segue em 20 palavras-chave de até 50 caracteres.
+
+**Decisões técnicas:** O estado continua usando `Offering.keywords: string[]` e o contrato do endpoint não muda. Um texto ainda no campo precisa ser adicionado ou apagado antes de salvar, evitando que seja descartado silenciosamente.
+
+**Arquivos afetados:** `features/profile/company-matching-app.tsx` e este registro.
+
+**Comportamento esperado:** Em cada produto ou serviço, a pessoa consegue adicionar palavras-chave individualmente, removê-las por botão acessível e salvar a lista no formato já esperado pelo backend.
+
+**Validações executadas:** ESLint no componente, `tsc --noEmit` e `git diff --check` passaram. Não executei testes.
+
+**Limitações e demonstração:** Abrir `/oportunidades/perfil`, selecionar Produtos e serviços, adicionar palavras-chave com Enter e com o botão, remover uma etiqueta e salvar.
+
