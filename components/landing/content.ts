@@ -14,7 +14,6 @@ export const testeContent = {
     description: "Descubra oportunidades de compras públicas e entenda o mercado da sua região em um só lugar.",
     cta: "Explorar oportunidades",
     play: "Conhecer a plataforma",
-    chartLabel: "Ilustração",
   },
   social: {
     municipality: {

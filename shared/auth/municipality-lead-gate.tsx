@@ -21,6 +21,7 @@ const leadSchema = z.object({
   email: z.string().trim().email('Informe um e-mail válido.'),
   phone: z.string().refine(isValidBrazilianPhone, 'Informe DDD e telefone com 10 ou 11 dígitos.'),
   emailContactConsent: z.boolean(),
+  municipalityTceCode: z.string().regex(/^\d{3}$/u, 'Selecione um município.'),
 });
 
 type LeadForm = z.infer<typeof leadSchema>;
@@ -38,10 +39,14 @@ export function MunicipalityLeadGate() {
   const [countdown, setCountdown] = useState(0);
   const [serverError, setServerError] = useState<string | null>(null);
   const [existingAccount, setExistingAccount] = useState(false);
-  const { register, handleSubmit, control, setError, formState: { errors, isSubmitting } } = useForm<LeadForm>({
+  const { register, handleSubmit, control, setError, setValue, formState: { errors, isSubmitting } } = useForm<LeadForm>({
     resolver: zodResolver(leadSchema),
     defaultValues: LEAD_FORM_DEFAULTS,
   });
+
+  useEffect(() => {
+    if (municipality) setValue('municipalityTceCode', municipality.code);
+  }, [municipality, setValue]);
 
   useEffect(() => {
     if (!countdown) return;
@@ -56,7 +61,7 @@ export function MunicipalityLeadGate() {
       const response = await fetch('/api/auth/onboarding', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(toOnboardingRequest(data)),
+        body: JSON.stringify(toOnboardingRequest({ ...data, municipalityTceCode: municipality?.code ?? data.municipalityTceCode })),
       });
       const body = await response.json().catch(() => ({})) as ApiProblem;
       if (response.ok) {
@@ -111,6 +116,7 @@ export function MunicipalityLeadGate() {
         isSubmitting={isSubmitting}
         onSubmit={handleSubmit(submit)}
         register={register}
+        selectedMunicipality={municipality}
         serverError={serverError}
         existingAccount={existingAccount}
         onExistingAccount={() => router.push(loginHref)}

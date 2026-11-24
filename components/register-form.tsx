@@ -3,33 +3,53 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { isRedirectError } from "next/dist/client/components/redirect-error"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { CircleCheck, Eye, EyeOff, LoaderCircle } from "lucide-react"
-import { useForm, useWatch } from "react-hook-form"
+import { useForm, useWatch, type Resolver } from "react-hook-form"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { CpfInput } from "@/components/cpf-input"
 import { normalizeCpf } from "@/shared/lib/cpf"
-import { authSchema, validAuthFields, type AuthFormData } from "@/features/auth/schemas/auth.schema"
+import { authSchema, completeAuthSchema, validAuthFields, type AuthFormData, type CompleteAuthFormData } from "@/features/auth/schemas/auth.schema"
 
-interface RegisterFormProps {
-  onSubmitAction: (data: AuthFormData) => Promise<void | { loginRequired?: boolean }>
-}
+type RegisterFormProps =
+  | { mode?: "register"; onSubmitAction: (data: AuthFormData) => Promise<void | { loginRequired?: boolean; error?: string }> }
+  | { mode: "complete"; defaultValues: Partial<CompleteAuthFormData>; onSubmitAction: (data: CompleteAuthFormData) => Promise<void | { error?: string }> }
 
-export function RegisterForm({ onSubmitAction }: RegisterFormProps) {
+export function RegisterForm(props: RegisterFormProps) {
+  const isCompletion = props.mode === "complete"
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmation, setShowConfirmation] = useState(false)
-  const { register, handleSubmit, control, formState: { errors } } = useForm<AuthFormData>({ resolver: zodResolver(authSchema) })
+  const { register, handleSubmit, control, formState: { errors } } = useForm<AuthFormData>({
+    resolver: zodResolver(isCompletion ? completeAuthSchema : authSchema) as Resolver<AuthFormData>,
+    defaultValues: isCompletion ? props.defaultValues : undefined,
+  })
   const valid = validAuthFields(useWatch({ control }))
 
   async function submit(data: AuthFormData) {
     setIsSubmitting(true)
     try {
-      const result = await onSubmitAction({ ...data, cpf: normalizeCpf(data.cpf) })
+      const normalized = { ...data, cpf: normalizeCpf(data.cpf) }
+      if (props.mode === "complete") {
+        const result = await props.onSubmitAction({ ...normalized, phone: normalized.phone ?? "" })
+        if (result?.error) {
+          toast.error(result.error)
+          return
+        }
+        toast.success("Cadastro concluído!")
+        router.replace("/assinatura")
+        return
+      }
+      const result = await props.onSubmitAction(normalized)
+      if (result?.error) {
+        toast.error(result.error)
+        return
+      }
       if (result?.loginRequired) {
         toast.success("Conta criada. Entre para escolher seu perfil.")
         router.replace("/login?returnTo=%2Fassinatura")
@@ -38,7 +58,8 @@ export function RegisterForm({ onSubmitAction }: RegisterFormProps) {
       toast.success("Conta criada com sucesso!")
       router.replace("/assinatura")
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Não foi possível criar sua conta. Tente novamente.")
+      if (isRedirectError(error)) throw error
+      toast.error("Não foi possível concluir a solicitação agora. Tente novamente em instantes.")
     } finally {
       setIsSubmitting(false)
     }
@@ -47,8 +68,8 @@ export function RegisterForm({ onSubmitAction }: RegisterFormProps) {
   return (
     <div className="mx-auto w-full max-w-100">
       <div className="mb-5 text-center sm:mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[1.75rem]">Crie sua conta</h1>
-        <p className="mt-2 text-sm leading-5 text-muted-foreground">Cadastre-se para acompanhar oportunidades e dados públicos.</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[1.75rem]">{isCompletion ? "Conclua seu cadastro" : "Crie sua conta"}</h1>
+        <p className="mt-2 text-sm leading-5 text-muted-foreground">{isCompletion ? "Revise seus dados e defina uma senha para acessar sua conta." : "Cadastre-se para acompanhar oportunidades e dados públicos."}</p>
       </div>
 
       <form onSubmit={handleSubmit(submit)} noValidate className="space-y-3">
@@ -61,6 +82,9 @@ export function RegisterForm({ onSubmitAction }: RegisterFormProps) {
         <Field id="register-email" label="E-mail" error={errors.email?.message} valid={valid.email}>
           <Input id="register-email" type="email" autoComplete="email" placeholder="email@exemplo.com" aria-invalid={Boolean(errors.email)} className="h-10 rounded-lg bg-background pr-10" {...register("email")} />
         </Field>
+        {isCompletion && <Field id="register-phone" label="Telefone com DDD" error={errors.phone?.message} valid={false}>
+          <Input id="register-phone" type="tel" autoComplete="tel" placeholder="(85) 99999-9999" aria-invalid={Boolean(errors.phone)} className="h-10 rounded-lg bg-background" {...register("phone")} />
+        </Field>}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <PasswordField id="register-password" label="Senha" visible={showPassword} onToggle={() => setShowPassword(value => !value)} error={errors.senha?.message} valid={valid.senha}>
             <Input id="register-password" type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="Crie uma senha" aria-invalid={Boolean(errors.senha)} className="h-10 rounded-lg bg-background pr-16" {...register("senha")} />
@@ -79,8 +103,8 @@ export function RegisterForm({ onSubmitAction }: RegisterFormProps) {
           {errors.termos && <p role="alert" className="mt-1 text-xs text-destructive">{errors.termos.message}</p>}
         </div>
 
-        <Button type="submit" variant="secondary" className="h-11 w-full rounded-lg text-sm font-semibold" disabled={isSubmitting}>
-          {isSubmitting ? <><LoaderCircle className="size-4 animate-spin" />Criando conta...</> : "Criar conta"}
+        <Button type="submit" variant="default" className="h-11 w-full rounded-lg text-sm font-semibold" disabled={isSubmitting}>
+          {isSubmitting ? <><LoaderCircle className="size-4 animate-spin" />Salvando...</> : isCompletion ? "Concluir e acessar" : "Criar conta"}
         </Button>
       </form>
 

@@ -25,6 +25,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { PhoneInput } from '@/components/phone-input';
 import type { LeadFormValues } from './lead-form';
+import { TCE_MUNICIPALITIES } from '@/features/analytics/pipeline/municipalities';
 
 export type { LeadFormValues } from './lead-form';
 
@@ -39,6 +40,7 @@ type LeadCaptureFormCardProps = {
   onExistingAccount?: () => void;
   title?: string;
   description?: string;
+  selectedMunicipality?: { code: string; name: string };
 };
 
 export function LeadCaptureFormCard({
@@ -52,12 +54,14 @@ export function LeadCaptureFormCard({
   onExistingAccount,
   title = 'Receba seu acesso gratuito',
   description = 'Informe seus dados para receber um link seguro de acesso.',
+  selectedMunicipality,
 }: LeadCaptureFormCardProps) {
   const id = useId();
   const nameId = `${id}-name`;
   const phoneId = `${id}-phone`;
   const emailId = `${id}-email`;
   const consentId = `${id}-email-contact-consent`;
+  const municipalityId = `${id}-municipality`;
 
   return (
     <Card className="mx-auto w-full max-w-2xl gap-0 overflow-hidden rounded-2xl border-border bg-card p-0 text-card-foreground shadow-sm">
@@ -73,6 +77,21 @@ export function LeadCaptureFormCard({
         <CardContent className="px-6 pt-6 pb-8 sm:px-10 sm:pt-8 sm:pb-10">
           <form onSubmit={onSubmit} noValidate>
             <FieldGroup className="gap-6">
+              {selectedMunicipality ? (
+                <>
+                  <input type="hidden" {...register('municipalityTceCode')} />
+                  <p className="text-sm text-muted-foreground">Acesso aos indicadores de <strong className="text-foreground">{selectedMunicipality.name}</strong>.</p>
+                </>
+              ) : (
+                <Field data-invalid={Boolean(errors.municipalityTceCode)}>
+                  <FieldLabel htmlFor={municipalityId}>Município do acesso gratuito</FieldLabel>
+                  <select id={municipalityId} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" aria-invalid={Boolean(errors.municipalityTceCode)} required {...register('municipalityTceCode')}>
+                    <option value="">Selecione um município</option>
+                    {TCE_MUNICIPALITIES.map((municipality) => <option key={municipality.code} value={municipality.code}>{municipality.name}</option>)}
+                  </select>
+                  {errors.municipalityTceCode && <FieldError errors={[errors.municipalityTceCode]} />}
+                </Field>
+              )}
               <Field data-invalid={Boolean(errors.name)}>
                 <FieldLabel htmlFor={nameId}>Nome</FieldLabel>
                 <Input

@@ -35,6 +35,7 @@ export function ChartPanel({
   onViewChange,
   tableCategoryLabel = 'Categoria / período',
   tableValueLabels,
+  blankChartExportColumns = 0,
   hideLegend = false,
   hideLegendInTable = false,
 }: {
@@ -54,6 +55,7 @@ export function ChartPanel({
   onViewChange?: (view: 'chart' | 'table') => void;
   tableCategoryLabel?: string;
   tableValueLabels?: string[];
+  blankChartExportColumns?: number;
   hideLegend?: boolean;
   hideLegendInTable?: boolean;
   imageDetails?: ChartImageDetail[];
@@ -90,8 +92,12 @@ export function ChartPanel({
               title,
               columns: view === 'table'
                 ? [tableCategoryLabel, ...(tableValueLabels ?? legend?.map((item) => item.label) ?? ['Valor'])]
-                : ['Categoria / período', ...(legend?.map((item) => item.label) ?? ['Valor'])],
-              rows: rows.map((row) => [row.label, ...row.values]),
+                : ['Categoria / período', ...(legend?.map((item) => item.label) ?? tableValueLabels ?? ['Valor'])],
+              rows: rows.map((row) => [
+                row.label,
+                ...row.values,
+                ...Array.from({ length: view === 'chart' ? blankChartExportColumns : 0 }, () => ''),
+              ]),
             }}
           />
           <div data-export-ignore="true">

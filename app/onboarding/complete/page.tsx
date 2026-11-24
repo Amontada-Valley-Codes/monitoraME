@@ -1,7 +1,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { CompleteRegisterWrapper } from "@/features/auth/components/complete-register-wrapper";
+import { RegisterForm } from "@/components/register-form";
+import { RegisterPageShell } from "@/components/register-page-shell";
 import { ApiError, apiService } from "@/features/auth/services/auth.service";
 import { completeAuthSchema, CompleteAuthFormData } from "@/features/auth/schemas/auth.schema";
 import { DEFAULT_AFTER_ONBOARDING_PATH } from "@/shared/auth/config";
@@ -64,24 +65,28 @@ export default async function CompleteRegisterPage() {
       serverCookies.set("access_token", loginResponse.accessToken, cookieOptions(60 * 15));
       serverCookies.set("refresh_token", loginResponse.refreshToken, cookieOptions(60 * 60 * 24 * 7));
     } catch (error) {
-      if (error instanceof ApiError) {
-        if (error.status === 409) return { error: "Este CPF já está cadastrado ou a conta já foi concluída." };
-        return { error: error.message };
+      if (error instanceof ApiError && error.status === 409) {
+        return { error: "Este CPF já está cadastrado ou a conta já foi concluída." };
       }
-      throw error;
+      if (error instanceof ApiError && [400, 422].includes(error.status)) {
+        return { error: "Confira os dados informados e tente concluir seu cadastro novamente." };
+      }
+      if (error instanceof ApiError && [401, 403].includes(error.status)) {
+        return { error: "Seu acesso expirou. Solicite um novo link para concluir o cadastro." };
+      }
+      return { error: "Não foi possível concluir seu cadastro agora. Tente novamente em instantes." };
     }
     redirect(destination);
   }
 
   return (
-    <CompleteRegisterWrapper 
-      initialData={{
+    <RegisterPageShell completion>
+      <RegisterForm mode="complete" defaultValues={{
         name: initialData?.name ?? "",
         email: initialData?.email ?? "",
         phone: initialData?.phone ?? "",
-      }} 
-      onSubmitAction={handleCompleteRegister} 
-    />
+      }} onSubmitAction={handleCompleteRegister} />
+    </RegisterPageShell>
   );
 }
 

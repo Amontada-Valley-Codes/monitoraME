@@ -33,7 +33,7 @@ export function LoginForm({ onSubmitAction }: LoginFormProps) {
     } catch (error: unknown) {
       // A Server Action redirects by throwing NEXT_REDIRECT; Next must handle it.
       if (isRedirectError(error)) throw error;
-      toast.error(error instanceof Error ? error.message : 'Não foi possível entrar. Tente novamente.');
+      toast.error('Não foi possível entrar agora. Tente novamente em instantes.');
     } finally {
       setLoading(false);
     }

@@ -10,7 +10,7 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ApiClientError } from '@/lib/http/api-client';
 import { useSession } from '@/shared/auth/session-context';
-import { hasActiveOpportunityPlan, hasOpportunityFeature } from '../access-policy';
+import { hasActiveOpportunityPlan, hasActivePaidPlan, hasOpportunityFeature } from '../access-policy';
 import type { OpportunityPermission } from '../access-types';
 import { useOpportunityAccess } from '../use-opportunity-access';
 import { useSidebar } from '@/components/ui/sidebar';
@@ -43,6 +43,8 @@ export function OpportunityAccessSummary() {
     if (compact) return <Card variant="inset" className="flex w-full min-w-0 items-center justify-center overflow-hidden p-2" aria-label="Carregando acesso"><Skeleton className="size-5 shrink-0 animate-none" /></Card>;
     return <Card variant="inset" className="w-full min-w-0 max-w-full space-y-2 overflow-hidden p-3" aria-label="Carregando acesso"><Skeleton className="h-4 w-28 max-w-full animate-none" /><Skeleton className="h-5 w-full max-w-full animate-none" /></Card>;
   }
+
+  if (session.status === 'authenticated' && !query.isError && hasActivePaidPlan(query.access)) return null;
 
   if (compact) {
     const access = query.access;

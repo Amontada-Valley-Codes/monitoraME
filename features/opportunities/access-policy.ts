@@ -58,6 +58,10 @@ export function hasActiveOpportunityPlan(access: OpportunityAccessDto | null | u
   return Boolean(access?.plan && access.subscriptionStatus === 'ACTIVE' && hasOpportunityFeature(access));
 }
 
+export function hasActivePaidPlan(access: OpportunityAccessDto | null | undefined): boolean {
+  return Boolean(access?.plan && access.subscriptionStatus === 'ACTIVE');
+}
+
 export function requiredOpportunityPermission(pathname: string): OpportunityPermission {
   if (pathname.startsWith('/oportunidades/perfil')) return 'MATCHING_READ';
   return 'OPPORTUNITIES_READ';

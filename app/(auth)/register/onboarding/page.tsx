@@ -15,10 +15,13 @@ export default async function OnboardingPage() {
     try {
       await apiService.startOnboarding(data);
     } catch (error) {
-      if (error instanceof ApiError) {
-        throw new Error(error.message);
+      if (error instanceof ApiError && error.status === 409) {
+        return { error: "Já existe uma solicitação de cadastro para este e-mail. Confira sua caixa de entrada ou tente novamente mais tarde." };
       }
-      throw error;
+      if (error instanceof ApiError && [400, 422].includes(error.status)) {
+        return { error: "Confira os dados informados e tente iniciar o cadastro novamente." };
+      }
+      return { error: "Não foi possível iniciar o cadastro agora. Tente novamente em instantes." };
     }
   }
 

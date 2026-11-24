@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, MailCheck, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -13,23 +13,36 @@ import { LOGIN_PATH } from './config';
 import { LEAD_FORM_DEFAULTS, toOnboardingRequest } from './lead-form';
 import { isValidBrazilianPhone } from './phone';
 import { peekReturnTo } from './return-to';
+import { getTceMunicipality } from '@/features/analytics/pipeline/municipalities';
 
 const leadSchema = z.object({
   name: z.string().trim().min(1, 'Informe seu nome.'),
   email: z.string().trim().email('Informe um e-mail válido.'),
   phone: z.string().refine(isValidBrazilianPhone, 'Informe DDD e telefone com 10 ou 11 dígitos.'),
   emailContactConsent: z.boolean(),
+  municipalityTceCode: z.string().regex(/^\d{3}$/u, 'Selecione um município.'),
 });
 type LeadForm = z.infer<typeof leadSchema>;
 type ApiProblem = { error?: { details?: Array<{ field?: string; message?: string }> }; details?: Array<{ field?: string; message?: string }> };
 
 export function LeadCtaModal({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const selectedMunicipality = getTceMunicipality(
+    searchParams.get('municipio')
+      ?? searchParams.get('municipality_tce_code')
+      ?? searchParams.get('codigo_municipio')
+      ?? undefined,
+  );
   const [sentEmail, setSentEmail] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(0);
   const [serverError, setServerError] = useState<string | null>(null);
   const [existingAccount, setExistingAccount] = useState(false);
-  const { register, handleSubmit, control, setError, formState: { errors, isSubmitting } } = useForm<LeadForm>({ resolver: zodResolver(leadSchema), defaultValues: LEAD_FORM_DEFAULTS });
+  const { register, handleSubmit, control, setError, setValue, formState: { errors, isSubmitting } } = useForm<LeadForm>({ resolver: zodResolver(leadSchema), defaultValues: LEAD_FORM_DEFAULTS });
+
+  useEffect(() => {
+    if (open && selectedMunicipality) setValue('municipalityTceCode', selectedMunicipality.code);
+  }, [open, selectedMunicipality, setValue]);
 
   useEffect(() => {
     if (!countdown) return;
@@ -41,7 +54,7 @@ export function LeadCtaModal({ open, onOpenChange }: { open: boolean; onOpenChan
     setServerError(null);
     setExistingAccount(false);
     try {
-      const response = await fetch('/api/auth/onboarding', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(toOnboardingRequest(data)) });
+      const response = await fetch('/api/auth/onboarding', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(toOnboardingRequest({ ...data, municipalityTceCode: selectedMunicipality?.code ?? data.municipalityTceCode })) });
       const body = await response.json().catch(() => ({})) as ApiProblem;
       if (response.ok) { setSentEmail(data.email); setCountdown(60); return; }
       if (response.status === 409) { setExistingAccount(true); setServerError('Você já tem cadastro. Entre na sua conta.'); return; }
@@ -87,6 +100,7 @@ export function LeadCtaModal({ open, onOpenChange }: { open: boolean; onOpenChan
             isSubmitting={isSubmitting}
             onSubmit={handleSubmit(submit)}
             register={register}
+            selectedMunicipality={selectedMunicipality}
             serverError={serverError}
             existingAccount={existingAccount}
             onExistingAccount={openLogin}
