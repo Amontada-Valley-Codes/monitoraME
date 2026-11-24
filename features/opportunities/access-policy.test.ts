@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasActiveOpportunityPlan, hasOpportunityFeature, hasOpportunityPermission, permissionsForAccess, toOpportunityAccessDto } from './access-policy';
+import { hasActiveOpportunityPlan, hasActivePaidPlan, hasOpportunityFeature, hasOpportunityPermission, permissionsForAccess, toOpportunityAccessDto } from './access-policy';
 
 describe('política de apresentação do acesso a Oportunidades', () => {
   it('espelha permissões de owner e gerente do guard backend', () => {
@@ -40,5 +40,16 @@ describe('política de apresentação do acesso a Oportunidades', () => {
     const access = { developmentBypass: false, accountRole: 'COMPANY_OWNER' as const, memberRole: null, plan: 'INDIVIDUAL' as const, subscriptionStatus: 'PAST_DUE', features: [], permissions: permissionsForAccess('COMPANY_OWNER', null) };
     expect(hasOpportunityFeature(access)).toBe(false);
     expect(hasActiveOpportunityPlan(access)).toBe(false);
+  });
+
+  it('identifica plano pago ativo para ocultar o resumo na sidebar', () => {
+    const access = toOpportunityAccessDto({
+      currentUser: { role: 'COMPANY_OWNER', memberRole: null },
+      subscription: { plan: 'INDIVIDUAL', status: 'ACTIVE', features: [] },
+    });
+    expect(hasActivePaidPlan(access)).toBe(true);
+    expect(hasActivePaidPlan({ ...access, plan: 'TEAMS' })).toBe(true);
+    expect(hasActivePaidPlan({ ...access, subscriptionStatus: 'PAST_DUE' })).toBe(false);
+    expect(hasActivePaidPlan({ ...access, plan: null })).toBe(false);
   });
 });

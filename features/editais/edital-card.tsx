@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { SaveOpportunityButton } from '@/features/opportunities/components/save-opportunity-button';
 import type { EditalResumo } from './types';
+import { formatEstimatedValue } from './format-estimated-value';
 
 function formatDate(value: string | null) {
   if (!value) return 'Não informado';
@@ -88,12 +89,7 @@ export function EditalCard({ edital }: { edital: EditalResumo }) {
 
         <dl className="grid gap-x-4 gap-y-2.5 rounded-lg border border-border/70 bg-muted/30 px-3 py-3 sm:grid-cols-2 lg:grid-cols-4">
           <Detail label="Valor estimado">
-            {edital.dados_semanticos?.valor_total_estimado
-              ? new Intl.NumberFormat('pt-BR', {
-                  style: 'currency',
-                  currency: 'BRL',
-                }).format(Number(edital.dados_semanticos.valor_total_estimado))
-              : 'Não informado'}
+            {formatEstimatedValue(edital.dados_semanticos?.valor_total_estimado, 'Não informado')}
           </Detail>
 
           <Detail label="Encerramento">{formatDate(edital.prazo_proposta_final)}</Detail>

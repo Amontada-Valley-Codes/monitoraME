@@ -40,7 +40,11 @@ export type MatchFeedDto = {
 export type MatchingSubmissionDto = { jobId: string; status: 'QUEUED' | 'PROCESSING' | 'FAILED'; profileVersion: number };
 export const recommendationItemSchema = z.object({
   company_id: z.string(),
-  edital: z.object({ procurement_id: z.string(), source: z.string(), external_id: z.string(), object: z.string(), url: z.string().url(), version: z.string() }).passthrough(),
+  edital: z.object({
+    procurement_id: z.string(), source: z.string(), external_id: z.string(), object: z.string(), url: z.string().url(), version: z.string(),
+    agency_name: nullableText.optional(), modality: nullableText.optional(), estimated_value: z.number().nullable().optional(),
+    proposal_deadline: nullableText.optional(), municipality: nullableText.optional(), state: nullableText.optional(),
+  }).passthrough(),
   score: z.number(), compatibility_level: z.enum(['LOW', 'MEDIUM', 'HIGH']),
   eligibility: z.enum(['ELIGIBLE', 'INELIGIBLE', 'NOT_CONFIRMED']),
   warning_codes: z.array(z.string()), reason_codes: z.array(z.string()),

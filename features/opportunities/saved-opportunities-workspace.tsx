@@ -17,6 +17,7 @@ import {
   Clock3,
   ChevronLeft,
   ChevronRight,
+  SlidersHorizontal,
   Pencil,
   Plus,
   Trash2,
@@ -183,6 +184,7 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
   const [daySidebarOpen, setDaySidebarOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [pickedDate, setPickedDate] = useState<Date>();
   const [pickerMonth, setPickerMonth] = useState<Date>();
   const [calendarPeriod, setCalendarPeriod] = useState<CalendarView>('month');
@@ -219,21 +221,6 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
   useEffect(() => {
     setView(initialView);
   }, [initialView]);
-
-  useEffect(() => {
-    if (view !== 'calendar') return;
-    const mobileQuery = window.matchMedia('(max-width: 639px)');
-    const syncCalendarPeriod = () => {
-      const nextPeriod: CalendarView = mobileQuery.matches ? 'week' : 'month';
-      setCalendarPeriod(nextPeriod);
-      const nextView = nextPeriod === 'week' ? 'dayGridWeek' : 'dayGridMonth';
-      const calendarApi = calendarRef.current?.getApi();
-      if (calendarApi && calendarApi.view.type !== nextView) calendarApi.changeView(nextView);
-    };
-    syncCalendarPeriod();
-    mobileQuery.addEventListener('change', syncCalendarPeriod);
-    return () => mobileQuery.removeEventListener('change', syncCalendarPeriod);
-  }, [view]);
 
   useEffect(() => () => {
     if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current);
@@ -326,26 +313,29 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
   }
 
   return (
-    <div className={view === 'calendar' ? 'h-full min-h-0 p-4' : 'space-y-4'}>
-      <Card variant="surface" className={view === 'calendar' ? 'h-full min-h-0 rounded-xl' : ''}>
+    <div className={view === 'calendar' ? 'h-full min-h-0 min-w-0' : 'space-y-4'}>
+      <Card variant="surface" className={view === 'calendar' ? 'h-full min-h-0 min-w-0 rounded-none border-0 shadow-none' : ''}>
         {view === 'agenda' ? (
           <PersonalAgenda filters={calendarFilters} onFiltersChange={setCalendarFilters} stages={boardQuery.data?.columns.map((column) => column.stage) ?? []} savedTotal={boardQuery.data?.summary.total} />
         ) : (
           <div className="relative h-full min-h-0 min-w-0">
-            <div className="flex h-full min-h-0 min-w-0 flex-col gap-3 p-3 sm:p-4">
+            <div className="flex h-full min-h-0 min-w-0 flex-col gap-3 p-2 sm:p-4">
               <>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="ghost" size="icon-sm" onClick={() => changeMonth('previous')} aria-label={calendarPeriod === 'week' ? 'Semana anterior' : 'Mês anterior'}><ChevronLeft /></Button>
-                    <Button variant="ghost" size="icon-sm" onClick={() => changeMonth('next')} aria-label={calendarPeriod === 'week' ? 'Próxima semana' : 'Próximo mês'}><ChevronRight /></Button>
-                    <h2 ref={calendarTitleRef} className="font-heading text-base font-semibold capitalize leading-none tracking-[-0.02em] sm:text-lg">{title}</h2>
-                    <div className="ml-auto flex items-center gap-1 rounded-lg bg-muted/50 p-1" aria-label="Visualização do calendário">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-1 sm:flex-initial">
+                      <Button variant="ghost" size="icon-sm" onClick={() => changeMonth('previous')} aria-label={calendarPeriod === 'week' ? 'Semana anterior' : 'Mês anterior'}><ChevronLeft /></Button>
+                      <Button variant="ghost" size="icon-sm" onClick={() => changeMonth('next')} aria-label={calendarPeriod === 'week' ? 'Próxima semana' : 'Próximo mês'}><ChevronRight /></Button>
+                      <h2 ref={calendarTitleRef} className="min-w-0 truncate font-heading text-base font-semibold capitalize leading-none tracking-[-0.02em] sm:text-lg" title={title}>{title}</h2>
+                    </div>
+                    <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
+                    <div className="flex items-center gap-1 rounded-lg bg-muted/50 p-1" aria-label="Visualização do calendário">
                       {(['month', 'week', 'day'] as const).map((period) => <Button key={period} type="button" size="sm" variant={calendarPeriod === period ? 'secondary' : 'ghost'} className="h-7 px-2 text-xs" aria-pressed={calendarPeriod === period} onClick={() => {
                         const nextView = period === 'month' ? 'dayGridMonth' : period === 'week' ? 'dayGridWeek' : 'dayGridDay';
                         setCalendarPeriod(period);
                         api()?.changeView(nextView);
                       }}>{period === 'month' ? 'Mês' : period === 'week' ? 'Semana' : 'Dia'}</Button>)}
                     </div>
-                    <div className="ml-auto flex items-center gap-2">
+                    <div className="ml-auto flex items-center gap-2 sm:ml-0">
                       <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
                         <PopoverTrigger asChild>
                           <Button variant="outline" size="sm"><CalendarDays />{pickedDate ? shortDate(pickedDate) : 'Selecionar data'}</Button>
@@ -355,10 +345,17 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
                         </PopoverContent>
                       </Popover>
                     </div>
+                    <Popover open={filtersOpen} onOpenChange={setFiltersOpen}>
+                      <PopoverTrigger asChild><Button type="button" variant="outline" size="sm" aria-label="Filtros do calendário" aria-expanded={filtersOpen}><SlidersHorizontal /> Filtros{Object.values(calendarFilters).filter((value) => value !== 'all').length > 0 && <Badge variant="secondary" className="ml-1 px-1.5">{Object.values(calendarFilters).filter((value) => value !== 'all').length}</Badge>}</Button></PopoverTrigger>
+                      <PopoverContent align="end" className="w-[min(20rem,calc(100vw-1rem))] p-3">
+                        <p className="mb-3 text-sm font-semibold">Filtrar eventos</p>
+                        <CalendarFilterControls filters={calendarFilters} onChange={setCalendarFilters} stages={boardQuery.data?.columns.map((column) => column.stage) ?? []} compact />
+                      </PopoverContent>
+                    </Popover>
+                    </div>
                   </div>
-                  <CalendarFilterControls filters={calendarFilters} onChange={setCalendarFilters} stages={boardQuery.data?.columns.map((column) => column.stage) ?? []} />
-                  {calendarQuery.data && <CalendarSummary summary={calendarQuery.data.summary} range={calendarQuery.data.range} />}
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[10px] text-muted-foreground" aria-label="Legenda de cores dos prazos">
+                  {calendarQuery.data && <><div className="hidden sm:block"><CalendarSummary summary={calendarQuery.data.summary} range={calendarQuery.data.range} /></div><details className="text-xs sm:hidden"><summary className="cursor-pointer text-muted-foreground">Resumo do período</summary><div className="mt-2"><CalendarSummary summary={calendarQuery.data.summary} range={calendarQuery.data.range} /></div></details></>}
+                  <div className="hidden flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[10px] text-muted-foreground sm:flex" aria-label="Legenda de cores dos prazos">
                     <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-destructive" aria-hidden />Atrasado</span>
                     <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-warning" aria-hidden />Encerrando em até 7 dias</span>
                     <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-success" aria-hidden />No prazo, mais de 7 dias</span>
@@ -368,7 +365,7 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
                   {calendarQuery.isError && <div role="alert" className="flex items-center justify-between rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive"><span>Não foi possível carregar os eventos da carteira.</span><Button type="button" variant="ghost" size="sm" className="h-7" onClick={() => void calendarQuery.refetch()}>Tentar novamente</Button></div>}
                   <div
                     ref={calendarContainerRef}
-                    className={`saved-calendar saved-calendar--fullscreen min-h-0 flex-1 rounded-xl ${calendarPeriod === 'week' ? 'saved-calendar--week' : ''}`}
+                    className={`saved-calendar saved-calendar--fullscreen min-h-0 min-w-0 flex-1 ${calendarPeriod === 'week' ? 'saved-calendar--week' : ''}`}
                   >
                     <FullCalendar
                       ref={calendarRef}
@@ -378,7 +375,7 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
                       locale={ptBrLocale}
                       firstDay={0}
                       headerToolbar={false}
-                      height="auto"
+                      height="100%"
                       expandRows
                       fixedWeekCount
                       showNonCurrentDates
@@ -411,7 +408,7 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
                                 onClick={() => selectCalendarDay(info.date)}
                                 aria-label={`Abrir ${count} ${count === 1 ? 'edital' : 'editais'} de ${dateLabel}${statusLabel ? `, ${statusLabel}` : ''}`}
                               >
-                                {count} {count === 1 ? 'edital' : 'editais'}
+                                {count}<span className="hidden sm:inline"> {count === 1 ? 'edital' : 'editais'}</span>
                               </Button>
                             )}
                           </div>
@@ -446,23 +443,23 @@ export default function SavedOpportunitiesWorkspace({ initialView = 'calendar' }
   );
 }
 
-function CalendarFilterControls({ filters, onChange, stages }: { filters: CalendarFilters; onChange: (filters: CalendarFilters) => void; stages: CompanyStageDto[] }) {
+function CalendarFilterControls({ filters, onChange, stages, compact = false }: { filters: CalendarFilters; onChange: (filters: CalendarFilters) => void; stages: CompanyStageDto[]; compact?: boolean }) {
   const set = (key: keyof CalendarFilters, value: string) => onChange({ ...filters, [key]: value });
-  return <Card variant="inset" className="flex-row flex-wrap items-center gap-2 px-2 py-2" aria-label="Filtros do calendário">
+  return <Card variant="inset" className={compact ? 'w-full gap-2 border-0 bg-transparent p-0 shadow-none' : 'flex-row flex-wrap items-center gap-2 px-2 py-2'} aria-label="Filtros do calendário">
     <Select value={filters.stageId} onValueChange={(value) => value && set('stageId', value)}>
-      <SelectTrigger className="h-8 w-36 text-xs" aria-label="Filtrar por etapa"><SelectValue placeholder="Etapa" /></SelectTrigger>
+      <SelectTrigger className={cn('h-8 text-xs', compact ? 'w-full' : 'w-36')} aria-label="Filtrar por etapa"><SelectValue placeholder="Etapa" /></SelectTrigger>
       <SelectContent><SelectItem value="all">Todas as etapas</SelectItem>{stages.filter((stage) => stage.isActive).map((stage) => <SelectItem key={stage.id} value={stage.id}>{stage.name}</SelectItem>)}</SelectContent>
     </Select>
     <Select value={filters.assigneeUserId} onValueChange={(value) => value && set('assigneeUserId', value)}>
-      <SelectTrigger className="h-8 w-40 text-xs" aria-label="Filtrar por responsável"><SelectValue placeholder="Responsável" /></SelectTrigger>
+      <SelectTrigger className={cn('h-8 text-xs', compact ? 'w-full' : 'w-40')} aria-label="Filtrar por responsável"><SelectValue placeholder="Responsável" /></SelectTrigger>
       <SelectContent><SelectItem value="all">Todos responsáveis</SelectItem><SelectItem value="unassigned">Sem responsável</SelectItem></SelectContent>
     </Select>
     <Select value={filters.priority} onValueChange={(value) => value && set('priority', value)}>
-      <SelectTrigger className="h-8 w-32 text-xs" aria-label="Filtrar por prioridade"><SelectValue placeholder="Prioridade" /></SelectTrigger>
+      <SelectTrigger className={cn('h-8 text-xs', compact ? 'w-full' : 'w-32')} aria-label="Filtrar por prioridade"><SelectValue placeholder="Prioridade" /></SelectTrigger>
       <SelectContent><SelectItem value="all">Prioridade</SelectItem><SelectItem value="LOW">Baixa</SelectItem><SelectItem value="NORMAL">Normal</SelectItem><SelectItem value="HIGH">Alta</SelectItem><SelectItem value="URGENT">Urgente</SelectItem></SelectContent>
     </Select>
     <Select value={filters.eventType} onValueChange={(value) => value && set('eventType', value)}>
-      <SelectTrigger className="h-8 w-40 text-xs" aria-label="Filtrar por tipo de evento"><SelectValue placeholder="Tipo de evento" /></SelectTrigger>
+      <SelectTrigger className={cn('h-8 text-xs', compact ? 'w-full' : 'w-40')} aria-label="Filtrar por tipo de evento"><SelectValue placeholder="Tipo de evento" /></SelectTrigger>
       <SelectContent><SelectItem value="all">Todos os eventos</SelectItem><SelectItem value="OFFICIAL_DEADLINE">Prazo oficial</SelectItem><SelectItem value="INTERNAL_DEADLINE">Prazo interno</SelectItem><SelectItem value="PUBLICATION">Publicação oficial</SelectItem></SelectContent>
     </Select>
     {Object.values(filters).some((value) => value !== 'all') && <Button type="button" variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={() => onChange(emptyCalendarFilters)}>Limpar filtros</Button>}
@@ -481,8 +478,8 @@ function CalendarSummary({ summary, range }: { summary: CalendarResponseDto['sum
   const from = new Date(range.from);
   const to = new Date(range.to);
   return <div className="flex flex-wrap items-center justify-between gap-2">
-    <div className="grid flex-1 grid-cols-2 gap-1.5 sm:grid-cols-5">
-      {([['Vencidos', summary.overdue, 'text-destructive'], ['Próximos', summary.upcoming, 'text-warning'], ['Sem responsável', summary.unassigned, 'text-muted-foreground'], ['Bloqueados', summary.blocked, 'text-destructive'], ['Parados', summary.stalled, 'text-warning']] as const).map(([label, value, tone]) => <div key={label} className="rounded-lg bg-muted/45 px-2.5 py-1.5"><span className="block text-[10px] text-muted-foreground">{label}</span><span className={cn('text-sm font-semibold tabular-nums', tone)}>{value}</span></div>)}
+    <div className="grid min-w-0 flex-1 grid-cols-2 gap-1.5 sm:grid-cols-5">
+      {([['Vencidos', summary.overdue, 'text-destructive'], ['Próximos', summary.upcoming, 'text-warning'], ['Sem responsável', summary.unassigned, 'text-muted-foreground'], ['Bloqueados', summary.blocked, 'text-destructive'], ['Parados', summary.stalled, 'text-warning']] as const).map(([label, value, tone]) => <div key={label} className="min-w-0 rounded-lg bg-muted/45 px-2.5 py-1.5"><span className="block wrap-break-word text-[10px] text-muted-foreground">{label}</span><span className={cn('text-sm font-semibold tabular-nums', tone)}>{value}</span></div>)}
     </div>
     <Badge variant="outline" className="max-w-full whitespace-normal text-[10px] font-normal">{dateTime.format(from)} — {dateTime.format(to)} · horário local</Badge>
   </div>;

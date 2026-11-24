@@ -101,12 +101,6 @@ const supportNavigation = [
 
 const savedOpportunityViews = [
   {
-    href: '/oportunidades/salvos?visualizacao=agenda',
-    view: 'agenda',
-    label: 'Agenda',
-    icon: List,
-  },
-  {
     href: '/oportunidades/salvos?visualizacao=calendar',
     view: 'calendar',
     label: 'Calendário',
