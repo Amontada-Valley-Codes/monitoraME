@@ -94,3 +94,41 @@
 
 **Limitações e demonstração:** Abrir `/oportunidades` com conta de plano ativo e depois com conta sem assinatura ativa; a verificação visual depende de sessões autenticadas desses dois estados.
 
+
+## 2026-11-23 — Calendário sem fundo azul e com área responsiva
+
+**Contexto:** A visualização `/oportunidades/salvos?visualizacao=calendar` usava o fundo azul padrão de `OpportunityPage` e um card com margem externa. O FullCalendar também tinha largura mínima de 44rem e altura automática forçada por CSS.
+
+**Problema:** O fundo azul formava uma moldura ao redor do calendário; a grade não aproveitava toda a largura disponível e podia exigir rolagem em telas menores.
+
+**Solução:** A página do calendário usa `bg-background`, sem a moldura e sem borda externa no card. O calendário passa a preencher a altura disponível no contêiner. A grade não impõe largura mínima e as células têm altura mínima menor em telas pequenas, preservando a rolagem vertical quando necessária.
+
+**Decisões técnicas:** As classes são aplicadas somente à visualização calendar, preservando agenda e Kanban. A seleção automática de semana em telas pequenas, filtros, eventos, navegação e painel do dia continuam com o comportamento existente. Não foram adicionadas dependências.
+
+**Arquivos afetados:** `app/oportunidades/salvos/page.tsx`, `features/opportunities/saved-opportunities-workspace.tsx`, `app/globals.css` e este registro.
+
+**Comportamento esperado:** O calendário ocupa a largura e a altura úteis da área à direita da sidebar, com fundo do tema e sem faixa azul. Em telas estreitas, começa na visualização semanal e mantém controles e células utilizáveis.
+
+**Validações executadas:** `node node_modules/typescript/bin/tsc --noEmit`, lint dos dois componentes alterados, `npm.cmd run build` e `git diff --check` passaram. A rota autenticada não foi inspecionada visualmente em navegador.
+
+**Limitações e demonstração:** A inspeção visual com dados reais exige sessão autenticada. Abrir a rota em desktop e mobile, verificar o fundo, a largura da grade, filtros, mudança de mês/semana/dia e painel de eventos.
+
+
+## 2026-11-23 — Correção da responsividade do calendário
+
+**Contexto:** A primeira revisão retirou o fundo azul e a moldura, mas a captura em celular mostrou filtros altos, cartões de resumo sobrepostos e pouco espaço para a grade. A referência fornecida foi o calendário mensal do Google no telefone.
+
+**Problema:** A visualização mudava automaticamente para semana abaixo de 640px; controles e resumo disputavam largura e altura. O texto “1 edital” também ocupava mais que a largura de uma célula mensal.
+
+**Solução:** O calendário abre em mês em todas as larguras e mantém a troca manual para semana e dia. Os filtros existentes foram colocados num popover acionado por um único botão com contagem de filtros ativos. No celular, o resumo do período fica em uma seção expansível, a legenda ocupa apenas telas maiores, os controles podem quebrar linha sem sobreposição e cada dia exibe somente a contagem numérica de editais (com rótulo completo acessível).
+
+**Decisões técnicas:** A consulta, filtros, estados, calendário e painel do dia permanecem os mesmos; só muda sua apresentação. O popover reutiliza os componentes já instalados. As células e cabeçalhos têm tamanhos próprios para telas estreitas. A alteração da visão inicial para mês responde à referência visual fornecida.
+
+**Arquivos afetados:** `features/opportunities/saved-opportunities-workspace.tsx`, `app/globals.css` e este registro.
+
+**Comportamento esperado:** Em telefone, a grade mensal de sete colunas aparece logo abaixo de um cabeçalho compacto, sem texto invadindo células vizinhas. Filtros ficam acessíveis por um botão; o resumo pode ser expandido quando necessário. Em desktop, a grade continua ocupando a área disponível.
+
+**Validações executadas:** `node node_modules/typescript/bin/tsc --noEmit`, lint do componente, `npm.cmd run build` e `git diff --check` passaram. A rota autenticada não foi inspecionada visualmente em navegador.
+
+**Limitações e demonstração:** A verificação visual autenticada em navegador ainda é necessária. Abrir `/oportunidades/salvos?visualizacao=calendar` em 390px e desktop, expandir filtros e resumo, navegar meses e trocar entre mês, semana e dia.
+
