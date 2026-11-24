@@ -302,3 +302,79 @@
 
 **Limitações e demonstração:** Conferir `/oportunidades/perfil` em viewport móvel e desktop, inclusive nomes extensos, descrições longas de CNAE e botões de ação.
 
+
+## 2026-11-24 — Mensagem amigável para credenciais inválidas no login
+
+**Contexto:** Em produção, uma tentativa de login com senha incorreta exibia no toast o erro minificado React #441.
+
+**Problema:** A Server Action lançava exceções para falhas esperadas de autenticação. Em produção, mensagens de exceções vindas do servidor podem ser ocultadas pelo framework e chegar ao cliente apenas como erro interno minificado.
+
+**Solução:** Falhas de credenciais e limite de tentativas agora retornam resultados serializáveis com mensagens apropriadas. O formulário exibe essas mensagens no toast. Falhas inesperadas de transporte mostram uma mensagem genérica e não repassam detalhes internos do React ou do servidor.
+
+**Decisões técnicas:** Mantido o fluxo de sucesso atual: gravação de cookies httpOnly e redirecionamento. Apenas falhas esperadas passaram a usar retorno tipado no lugar de exceções.
+
+**Arquivos afetados:** `features/auth/actions/login.action.ts`, `components/login-form.tsx` e este registro.
+
+**Comportamento esperado:** Senha ou e-mail incorretos mostram “E-mail ou senha incorretos. Confira os dados e tente novamente.”; falhas inesperadas mostram uma mensagem genérica amigável.
+
+**Validações executadas:** ESLint nos dois arquivos alterados, `tsc --noEmit` e `git diff --check` passaram. Não executei testes nem reproduzi o login em produção.
+
+**Limitações e demonstração:** Conferir `/login` com credenciais inválidas e com credenciais válidas em ambiente de produção.
+
+
+## 2026-11-24 — Padronizar erros nas telas de autenticação
+
+**Contexto:** Após corrigir o toast de senha inválida, foi feita uma revisão das demais telas de autenticação para verificar se falhas de servidor poderiam aparecer como erro React minificado ou como mensagem técnica.
+
+**Problema:** As ações de cadastro, conclusão de cadastro e solicitação de onboarding lançavam erros ou enviavam mensagens brutas da API para os formulários. O formulário de conclusão também capturava exceções de redirecionamento como se fossem falhas comuns.
+
+**Solução:** Ações passaram a retornar mensagens seguras para erros esperados e genéricos para falhas técnicas. Os formulários exibem esses resultados sem expor `error.message` de exceções inesperadas. O redirecionamento legítimo do Next durante conclusão é relançado para manter a navegação.
+
+**Decisões técnicas:** Mantida a validação local dos esquemas, os estados dos formulários e os fluxos existentes de cookies/sessão. O retorno serializável segue o padrão recomendado pelo Next para resultados de Server Actions; respostas da API são mapeadas por status conhecido ou para texto genérico.
+
+**Arquivos afetados:** `app/(auth)/register/page.tsx`, `app/(auth)/register/onboarding/page.tsx`, `app/onboarding/complete/page.tsx`, `components/login-form.tsx`, `components/register-form.tsx`, `features/auth/actions/login.action.ts`, `features/auth/components/login-form.tsx`, `features/auth/components/onboarding-form.tsx`, `features/auth/components/register-form.tsx` e este registro.
+
+**Comportamento esperado:** Erros de credenciais, cadastro duplicado, limite de tentativas, dados inválidos e sessão expirada exibem mensagens claras. Exceções de framework, transporte ou backend não aparecem diretamente no toast.
+
+**Validações executadas:** ESLint nos arquivos de autenticação alterados, `tsc --noEmit` e `git diff --check` passaram. Não executei testes nem reproduzi chamadas reais ao backend.
+
+**Limitações e demonstração:** Validar `/login`, `/register`, `/register/onboarding` e `/onboarding/complete` com respostas de erro controladas e verificar o redirecionamento no fluxo bem-sucedido de conclusão.
+
+
+## 2026-11-24 — Lista de palavras-chave em produtos e serviços
+
+**Contexto:** Na seção Produtos e serviços do perfil da empresa, palavras-chave eram editadas em uma caixa de texto com uma palavra por linha.
+
+**Problema:** O formato em texto livre não deixava claro quais palavras já estavam registradas e dificultava remover uma palavra individualmente.
+
+**Solução:** Cada item agora apresenta suas palavras-chave em uma lista visual de etiquetas removíveis e inclui um campo para adicionar uma palavra por vez. A tecla Enter e o botão Adicionar inserem a palavra na lista; duplicatas não são aceitas e o limite segue em 20 palavras-chave de até 50 caracteres.
+
+**Decisões técnicas:** O estado continua usando `Offering.keywords: string[]` e o contrato do endpoint não muda. Um texto ainda no campo precisa ser adicionado ou apagado antes de salvar, evitando que seja descartado silenciosamente.
+
+**Arquivos afetados:** `features/profile/company-matching-app.tsx` e este registro.
+
+**Comportamento esperado:** Em cada produto ou serviço, a pessoa consegue adicionar palavras-chave individualmente, removê-las por botão acessível e salvar a lista no formato já esperado pelo backend.
+
+**Validações executadas:** ESLint no componente, `tsc --noEmit` e `git diff --check` passaram. Não executei testes.
+
+**Limitações e demonstração:** Abrir `/oportunidades/perfil`, selecionar Produtos e serviços, adicionar palavras-chave com Enter e com o botão, remover uma etiqueta e salvar.
+
+
+## 2026-11-24 — Reduzir o tamanho do painel de notificações
+
+**Contexto:** O popover aberto pela campainha cobria uma área grande da tela, conforme a captura enviada.
+
+**Problema:** A largura máxima de 42rem, o cabeçalho espaçoso, ícones de 48px e linhas com altura mínima de 96px deixavam o painel e cada notificação visualmente grandes.
+
+**Solução:** Reduzi a largura máxima para 28rem, o espaçamento do cabeçalho e rodapé, o tamanho dos ícones e da tipografia das notificações e a altura mínima das linhas. Também reduzi a altura máxima da lista rolável.
+
+**Decisões técnicas:** Mantidas as mesmas ações, a exibição de até cinco itens, os estados de carregamento/erro/vazio e os tokens de cor. A largura ainda se ajusta ao viewport em dispositivos pequenos.
+
+**Arquivos afetados:** `features/opportunities/components/notification-bell.tsx` e este registro.
+
+**Comportamento esperado:** O painel da campainha ocupa menos espaço no desktop e continua cabendo em telas estreitas; notificações individuais ficam mais compactas e a lista rola quando necessário.
+
+**Validações executadas:** ESLint no componente, `tsc --noEmit` e `git diff --check` passaram. Não foi feita inspeção visual no navegador.
+
+**Limitações e demonstração:** Abrir o popover da campainha em desktop e celular; verificar estados com notificações, lista vazia e lista longa.
+

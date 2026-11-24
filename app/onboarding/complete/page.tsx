@@ -65,11 +65,16 @@ export default async function CompleteRegisterPage() {
       serverCookies.set("access_token", loginResponse.accessToken, cookieOptions(60 * 15));
       serverCookies.set("refresh_token", loginResponse.refreshToken, cookieOptions(60 * 60 * 24 * 7));
     } catch (error) {
-      if (error instanceof ApiError) {
-        if (error.status === 409) return { error: "Este CPF já está cadastrado ou a conta já foi concluída." };
-        return { error: error.message };
+      if (error instanceof ApiError && error.status === 409) {
+        return { error: "Este CPF já está cadastrado ou a conta já foi concluída." };
       }
-      throw error;
+      if (error instanceof ApiError && [400, 422].includes(error.status)) {
+        return { error: "Confira os dados informados e tente concluir seu cadastro novamente." };
+      }
+      if (error instanceof ApiError && [401, 403].includes(error.status)) {
+        return { error: "Seu acesso expirou. Solicite um novo link para concluir o cadastro." };
+      }
+      return { error: "Não foi possível concluir seu cadastro agora. Tente novamente em instantes." };
     }
     redirect(destination);
   }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Building2, Check, Copy, LoaderCircle, Plus, Save, Trash2 } from 'lucide-react';
+import { ArrowLeft, Building2, Check, Copy, LoaderCircle, Plus, Save, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -101,6 +101,7 @@ export default function CompanyMatchingApp({ returnTo }: { returnTo?: string }) 
   const [cnaeDescriptions, setCnaeDescriptions] = useState<Record<string, string>>({});
   const [cnaeSearch, setCnaeSearch] = useState('');
   const [offerings, setOfferings] = useState<Offering[]>([]);
+  const [keywordDrafts, setKeywordDrafts] = useState<Record<number, string>>({});
   const [regions, setRegions] = useState<Region[]>([]);
   const [selectedUf, setSelectedUf] = useState('');
   const [selectedMunicipality, setSelectedMunicipality] = useState('');
@@ -186,6 +187,7 @@ export default function CompanyMatchingApp({ returnTo }: { returnTo?: string }) 
 
   const saveOfferings = async () => {
     setError(null); setNotice(null);
+    if (Object.values(keywordDrafts).some((keyword) => keyword.trim())) { setError('Adicione ou apague as palavras-chave digitadas antes de salvar.'); return; }
     if (offerings.length > 50) { setError('Cadastre no máximo 50 produtos e serviços.'); return; }
     const invalid = offerings.findIndex((item) => !item.description.trim() || item.description.length > 300 || item.keywords.length > 20 || item.keywords.some((keyword) => !keyword.trim() || keyword.length > 50));
     if (invalid >= 0) { setError(`Revise o item ${invalid + 1}: descrição até 300 caracteres e até 20 palavras-chave de no máximo 50 caracteres.`); return; }
@@ -214,6 +216,7 @@ export default function CompanyMatchingApp({ returnTo }: { returnTo?: string }) 
 
   const saveChanges = async () => {
     if (!data || !data.access.permissions.includes('MATCHING_SUBMIT')) return;
+    if (Object.values(keywordDrafts).some((keyword) => keyword.trim())) { setError('Adicione ou apague as palavras-chave digitadas antes de salvar.'); return; }
     if (description.length > 150 || (offeringsChanged && offerings.some((item) => !item.description.trim()))) {
       setError('Revise a descrição e os produtos ou serviços antes de salvar.');
       return;
@@ -251,6 +254,29 @@ export default function CompanyMatchingApp({ returnTo }: { returnTo?: string }) 
   const removeOffering = (index: number) => {
     if (offerings.length === 1 && data?.offerings.length && !window.confirm('Remover a última oferta? Ao salvar, items: [] apagará todas as ofertas cadastradas.')) return;
     setOfferings((current) => current.filter((_, itemIndex) => itemIndex !== index));
+    setKeywordDrafts({});
+  };
+
+  const addOfferingKeyword = (index: number) => {
+    const keyword = keywordDrafts[index]?.trim() ?? '';
+    if (!keyword) return;
+    if (keyword.length > 50) { setError('Cada palavra-chave pode ter no máximo 50 caracteres.'); return; }
+    const currentKeywords = offerings[index]?.keywords ?? [];
+    if (currentKeywords.length >= 20) { setError('Cada produto ou serviço aceita até 20 palavras-chave.'); return; }
+    if (currentKeywords.some((current) => current.toLocaleLowerCase('pt-BR') === keyword.toLocaleLowerCase('pt-BR'))) {
+      setError('Essa palavra-chave já foi adicionada ao item.');
+      return;
+    }
+    setOfferings((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, keywords: [...item.keywords, keyword] } : item));
+    setKeywordDrafts((current) => ({ ...current, [index]: '' }));
+    setError(null);
+  };
+
+  const removeOfferingKeyword = (offeringIndex: number, keywordIndex: number) => {
+    setOfferings((current) => current.map((item, itemIndex) => itemIndex === offeringIndex
+      ? { ...item, keywords: item.keywords.filter((_, index) => index !== keywordIndex) }
+      : item));
+    setError(null);
   };
 
   if (loading) return <main className="mx-auto max-w-6xl space-y-5 p-4 sm:p-8"><AnalyticsReturnButton returnTo={returnTo} /><Skeleton className="h-10 w-80" /><Skeleton className="h-44 w-full" /><Skeleton className="h-72 w-full" /></main>;
@@ -320,7 +346,33 @@ export default function CompanyMatchingApp({ returnTo }: { returnTo?: string }) 
           {offerings.map((item, index) => <div className="min-w-0 space-y-3 rounded-md border p-3 sm:p-4" key={item.id ?? `new-${index}`}>
             <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Item {index + 1}</h3><Button variant="ghost" size="sm" aria-label={`Remover item ${index + 1}`} onClick={() => removeOffering(index)}><Trash2 />Remover</Button></div>
             <label className="block text-xs font-medium" htmlFor={`offering-description-${index}`}>Descrição ({item.description.length}/300)</label><Input id={`offering-description-${index}`} maxLength={300} value={item.description} onChange={(event) => setOfferings((current) => current.map((row, itemIndex) => itemIndex === index ? { ...row, description: event.target.value } : row))} />
-            <label className="block text-xs font-medium" htmlFor={`offering-keywords-${index}`}>Palavras-chave, uma por linha ({item.keywords.length}/20)</label><Textarea id={`offering-keywords-${index}`} value={item.keywords.join('\n')} onChange={(event) => setOfferings((current) => current.map((row, itemIndex) => itemIndex === index ? { ...row, keywords: event.target.value.split('\n').slice(0, 21) } : row))} placeholder="Ex.: manutenção de computadores" />
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-medium" htmlFor={`offering-keyword-input-${index}`}>Palavras-chave</label>
+                <span id={`offering-keyword-count-${index}`} className="text-xs text-muted-foreground">{item.keywords.length}/20</span>
+              </div>
+              <ul aria-label={`Palavras-chave do item ${index + 1}`} className="flex min-h-7 flex-wrap gap-2">
+                {item.keywords.map((keyword, keywordIndex) => <li key={`${keyword}-${keywordIndex}`}>
+                  <div className="inline-flex max-w-full items-center gap-1 rounded-md bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
+                    <span className="break-words">{keyword}</span>
+                    <button type="button" className="ml-1 inline-flex size-6 shrink-0 items-center justify-center rounded-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" aria-label={`Remover palavra-chave ${keyword} do item ${index + 1}`} onClick={() => removeOfferingKeyword(index, keywordIndex)}><X className="size-3.5" aria-hidden="true" /></button>
+                  </div>
+                </li>)}
+                {item.keywords.length === 0 && <li className="text-xs text-muted-foreground">Nenhuma palavra-chave adicionada.</li>}
+              </ul>
+              <div className="flex min-w-0 gap-2">
+                <Input
+                  id={`offering-keyword-input-${index}`}
+                  value={keywordDrafts[index] ?? ''}
+                  maxLength={50}
+                  aria-describedby={`offering-keyword-count-${index}`}
+                  onChange={(event) => setKeywordDrafts((current) => ({ ...current, [index]: event.target.value }))}
+                  onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addOfferingKeyword(index); } }}
+                  placeholder="Digite uma palavra-chave"
+                />
+                <Button type="button" variant="outline" className="shrink-0" disabled={item.keywords.length >= 20 || !keywordDrafts[index]?.trim()} aria-label={`Adicionar palavra-chave ao item ${index + 1}`} onClick={() => addOfferingKeyword(index)}><Plus /><span className="hidden sm:inline">Adicionar</span></Button>
+              </div>
+            </div>
           </div>)}
           <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={offerings.length >= 50} onClick={() => setOfferings((current) => [...current, emptyOffering()])}><Plus />Adicionar produto ou serviço</Button>{offerings.length > 0 && <Button variant="outline" onClick={() => { if (window.confirm('Remover todas as ofertas? Esta ação envia items: [] e limpa o conjunto salvo.')) setOfferings([]); }}>Remover todas</Button>}</div>
           {offerings.length === 0 && <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">Nenhum produto ou serviço cadastrado. Salvar a lista vazia limpa todas as ofertas atuais.</p>}

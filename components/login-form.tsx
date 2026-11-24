@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
 interface LoginFormProps {
-  onSubmitAction: (formData: FormData) => void | Promise<void>
+  onSubmitAction: (formData: FormData) => void | Promise<void | { success: false; message: string }>
   returnTo?: string
 }
 
@@ -27,10 +27,11 @@ export function LoginForm({ onSubmitAction, returnTo = "" }: LoginFormProps) {
       const formData = new FormData(event.currentTarget)
       formData.set("email", email)
       formData.set("password", password)
-      await onSubmitAction(formData)
+      const result = await onSubmitAction(formData)
+      if (result && !result.success) toast.error(result.message)
     } catch (error) {
       if (isRedirectError(error)) throw error
-      toast.error(error instanceof Error ? error.message : "Não foi possível entrar. Tente novamente.")
+      toast.error("Não foi possível entrar agora. Tente novamente em instantes.")
     } finally {
       setIsSubmitting(false)
     }
